@@ -6,7 +6,8 @@ const {
   getUserProfile, 
   forgotPassword,
   verifyOtp,
-  resetPassword
+  resetPassword,
+  googleSignIn
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -39,5 +40,10 @@ router.post('/verify-otp', verifyOtp);
 // @desc    Reset Password
 // @access  Public
 router.post('/reset-password', resetPassword);
+
+// @route   POST /api/auth/google
+// @desc    Google Sign-In
+// @access  Public
+router.post('/google', googleSignIn);
 
 module.exports = router;

@@ -2,6 +2,11 @@ const User = require('../models/User');
 const Otp = require('../models/Otp');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
+const { sendEmail } = require('../services/emailService');
+const { getPasswordResetTemplate } = require('../utils/emailTemplates');
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 /**
  * @desc    Register a new user
@@ -208,11 +213,23 @@ const forgotPassword = async (req, res) => {
       expiresAt,
     });
 
-    // 6. Return response (including OTP for development)
+    // 6. Send OTP via email
+    const subject = 'PakistanOne Password Reset Code';
+    const text = `Your PakistanOne password reset code is: ${otpCode}. This code will expire in 5 minutes.`;
+    const html = getPasswordResetTemplate(otpCode);
+    
+    const emailSent = await sendEmail(user.email, subject, text, html);
+    if (!emailSent) {
+      return res.status(500).json({
+        success: false,
+        message: 'Failed to send OTP email. Please try again.',
+      });
+    }
+
+    // 7. Return success response
     return res.status(200).json({
       success: true,
-      message: 'OTP generated successfully.',
-      otp: otpCode, // For development purposes ONLY
+      message: 'OTP sent to your email successfully.',
     });
   } catch (error) {
     console.error('Error in forgotPassword:', error);
@@ -379,6 +396,86 @@ const resetPassword = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Google Sign-In
+ * @route   POST /api/auth/google
+ * @access  Public
+ */
+const googleSignIn = async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken) {
+      return res.status(400).json({
+        success: false,
+        message: 'Google ID token is required',
+      });
+    }
+
+    // Verify the token
+    const ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+
+    const { email, name, picture, sub } = payload;
+
+    // Check if user exists
+    let user = await User.findOne({ email });
+
+    if (user) {
+      // User exists, update Google info if missing
+      user.googleId = sub;
+      if (!user.profilePicture && picture) user.profilePicture = picture;
+      if (user.authProvider !== 'google') user.authProvider = 'google';
+      user.lastLogin = Date.now();
+      user.isVerified = true;
+      await user.save();
+    } else {
+      // User doesn't exist, create new
+      user = await User.create({
+        fullName: name,
+        email,
+        googleId: sub,
+        profilePicture: picture,
+        authProvider: 'google',
+        isVerified: true,
+      });
+    }
+
+    // Generate JWT
+    const jwtPayload = {
+      id: user._id,
+      email: user.email,
+      role: user.role,
+    };
+
+    const token = jwt.sign(jwtPayload, process.env.JWT_SECRET, {
+      expiresIn: '7d',
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Google Sign-In successful',
+      token,
+      user: {
+        _id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        profilePicture: user.profilePicture,
+      },
+    });
+  } catch (error) {
+    console.error('Error in googleSignIn:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to authenticate with Google',
+    });
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
@@ -386,4 +483,5 @@ module.exports = {
   forgotPassword,
   verifyOtp,
   resetPassword,
+  googleSignIn,
 };

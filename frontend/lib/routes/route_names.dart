@@ -1,0 +1,24 @@
+class RouteNames {
+  // Authentication
+  static const String splash = '/';
+  static const String login = '/login';
+  static const String register = '/register';
+  static const String forgotPassword = '/forgot-password';
+  static const String otpVerification = '/otp-verification';
+  static const String resetPassword = '/reset-password';
+
+  // Dashboard
+  static const String dashboard = '/dashboard';
+
+  // Future Modules
+  static const String education = '/education';
+  static const String health = '/health';
+  static const String governmentServices = '/government-services';
+  static const String bills = '/bills';
+  static const String transport = '/transport';
+  static const String islamicServices = '/islamic-services';
+  static const String dailyLife = '/daily-life';
+  static const String tourism = '/tourism';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+}
