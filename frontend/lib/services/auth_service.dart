@@ -21,7 +21,7 @@ class AuthService {
       
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'},
         body: json.encode(request.toJson()),
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
@@ -47,7 +47,7 @@ class AuthService {
       
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'},
         body: json.encode({'idToken': idToken}),
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
@@ -73,7 +73,7 @@ class AuthService {
       
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'},
         body: json.encode(request.toJson()),
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
@@ -99,7 +99,7 @@ class AuthService {
       
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'},
         body: json.encode(request.toJson()),
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
@@ -131,7 +131,7 @@ print('==========================');
 
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'},
         body: json.encode(request.toJson()),
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
@@ -161,7 +161,7 @@ print('==========================');
       
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'},
         body: json.encode(request.toJson()),
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
@@ -195,6 +195,7 @@ print('==========================');
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
+          'ngrok-skip-browser-warning': 'true',
         },
       ).timeout(const Duration(milliseconds: ApiConfig.connectTimeout));
 
