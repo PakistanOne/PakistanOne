@@ -5,7 +5,7 @@ class ApiConfig {
 
   /// Development API URL (Node.js running on your PC)
   /// Replace the IP if your computer's IP changes.
-  static const String baseUrlDev = 'https://feeble-shakiness-punch.ngrok-free.dev/api';
+  static const String baseUrlDev = 'http://127.0.0.1:5000/api';
 
   /// Production API URL
   static const String baseUrlProd = 'https://api.pakistanone.com/api';
