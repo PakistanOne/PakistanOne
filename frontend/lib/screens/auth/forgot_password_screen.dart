@@ -62,8 +62,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         child: Column(
           children: [
             const AuthHeader(
-              title: 'Forgot Password? 🔓',
-              subtitle: 'No worries! Enter your email or mobile number\nand we\'ll send you instructions to reset your password.',
+              title: 'Forgot Password?',
+              subtitle: 'No worries! Enter your email or mobile number and we\'ll send you instructions to reset your password.',
             ),
             Padding(
               padding: const EdgeInsets.all(24.0),

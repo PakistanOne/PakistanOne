@@ -79,7 +79,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Column(
           children: [
             const AuthHeader(
-              title: 'Welcome Back 👋',
+              title: 'Welcome Back',
               subtitle: 'Login to your account\nto continue using PakistanOne',
               showBackButton: false,
             ),
@@ -98,22 +98,22 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.emailAddress,
                       validator: _validateEmail,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 11.5),
                     PasswordTextField(
                       label: 'Password',
                       hintText: 'Password',
                       controller: _passwordController,
                       validator: _validatePassword,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 7.5),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
                             SizedBox(
-                              width: 24,
-                              height: 24,
+                              width: 23.5,
+                              height: 23.5,
                               child: Checkbox(
                                 value: _rememberMe,
                                 activeColor: AppColors.primaryGreen,
@@ -124,7 +124,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const Text('Remember Me', style: TextStyle(fontSize: 14)),
+                            const Text('Remember Me', style: TextStyle(fontSize: 13)),
                           ],
                         ),
                         TextButton(

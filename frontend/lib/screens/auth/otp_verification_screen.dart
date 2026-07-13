@@ -66,7 +66,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
         child: Column(
           children: [
             AuthHeader(
-              title: 'Verify OTP ✉️',
+              title: 'Verify OTP',
               subtitle: recoveryEmail != null && recoveryEmail.isNotEmpty
                   ? 'Enter the 6-digit OTP sent to\n$recoveryEmail'
                   : 'Enter the 6-digit OTP sent to your email',

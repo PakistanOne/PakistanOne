@@ -73,7 +73,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         child: Column(
           children: [
             const AuthHeader(
-              title: 'Create New Password 🔐',
+              title: 'Create New Password',
               subtitle: 'Your new password must be different\nfrom previously used passwords.',
             ),
             Padding(

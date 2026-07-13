@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/placeholder_screen.dart';
+import '../../../../screens/education_location_gate.dart';
 import '../../core/services/weather_service.dart';
 import '../../../../../routes/route_names.dart';
 
@@ -14,7 +16,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   String _locationText = 'Fetching location...';
-  String _temperatureText = '--°C';
+  String _temperatureText = '--Â°C';
 
   @override
   void initState() {
@@ -24,6 +26,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadWeather() async {
     try {
+      final isLocationOn = await Geolocator.isLocationServiceEnabled();
+
+      if (!isLocationOn) {
+        if (!mounted) return;
+
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) {
+            return AlertDialog(
+              title: const Text('Location is turned off'),
+              content: const Text(
+                'Please turn on your phone location to show your current city and weather.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                  },
+                  child: const Text('Not now'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    Navigator.pop(dialogContext);
+                    await Geolocator.openLocationSettings();
+                  },
+                  child: const Text('Open Settings'),
+                ),
+              ],
+            );
+          },
+        );
+
+        if (!mounted) return;
+        setState(() {
+          _locationText = 'Location unavailable';
+          _temperatureText = '--°C';
+        });
+        return;
+      }
+
       final position = await WeatherService.getCurrentLocation();
       final weatherData = await WeatherService.getWeather(
         position.latitude,
@@ -32,7 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       setState(() {
         _locationText = weatherData['name'] ?? 'Unknown location';
-        _temperatureText = '${weatherData['main']['temp'].round()}°C';
+        _temperatureText = '°C';
       });
     } catch (e) {
       setState(() {
@@ -41,7 +84,6 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     }
   }
-
   void _onNavTap(int index) {
     if (index == 2) {
       Navigator.pushNamed(context, RouteNames.profile);
@@ -111,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.school,
         label: 'Education Services',
-        onTap: () => _openPlaceholder(context, 'Education Services'),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => EducationLocationGate())),
       ),
       _HomeServiceItem(
         icon: Icons.mosque,
@@ -484,3 +526,9 @@ class _IconServiceCard extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
