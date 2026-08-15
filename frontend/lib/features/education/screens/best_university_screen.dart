@@ -547,7 +547,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
       child: Column(
         children: [
           DropdownButtonFormField<String>(
-            value: _selectedProgram,
+            initialValue: _selectedProgram,
             isExpanded: true,
             style: const TextStyle(
               fontSize: 13.5,
@@ -605,7 +605,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
           ],
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            value: _selectedCity,
+            initialValue: _selectedCity,
             isExpanded: true,
             style: const TextStyle(
               fontSize: 13.5,

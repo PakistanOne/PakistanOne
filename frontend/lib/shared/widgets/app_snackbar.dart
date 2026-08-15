@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
-import 'package:pakistanone/core/constants/app_constants.dart';
 
 /// A utility class for displaying standardized Snackbars across the app.
 class AppSnackbar {
@@ -34,10 +33,10 @@ class AppSnackbar {
             ],
           ),
           backgroundColor: backgroundColor,
-          duration: AppConstants.snackBarDuration,
+          duration: const Duration(seconds: 3),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+            borderRadius: BorderRadius.circular(12.0),
           ),
         ),
       );

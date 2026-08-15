@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
-import 'package:pakistanone/core/theme/app_typography.dart';
 
 class AppTheme {
   // Light Theme Configuration
@@ -18,7 +17,7 @@ class AppTheme {
         onError: Colors.white,
       ),
       scaffoldBackgroundColor: AppColors.backgroundLight,
-      textTheme: AppTypography.textTheme.apply(
+      textTheme: ThemeData.light().textTheme.apply(
         bodyColor: AppColors.textPrimaryLight,
         displayColor: AppColors.textPrimaryLight,
       ),
@@ -46,7 +45,7 @@ class AppTheme {
         onError: Colors.white,
       ),
       scaffoldBackgroundColor: AppColors.backgroundDark,
-      textTheme: AppTypography.textTheme.apply(
+      textTheme: ThemeData.dark().textTheme.apply(
         bodyColor: AppColors.textPrimaryDark,
         displayColor: AppColors.textPrimaryDark,
       ),

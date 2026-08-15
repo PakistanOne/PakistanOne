@@ -77,7 +77,7 @@ class SnackbarUtil {
     _showSnackbar(
       context,
       message,
-      AppColors.primaryGreen.withOpacity(0.9), // Slightly transparent primary
+      AppColors.primaryGreen.withValues(alpha: 0.9), // Slightly transparent primary
       Icons.info_outline,
     );
   }

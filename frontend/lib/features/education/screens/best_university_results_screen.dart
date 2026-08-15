@@ -1495,10 +1495,6 @@ class _SelectionProofSheet extends StatelessWidget {
       ranking['matchScore'],
       recommendation['matchScore'],
     ]);
-    final level = _text([
-      ranking['recommendationLevel'],
-      recommendation['recommendationLevel'],
-    ]);
     final matchedScholarships = _list(scholarships['matched']);
     final availableScholarships = _list(
       scholarships['available'] ?? recommendation['availableScholarships'],
