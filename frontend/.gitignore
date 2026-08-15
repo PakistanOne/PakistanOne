@@ -1,0 +1,10 @@
+
+build/
+.dart_tool/
+.idea/
+
+
+build/
+.dart_tool/
+android/.gradle/
+
