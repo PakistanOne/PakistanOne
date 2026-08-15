@@ -37,31 +37,31 @@ Each service inside the `services/` folder is a completely independent Node.js a
 
 ---
 
-## 3. How to Create a New Microservice (e.g., Government Service)
+## 3. How to Create a New Microservice (e.g., `<FeatureName> Service`)
 
-When it's time to build the new Government module, follow these exact steps:
+When it's time to build a new module (like Health, Daily Life, or Government), follow these exact steps:
 
 ### Step 1: Create the isolated service
-1. Create a new folder: `backend/services/government-service/`
-2. Initialize it: `cd government-service && npm init -y`
+1. Create a new folder: `backend/services/<feature>-service/`
+2. Initialize it: `cd <feature>-service && npm init -y`
 3. Install dependencies: `npm install express mongoose dotenv cors`
-4. Set up an `index.js` or `server.js` to run on a **brand new port** (e.g., **Port 3003**).
+4. Set up an `index.js` or `server.js` to run on a **brand new port** (e.g., **Port 3003, 3004, etc.**).
 5. Create a `.env` file specific to this service with its own `MONGO_URI`.
 
 > [!WARNING]  
-> **Golden Rule of Microservices:** The Government service should NEVER try to directly read the database or files of the Education service. If it needs user data, it should request it via HTTP or rely on the auth tokens.
+> **Golden Rule of Microservices:** A new service should NEVER try to directly read the database or files of an existing service. If it needs cross-domain data, it should request it via HTTP through the gateway or rely on auth tokens.
 
 ### Step 2: Register it with the API Gateway
-Once your `government-service` is running on Port 3003, you must tell the "Front Door" how to reach it.
+Once your `<feature>-service` is running on its unique port, you must tell the "Front Door" how to reach it.
 
 Open `backend/api-gateway/server.js` and add a new proxy route:
 ```javascript
-app.use('/api/government', createProxyMiddleware({ 
-    target: 'http://localhost:3003', // Your new service's port
+app.use('/api/<feature>', createProxyMiddleware({ 
+    target: 'http://localhost:<YOUR_NEW_PORT>', // e.g., 3003
     changeOrigin: true 
 }));
 ```
-Now, the Flutter app can reach your service at `http://localhost:3000/api/government/...`!
+Now, the Flutter app can reach your new service at `http://localhost:3000/api/<feature>/...`!
 
 ---
 
