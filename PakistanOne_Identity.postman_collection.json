@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "PakistanOne E-Identity (v1)",
+    "description": "API tests for the identity-service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Create profile (success)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"personalInfo\": {\n    \"fullName\": \"Ali Khan\",\n    \"dateOfBirth\": \"1990-01-01\",\n    \"gender\": \"Male\",\n    \"nationality\": \"Pakistani\",\n    \"fatherName\": \"Ahmed Khan\"\n  },\n  \"nationalIdentity\": {\n    \"cnic\": \"12345-1234567-1\"\n  },\n  \"contactInfo\": {\n    \"phone\": \"+923001234567\",\n    \"email\": \"ali@example.com\",\n    \"city\": \"Lahore\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/identity/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["identity", "profile"]
+        }
+      }
+    },
+    {
+      "name": "2. Create profile again (expect 409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"personalInfo\": {\n    \"fullName\": \"Ali Khan\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/identity/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["identity", "profile"]
+        }
+      }
+    },
+    {
+      "name": "3. Get own profile (success)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/identity/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["identity", "profile"]
+        }
+      }
+    },
+    {
+      "name": "4. Patch a field (success)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"contactInfo\": {\n    \"city\": \"Karachi\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/identity/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["identity", "profile"]
+        }
+      }
+    },
+    {
+      "name": "5. Internal read matching :userId (success)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+        ],
+        "url": {
+          "raw": "{{internalUrl}}/internal/identity/{{userId}}",
+          "host": ["{{internalUrl}}"],
+          "path": ["internal", "identity", "{{userId}}"]
+        }
+      }
+    },
+    {
+      "name": "6. Internal read mismatched :userId (expect 403)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+        ],
+        "url": {
+          "raw": "{{internalUrl}}/internal/identity/mismatched-user-id",
+          "host": ["{{internalUrl}}"],
+          "path": ["internal", "identity", "mismatched-user-id"]
+        }
+      }
+    },
+    {
+      "name": "7. Missing token (expect 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/identity/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["identity", "profile"]
+        }
+      }
+    },
+    {
+      "name": "8. Malformed token (expect 401)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer expired_or_malformed_token_123" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/identity/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["identity", "profile"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "internalUrl", "value": "http://localhost:5002", "type": "string" },
+    { "key": "jwtToken", "value": "replace_with_valid_jwt_for_user", "type": "string" },
+    { "key": "userId", "value": "replace_with_matching_user_id", "type": "string" }
+  ]
+}

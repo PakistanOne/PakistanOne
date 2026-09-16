@@ -10,7 +10,8 @@ class GoogleAuthService {
       // Initialize the singleton instance
       // Note: For Android to return an ID token, you MUST provide the Web Client ID
       await GoogleSignIn.instance.initialize(
-        serverClientId: "458589851062-a7c2aiieo96o4elkqkkfqk4ndf6r71sf.apps.googleusercontent.com",
+        serverClientId:
+            "458589851062-a7c2aiieo96o4elkqkkfqk4ndf6r71sf.apps.googleusercontent.com",
       );
       _initialized = true;
     }
@@ -24,23 +25,14 @@ class GoogleAuthService {
 
       // Disconnect first to ensure account picker shows up (useful for testing)
       if (GoogleSignIn.instance.supportsAuthenticate()) {
-         try {
-           await GoogleSignIn.instance.signOut();
-         } catch (_) {}
+        try {
+          await GoogleSignIn.instance.signOut();
+        } catch (_) {}
       }
 
       // Open the Google account picker
-      final GoogleSignInAccount? account = await GoogleSignIn.instance.authenticate(
-        scopeHint: [
-          'email',
-          'profile',
-        ],
-      );
-
-      debugPrint('GoogleSignInAccount null? ${account == null}');
-      if (account == null) {
-        return "cancelled";
-      }
+      final GoogleSignInAccount account = await GoogleSignIn.instance
+          .authenticate(scopeHint: ['email', 'profile']);
 
       // Get authentication tokens
       final GoogleSignInAuthentication googleAuth = account.authentication;
@@ -49,8 +41,6 @@ class GoogleAuthService {
       if (googleAuth.idToken != null) {
         // Successfully obtained the ID token
         debugPrint('--- Google Sign-In Success ---');
-        debugPrint('User Email: ${account.email}');
-        debugPrint('ID Token: ${googleAuth.idToken}');
         debugPrint('------------------------------');
         return googleAuth.idToken!;
       } else {
@@ -69,7 +59,7 @@ class GoogleAuthService {
       debugPrint('Code: ${e.code}');
       debugPrint('Message: ${e.description ?? e.toString()}');
       debugPrint('Stacktrace: $stack');
-      if (e.code == 'sign_in_canceled' || e.code == 'sign_in_cancelled' || e.code == GoogleSignInExceptionCode.canceled.toString()) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
         return "cancelled";
       }
       return "GoogleSignInException: ${e.description ?? e.toString()}";

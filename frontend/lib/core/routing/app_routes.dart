@@ -16,6 +16,7 @@ import 'package:pakistanone/features/placeholder_modules/screens/settings_screen
 import 'package:pakistanone/features/placeholder_modules/screens/tourism_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/transport_screen.dart';
 import 'package:pakistanone/features/education/screens/education_location_gate.dart';
+import 'package:pakistanone/features/e_identity/screens/e_identity_screen.dart';
 import 'package:pakistanone/features/splash/screens/splash_screen.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 
@@ -105,6 +106,11 @@ class AppRoutes {
       case RouteNames.profile:
         return MaterialPageRoute(
           builder: (_) => const ProfileScreen(),
+          settings: settings,
+        );
+      case RouteNames.eIdentity:
+        return MaterialPageRoute(
+          builder: (_) => const EIdentityScreen(),
           settings: settings,
         );
       case RouteNames.settings:

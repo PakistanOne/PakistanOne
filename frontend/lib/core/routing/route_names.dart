@@ -20,5 +20,6 @@ class RouteNames {
   static const String dailyLife = '/daily-life';
   static const String tourism = '/tourism';
   static const String profile = '/profile';
+  static const String eIdentity = '/e-identity';
   static const String settings = '/settings';
 }

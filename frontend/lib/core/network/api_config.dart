@@ -3,15 +3,11 @@ class ApiConfig {
   // Base URLs
   // =========================
 
-  /// Development API URL (Node.js running on your PC)
-  /// Replace the IP if your computer's IP changes.
-  // Changed to point to the new API Gateway (port 3000)
-  static const String baseUrlDev = 'http://127.0.0.1:3000/api';
-
-  /// Production API URL
-  static const String baseUrlProd = 'https://api.pakistanone.com/api';
-
-  /// Current Base URL
+  static const String gatewayUrlDev = 'http://192.168.1.11:3000';
+  static const String gatewayUrlProd = 'https://api.pakistanone.com';
+  static const String gatewayUrl = gatewayUrlDev;
+  static const String baseUrlDev = '$gatewayUrlDev/api';
+  static const String baseUrlProd = '$gatewayUrlProd/api';
   static const String baseUrl = baseUrlDev;
 
   // =========================
@@ -25,6 +21,9 @@ class ApiConfig {
   static const String authVerifyOtp = '/auth/verify-otp';
   static const String authResetPassword = '/auth/reset-password';
   static const String authGoogle = '/auth/google';
+
+  // E-Identity
+  static const String identityProfile = '/identity/profile';
 
   // =========================
   // Network Configuration

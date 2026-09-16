@@ -2,6 +2,48 @@ const User = require('../models/User');
 const Otp = require('../models/Otp');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
+const googleClient = new OAuth2Client();
+
+const googleLogin = async (req, res) => {
+  if (typeof req.body.idToken !== 'string' || !req.body.idToken) {
+    return res.status(400).json({ message: 'Google ID token is required.' });
+  }
+  if (!process.env.GOOGLE_CLIENT_ID) {
+    return res.status(503).json({ message: 'Google sign-in is not configured.' });
+  }
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: req.body.idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    payload = ticket.getPayload();
+    if (!payload?.sub || !payload.email || !payload.email_verified) {
+      return res.status(401).json({ message: 'Google email is not verified.' });
+    }
+  } catch {
+    return res.status(401).json({ message: 'Google sign-in could not be verified. Please try again.' });
+  }
+  try {
+    let user = await User.findOne({ googleId: payload.sub });
+    if (!user) {
+      user = await User.findOne({ email: payload.email.toLowerCase() });
+      if (user && (user.googleId || !(payload.email.endsWith('@gmail.com') || payload.hd))) {
+        return res.status(409).json({ message: 'Please sign in with your password to this existing account.' });
+      }
+      if (!user) user = new User({ fullName: payload.name || payload.email, email: payload.email });
+      user.googleId = payload.sub;
+    }
+    user.lastLogin = Date.now();
+    await user.save();
+    const token = jwt.sign({ id: user._id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    return res.json({ success: true, token, user: { _id: user._id, fullName: user.fullName, email: user.email, role: user.role } });
+  } catch (error) {
+    console.error('Google login failed:', error.message);
+    return res.status(500).json({ message: 'Unable to complete Google sign-in.' });
+  }
+};
 
 /**
  * @desc    Register a new user
@@ -91,7 +133,7 @@ const loginUser = async (req, res) => {
     const user = await User.findOne({ email });
 
     // 3. If the user does not exist
-    if (!user) {
+    if (!user || !user.password) {
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password',
@@ -380,6 +422,7 @@ const resetPassword = async (req, res) => {
 };
 
 module.exports = {
+  googleLogin,
   registerUser,
   loginUser,
   getUserProfile,

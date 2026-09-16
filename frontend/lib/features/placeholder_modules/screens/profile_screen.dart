@@ -68,6 +68,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: () => _editProfile(name, email),
                     ),
                     _MenuTile(
+                      icon: Icons.badge_outlined,
+                      title: 'E-Identity',
+                      subtitle: 'CNIC and citizen identity details',
+                      onTap: () =>
+                          Navigator.pushNamed(context, RouteNames.eIdentity),
+                    ),
+                    _MenuTile(
                       icon: Icons.bookmark_border_rounded,
                       title: 'Saved services',
                       subtitle: 'Your bookmarked services and institutes',

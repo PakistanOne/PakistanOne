@@ -5,70 +5,87 @@ import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/auth/services/google_auth_service.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 
-class GoogleButton extends StatelessWidget {
+class GoogleButton extends StatefulWidget {
   final String text;
 
   const GoogleButton({super.key, this.text = 'Continue with Google'});
+
+  @override
+  State<GoogleButton> createState() => _GoogleButtonState();
+}
+
+class _GoogleButtonState extends State<GoogleButton> {
+  bool _busy = false;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       child: OutlinedButton(
-        onPressed: () async {
-          final result = await GoogleAuthService.signInWithGoogle();
+        onPressed: _busy
+            ? null
+            : () async {
+                setState(() => _busy = true);
+                try {
+                  final result = await GoogleAuthService.signInWithGoogle();
 
-          if (!context.mounted) return;
+                  if (!context.mounted) return;
 
-          if (result == "cancelled") {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Google Sign-In cancelled'),
-                behavior: SnackBarBehavior.floating,
-                backgroundColor: Colors.red,
-              ),
-            );
-          } else if (result.startsWith("Error") ||
-              result.startsWith("PlatformException") ||
-              result.startsWith("GoogleSignInException")) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(result),
-                behavior: SnackBarBehavior.floating,
-                backgroundColor: Colors.red,
-              ),
-            );
-          } else {
-            // result is the idToken, let's authenticate with the backend
-            final success = await context.read<AuthProvider>().loginWithGoogle(
-              result,
-            );
+                  if (result == "cancelled") {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Google Sign-In cancelled'),
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  } else if (result.startsWith("Error") ||
+                      result.startsWith("PlatformException") ||
+                      result.startsWith("GoogleSignInException")) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(result),
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  } else {
+                    // result is the idToken, let's authenticate with the backend
+                    final success = await context
+                        .read<AuthProvider>()
+                        .loginWithGoogle(result);
 
-            if (!context.mounted) return;
+                    if (!context.mounted) return;
 
-            if (success) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Google Sign-In successful!'),
-                  behavior: SnackBarBehavior.floating,
-                  backgroundColor: AppColors.primaryGreen,
-                ),
-              );
-              Navigator.pushReplacementNamed(context, RouteNames.dashboard);
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    context.read<AuthProvider>().errorMessage ??
-                        'Backend login failed',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-          }
-        },
+                    if (success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Google Sign-In successful!'),
+                          behavior: SnackBarBehavior.floating,
+                          backgroundColor: AppColors.primaryGreen,
+                        ),
+                      );
+                      Navigator.pushReplacementNamed(
+                        context,
+                        RouteNames.dashboard,
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            context.read<AuthProvider>().errorMessage ??
+                                'Backend login failed',
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  }
+                } finally {
+                  if (mounted) setState(() => _busy = false);
+                }
+              },
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 14),
           shape: RoundedRectangleBorder(
@@ -99,7 +116,7 @@ class GoogleButton extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              text,
+              _busy ? 'Signing in…' : widget.text,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

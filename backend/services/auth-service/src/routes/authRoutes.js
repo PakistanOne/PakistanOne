@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { 
-  registerUser, 
+  registerUser,
+  googleLogin,
   loginUser, 
   getUserProfile, 
   forgotPassword,
@@ -19,6 +20,7 @@ router.post('/register', registerUser);
 // @desc    Login user & get token
 // @access  Public
 router.post('/login', loginUser);
+router.post('/google', googleLogin);
 
 // @route   GET /api/auth/profile
 // @desc    Get user profile

@@ -9,18 +9,13 @@ import 'package:pakistanone/features/education/services/institutes_service.dart'
 class InstituteDetailScreen extends StatefulWidget {
   final Institute institute;
 
-  const InstituteDetailScreen({
-    super.key,
-    required this.institute,
-  });
+  const InstituteDetailScreen({super.key, required this.institute});
 
   @override
-  State<InstituteDetailScreen> createState() =>
-      _InstituteDetailScreenState();
+  State<InstituteDetailScreen> createState() => _InstituteDetailScreenState();
 }
 
-class _InstituteDetailScreenState
-    extends State<InstituteDetailScreen> {
+class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
   final MapController _mapController = MapController();
 
   late Institute _institute;
@@ -53,8 +48,7 @@ class _InstituteDetailScreenState
     });
 
     try {
-      final freshInstitute =
-          await InstitutesService.fetchInstituteById(
+      final freshInstitute = await InstitutesService.fetchInstituteById(
         _institute.id,
       );
 
@@ -84,44 +78,32 @@ class _InstituteDetailScreenState
     });
 
     try {
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
-        throw Exception(
-          'Turn on location to show your position on the map.',
-        );
+        throw Exception('Turn on location to show your position on the map.');
       }
 
-      LocationPermission permission =
-          await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
-        permission =
-            await Geolocator.requestPermission();
+        permission = await Geolocator.requestPermission();
       }
 
       if (permission == LocationPermission.denied) {
-        throw Exception(
-          'Location permission was denied.',
-        );
+        throw Exception('Location permission was denied.');
       }
 
-      if (permission ==
-          LocationPermission.deniedForever) {
-        throw Exception(
-          'Location permission is permanently denied.',
-        );
+      if (permission == LocationPermission.deniedForever) {
+        throw Exception('Location permission is permanently denied.');
       }
 
-      final lastKnownPosition =
-          await Geolocator.getLastKnownPosition();
+      final lastKnownPosition = await Geolocator.getLastKnownPosition();
 
       final position =
           lastKnownPosition ??
           await Geolocator.getCurrentPosition(
-            locationSettings:
-                const LocationSettings(
+            locationSettings: const LocationSettings(
               accuracy: LocationAccuracy.medium,
             ),
           );
@@ -135,11 +117,9 @@ class _InstituteDetailScreenState
         _isLoadingLocation = false;
       });
 
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) {
-          _centreMapOnBothLocations();
-        },
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _centreMapOnBothLocations();
+      });
     } catch (error) {
       if (!mounted) {
         return;
@@ -147,9 +127,7 @@ class _InstituteDetailScreenState
 
       setState(() {
         _isLoadingLocation = false;
-        _locationError = error
-            .toString()
-            .replaceFirst('Exception: ', '');
+        _locationError = error.toString().replaceFirst('Exception: ', '');
       });
     }
   }
@@ -159,42 +137,24 @@ class _InstituteDetailScreenState
       return;
     }
 
-    final institutePoint = LatLng(
-      _institute.latitude,
-      _institute.longitude,
-    );
+    final institutePoint = LatLng(_institute.latitude, _institute.longitude);
 
     if (_userPosition == null) {
       try {
-        _mapController.move(
-          institutePoint,
-          15,
-        );
+        _mapController.move(institutePoint, 15);
       } catch (_) {}
 
       return;
     }
 
-    final userPoint = LatLng(
-      _userPosition!.latitude,
-      _userPosition!.longitude,
-    );
+    final userPoint = LatLng(_userPosition!.latitude, _userPosition!.longitude);
 
     final centrePoint = LatLng(
-      (
-            userPoint.latitude +
-            institutePoint.latitude
-          ) /
-          2,
-      (
-            userPoint.longitude +
-            institutePoint.longitude
-          ) /
-          2,
+      (userPoint.latitude + institutePoint.latitude) / 2,
+      (userPoint.longitude + institutePoint.longitude) / 2,
     );
 
-    final distance =
-        Geolocator.distanceBetween(
+    final distance = Geolocator.distanceBetween(
       userPoint.latitude,
       userPoint.longitude,
       institutePoint.latitude,
@@ -218,10 +178,7 @@ class _InstituteDetailScreenState
     }
 
     try {
-      _mapController.move(
-        centrePoint,
-        zoom,
-      );
+      _mapController.move(centrePoint, zoom);
     } catch (_) {}
   }
 
@@ -231,72 +188,45 @@ class _InstituteDetailScreenState
         : _institute.admissionsContact.trim();
 
     if (phone.isEmpty) {
-      _showMessage(
-        'No phone number is available.',
-      );
+      _showMessage('No phone number is available.');
       return;
     }
 
-    final cleanedPhone =
-        phone.replaceAll(
-      RegExp(r'[^0-9+]'),
-      '',
-    );
+    final cleanedPhone = phone.replaceAll(RegExp(r'[^0-9+]'), '');
 
-    final uri = Uri(
-      scheme: 'tel',
-      path: cleanedPhone,
-    );
+    final uri = Uri(scheme: 'tel', path: cleanedPhone);
 
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
 
     if (!launched && mounted) {
-      _showMessage(
-        'Unable to open the phone dialer.',
-      );
+      _showMessage('Unable to open the phone dialer.');
     }
   }
 
   Future<void> _openWebsite() async {
-    final website =
-        _institute.website.trim();
+    final website = _institute.website.trim();
 
     if (website.isEmpty) {
-      _showMessage(
-        'No website is available.',
-      );
+      _showMessage('No website is available.');
       return;
     }
 
     final normalizedWebsite =
-        website.startsWith('http://') ||
-                website.startsWith('https://')
-            ? website
-            : 'https://$website';
+        website.startsWith('http://') || website.startsWith('https://')
+        ? website
+        : 'https://$website';
 
-    final uri = Uri.tryParse(
-      normalizedWebsite,
-    );
+    final uri = Uri.tryParse(normalizedWebsite);
 
     if (uri == null) {
-      _showMessage(
-        'The website address is invalid.',
-      );
+      _showMessage('The website address is invalid.');
       return;
     }
 
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
 
     if (!launched && mounted) {
-      _showMessage(
-        'Unable to open the website.',
-      );
+      _showMessage('Unable to open the website.');
     }
   }
 
@@ -304,30 +234,20 @@ class _InstituteDetailScreenState
     final email = _institute.email.trim();
 
     if (email.isEmpty) {
-      _showMessage(
-        'No email address is available.',
-      );
+      _showMessage('No email address is available.');
       return;
     }
 
     final uri = Uri(
       scheme: 'mailto',
       path: email,
-      queryParameters: {
-        'subject':
-            'Inquiry about ${_institute.name}',
-      },
+      queryParameters: {'subject': 'Inquiry about ${_institute.name}'},
     );
 
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
 
     if (!launched && mounted) {
-      _showMessage(
-        'Unable to open an email application.',
-      );
+      _showMessage('Unable to open an email application.');
     }
   }
 
@@ -345,30 +265,21 @@ class _InstituteDetailScreenState
       '&travelmode=driving',
     );
 
-    final launched = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
 
     if (!launched && mounted) {
-      _showMessage(
-        'Unable to open Google Maps.',
-      );
+      _showMessage('Unable to open Google Maps.');
     }
   }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
     );
   }
 
   String _categoryLabel() {
-    final category =
-        _institute.category.trim();
+    final category = _institute.category.trim();
 
     if (category.isEmpty) {
       return 'Education Institute';
@@ -381,16 +292,10 @@ class _InstituteDetailScreenState
     return '${category[0].toUpperCase()}${category.substring(1)}';
   }
 
-  String _optimizedImageUrl(
-    String url, {
-    int width = 1200,
-    int height = 720,
-  }) {
+  String _optimizedImageUrl(String url, {int width = 1200, int height = 720}) {
     final cleanUrl = url.trim();
 
-    if (cleanUrl.contains(
-          'res.cloudinary.com',
-        ) &&
+    if (cleanUrl.contains('res.cloudinary.com') &&
         cleanUrl.contains('/upload/')) {
       return cleanUrl.replaceFirst(
         '/upload/',
@@ -401,14 +306,11 @@ class _InstituteDetailScreenState
     return cleanUrl;
   }
 
-  List<String> _extractNames(
-    List<dynamic> items,
-  ) {
+  List<String> _extractNames(List<dynamic> items) {
     final names = <String>[];
 
     for (final item in items) {
-      if (item is String &&
-          item.trim().isNotEmpty) {
+      if (item is String && item.trim().isNotEmpty) {
         names.add(item.trim());
         continue;
       }
@@ -420,14 +322,8 @@ class _InstituteDetailScreenState
             item['title'] ??
             item['courseName'];
 
-        if (possibleName != null &&
-            possibleName
-                .toString()
-                .trim()
-                .isNotEmpty) {
-          names.add(
-            possibleName.toString().trim(),
-          );
+        if (possibleName != null && possibleName.toString().trim().isNotEmpty) {
+          names.add(possibleName.toString().trim());
         }
       }
     }
@@ -435,129 +331,91 @@ class _InstituteDetailScreenState
     return names;
   }
 
-  List<MapEntry<String, String>>
-      _nonEmptyFees() {
-    final fees =
-        <MapEntry<String, String>>[];
+  List<MapEntry<String, String>> _nonEmptyFees() {
+    final fees = <MapEntry<String, String>>[];
 
-    _institute.feeStructure.forEach(
-      (key, value) {
-        final text =
-            value?.toString().trim() ?? '';
+    _institute.feeStructure.forEach((key, value) {
+      final text = value?.toString().trim() ?? '';
 
-        if (text.isNotEmpty &&
-            text.toLowerCase() != 'null') {
-          final label = key
-              .replaceAllMapped(
-                RegExp(r'([A-Z])'),
-                (match) =>
-                    ' ${match.group(1)}',
-              )
-              .trim();
+      if (text.isNotEmpty && text.toLowerCase() != 'null') {
+        final label = key
+            .replaceAllMapped(
+              RegExp(r'([A-Z])'),
+              (match) => ' ${match.group(1)}',
+            )
+            .trim();
 
-          fees.add(
-            MapEntry(
-              label.isEmpty
-                  ? key
-                  : '${label[0].toUpperCase()}${label.substring(1)}',
-              text,
-            ),
-          );
-        }
-      },
-    );
+        fees.add(
+          MapEntry(
+            label.isEmpty
+                ? key
+                : '${label[0].toUpperCase()}${label.substring(1)}',
+            text,
+          ),
+        );
+      }
+    });
 
     return fees;
   }
 
   @override
   Widget build(BuildContext context) {
-    final programNames =
-        _extractNames(
-      _institute.programs,
-    );
+    final programNames = _extractNames(_institute.programs);
 
-    final courseNames =
-        _extractNames(
-      _institute.coursesOffered,
-    );
+    final courseNames = _extractNames(_institute.coursesOffered);
 
-    final scholarshipNames =
-        _extractNames(
-      _institute.scholarships,
-    );
+    final scholarshipNames = _extractNames(_institute.scholarships);
 
-    final feeEntries =
-        _nonEmptyFees();
+    final feeEntries = _nonEmptyFees();
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor:
-            const Color(0xFF006B3C),
+        backgroundColor: const Color(0xFF006B3C),
         foregroundColor: Colors.white,
-        surfaceTintColor:
-            const Color(0xFF006B3C),
+        surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
         title: Text(
           _categoryLabel(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         actions: [
           if (_isRefreshingDetails)
             const Padding(
-              padding: EdgeInsets.only(
-                right: 18,
-              ),
+              padding: EdgeInsets.only(right: 18),
               child: Center(
                 child: SizedBox(
                   width: 19,
                   height: 19,
-                  child:
-                      CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: const Color(0xFFFBFDFC),
+                    color: Color(0xFFFBFDFC),
                   ),
                 ),
               ),
             )
           else
             IconButton(
-              onPressed:
-                  _refreshInstituteDetails,
+              onPressed: _refreshInstituteDetails,
               tooltip: 'Refresh details',
-              icon: const Icon(
-                Icons.refresh_rounded,
-              ),
+              icon: const Icon(Icons.refresh_rounded),
             ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.only(
-          bottom: 32,
-        ),
+        padding: const EdgeInsets.only(bottom: 32),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildHeroImage(),
 
             Padding(
-              padding:
-                  const EdgeInsets.fromLTRB(
-                18,
-                18,
-                18,
-                0,
-              ),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildTitleSection(),
 
@@ -569,22 +427,15 @@ class _InstituteDetailScreenState
 
                   _buildOverviewCard(),
 
-                  if (_institute
-                      .admissionInfo
-                      .trim()
-                      .isNotEmpty) ...[
+                  if (_institute.admissionInfo.trim().isNotEmpty) ...[
                     const SizedBox(height: 16),
                     _DetailSection(
-                      title:
-                          'Admission Information',
-                      icon:
-                          Icons.fact_check_outlined,
+                      title: 'Admission Information',
+                      icon: Icons.fact_check_outlined,
                       child: Text(
-                        _institute
-                            .admissionInfo,
+                        _institute.admissionInfo,
                         style: const TextStyle(
-                          color:
-                              Color(0xFF526159),
+                          color: Color(0xFF526159),
                           fontSize: 13,
                           height: 1.55,
                         ),
@@ -593,32 +444,19 @@ class _InstituteDetailScreenState
                   ],
 
                   if (feeEntries.isNotEmpty ||
-                      _institute
-                          .feeRange
-                          .trim()
-                          .isNotEmpty) ...[
+                      _institute.feeRange.trim().isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    _buildFeeSection(
-                      feeEntries,
-                    ),
+                    _buildFeeSection(feeEntries),
                   ],
 
-                  if (programNames.isNotEmpty ||
-                      courseNames
-                          .isNotEmpty) ...[
+                  if (programNames.isNotEmpty || courseNames.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    _buildProgramsSection(
-                      programNames,
-                      courseNames,
-                    ),
+                    _buildProgramsSection(programNames, courseNames),
                   ],
 
-                  if (scholarshipNames
-                      .isNotEmpty) ...[
+                  if (scholarshipNames.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    _buildScholarshipsSection(
-                      scholarshipNames,
-                    ),
+                    _buildScholarshipsSection(scholarshipNames),
                   ],
 
                   const SizedBox(height: 18),
@@ -626,11 +464,9 @@ class _InstituteDetailScreenState
                   const Text(
                     'Location',
                     style: TextStyle(
-                      color:
-                          Color(0xFF17211C),
+                      color: Color(0xFF17211C),
                       fontSize: 19,
-                      fontWeight:
-                          FontWeight.w800,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
 
@@ -639,8 +475,7 @@ class _InstituteDetailScreenState
                   const Text(
                     'Your location and the selected institute are shown together.',
                     style: TextStyle(
-                      color:
-                          Color(0xFF718078),
+                      color: Color(0xFF718078),
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -671,14 +506,10 @@ class _InstituteDetailScreenState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: const Color(0xFFE4ECE7),
-          ),
+          border: Border.all(color: const Color(0xFFE4ECE7)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(
-                alpha: 0.035,
-              ),
+              color: Colors.black.withValues(alpha: 0.035),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -701,24 +532,14 @@ class _InstituteDetailScreenState
                       ),
                       fit: BoxFit.cover,
                       filterQuality: FilterQuality.medium,
-                      loadingBuilder: (
-                        context,
-                        child,
-                        loadingProgress,
-                      ) {
+                      loadingBuilder: (context, child, loadingProgress) {
                         if (loadingProgress == null) {
                           return child;
                         }
 
-                        return _heroFallback(
-                          showLoader: true,
-                        );
+                        return _heroFallback(showLoader: true);
                       },
-                      errorBuilder: (
-                        context,
-                        error,
-                        stackTrace,
-                      ) {
+                      errorBuilder: (context, error, stackTrace) {
                         return _heroFallback();
                       },
                     ),
@@ -729,25 +550,18 @@ class _InstituteDetailScreenState
     );
   }
 
-  Widget _heroFallback({
-    bool showLoader = false,
-  }) {
+  Widget _heroFallback({bool showLoader = false}) {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFFE8F4ED),
-            Color(0xFFD7EBDD),
-          ],
+          colors: [Color(0xFFE8F4ED), Color(0xFFD7EBDD)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
       alignment: Alignment.center,
       child: showLoader
-          ? const CircularProgressIndicator(
-              color: Color(0xFF006B3C),
-            )
+          ? const CircularProgressIndicator(color: Color(0xFF006B3C))
           : const Icon(
               Icons.account_balance_rounded,
               color: Color(0xFF7FA693),
@@ -808,10 +622,7 @@ class _InstituteDetailScreenState
             _institute.distanceInMeters != double.infinity) ...[
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 11,
-              vertical: 7,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
             decoration: BoxDecoration(
               color: const Color(0xFFE8F5ED),
               borderRadius: BorderRadius.circular(30),
@@ -863,9 +674,7 @@ class _InstituteDetailScreenState
           ),
         ),
 
-        if (_institute.email
-            .trim()
-            .isNotEmpty) ...[
+        if (_institute.email.trim().isNotEmpty) ...[
           const SizedBox(width: 10),
 
           Expanded(
@@ -883,84 +692,49 @@ class _InstituteDetailScreenState
   Widget _buildOverviewCard() {
     return _DetailSection(
       title: 'Institute Overview',
-      icon:
-          Icons.info_outline_rounded,
+      icon: Icons.info_outline_rounded,
       child: Column(
         children: [
           _InformationRow(
-            icon: Icons
-                .location_city_rounded,
+            icon: Icons.location_city_rounded,
             label: 'City',
-            value: _institute.city
-                    .trim()
-                    .isEmpty
+            value: _institute.city.trim().isEmpty
                 ? 'Not available'
                 : _institute.city,
           ),
 
-          const Divider(
-            height: 18,
-            color: Color(0xFFE7EEE9),
-          ),
+          const Divider(height: 18, color: Color(0xFFE7EEE9)),
 
           _InformationRow(
             icon: Icons.call_outlined,
             label: 'Contact',
-            value: _institute.contact
-                    .trim()
-                    .isEmpty
+            value: _institute.contact.trim().isEmpty
                 ? 'Not available'
                 : _institute.contact,
           ),
 
-          if (_institute
-              .admissionsContact
-              .trim()
-              .isNotEmpty) ...[
-            const Divider(
-              height: 18,
-              color:
-                  Color(0xFFE7EEE9),
-            ),
+          if (_institute.admissionsContact.trim().isNotEmpty) ...[
+            const Divider(height: 18, color: Color(0xFFE7EEE9)),
 
             _InformationRow(
-              icon: Icons
-                  .support_agent_rounded,
-              label:
-                  'Admissions contact',
-              value: _institute
-                  .admissionsContact,
+              icon: Icons.support_agent_rounded,
+              label: 'Admissions contact',
+              value: _institute.admissionsContact,
             ),
           ],
 
-          if (_institute
-              .admissionStatus
-              .trim()
-              .isNotEmpty) ...[
-            const Divider(
-              height: 18,
-              color:
-                  Color(0xFFE7EEE9),
-            ),
+          if (_institute.admissionStatus.trim().isNotEmpty) ...[
+            const Divider(height: 18, color: Color(0xFFE7EEE9)),
 
             _InformationRow(
-              icon: Icons
-                  .event_available_outlined,
-              label:
-                  'Admission status',
-              value: _institute
-                  .admissionStatus,
+              icon: Icons.event_available_outlined,
+              label: 'Admission status',
+              value: _institute.admissionStatus,
             ),
           ],
 
-          if (_institute.email
-              .trim()
-              .isNotEmpty) ...[
-            const Divider(
-              height: 18,
-              color:
-                  Color(0xFFE7EEE9),
-            ),
+          if (_institute.email.trim().isNotEmpty) ...[
+            const Divider(height: 18, color: Color(0xFFE7EEE9)),
 
             _InformationRow(
               icon: Icons.email_outlined,
@@ -973,55 +747,35 @@ class _InstituteDetailScreenState
     );
   }
 
-  Widget _buildFeeSection(
-    List<MapEntry<String, String>>
-        feeEntries,
-  ) {
+  Widget _buildFeeSection(List<MapEntry<String, String>> feeEntries) {
     return _DetailSection(
       title: 'Fee Information',
-      icon:
-          Icons.payments_outlined,
+      icon: Icons.payments_outlined,
       child: Column(
         children: [
-          if (_institute.feeRange
-              .trim()
-              .isNotEmpty)
+          if (_institute.feeRange.trim().isNotEmpty)
             _InformationRow(
-              icon: Icons
-                  .account_balance_wallet_outlined,
+              icon: Icons.account_balance_wallet_outlined,
               label: 'Fee range',
-              value:
-                  _institute.feeRange,
+              value: _institute.feeRange,
             ),
 
-          ...feeEntries.asMap().entries.map(
-            (entry) {
-              final feeEntry =
-                  entry.value;
+          ...feeEntries.asMap().entries.map((entry) {
+            final feeEntry = entry.value;
 
-              return Column(
-                children: [
-                  if (_institute.feeRange
-                          .trim()
-                          .isNotEmpty ||
-                      entry.key > 0)
-                    const Divider(
-                      height: 18,
-                      color:
-                          Color(0xFFE7EEE9),
-                    ),
+            return Column(
+              children: [
+                if (_institute.feeRange.trim().isNotEmpty || entry.key > 0)
+                  const Divider(height: 18, color: Color(0xFFE7EEE9)),
 
-                  _InformationRow(
-                    icon: Icons
-                        .payments_rounded,
-                    label: feeEntry.key,
-                    value:
-                        feeEntry.value,
-                  ),
-                ],
-              );
-            },
-          ),
+                _InformationRow(
+                  icon: Icons.payments_rounded,
+                  label: feeEntry.key,
+                  value: feeEntry.value,
+                ),
+              ],
+            );
+          }),
         ],
       ),
     );
@@ -1031,50 +785,32 @@ class _InstituteDetailScreenState
     List<String> programNames,
     List<String> courseNames,
   ) {
-    final allNames = <String>[
-      ...programNames,
-      ...courseNames,
-    ].toSet().toList();
+    final allNames = <String>{...programNames, ...courseNames}.toList();
 
     return _DetailSection(
       title: 'Programs and Courses',
-      icon:
-          Icons.menu_book_rounded,
+      icon: Icons.menu_book_rounded,
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
         children: allNames
             .map(
               (name) => Container(
-                padding:
-                    const EdgeInsets.symmetric(
+                padding: const EdgeInsets.symmetric(
                   horizontal: 10,
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color:
-                      const Color(
-                    0xFFEAF6EF,
-                  ),
-                  borderRadius:
-                      BorderRadius.circular(
-                    30,
-                  ),
-                  border: Border.all(
-                    color:
-                        const Color(
-                      0xFFD7EADF,
-                    ),
-                  ),
+                  color: const Color(0xFFEAF6EF),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: const Color(0xFFD7EADF)),
                 ),
                 child: Text(
                   name,
                   style: const TextStyle(
-                    color:
-                        Color(0xFF315A46),
+                    color: Color(0xFF315A46),
                     fontSize: 11.5,
-                    fontWeight:
-                        FontWeight.w600,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -1084,50 +820,32 @@ class _InstituteDetailScreenState
     );
   }
 
-  Widget _buildScholarshipsSection(
-    List<String> scholarshipNames,
-  ) {
+  Widget _buildScholarshipsSection(List<String> scholarshipNames) {
     return _DetailSection(
       title: 'Scholarships',
-      icon: Icons
-          .workspace_premium_outlined,
+      icon: Icons.workspace_premium_outlined,
       child: Column(
         children: scholarshipNames
             .map(
               (name) => Padding(
-                padding:
-                    const EdgeInsets.only(
-                  bottom: 9,
-                ),
+                padding: const EdgeInsets.only(bottom: 9),
                 child: Row(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Padding(
-                      padding:
-                          EdgeInsets.only(
-                        top: 3,
-                      ),
+                      padding: EdgeInsets.only(top: 3),
                       child: Icon(
-                        Icons
-                            .check_circle_rounded,
+                        Icons.check_circle_rounded,
                         size: 17,
-                        color:
-                            Color(
-                          0xFF006B3C,
-                        ),
+                        color: Color(0xFF006B3C),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         name,
-                        style:
-                            const TextStyle(
-                          color:
-                              Color(
-                            0xFF526159,
-                          ),
+                        style: const TextStyle(
+                          color: Color(0xFF526159),
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -1148,19 +866,13 @@ class _InstituteDetailScreenState
         Expanded(
           child: OutlinedButton.icon(
             onPressed: _loadUserLocation,
-            icon: const Icon(
-              Icons.my_location_rounded,
-            ),
+            icon: const Icon(Icons.my_location_rounded),
             label: const Text('Recenter'),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF006B3C),
-              side: const BorderSide(
-                color: Color(0xFFC6DBCF),
-              ),
+              side: const BorderSide(color: Color(0xFFC6DBCF)),
               backgroundColor: const Color(0xFFF9FCFA),
-              padding: const EdgeInsets.symmetric(
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1171,16 +883,12 @@ class _InstituteDetailScreenState
         Expanded(
           child: FilledButton.icon(
             onPressed: _openDirections,
-            icon: const Icon(
-              Icons.directions_rounded,
-            ),
+            icon: const Icon(Icons.directions_rounded),
             label: const Text('Directions'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF006B3C),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1199,9 +907,7 @@ class _InstituteDetailScreenState
         decoration: BoxDecoration(
           color: const Color(0xFFFBFDFC),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: const Color(0xFFE1ECE6),
-          ),
+          border: Border.all(color: const Color(0xFFE1ECE6)),
         ),
         child: const Column(
           children: [
@@ -1214,27 +920,18 @@ class _InstituteDetailScreenState
             Text(
               'Map coordinates are not available for this institute.',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xFF68766F),
-                height: 1.4,
-              ),
+              style: TextStyle(color: Color(0xFF68766F), height: 1.4),
             ),
           ],
         ),
       );
     }
 
-    final institutePoint = LatLng(
-      _institute.latitude,
-      _institute.longitude,
-    );
+    final institutePoint = LatLng(_institute.latitude, _institute.longitude);
 
     final userPoint = _userPosition == null
         ? null
-        : LatLng(
-            _userPosition!.latitude,
-            _userPosition!.longitude,
-          );
+        : LatLng(_userPosition!.latitude, _userPosition!.longitude);
 
     final initialCentre = userPoint == null
         ? institutePoint
@@ -1247,14 +944,10 @@ class _InstituteDetailScreenState
       decoration: BoxDecoration(
         color: const Color(0xFFFBFDFC),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFE1ECE6),
-        ),
+        border: Border.all(color: const Color(0xFFE1ECE6)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: 0.03,
-            ),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -1284,8 +977,7 @@ class _InstituteDetailScreenState
                         TileLayer(
                           urlTemplate:
                               'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName:
-                              'com.pakistanone.frontend',
+                          userAgentPackageName: 'com.pakistanone.frontend',
                         ),
                         MarkerLayer(
                           markers: [
@@ -1364,20 +1056,13 @@ class _InstituteDetailScreenState
                       right: 12,
                       top: 12,
                       child: Container(
-                        padding: const EdgeInsets.fromLTRB(
-                          13,
-                          11,
-                          9,
-                          11,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(13, 11, 9, 11),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(15),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(
-                                alpha: 0.12,
-                              ),
+                              color: Colors.black.withValues(alpha: 0.12),
                               blurRadius: 12,
                               offset: const Offset(0, 5),
                             ),
@@ -1434,10 +1119,7 @@ class _InstituteDetailScreenState
                                   _showInstituteLabel = false;
                                 });
                               },
-                              icon: const Icon(
-                                Icons.close_rounded,
-                                size: 19,
-                              ),
+                              icon: const Icon(Icons.close_rounded, size: 19),
                             ),
                           ],
                         ),
@@ -1452,15 +1134,11 @@ class _InstituteDetailScreenState
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(
-                          alpha: 0.94,
-                        ),
+                        color: Colors.white.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(30),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(
-                              alpha: 0.08,
-                            ),
+                            color: Colors.black.withValues(alpha: 0.08),
                             blurRadius: 8,
                           ),
                         ],
@@ -1577,50 +1255,27 @@ class _ActionButton extends StatelessWidget {
     return isPrimary
         ? FilledButton.icon(
             onPressed: onTap,
-            icon: Icon(
-              icon,
-              size: 18,
-            ),
+            icon: Icon(icon, size: 18),
             label: Text(label),
             style: FilledButton.styleFrom(
-              backgroundColor:
-                  const Color(0xFF006B3C),
-              foregroundColor:
-                  Colors.white,
-              padding:
-                  const EdgeInsets.symmetric(
-                vertical: 14,
-              ),
+              backgroundColor: const Color(0xFF006B3C),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
           )
         : OutlinedButton.icon(
             onPressed: onTap,
-            icon: Icon(
-              icon,
-              size: 18,
-            ),
+            icon: Icon(icon, size: 18),
             label: Text(label),
-            style:
-                OutlinedButton.styleFrom(
-              foregroundColor:
-                  const Color(0xFF006B3C),
-              side: const BorderSide(
-                color:
-                    Color(0xFFBFD8C9),
-              ),
-              padding:
-                  const EdgeInsets.symmetric(
-                vertical: 14,
-              ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: const Color(0xFF006B3C),
+              side: const BorderSide(color: Color(0xFFBFD8C9)),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(
-                  14,
-                ),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
           );
@@ -1645,24 +1300,18 @@ class _DetailSection extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFFFBFDFC),
-        borderRadius:
-            BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFFE1ECE6),
-        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE1ECE6)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: 0.035,
-            ),
+            color: Colors.black.withValues(alpha: 0.035),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -1670,34 +1319,19 @@ class _DetailSection extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color:
-                      const Color(
-                    0xFFE8F5ED,
-                  ),
-                  borderRadius:
-                      BorderRadius.circular(
-                    11,
-                  ),
+                  color: const Color(0xFFE8F5ED),
+                  borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color:
-                      const Color(
-                    0xFF006B3C,
-                  ),
-                ),
+                child: Icon(icon, size: 20, color: const Color(0xFF006B3C)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color:
-                        Color(0xFF17211C),
+                    color: Color(0xFF17211C),
                     fontSize: 16,
-                    fontWeight:
-                        FontWeight.w800,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
@@ -1711,8 +1345,7 @@ class _DetailSection extends StatelessWidget {
   }
 }
 
-class _InformationRow
-    extends StatelessWidget {
+class _InformationRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
@@ -1726,42 +1359,28 @@ class _InformationRow
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment:
-          CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding:
-              const EdgeInsets.only(top: 2),
-          child: Icon(
-            icon,
-            size: 18,
-            color:
-                const Color(0xFF698078),
-          ),
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 18, color: const Color(0xFF698078)),
         ),
         const SizedBox(width: 8),
         Expanded(
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  color:
-                      Color(0xFF7D8983),
-                  fontSize: 10,
-                ),
+                style: const TextStyle(color: Color(0xFF7D8983), fontSize: 10),
               ),
               const SizedBox(height: 1.5),
               Text(
                 value,
                 style: const TextStyle(
-                  color:
-                      Color(0xFF27372F),
+                  color: Color(0xFF27372F),
                   fontSize: 12,
-                  fontWeight:
-                      FontWeight.w600,
+                  fontWeight: FontWeight.w600,
                   height: 1.25,
                 ),
               ),

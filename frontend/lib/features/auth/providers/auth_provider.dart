@@ -35,13 +35,13 @@ class AuthProvider extends ChangeNotifier {
     try {
       final request = LoginRequestModel(email: email, password: password);
       final response = await _authService.login(request);
-      
+
       if (response.token.isNotEmpty) {
         await SecureStorageUtil.saveToken(response.token);
         await checkSession(); // Load profile and validate session immediately
         _isLoading = false;
         notifyListeners();
-        return true;
+        return isAuthenticated;
       } else {
         _errorMessage = 'Invalid token received';
         _isLoading = false;
@@ -64,13 +64,13 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final response = await _authService.loginWithGoogle(idToken);
-      
+
       if (response.token.isNotEmpty) {
         await SecureStorageUtil.saveToken(response.token);
         await checkSession(); // Load profile and validate session immediately
         _isLoading = false;
         notifyListeners();
-        return true;
+        return isAuthenticated;
       } else {
         _errorMessage = 'Invalid token received from backend';
         _isLoading = false;
@@ -98,7 +98,7 @@ class AuthProvider extends ChangeNotifier {
         password: password,
       );
       await _authService.register(request);
-      
+
       _isLoading = false;
       notifyListeners();
       return true;
@@ -119,8 +119,9 @@ class AuthProvider extends ChangeNotifier {
     try {
       final request = ForgotPasswordRequestModel(email: email);
       await _authService.forgotPassword(request);
-      
-      _recoveryEmail = email; // Store the email so OTP screen can use it if needed
+
+      _recoveryEmail =
+          email; // Store the email so OTP screen can use it if needed
       _isLoading = false;
       notifyListeners();
       return true;
@@ -134,7 +135,8 @@ class AuthProvider extends ChangeNotifier {
 
   Future<bool> verifyOtp(String otp) async {
     if (_recoveryEmail == null || _recoveryEmail!.isEmpty) {
-      _errorMessage = 'Email address not found. Please restart the forgot password process.';
+      _errorMessage =
+          'Email address not found. Please restart the forgot password process.';
       notifyListeners();
       return false;
     }
@@ -146,7 +148,7 @@ class AuthProvider extends ChangeNotifier {
     try {
       final request = VerifyOtpRequestModel(email: _recoveryEmail!, otp: otp);
       await _authService.verifyOtp(request);
-      
+
       _recoveryOtp = otp; // Cache OTP for the reset step
       _isLoading = false;
       notifyListeners();
@@ -160,8 +162,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<bool> resetPassword(String newPassword) async {
-    if (_recoveryEmail == null || _recoveryEmail!.isEmpty || _recoveryOtp == null || _recoveryOtp!.isEmpty) {
-      _errorMessage = 'Missing recovery data. Please restart the password reset process.';
+    if (_recoveryEmail == null ||
+        _recoveryEmail!.isEmpty ||
+        _recoveryOtp == null ||
+        _recoveryOtp!.isEmpty) {
+      _errorMessage =
+          'Missing recovery data. Please restart the password reset process.';
       notifyListeners();
       return false;
     }
@@ -177,11 +183,11 @@ class AuthProvider extends ChangeNotifier {
         newPassword: newPassword,
       );
       await _authService.resetPassword(request);
-      
+
       // Clear recovery state to prevent data leakage or accidental reuse
       _recoveryEmail = null;
       _recoveryOtp = null;
-      
+
       _isLoading = false;
       notifyListeners();
       return true;
@@ -245,7 +251,7 @@ class AuthProvider extends ChangeNotifier {
     _recoveryOtp = null;
     _errorMessage = null;
     _authState = AuthState.unauthenticated;
-    
+
     _isLoading = false;
     notifyListeners();
   }

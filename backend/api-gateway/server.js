@@ -12,23 +12,27 @@ app.use(cors());
 
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:5000';
 const EDUCATION_SERVICE_URL = process.env.EDUCATION_SERVICE_URL || 'http://localhost:5001';
+const IDENTITY_SERVICE_URL = process.env.IDENTITY_SERVICE_URL || 'http://localhost:5002';
 
 // Proxy /api/auth to Auth Service
 app.use('/api/auth', createProxyMiddleware({
   target: AUTH_SERVICE_URL,
   changeOrigin: true,
-  pathRewrite: {
-    '^/': '/api/auth/'
-  }
+  pathRewrite: (path, req) => req.originalUrl,
 }));
 
 // Proxy /api/institutes to Education Service
 app.use('/api/institutes', createProxyMiddleware({
   target: EDUCATION_SERVICE_URL,
   changeOrigin: true,
-  pathRewrite: {
-    '^/': '/api/institutes/'
-  }
+  pathRewrite: (path, req) => req.originalUrl,
+}));
+
+// Proxy /identity to Identity Service (User-facing only)
+app.use('/identity', createProxyMiddleware({
+  target: IDENTITY_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (path, req) => req.originalUrl,
 }));
 
 // Health check
