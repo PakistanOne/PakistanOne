@@ -1,1 +1,35 @@
-PakistanOne-Citizens App
+# PakistanOne
+
+Citizen-services app built with Flutter and independent Node.js/Express services backed by MongoDB.
+
+## Project layout
+
+- `frontend/`: Flutter app, shared UI, and feature modules.
+- `backend/api-gateway/`: public entry point for the app.
+- `backend/services/`: Auth, Education, and Identity services.
+- [Backend guide](backend/README.md): ports, environment setup, database ownership, and gateway integration.
+- [Frontend guide](frontend/README.md): structure, shared components, networking, and device setup.
+
+## Current development workflow
+
+Use `alaina` as the shared integration branch. Create your own feature branch from its latest version and open a pull request back to `alaina`. Agree on module requirements and service ports before implementing new features.
+
+Install backend packages with `npm ci` inside each service and the gateway; the root package.json does not install all services. Run `flutter pub get` inside frontend.
+
+Create local environment files using the backend guide and example files. Obtain actual development credentials privately from the project owner.
+
+Run Gateway (3000), Auth (5000), Identity (5002), and Flutter in separate terminals for the sign-in/E-Identity journey. Also run Education (5001) when using education features. Run each Node service from its own directory with `node server.js`; run Flutter from frontend with `flutter run`.
+
+## Current features and verification
+
+Auth includes password login/registration, password recovery endpoints, and Google sign-in. E-Identity supports creating, reading, and updating the signed-in user's profile. Education has its own backend and frontend. Other module screens may still contain placeholder content; a screen's presence does not mean its backend is complete.
+
+The recent Android debug build launched on a physical device, Google sign-in was confirmed by the user, and Flutter analysis passed. Identity API cases were exercised against the running gateway/service. These results describe the recent development session, not an automated test suite.
+
+## Files and secrets
+
+Commit source, assets, package manifests, lockfiles, and placeholder-only .env.example files. Keep local .env files, node_modules, caches, builds, and machine-specific settings out of new commits.
+
+Some dependencies and generated files remain tracked from earlier commits; ignore rules alone do not untrack them. Review staged files before committing. Previously tracked environment files were removed from the latest branch contents, but remain in older Git history; rotate those credentials.
+
+The production URL in ApiConfig is a configuration value, not evidence of a deployed service.

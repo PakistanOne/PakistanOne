@@ -1,102 +1,133 @@
-# PakistanOne Backend Architecture & Contribution Guide
+# PakistanOne backend guide
 
-Welcome to the **PakistanOne** backend repository! To ensure our application is scalable, maintainable, and easy to divide among team members, we are using a **Microservices Architecture**.
+## Current services
 
-Unlike a traditional monolith where all code is stuffed into one massive server, our backend is divided into tiny, independent servers (microservices) that talk to a central gateway.
+| Component | Default port | Public gateway prefix |
+| --- | --- | --- |
+| API Gateway | 3000 | — |
+| Auth service | 5000 | /api/auth |
+| Education service | 5001 | /api/institutes |
+| Identity service | 5002 | /identity |
 
-Please read this document carefully before modifying the backend or creating new services.
+Environment variables can override these defaults. Agree on an unused port for each new service; do not reuse an existing assignment.
 
----
+Flutter calls the gateway. The gateway preserves the original request URL when forwarding it, so each service mounts the same prefix.
 
-## 1. Directory Structure Overview
+## Structure and naming
+
+Existing Auth and Education code lives under each service's `src/`. Identity uses the following layout, which is the template for new services; do not move existing services simply to make their paths identical.
 
 ```text
 backend/
-├── api-gateway/       # The central router (Port 3000)
-└── services/          # The independent microservices
-    ├── auth-service/        # Handles login, signup, OTPs (Port 3001)
-    └── education-service/   # Handles university recommendations (Port 3002)
+  api-gateway/
+    server.js
+    package.json
+  services/
+    <module>-service/
+      config/db.js
+      models/
+      repositories/
+      services/
+      controllers/
+      middleware/
+      routes/
+      server.js
+      package.json
+      package-lock.json
+      .env.example
+      .gitignore
 ```
 
----
+Use CommonJS and the existing Express conventions. Service folders use kebab-case, JavaScript functions and controller/service/repository files use camelCase, and model classes use PascalCase.
 
-## 2. How the Architecture Works
+Follow routes → controllers → services → repositories → models. Keep HTTP handling in controllers, business rules in services, and database access in repositories. Add only the files and dependencies required by the feature. Connect to MongoDB before listening.
 
-### 🚦 The API Gateway (`api-gateway/`)
-Think of the API Gateway as the "Front Door" of our backend. 
-- The Flutter app **only** ever talks to the API Gateway on **Port 3000**.
-- The gateway looks at the URL and proxies the request to the correct microservice.
-- **Example:** If the Flutter app requests `http://localhost:3000/api/auth/login`, the Gateway receives it and forwards it to the Auth Service running secretly on Port 3001.
+## MongoDB ownership
 
-### 🏭 The Microservices (`services/`)
-Each service inside the `services/` folder is a completely independent Node.js application.
-- They have their own `package.json` and dependencies.
-- They have their own `.env` file.
-- They have their own MongoDB connection.
-- They run on their own unique port (e.g., 3001, 3002).
+A teammate does not need a separate Atlas account or cluster. The owner's existing Atlas cluster can host separate databases for different services.
 
----
+Each service has its own MONGO_URI and connection, selecting its assigned database. Confirm the actual database names with the owner; examples are placeholders. Prefer a dedicated database user with only the access needed for development. Atlas website access is separate from database-user credentials.
 
-## 3. How to Create a New Microservice (e.g., `<FeatureName> Service`)
+Do not import another service's models, use cross-service populate, or read its collections directly. Use HTTP APIs for cross-service data.
 
-When it's time to build a new module (like Health, Daily Life, or Government), follow these exact steps:
+## Environment setup
 
-### Step 1: Create the isolated service
-1. Create a new folder: `backend/services/<feature>-service/`
-2. Initialize it: `cd <feature>-service && npm init -y`
-3. Install dependencies: `npm install express mongoose dotenv cors`
-4. Set up an `index.js` or `server.js` to run on a **brand new port** (e.g., **Port 3003, 3004, etc.**).
-5. Create a `.env` file specific to this service with its own `MONGO_URI`.
+Copy the .env.example in each service/gateway to a local .env and fill in real values privately. Never commit those values.
 
-> [!WARNING]  
-> **Golden Rule of Microservices:** A new service should NEVER try to directly read the database or files of an existing service. If it needs cross-domain data, it should request it via HTTP through the gateway or rely on auth tokens.
+- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL.
+- Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
+- Education: PORT, MONGO_URI.
+- Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV.
 
-### Step 2: Register it with the API Gateway
-Once your `<feature>-service` is running on its unique port, you must tell the "Front Door" how to reach it.
+Protected services must use the same development JWT_SECRET as Auth. GOOGLE_CLIENT_ID must match the web/server client ID used by Flutter GoogleAuthService. Do not generate a different JWT secret per service in this current design.
 
-Open `backend/api-gateway/server.js` and add a new proxy route:
+The service directories are independent npm projects. Run `npm ci` in each one you use and in api-gateway. Do not rely on previously tracked node_modules or a root npm install.
+
+The current database connection helpers set public DNS servers. If connection fails, check DNS, credentials, network access, and Atlas connectivity; DNS overrides do not fix every connection error.
+
+## Start locally
+
+Open one terminal for each component. From the repository root, use the relevant directory:
+
+```powershell
+cd backend/api-gateway
+node server.js
+```
+
+```powershell
+cd backend/services/auth-service
+node server.js
+```
+
+```powershell
+cd backend/services/identity-service
+node server.js
+```
+
+For Education, use a fourth backend terminal:
+
+```powershell
+cd backend/services/education-service
+node server.js
+```
+
+Then run Flutter from frontend in another terminal. Gateway + Auth + Identity + Flutter is four terminals; including Education makes five.
+
+## Register a new service
+
+Choose the module name and port with the team. Add a service URL environment variable and an additive gateway registration:
+
 ```javascript
-app.use('/api/<feature>', createProxyMiddleware({ 
-    target: 'http://localhost:<YOUR_NEW_PORT>', // e.g., 3003
-    changeOrigin: true 
+const MODULE_SERVICE_URL = process.env.MODULE_SERVICE_URL;
+app.use('/api/<module>', createProxyMiddleware({
+  target: MODULE_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (path, req) => req.originalUrl,
 }));
 ```
-Now, the Flutter app can reach your new service at `http://localhost:3000/api/<feature>/...`!
 
----
+Replace the placeholders and configure the URL before starting. Mount the matching /api/<module> prefix in the service. Preserve existing routes. Avoid adding gateway body parsing that consumes proxied request bodies.
 
-## 4. How to Run the Backend Locally
+## Authentication and E-Identity
 
-Because we have multiple independent servers, you must start **all of them** in separate terminal windows for the app to function properly.
+Protected requests carry `Authorization: Bearer <token>`. Auth JWTs identify the user through decoded.id. Identity maps that to req.user.userId. Derive ownership from the verified token, never a userId supplied in a public request body.
 
-1. **Terminal 1 (Auth):**
-   ```bash
-   cd backend/services/auth-service
-   node server.js
-   ```
-2. **Terminal 2 (Education):**
-   ```bash
-   cd backend/services/education-service
-   node server.js
-   ```
-3. **Terminal 3 (API Gateway):**
-   ```bash
-   cd backend/api-gateway
-   node server.js
-   ```
+Public Identity routes, reached through port 3000:
+- POST /identity/profile
+- GET /identity/profile
+- PATCH /identity/profile
 
-*(In the future, we may add a script to start all of them with one command, but for development, running them separately allows you to see the error logs for each specific service clearly).*
+Internal Identity route, reached directly on port 5002:
+- GET /internal/identity/:userId
 
----
+The internal route requires a forwarded JWT and rejects a different userId with 403. It returns only fullName, cnic, dateOfBirth, phone, address, and city. It is not registered in the gateway. A route being named internal is not a substitute for deployment network restrictions.
 
-## 5. Development Rules & Best Practices
+## Verification and collaboration
 
-- **Keep it modular:** Do not build a massive "User/Health/Government/Education" service. If the domain is different, it gets a new microservice.
-- **Port Management:** Keep track of your ports!
-  - `3000`: API Gateway
-  - `3001`: Auth Service
-  - `3002`: Education Service
-  - `3003`: (Available for next service)
-- **Environment Variables:** Never commit `.env` files to GitHub. If you add a new environment variable, tell the team so they can add it to their local machines. If someone is getting `ECONNREFUSED` errors connecting to MongoDB locally, remind them to add the DNS fix `dns.setServers(['8.8.8.8']);` to their mongoose connection config!
+Use PakistanOne_Identity.postman_collection.json in the repository root. Supply baseUrl, internalUrl, jwtToken, and userId locally. Test create, duplicate (409), read, update plus a follow-up read, internal matching/mismatching users, and missing/malformed tokens. The collection creates or modifies profile data; use development test accounts.
 
-Happy building! 🚀
+verify-internal.js is a development proof-of-concept that signs test JWTs and writes a sample profile; it requires the configured secret. Do not run it against production data.
+
+Before connecting a new frontend feature, verify its backend through the gateway. Test authentication, ownership, persistence, and relevant errors. Report what was actually tested. Do not log tokens, passwords, or OTPs.
+
+Work on a feature branch from origin/alaina and open a pull request into alaina. Coordinate edits to shared gateway/configuration files.

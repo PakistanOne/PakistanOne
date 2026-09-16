@@ -38,7 +38,7 @@ Manages navigation.
   * ✅ **DO:** Register your route in `RouteNames` and use `Navigator.pushNamed(context, RouteNames.myPage)`.
 
 ### 🌐 `core/network/`
-* **`api_config.dart`**: Holds the base URLs for our API Gateway and microservices. When your module needs to call the backend, construct your URLs using these base constants.
+* **`api_config.dart`**: Holds the API Gateway addresses. Flutter calls the gateway rather than individual service ports. `baseUrl` includes `/api`; `gatewayUrl` does not. Auth uses `baseUrl + '/auth/...'`; Identity uses `gatewayUrl + '/identity/profile'`. Avoid adding `/api` twice.
 
 ### 🛠️ `core/utils/`
 * Helpers like `SnackbarUtil` and `SecureStorageUtil`.
@@ -77,7 +77,7 @@ lib/features/government/
 
 ### 🚨 Rules for Feature Modules:
 1. **Total Isolation:** Your feature (e.g., `government`) should **NEVER** import a file from another feature (e.g., `education`). If two features need the same file, that file belongs in `lib/shared/`.
-2. **Use Providers for State:** Keep your UI (`screens/`) separate from your logic. API calls should happen in `services/`, and the data should be managed by `providers/`.
+2. **Use Providers for State:** Keep your UI (`screens/`) separate from your logic. API calls should happen in `services/`, and feature state should be managed by `providers/` as needed. The current minimal E-Identity implementation keeps screen state locally; this is an existing implementation detail, not a requirement to duplicate it in every module.
 3. **Local Widgets:** If you have a highly specific widget (like a `PassportApplicationCard`), it belongs in `features/government/widgets/`, NOT in `shared/widgets/`.
 
 ---
@@ -91,3 +91,39 @@ Before you commit and push your code, ask yourself:
 - [ ] Is my logic separated into `services/` and `providers/` instead of being stuffed inside my `screens/`?
 
 If yes, you're good to go! Happy coding! 🚀
+
+## 6. Local setup and running
+
+From the frontend directory:
+
+```powershell
+flutter pub get
+flutter devices
+flutter analyze
+flutter run
+```
+
+Select a connected device when prompted, or use `flutter run -d <device-id>`. Start the backend services described in [the backend guide](../backend/README.md). There is no root script that launches every component.
+
+Configure `gatewayUrlDev` in `lib/core/network/api_config.dart` for your development machine. Its current LAN IP is machine-specific. A physical phone must reach that computer on the network; the phone's localhost refers to the phone itself. Keep network configuration centralized and coordinate shared configuration edits with teammates.
+
+The existing Education API service classes still have their own URL constants. Check those when running Education on another machine; full URL centralization has not yet been implemented.
+
+## 7. Current integrations
+
+- Auth uses the existing AuthProvider and SecureStorageUtil for session state and JWT storage.
+- Google sign-in obtains an ID token and sends it to `/api/auth/google`; Auth verifies it and returns the application's JWT. The server client ID in GoogleAuthService must match Auth's GOOGLE_CLIENT_ID. A different Android package/signing setup may require corresponding Google OAuth configuration.
+- E-Identity lives in `features/e_identity/` with models, services, and screens. Open it through Profile → E-Identity. It supports create, view, and edit. It calls the gateway's `/identity/profile` routes with the existing JWT.
+- Existing placeholder module screens are not proof that their backend integrations are complete. Confirm the module requirements before implementing features.
+
+Use snake_case Dart filenames, PascalCase classes, and camelCase variables/methods. Register navigation centrally, reuse shared UI, and preserve existing assets.
+
+## 8. Assets, verification, and Git
+
+The logo and dashboard artwork are stored in `assets/images/` and `assets/images/dashboard/` and declared in pubspec.yaml. Commit actual images together with their references. Empty directories or .gitkeep files do not restore missing images. The Google button currently has a text fallback if google_logo.png is absent.
+
+Keep pubspec.yaml and pubspec.lock in Git. Do not commit generated caches, build output, local SDK paths, or secrets. Some generated files are still tracked from earlier commits; inspect the staged changes rather than assuming ignore rules exclude everything.
+
+Run Flutter analysis and the affected user journey before submitting a pull request into alaina. Use `flutter build apk --debug` when Android build verification is needed. Windows scaffolding is incomplete in this checkout; do not assume Windows is a working build target.
+
+The latest development session passed analysis, built and launched Android, and confirmed Google sign-in on a phone. There is no comprehensive automated frontend test suite yet.
