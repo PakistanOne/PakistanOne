@@ -39,5 +39,6 @@ flutter:
   assets:
     - assets/images/
     - assets/images/dashboard/
+    - assets/images/government/
     - assets/icons/
     - assets/animations/

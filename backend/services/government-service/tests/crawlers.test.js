@@ -1,0 +1,76 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const BaseCrawler = require('../crawlers/BaseCrawler');
+const DgipPassportCrawler = require('../crawlers/DgipPassportCrawler');
+const GovernmentOffice = require('../models/GovernmentOffice');
+
+test('BaseCrawler follows only discovered, allowlisted DGIP links and upserts crawler data', async () => {
+  const writes = [];
+  const model = { updateOne: async (...args) => writes.push(args) };
+  class TestCrawler extends BaseCrawler {
+    constructor() {
+      super({ entryPoints: ['https://dgip.gov.pk/passport/a.php'],
+        allowlistPattern: /^\/(?:passport|contactus)\//, allowedHost: 'dgip.gov.pk',
+        collections: { services: model, offices: model }, maxPages: 5, delayMs: 0 });
+    }
+    async fetchPage(url) {
+      if (url.endsWith('/a.php')) return `<a href="b.php?x=1#part">B</a><a href="/visa/no.php">Visa</a>
+        <a href="https://evil.example/passport/no.php">External</a><a href="http://dgip.gov.pk/passport/insecure.php">HTTP</a>`;
+      if (url.endsWith('/b.php')) return '<p>discovered page</p>';
+      throw new Error('Unexpected URL');
+    }
+    extract(html, url) { return { id: url.endsWith('/a.php') ? 'a' : 'b' }; }
+    normalize(raw) { return { services: [{ serviceId: raw.id }] }; }
+  }
+  const report = await new TestCrawler().crawl();
+  assert.deepEqual(report.pagesVisited, [
+    'https://dgip.gov.pk/passport/a.php', 'https://dgip.gov.pk/passport/b.php',
+  ]);
+  assert.equal(report.discovered.length, 1);
+  assert.equal(writes.length, 2);
+  for (const [filter, update, options] of writes) {
+    assert.equal(filter.serviceId, update.$set.serviceId);
+    assert.equal(update.$set.dataSource, 'crawler');
+    assert.deepEqual(options, { upsert: true, runValidators: true });
+  }
+});
+
+test('DGIP extractor maps fees, documents, processing, workflow and regional offices', async () => {
+  const crawler = new DgipPassportCrawler({ collections: {}, delayMs: 0 });
+  const ordinary = `
+    <div class="card"><div class="card-header"><h3 id="docs-required">Documents</h3></div><ul><li>Valid CNIC</li><li>Previous passport</li></ul></div>
+    <div class="card"><div class="card-header"><h3 id="validity">Validity</h3></div><ul><li>Five years</li><li>Ten years</li></ul></div>
+    <div class="card"><div class="card-header"><h3 id="duration">Priority</h3></div><table><tr><th>No</th><th>Category</th><th>Duration</th></tr><tr><td>1</td><td>Fast Track</td><td>2 working days</td></tr><tr><td>2</td><td>Normal</td><td>21 working days</td></tr></table></div>
+    <div class="card"><div class="card-header"><h3 id="fast-track">Fast</h3></div><table><tr><th>No</th><th>Category</th><th>5</th><th>10</th></tr><tr><td>1</td><td>36 Pages</td><td>Rs.12,500/-</td><td>Rs.16,200/-</td></tr></table></div>
+    <div class="card"><div class="card-header"><h3 id="pp-fee">MRP</h3></div><table><tr><th>No</th><th>Category</th><th>Period</th><th>Normal</th><th>Urgent</th></tr><tr><td>1</td><td>36 Pages</td><td>5 Years</td><td>Rs.4,500/-</td><td>Rs.7,500/-</td></tr><tr><td>10 Years</td><td>Rs.6,700/-</td><td>Rs.11,200/-</td></tr></table></div>`;
+  const raw = crawler.extract(ordinary, 'https://dgip.gov.pk/passport/ordinary-passport.php');
+  assert.deepEqual(raw.requiredDocuments, ['Valid CNIC', 'Previous passport']);
+  assert.equal(raw.fees.length, 6);
+  assert.deepEqual(raw.fees.find(fee => fee.tier.includes('5 Years / MRP Normal')),
+    { tier: '36 Pages / 5 Years / MRP Normal', amount: 4500, currency: 'PKR' });
+  const normalized = crawler.normalize(raw, 'https://dgip.gov.pk/passport/ordinary-passport.php');
+  assert.deepEqual(normalized.services[0].processingTime,
+    { min: 2, max: 21, unit: 'working days (DGIP published; courier time excluded)' });
+
+  const process = crawler.extract('<h5>Step 1 – Arrive</h5><h5>Step 2 - Verify</h5>',
+    'https://dgip.gov.pk/passport/process.php');
+  assert.deepEqual(process.steps, ['Arrive', 'Verify']);
+  assert.deepEqual(
+    crawler.normalize(process, 'https://dgip.gov.pk/passport/process.php').services[0].workflow,
+    ['Application Submitted', 'Under Verification', 'Approved for Production', 'Passport Printing',
+      'Dispatched', 'Ready for Collection / Delivery', 'Completed'],
+  );
+
+  const offices = crawler.extract(`<div class="card"><div class="card-header">Punjab</div><table>
+    <tr><th>S#</th><th>City</th><th>Address</th><th>Phone</th></tr>
+    <tr><td>1</td><td>Lahore-I</td><td>Official address</td><td>042-1</td></tr>
+    <tr><td>2</td><td>EPO Lahore</td><td>Excluded EPO</td><td></td></tr></table></div>
+    <div class="card"><div class="card-header">Punjab</div><table><tr><th>S#</th><th>Tehsil</th><th>Address</th><th>Phone</th></tr><tr><td>1</td><td>PPC Test</td><td>Excluded PPC</td><td></td></tr></table></div>`,
+  'https://dgip.gov.pk/contactus/offices.php');
+  assert.equal(offices.offices.length, 1);
+  assert.deepEqual(offices.offices[0].servicesSupported, ['passport-renewal']);
+
+  const validOffice = new GovernmentOffice({ ...offices.offices[0], dataSource: 'crawler' });
+  await validOffice.validate();
+  assert.equal(validOffice.dataSource, 'crawler');
+});

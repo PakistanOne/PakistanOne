@@ -1,0 +1,525 @@
+{
+  "runAt": "2026-09-20T19:35:13.684Z",
+  "database": "pakistanone_government_test",
+  "processes": {
+    "government": 29252,
+    "gateway": 18436
+  },
+  "crawler": {
+    "pagesVisited": 10,
+    "pagesFailed": []
+  },
+  "authentication": "Two distinct synthetic principals; genuine HS256 JWT verification using shared Auth/Government secret. Not an Auth login-flow test.",
+  "privacyPersistenceAudit": {
+    "probeId": "POSTMAN-IDENTITY-BOUNDARY-20260920",
+    "savedDocument": null,
+    "result": "No GovernmentApplication document was saved."
+  },
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 27,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 57,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 27,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 27,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 27,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 67,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 27,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 30,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "failures": [],
+  "requests": [
+    {
+      "name": "01 — All seeded services (public)",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec3\",\"serviceId\":\"cnic-renewal\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.468Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Renew an existing CNIC through NADRA. Listed fees and timelines cover standard CNIC only; Smart NIC and delivery charges differ. Confirm the current renewal checklist with NADRA.\",\"eligibility\":[\"Pakistani citizen aged 18 or above with an existing CNIC needing renewal.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c73917629\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762a\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762b\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC or its number.\",\"Photograph and biometric capture as requested by NADRA.\",\"Supporting records if personal particulars also need correction.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Renew an expired or expiring Pakistani identity card.\",\"tags\":[\"cnic renewal\",\"renew cnic\",\"expired cnic\",\"identity card renewal\",\"nadra\",\"cnic expire ho gaya\",\"shanakhti card renew\",\"cnic ki muddat khatam\",\"card tajdeed\"],\"title\":\"CNIC Renewal\",\"updatedAt\":\"2026-09-20T19:34:35.610Z\",\"workflow\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"]},{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec4\",\"serviceId\":\"cnic-replacement\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.571Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Use the NADRA reprint/lost route for an existing identity record. Fees shown are for standard CNIC; Smart NIC and delivery cost extra or have different rates. Confirm case-specific evidence with NADRA.\",\"eligibility\":[\"Existing CNIC holder whose card is lost, stolen or damaged.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762c\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762d\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762e\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC number; a copy or damaged card if available.\",\"Photograph and biometric capture as required.\",\"Any additional evidence specifically requested by NADRA.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Request a replacement for a lost or damaged CNIC.\",\"tags\":[\"lost cnic\",\"duplicate cnic\",\"stolen cnic\",\"damaged identity card\",\"cnic replacement\",\"cnic kho gaya\",\"shanakhti card replacement\",\"card gum ho gaya\",\"cnic toot gaya\",\"cnic dobara banwana\"],\"title\":\"CNIC Replacement\",\"updatedAt\":\"2026-09-20T19:34:35.719Z\",\"workflow\":[\"Select reprint/lost at NADRA/PakID.\",\"Verify the existing record and identity.\",\"Pay the duplicate-card fee.\",\"Track and receive the replacement.\"]},{\"processingTime\":{\"min\":1,\"max\":1,\"unit\":\"day (complete records)\"},\"_id\":\"6aafe36c3e9d8960223e3ec5\",\"serviceId\":\"frc\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.667Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Request the appropriate family composition from NADRA records. Missing family links or photos may need correction first. The one-day published timeline assumes a complete, consistent record.\",\"eligibility\":[\"Applicant belongs to a family registered with NADRA.\"],\"fees\":[{\"tier\":\"Single family type (Alpha/Beta/Gama)\",\"amount\":1000,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762f\"},{\"tier\":\"Both families\",\"amount\":2000,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c73917630\"}],\"officialLink\":\"https://id.nadra.gov.pk/e-frc/\",\"requiredDocuments\":[\"Applicant identity document/number.\",\"CNIC, NICOP or CRC numbers for relevant family members.\",\"Missing family photographs and relationship evidence if NADRA requests corrections.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Obtain a certificate showing registered family relationships.\",\"tags\":[\"frc\",\"family registration certificate\",\"family tree\",\"family certificate\",\"nadra family record\",\"khandan ka certificate\",\"family ka record\",\"frc banwana\",\"khandani certificate\"],\"title\":\"Family Registration Certificate (FRC)\",\"updatedAt\":\"2026-09-20T19:34:35.814Z\",\"workflow\":[\"Select the family type in PakID or at NADRA.\",\"Review family links and photographs.\",\"Resolve missing records and pay.\",\"Receive the FRC.\"]},{\"processingTime\":{\"min\":9,\"max\":31,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36c3e9d8960223e3ec6\",\"serviceId\":\"nicop\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.767Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"For Pakistani citizens abroad or intending to live abroad. The fee example covers a new Smart NICOP in Zone B (Middle East/Africa), excluding delivery. Other country zones differ; PKR conversion is set at payment.\",\"eligibility\":[\"Pakistani citizen residing abroad or intending to become non-resident; children may also apply.\"],\"fees\":[{\"tier\":\"New Smart NICOP Zone B normal\",\"amount\":20,\"currency\":\"USD\",\"_id\":\"6ab0354b42f3a17c73917631\"},{\"tier\":\"New Smart NICOP Zone B urgent\",\"amount\":30,\"currency\":\"USD\",\"_id\":\"6ab0354b42f3a17c73917632\"},{\"tier\":\"New Smart NICOP Zone B executive\",\"amount\":40,\"currency\":\"USD\",\"_id\":\"6ab0354b42f3a17c73917633\"}],\"officialLink\":\"https://www.nadra.gov.pk/\",\"requiredDocuments\":[\"Birth certificate or existing Pakistani identity record, as applicable.\",\"Parent/blood-relative identity record or other citizenship evidence.\",\"Evidence of overseas residence and passport details as applicable.\",\"Photograph and biometric information requested for the age/application category.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Apply for an overseas Pakistani identity card.\",\"tags\":[\"nicop\",\"overseas identity card\",\"smart nicop\",\"overseas pakistani\",\"nadra overseas\",\"bahar mulk shanakhti card\",\"nicop banwana\",\"bairoon mulk card\",\"overseas card\"],\"title\":\"National Identity Card for Overseas Pakistanis (NICOP)\",\"updatedAt\":\"2026-09-20T19:34:35.918Z\",\"workflow\":[\"Choose the NICOP application category in PakID.\",\"Provide citizenship/residence evidence and biometrics.\",\"Pay the country-zone fee.\",\"Track verification and delivery.\"]},{\"processingTime\":{\"min\":2,\"max\":21,\"unit\":\"working days (DGIP published; courier time excluded)\"},\"_id\":\"6aafe36c3e9d8960223e3ec7\",\"serviceId\":\"passport-renewal\",\"__v\":0,\"category\":\"Passport & Immigration\",\"createdAt\":\"2026-09-20T13:45:19.862Z\",\"dataSource\":\"crawler\",\"department\":\"Directorate General of Immigration & Passports (DGI&P)\",\"description\":\"DGI&P ordinary passport renewal. Published validity options: Five years, Ten years. MRP fee tiers, documents and processing times were crawled from the official page; separate Executive Passport Office service charges are not included.\",\"eligibility\":[\"Pakistani adult with an existing passport and valid CNIC/NICOP.\",\"Online applicants must satisfy the DGI&P renewal conditions; other cases should consult a passport office.\"],\"fees\":[{\"tier\":\"36 Pages / 5 Years / MRP Fast Track\",\"amount\":12500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779c\"},{\"tier\":\"36 Pages / 10 Years / MRP Fast Track\",\"amount\":16200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779d\"},{\"tier\":\"72 Pages / 5 Years / MRP Fast Track\",\"amount\":18500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779e\"},{\"tier\":\"72 Pages / 10 Years / MRP Fast Track\",\"amount\":25200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779f\"},{\"tier\":\"100 Pages / 5 Years / MRP Fast Track\",\"amount\":23000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a0\"},{\"tier\":\"100 Pages / 10 Years / MRP Fast Track\",\"amount\":32000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a1\"},{\"tier\":\"36 Pages / 5 Years / MRP Normal\",\"amount\":4500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a2\"},{\"tier\":\"36 Pages / 5 Years / MRP Urgent\",\"amount\":7500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a3\"},{\"tier\":\"36 Pages / 10 Years / MRP Normal\",\"amount\":6700,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a4\"},{\"tier\":\"36 Pages / 10 Years / MRP Urgent\",\"amount\":11200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a5\"},{\"tier\":\"72 Pages / 5 Years / MRP Normal\",\"amount\":8200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a6\"},{\"tier\":\"72 Pages / 5 Years / MRP Urgent\",\"amount\":13500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a7\"},{\"tier\":\"72 Pages / 10 Years / MRP Normal\",\"amount\":12400,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a8\"},{\"tier\":\"72 Pages / 10 Years / MRP Urgent\",\"amount\":20200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a9\"},{\"tier\":\"100 Pages / 5 Years / MRP Normal\",\"amount\":9000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177aa\"},{\"tier\":\"100 Pages / 5 Years / MRP Urgent\",\"amount\":18000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177ab\"},{\"tier\":\"100 Pages / 10 Years / MRP Normal\",\"amount\":13500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177ac\"},{\"tier\":\"100 Pages / 10 Years / MRP Urgent\",\"amount\":27000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177ad\"}],\"officialLink\":\"https://dgip.gov.pk/passport/ordinary-passport.php\",\"requiredDocuments\":[\"Original Valid CNIC/NICOP with a photocopy.\",\"Previous Passport in original with its photocopy, (if issued).\",\"NOC (No Objection Certificate) from the concerned department in case of government, semi-government or autonomous body employees.\",\"Foreign Passport along with its photocopy, (for Dual-Nationals only).\",\"In case of a Lost passport, bring a Lost passport Police report mentioning the previous passport number.\",\"For minors aged 10 and above must provide either an Original Updated Child Registration Certificate (CRC) containing (fingerprints and photograph) OR a Juvenile Card, along with one photocopy.\",\"For minors below 10 years of age must submit either an Original Child Registration Certificate (CRC / Form\\\"B\\\") OR a Family Registration Certificate (FRC), along with one photocopy.\",\"Original valid CNICs or Passports of both Parents along with photocopies. (Reference: Passport Rules 2021)\",\"A minor seeking a passport shall be accompanied by either of the parents or legal guardian, appointed by the court of law, alongwith the original valid CNICs/Passports of both parents or legal guardian, as the case may be.\",\"In case parents are separated/divorced, bring custody papers granted by the Court of Law.\",\"In case the parents of the minor are divorced or separated and the application for a passport is submitted by either of the parents, in respect of the minor. Explicit permission will be required for the issuance of a passport, in the shape of the other parent's physical presence, or through his/her consent on duly attested non-judicial stamp paper. (Reference: Passport Rules 2021)\",\"In the case of a guardian, bring a guardianship certificate, issued by the court of law and the appointed Guardian will visit the Passport office personally with the minor, along with his/her original CNIC and its photocopy.\",\"Foreign Passport along with its photocopy, (for Dual Nationals only).\",\"In case either of the parent is deceased, his/her original Death Certificate along with a photocopy.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Renew an ordinary Pakistani Machine-Readable Passport or e-Passport.\",\"tags\":[\"passport renewal\",\"renew passport\",\"expired passport\",\"pakistani passport\",\"passport renew karwana\",\"passport expire ho gaya\",\"passport ki tajdeed\",\"passport dobara\"],\"title\":\"Passport Renewal\",\"updatedAt\":\"2026-09-20T19:34:45.758Z\",\"workflow\":[\"Application Submitted\",\"Under Verification\",\"Approved for Production\",\"Passport Printing\",\"Dispatched\",\"Ready for Collection / Delivery\",\"Completed\"]},{\"processingTime\":{\"min\":7,\"max\":30,\"unit\":\"working days (estimated after passing tests)\"},\"_id\":\"6aafe36c3e9d8960223e3ec8\",\"serviceId\":\"driving-license\",\"__v\":0,\"category\":\"Driving & Vehicles\",\"createdAt\":\"2026-09-20T13:45:19.973Z\",\"dataSource\":\"seed\",\"department\":\"Traffic Police Punjab\",\"description\":\"Punjab private-vehicle example, not a national or commercial licence checklist. A valid learner permit and successful tests are required. Fees vary by vehicle category and duration, with possible test/card/delivery charges; amounts are unverified, so confirm the DLIMS challan. Estimated processing excludes the learner waiting period.\",\"eligibility\":[\"Meet the licensing age and medical requirements for the vehicle class (normally 18+ for private car/motorcycle; confirm current rules).\",\"Hold a valid learner permit at least 42 days old and pass the prescribed tests.\"],\"fees\":[],\"officialLink\":\"https://dlims.punjab.gov.pk/\",\"requiredDocuments\":[\"Original CNIC and copy.\",\"Valid learner permit.\",\"Application, photographs and medical certificate as required by the licensing centre.\",\"Applicable fee receipt.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Apply for a regular private motorcycle or car driving licence in Punjab.\",\"tags\":[\"driving license\",\"driving licence\",\"car license\",\"bike license\",\"regular license\",\"punjab license\",\"driving test\",\"license banwana\",\"gari ka license\",\"motorcycle ka license\",\"pakka license\"],\"title\":\"Regular Driving License (Punjab)\",\"updatedAt\":\"2026-09-20T19:34:36.113Z\",\"workflow\":[\"Complete the learner waiting period.\",\"Submit documents at the licensing centre.\",\"Pass signs/road tests and pay applicable fees.\",\"Track licence issuance.\"]},{\"processingTime\":{\"min\":1,\"max\":3,\"unit\":\"working days (estimated)\"},\"_id\":\"6aafe36c3e9d8960223e3ec9\",\"serviceId\":\"learner-driving-license\",\"__v\":0,\"category\":\"Driving & Vehicles\",\"createdAt\":\"2026-09-20T13:45:20.070Z\",\"dataSource\":\"seed\",\"department\":\"Traffic Police Punjab\",\"description\":\"Punjab online learner-permit example. The published fee is per vehicle category, not a combined car-and-bike fee. This permit does not replace a regular licence. Issuance timing is an estimate subject to payment and verification.\",\"eligibility\":[\"Meet the current minimum age and medical requirements for the selected class; private car/motorcycle normally requires age 18+.\"],\"fees\":[{\"tier\":\"Punjab online learner permit, per category\",\"amount\":500,\"currency\":\"PKR\",\"_id\":\"6ab0354c42f3a17c73917637\"}],\"officialLink\":\"https://dlims.punjab.gov.pk/\",\"requiredDocuments\":[\"Clear face photograph.\",\"Images of both sides of the original CNIC.\",\"Government-doctor medical certificate if over 50, as listed by DLIMS.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Get a learner permit before applying for a regular Punjab licence.\",\"tags\":[\"learner license\",\"learner licence\",\"learning permit\",\"online learner\",\"dlims\",\"learner banwana\",\"kacha license\",\"driving seekhna\",\"bike learner\",\"car learner\"],\"title\":\"Learner Driving License (Punjab)\",\"updatedAt\":\"2026-09-20T19:34:36.211Z\",\"workflow\":[\"Register on the official licensing portal.\",\"Complete the form and upload documents.\",\"Generate and pay the PSID.\",\"Download the permit after acceptance.\"]},{\"processingTime\":{\"min\":1,\"max\":5,\"unit\":\"minutes (estimated lookup time)\"},\"_id\":\"6aafe36c3e9d8960223e3eca\",\"serviceId\":\"tax-filer-status\",\"__v\":0,\"category\":\"Tax & FBR\",\"createdAt\":\"2026-09-20T13:45:20.166Z\",\"dataSource\":\"seed\",\"department\":\"Federal Board of Revenue (FBR)\",\"description\":\"Guidance and official-portal link only: PakistanOne does not file a return or change filer status. Use IRIS Online Verifications to check ATL status. No document upload is needed for the public lookup; any tax, filing obligation or surcharge is separate. Lookup timing is an estimate, not an ATL update period.\",\"eligibility\":[\"Have the identifier required for the taxpayer lookup.\"],\"fees\":[{\"tier\":\"Public online status lookup only\",\"amount\":0,\"currency\":\"PKR\",\"_id\":\"6ab0354c42f3a17c73917638\"}],\"officialLink\":\"https://iris.fbr.gov.pk/public/txplogin.xhtml\",\"requiredDocuments\":[\"CNIC/NTN or another identifier accepted by IRIS; no uploaded document is required for lookup.\"],\"serviceType\":\"informational\",\"shortDescription\":\"Check income-tax Active Taxpayer List status on FBR IRIS.\",\"tags\":[\"tax filer status\",\"filer check\",\"active taxpayer list\",\"atl\",\"fbr\",\"iris\",\"ntn status\",\"non filer\",\"filer hoon ya nahi\",\"filer check karna\",\"tax filer maloom karna\",\"mera filer status\"],\"title\":\"Tax Filer Status (Active Taxpayer List)\",\"updatedAt\":\"2026-09-20T19:34:36.317Z\",\"workflow\":[\"Open FBR IRIS.\",\"Choose income-tax Active Taxpayer List under Online Verifications.\",\"Enter the identifier, date and captcha.\",\"Read the verification result on FBR.\"]},{\"processingTime\":{\"min\":18,\"max\":18,\"unit\":\"working days (published channel target)\"},\"_id\":\"6aafe36c3e9d8960223e3ecb\",\"serviceId\":\"police-character-certificate\",\"__v\":0,\"category\":\"Police & Safety\",\"createdAt\":\"2026-09-20T13:45:20.264Z\",\"dataSource\":\"seed\",\"department\":\"Punjab Police / District Police\",\"description\":\"Punjab e-Khidmat channel example. Its page lists a PKR 500 service fee and a separate PKR 500 TCS envelope/ticket. Confirm current charges and attestation requirements locally; PKM and other provinces may differ. Published delivery target is 18 working days, subject to verification.\",\"eligibility\":[\"Applicant requiring a character certificate from the relevant district police authority.\"],\"fees\":[{\"tier\":\"Punjab e-Khidmat service fee\",\"amount\":500,\"currency\":\"PKR\",\"_id\":\"6ab0354c42f3a17c73917639\"},{\"tier\":\"TCS envelope/ticket (additional, listed by e-Khidmat)\",\"amount\":500,\"currency\":\"PKR\",\"_id\":\"6ab0354c42f3a17c7391763a\"}],\"officialLink\":\"https://ekhidmat.punjab.gov.pk/services/e-khidmat-marakaz/character-certificate\",\"requiredDocuments\":[\"Application form and district-gazetted-officer-attested CNIC copy.\",\"Attested passport copy and one passport-size photograph.\",\"Courier envelope/ticket for this channel.\",\"Departmental NOC for government officers where applicable.\",\"Attested authority letter for an overseas applicant using an eligible blood-relative representative; show originals as required.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Request a police character certificate for travel or employment.\",\"tags\":[\"police character certificate\",\"police clearance\",\"pcc\",\"character certificate\",\"police verification\",\"police ka certificate\",\"kirdar certificate\",\"character certificate banwana\",\"visa police clearance\"],\"title\":\"Police Character Certificate (Punjab)\",\"updatedAt\":\"2026-09-20T19:34:36.421Z\",\"workflow\":[\"Confirm the district/channel checklist.\",\"Submit documents and fees.\",\"Police verify records.\",\"Receive the certificate through the selected channel.\"]},{\"processingTime\":{\"min\":7,\"max\":30,\"unit\":\"working days (estimated)\"},\"_id\":\"6aafe36c3e9d8960223e3ecc\",\"serviceId\":\"birth-certificate\",\"__v\":0,\"category\":\"Certificates & Records\",\"createdAt\":\"2026-09-20T13:45:20.366Z\",\"dataSource\":\"seed\",\"department\":\"Local Government / Relevant Union Council or Cantonment Board\",\"description\":\"Apply to the authority responsible for the birth record. Punjab guidance is linked as an example. This is not NADRA CRC/B-Form. Fees, late-registration rules and evidence vary by jurisdiction and current notifications; amounts are unverified, not assumed free. The timing estimate covers straightforward cases only.\",\"eligibility\":[\"Parent, guardian or other applicant accepted by the competent local registration authority.\"],\"fees\":[],\"officialLink\":\"https://ekhidmat.punjab.gov.pk/services/e-khidmat-marakaz/birth-certificate\",\"requiredDocuments\":[\"Parents' CNIC copies and applicant identity evidence.\",\"Hospital birth record where available, or locally accepted evidence for a home birth.\",\"Local application form and existing registration reference if requesting a copy.\",\"Additional declarations/approvals requested for late registration.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Register a birth or request the local authority birth certificate.\",\"tags\":[\"birth certificate\",\"birth registration\",\"union council\",\"birth record\",\"paidaish certificate\",\"paidaishi certificate\",\"bache ka birth certificate\",\"paidaish ka indraj\",\"janam certificate\"],\"title\":\"Birth Certificate (Local Council)\",\"updatedAt\":\"2026-09-20T19:34:36.525Z\",\"workflow\":[\"Identify the competent council/cantonment authority.\",\"Confirm registration category and current charges.\",\"Submit birth evidence and application.\",\"Collect the certificate after verification.\"]},{\"processingTime\":{\"min\":10,\"max\":20,\"unit\":\"working days (estimated)\"},\"_id\":\"6aafe36c3e9d8960223e3ecd\",\"serviceId\":\"domicile-certificate\",\"__v\":0,\"category\":\"Local Government\",\"createdAt\":\"2026-09-20T13:45:20.476Z\",\"dataSource\":\"seed\",\"department\":\"District Administration / Assistant Commissioner\",\"description\":\"Punjab district-administration example for education or employment requirements. Confirm district residence evidence and any prior-domicile cancellation/NOC. Current district fees and incidental costs could not be verified; obtain the official challan rather than relying on an estimated amount. Processing time is an estimate.\",\"eligibility\":[\"Applicant meets the relevant district's domicile/residence requirements.\",\"Disclose any existing domicile and follow transfer/cancellation requirements where applicable.\"],\"fees\":[],\"officialLink\":\"https://ekhidmat.punjab.gov.pk/services/e-khidmat-marakaz/domicile-certificate\",\"requiredDocuments\":[\"Applicant CNIC or CRC as applicable, and parent/guardian identity evidence if required.\",\"Residence/birth/education evidence accepted by the district.\",\"Photographs, application and declarations requested by the issuing office.\",\"Previous domicile cancellation/NOC where applicable and official fee receipt.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Apply for a district domicile certificate in Punjab.\",\"tags\":[\"domicile\",\"domicile certificate\",\"district domicile\",\"punjab domicile\",\"domicile banwana\",\"domicile chahiye\",\"domicile apply\",\"zila domicile\",\"domicile kaisay banay\"],\"title\":\"Domicile Certificate (Punjab)\",\"updatedAt\":\"2026-09-20T19:34:36.624Z\",\"workflow\":[\"Confirm district eligibility and required evidence.\",\"Complete the application and pay the official challan.\",\"Submit for district verification.\",\"Collect the approved domicile certificate.\"]},{\"processingTime\":{\"min\":10,\"max\":30,\"unit\":\"working days (estimated)\"},\"_id\":\"6aafe36c3e9d8960223e3ece\",\"serviceId\":\"degree-attestation\",\"__v\":0,\"category\":\"Education Verification\",\"createdAt\":\"2026-09-20T13:45:20.581Z\",\"dataSource\":\"seed\",\"department\":\"Higher Education Commission (HEC)\",\"description\":\"For documents within HEC's attestation mandate, not school-board certificates. The current HEC DAS page lists PKR 3,000 per selected document; older guidance differs, so confirm the portal invoice. Verification-dependent processing time is estimated.\",\"eligibility\":[\"Hold an eligible higher-education document within HEC's mandate from a recognized institution/program, or an eligible HEC equivalence letter.\"],\"fees\":[{\"tier\":\"Attestation per selected document (current DAS page)\",\"amount\":3000,\"currency\":\"PKR\",\"_id\":\"6ab0354c42f3a17c7391763b\"}],\"officialLink\":\"https://eservices.hec.gov.pk/\",\"requiredDocuments\":[\"Clear CNIC front/back scans.\",\"Degree and transcript, or the eligible provisional certificate/equivalence letter being submitted.\",\"Complete academic details and any supporting records requested by HEC.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Request attestation of eligible higher-education documents through HEC.\",\"tags\":[\"degree attestation\",\"hec attestation\",\"degree verification\",\"transcript attestation\",\"university degree\",\"degree attest karwana\",\"degree ki tasdeeq\",\"sanad tasdeeq\",\"hec degree verify\"],\"title\":\"HEC Degree Attestation\",\"updatedAt\":\"2026-09-20T19:34:36.724Z\",\"workflow\":[\"Create/sign in to an HEC e-services account.\",\"Enter qualifications and select documents.\",\"Upload scans, review and pay the generated invoice.\",\"Respond to scrutiny requests and receive the attestation outcome.\"]}]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "All 12 seed IDs present, no duplicate IDs",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "02 — Category filter (public)",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec3\",\"serviceId\":\"cnic-renewal\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.468Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Renew an existing CNIC through NADRA. Listed fees and timelines cover standard CNIC only; Smart NIC and delivery charges differ. Confirm the current renewal checklist with NADRA.\",\"eligibility\":[\"Pakistani citizen aged 18 or above with an existing CNIC needing renewal.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c73917629\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762a\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762b\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC or its number.\",\"Photograph and biometric capture as requested by NADRA.\",\"Supporting records if personal particulars also need correction.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Renew an expired or expiring Pakistani identity card.\",\"tags\":[\"cnic renewal\",\"renew cnic\",\"expired cnic\",\"identity card renewal\",\"nadra\",\"cnic expire ho gaya\",\"shanakhti card renew\",\"cnic ki muddat khatam\",\"card tajdeed\"],\"title\":\"CNIC Renewal\",\"updatedAt\":\"2026-09-20T19:34:35.610Z\",\"workflow\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"]},{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec4\",\"serviceId\":\"cnic-replacement\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.571Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Use the NADRA reprint/lost route for an existing identity record. Fees shown are for standard CNIC; Smart NIC and delivery cost extra or have different rates. Confirm case-specific evidence with NADRA.\",\"eligibility\":[\"Existing CNIC holder whose card is lost, stolen or damaged.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762c\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762d\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762e\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC number; a copy or damaged card if available.\",\"Photograph and biometric capture as required.\",\"Any additional evidence specifically requested by NADRA.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Request a replacement for a lost or damaged CNIC.\",\"tags\":[\"lost cnic\",\"duplicate cnic\",\"stolen cnic\",\"damaged identity card\",\"cnic replacement\",\"cnic kho gaya\",\"shanakhti card replacement\",\"card gum ho gaya\",\"cnic toot gaya\",\"cnic dobara banwana\"],\"title\":\"CNIC Replacement\",\"updatedAt\":\"2026-09-20T19:34:35.719Z\",\"workflow\":[\"Select reprint/lost at NADRA/PakID.\",\"Verify the existing record and identity.\",\"Pay the duplicate-card fee.\",\"Track and receive the replacement.\"]},{\"processingTime\":{\"min\":1,\"max\":1,\"unit\":\"day (complete records)\"},\"_id\":\"6aafe36c3e9d8960223e3ec5\",\"serviceId\":\"frc\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.667Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Request the appropriate family composition from NADRA records. Missing family links or photos may need correction first. The one-day published timeline assumes a complete, consistent record.\",\"eligibility\":[\"Applicant belongs to a family registered with NADRA.\"],\"fees\":[{\"tier\":\"Single family type (Alpha/Beta/Gama)\",\"amount\":1000,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762f\"},{\"tier\":\"Both families\",\"amount\":2000,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c73917630\"}],\"officialLink\":\"https://id.nadra.gov.pk/e-frc/\",\"requiredDocuments\":[\"Applicant identity document/number.\",\"CNIC, NICOP or CRC numbers for relevant family members.\",\"Missing family photographs and relationship evidence if NADRA requests corrections.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Obtain a certificate showing registered family relationships.\",\"tags\":[\"frc\",\"family registration certificate\",\"family tree\",\"family certificate\",\"nadra family record\",\"khandan ka certificate\",\"family ka record\",\"frc banwana\",\"khandani certificate\"],\"title\":\"Family Registration Certificate (FRC)\",\"updatedAt\":\"2026-09-20T19:34:35.814Z\",\"workflow\":[\"Select the family type in PakID or at NADRA.\",\"Review family links and photographs.\",\"Resolve missing records and pay.\",\"Receive the FRC.\"]},{\"processingTime\":{\"min\":9,\"max\":31,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36c3e9d8960223e3ec6\",\"serviceId\":\"nicop\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.767Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"For Pakistani citizens abroad or intending to live abroad. The fee example covers a new Smart NICOP in Zone B (Middle East/Africa), excluding delivery. Other country zones differ; PKR conversion is set at payment.\",\"eligibility\":[\"Pakistani citizen residing abroad or intending to become non-resident; children may also apply.\"],\"fees\":[{\"tier\":\"New Smart NICOP Zone B normal\",\"amount\":20,\"currency\":\"USD\",\"_id\":\"6ab0354b42f3a17c73917631\"},{\"tier\":\"New Smart NICOP Zone B urgent\",\"amount\":30,\"currency\":\"USD\",\"_id\":\"6ab0354b42f3a17c73917632\"},{\"tier\":\"New Smart NICOP Zone B executive\",\"amount\":40,\"currency\":\"USD\",\"_id\":\"6ab0354b42f3a17c73917633\"}],\"officialLink\":\"https://www.nadra.gov.pk/\",\"requiredDocuments\":[\"Birth certificate or existing Pakistani identity record, as applicable.\",\"Parent/blood-relative identity record or other citizenship evidence.\",\"Evidence of overseas residence and passport details as applicable.\",\"Photograph and biometric information requested for the age/application category.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Apply for an overseas Pakistani identity card.\",\"tags\":[\"nicop\",\"overseas identity card\",\"smart nicop\",\"overseas pakistani\",\"nadra overseas\",\"bahar mulk shanakhti card\",\"nicop banwana\",\"bairoon mulk card\",\"overseas card\"],\"title\":\"National Identity Card for Overseas Pakistanis (NICOP)\",\"updatedAt\":\"2026-09-20T19:34:35.918Z\",\"workflow\":[\"Choose the NICOP application category in PakID.\",\"Provide citizenship/residence evidence and biometrics.\",\"Pay the country-zone fee.\",\"Track verification and delivery.\"]}]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Exactly the baseline category matches",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "03 — Roman Urdu tag/title search (public)",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec4\",\"serviceId\":\"cnic-replacement\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.571Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Use the NADRA reprint/lost route for an existing identity record. Fees shown are for standard CNIC; Smart NIC and delivery cost extra or have different rates. Confirm case-specific evidence with NADRA.\",\"eligibility\":[\"Existing CNIC holder whose card is lost, stolen or damaged.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762c\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762d\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762e\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC number; a copy or damaged card if available.\",\"Photograph and biometric capture as required.\",\"Any additional evidence specifically requested by NADRA.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Request a replacement for a lost or damaged CNIC.\",\"tags\":[\"lost cnic\",\"duplicate cnic\",\"stolen cnic\",\"damaged identity card\",\"cnic replacement\",\"cnic kho gaya\",\"shanakhti card replacement\",\"card gum ho gaya\",\"cnic toot gaya\",\"cnic dobara banwana\"],\"title\":\"CNIC Replacement\",\"updatedAt\":\"2026-09-20T19:34:35.719Z\",\"workflow\":[\"Select reprint/lost at NADRA/PakID.\",\"Verify the existing record and identity.\",\"Pay the duplicate-card fee.\",\"Track and receive the replacement.\"]}]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Exact case-insensitive title/tag matches",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "04 — Service found (public)",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec3\",\"serviceId\":\"cnic-renewal\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.468Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Renew an existing CNIC through NADRA. Listed fees and timelines cover standard CNIC only; Smart NIC and delivery charges differ. Confirm the current renewal checklist with NADRA.\",\"eligibility\":[\"Pakistani citizen aged 18 or above with an existing CNIC needing renewal.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c73917629\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762a\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762b\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC or its number.\",\"Photograph and biometric capture as requested by NADRA.\",\"Supporting records if personal particulars also need correction.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Renew an expired or expiring Pakistani identity card.\",\"tags\":[\"cnic renewal\",\"renew cnic\",\"expired cnic\",\"identity card renewal\",\"nadra\",\"cnic expire ho gaya\",\"shanakhti card renew\",\"cnic ki muddat khatam\",\"card tajdeed\"],\"title\":\"CNIC Renewal\",\"updatedAt\":\"2026-09-20T19:34:35.610Z\",\"workflow\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"]}}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Requested service and nonempty workflow",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "05 — Service not found (public)",
+      "status": 404,
+      "body": "{\"success\":false,\"message\":\"Government service not found.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 404",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "06 — Nearby excludes closer unsupported fixture",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[{\"location\":{\"lat\":31.5304,\"lng\":74.3587},\"dataSource\":\"seed\",\"_id\":\"650000000000000000000001\",\"__v\":0,\"accessibilityFeatures\":[],\"address\":\"Synthetic acceptance fixture, not a real office\",\"city\":\"Lahore\",\"createdAt\":\"2026-09-20T13:45:27.656Z\",\"department\":\"NADRA\",\"estimatedWaitTime\":10,\"name\":\"TEST ONLY - CNIC capable office\",\"openingHours\":[],\"servicesSupported\":[\"cnic-renewal\"],\"updatedAt\":\"2026-09-20T19:35:04.790Z\",\"distanceKm\":1.111949266445761,\"isOpen\":false},{\"location\":{\"lat\":34.0519,\"lng\":73.1535},\"_id\":\"6ab02bed3e9d8960223e589c\",\"city\":\"Havelian\",\"name\":\"DEMO - NADRA Havelian\",\"__v\":0,\"accessibilityFeatures\":[],\"address\":\"NADRA Havelian, Havelian (illustrative area only; verify exact address)\",\"createdAt\":\"2026-09-20T18:54:40.853Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"district\":\"Havelian\",\"estimatedWaitTime\":12,\"insiderTip\":\"Demo listing: confirm location, capability, accessibility and opening hours before visiting.\",\"openingHours\":[{\"day\":\"Monday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c73917751\"},{\"day\":\"Tuesday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c73917752\"},{\"day\":\"Wednesday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c73917753\"},{\"day\":\"Thursday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c73917754\"},{\"day\":\"Friday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c73917755\"}],\"province\":\"Khyber Pakhtunkhwa\",\"servicesSupported\":[\"cnic-renewal\",\"cnic-replacement\",\"nicop\"],\"updatedAt\":\"2026-09-20T19:34:41.533Z\",\"distanceKm\":303.1912331838078,\"isOpen\":false},{\"location\":{\"lat\":34.1688,\"lng\":73.2215},\"_id\":\"6ab02bed3e9d8960223e589b\",\"city\":\"Abbottabad\",\"name\":\"DEMO - NADRA Abbottabad Central\",\"__v\":0,\"accessibilityFeatures\":[],\"address\":\"NADRA Abbottabad Central, Abbottabad (illustrative area only; verify exact address)\",\"createdAt\":\"2026-09-20T18:54:40.725Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"district\":\"Abbottabad\",\"estimatedWaitTime\":18,\"insiderTip\":\"Demo listing: confirm location, capability, accessibility and opening hours before visiting.\",\"openingHours\":[{\"day\":\"Monday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c7391774c\"},{\"day\":\"Tuesday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c7391774d\"},{\"day\":\"Wednesday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c7391774e\"},{\"day\":\"Thursday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c7391774f\"},{\"day\":\"Friday\",\"open\":\"09:00\",\"close\":\"17:00\",\"_id\":\"6ab0355142f3a17c73917750\"}],\"province\":\"Khyber Pakhtunkhwa\",\"servicesSupported\":[\"cnic-renewal\",\"cnic-replacement\",\"frc\"],\"updatedAt\":\"2026-09-20T19:34:41.434Z\",\"distanceKm\":313.05787872216416,\"isOpen\":false}]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Matching office included; closer unsupported office excluded",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "07 — No office capability matches returns empty array",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "No matches is an empty array",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "08 — Missing required lat returns 400",
+      "status": 400,
+      "body": "{\"success\":false,\"message\":\"lat (-90 to 90), lng (-180 to 180) and serviceId are required.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "08 — Missing required lng returns 400",
+      "status": 400,
+      "body": "{\"success\":false,\"message\":\"lat (-90 to 90), lng (-180 to 180) and serviceId are required.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "08 — Missing required serviceId returns 400",
+      "status": 400,
+      "body": "{\"success\":false,\"message\":\"lat (-90 to 90), lng (-180 to 180) and serviceId are required.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 400",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "09a — Capture workflow immediately before submission",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec3\",\"serviceId\":\"cnic-renewal\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.468Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Renew an existing CNIC through NADRA. Listed fees and timelines cover standard CNIC only; Smart NIC and delivery charges differ. Confirm the current renewal checklist with NADRA.\",\"eligibility\":[\"Pakistani citizen aged 18 or above with an existing CNIC needing renewal.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c73917629\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762a\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762b\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC or its number.\",\"Photograph and biometric capture as requested by NADRA.\",\"Supporting records if personal particulars also need correction.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Renew an expired or expiring Pakistani identity card.\",\"tags\":[\"cnic renewal\",\"renew cnic\",\"expired cnic\",\"identity card renewal\",\"nadra\",\"cnic expire ho gaya\",\"shanakhti card renew\",\"cnic ki muddat khatam\",\"card tajdeed\"],\"title\":\"CNIC Renewal\",\"updatedAt\":\"2026-09-20T19:34:35.610Z\",\"workflow\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"]}}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Workflow is nonempty",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "09b — Owner submits; body userId cannot override token",
+      "status": 201,
+      "body": "{\"success\":true,\"data\":{\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-4446ee63-217e-429c-ab7b-3b96a5369e2c\",\"providerReference\":\"SIM-NADRA-30183ac8-c004-43ad-bdc7-8602c17d5b0d\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:35:08.387Z\",\"_id\":\"6ab0356cbf83bcdf7371a1cc\"}],\"_id\":\"6ab0356cbf83bcdf7371a1cb\",\"createdAt\":\"2026-09-20T19:35:08.387Z\",\"updatedAt\":\"2026-09-20T19:35:08.387Z\",\"__v\":0}}",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Owner, tracking ID, provider and snapshot saved",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "10 — Owner reads tracking ID with original snapshot",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":{\"_id\":\"6ab0356cbf83bcdf7371a1cb\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-4446ee63-217e-429c-ab7b-3b96a5369e2c\",\"providerReference\":\"SIM-NADRA-30183ac8-c004-43ad-bdc7-8602c17d5b0d\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:35:08.387Z\",\"_id\":\"6ab0356cbf83bcdf7371a1cc\"}],\"createdAt\":\"2026-09-20T19:35:08.387Z\",\"updatedAt\":\"2026-09-20T19:35:08.387Z\",\"__v\":0}}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Owner and submission-time workflow preserved",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "11a — Other user creates independent application",
+      "status": 201,
+      "body": "{\"success\":true,\"data\":{\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-054b828a-1a99-4cd2-a1c3-04da3f715454\",\"providerReference\":\"SIM-NADRA-8f2cbdeb-bdc5-4061-8498-5a69184d232d\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:35:08.912Z\",\"_id\":\"6ab0356cbf83bcdf7371a1d2\"}],\"_id\":\"6ab0356cbf83bcdf7371a1d1\",\"createdAt\":\"2026-09-20T19:35:08.912Z\",\"updatedAt\":\"2026-09-20T19:35:08.912Z\",\"__v\":0}}",
+      "assertions": [
+        {
+          "name": "HTTP 201",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Second application belongs to different user",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "11 — Owner list is isolated despite query userId",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[{\"_id\":\"6aafe37d843a2f70527cd86f\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-9a6452dd-fa09-42cf-a0fd-3c7cad587b30\",\"providerReference\":\"SIM-NADRA-13565635-2412-464c-9dc1-011391a002b8\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T13:45:33.131Z\",\"_id\":\"6aafe37d843a2f70527cd870\"}],\"createdAt\":\"2026-09-20T13:45:33.137Z\",\"updatedAt\":\"2026-09-20T13:45:33.137Z\",\"__v\":0},{\"_id\":\"6ab02716843a2f70527cd920\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-05b81b49-ce2f-4371-b711-f2abf4c9ad09\",\"providerReference\":\"SIM-NADRA-7f2f3fdd-77c1-4c6c-b0e9-96ab34f9f56c\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T18:33:58.422Z\",\"_id\":\"6ab02716843a2f70527cd921\"}],\"createdAt\":\"2026-09-20T18:33:58.429Z\",\"updatedAt\":\"2026-09-20T18:33:58.429Z\",\"__v\":0},{\"_id\":\"6ab02820843a2f70527cd9d3\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-3656a064-1995-4756-b1e6-f8dcdd8de3c2\",\"providerReference\":\"SIM-NADRA-5309dbe7-ef26-4ffe-a7af-fb0de1d0cc2d\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T18:38:24.797Z\",\"_id\":\"6ab02820843a2f70527cd9d4\"}],\"createdAt\":\"2026-09-20T18:38:24.799Z\",\"updatedAt\":\"2026-09-20T18:38:24.799Z\",\"__v\":0},{\"_id\":\"6ab0337e22169cff6ce741ab\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-e6fa400b-d698-4623-af64-d770416e57d2\",\"providerReference\":\"SIM-NADRA-021b3cf2-8b7a-4d70-a4d5-5d363b962361\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:26:54.201Z\",\"_id\":\"6ab0337e22169cff6ce741ac\"}],\"createdAt\":\"2026-09-20T19:26:54.209Z\",\"updatedAt\":\"2026-09-20T19:26:54.209Z\",\"__v\":0},{\"_id\":\"6ab033d7bf83bcdf7371a0d8\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-f8772cf0-d860-4a7e-a426-f71de183d662\",\"providerReference\":\"SIM-NADRA-99d581cf-95a6-4027-b5ab-0bae75a8fa29\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:28:23.235Z\",\"_id\":\"6ab033d7bf83bcdf7371a0d9\"}],\"createdAt\":\"2026-09-20T19:28:23.247Z\",\"updatedAt\":\"2026-09-20T19:28:23.247Z\",\"__v\":0},{\"_id\":\"6ab0356cbf83bcdf7371a1cb\",\"userId\":\"650000000000000000000011\",\"serviceId\":\"cnic-renewal\",\"officeId\":\"650000000000000000000001\",\"trackingId\":\"PKO-NADRA-2026-4446ee63-217e-429c-ab7b-3b96a5369e2c\",\"providerReference\":\"SIM-NADRA-30183ac8-c004-43ad-bdc7-8602c17d5b0d\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:35:08.387Z\",\"_id\":\"6ab0356cbf83bcdf7371a1cc\"}],\"createdAt\":\"2026-09-20T19:35:08.387Z\",\"updatedAt\":\"2026-09-20T19:35:08.387Z\",\"__v\":0}]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Only token owner's applications, never another user's",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "11 — Other user list is isolated despite query userId",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":[{\"_id\":\"6aafe37d843a2f70527cd875\",\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-beef6612-5494-4390-96a9-d57a1c332c74\",\"providerReference\":\"SIM-NADRA-5a44fec5-333d-4584-b71c-232caabf53d3\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T13:45:33.590Z\",\"_id\":\"6aafe37d843a2f70527cd876\"}],\"createdAt\":\"2026-09-20T13:45:33.590Z\",\"updatedAt\":\"2026-09-20T13:45:33.590Z\",\"__v\":0},{\"_id\":\"6ab02716843a2f70527cd926\",\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-d4c13d71-c899-4b92-b8dd-e74a00408a72\",\"providerReference\":\"SIM-NADRA-4ffbe49c-842f-4541-8ed2-da849e0d063b\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T18:33:58.899Z\",\"_id\":\"6ab02716843a2f70527cd927\"}],\"createdAt\":\"2026-09-20T18:33:58.900Z\",\"updatedAt\":\"2026-09-20T18:33:58.900Z\",\"__v\":0},{\"_id\":\"6ab02821843a2f70527cd9d9\",\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-7e135118-6f45-49a3-8a6c-e3d28acab019\",\"providerReference\":\"SIM-NADRA-1be8ad24-1435-4b1b-8419-ea45b83976b7\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T18:38:25.747Z\",\"_id\":\"6ab02821843a2f70527cd9da\"}],\"createdAt\":\"2026-09-20T18:38:25.749Z\",\"updatedAt\":\"2026-09-20T18:38:25.749Z\",\"__v\":0},{\"_id\":\"6ab0337e22169cff6ce741b1\",\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-a3e96bf8-2a25-4544-beb9-372be70ad29a\",\"providerReference\":\"SIM-NADRA-ef2fd377-3e79-4852-afe9-4e4ef1269606\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:26:54.687Z\",\"_id\":\"6ab0337e22169cff6ce741b2\"}],\"createdAt\":\"2026-09-20T19:26:54.688Z\",\"updatedAt\":\"2026-09-20T19:26:54.688Z\",\"__v\":0},{\"_id\":\"6ab033d7bf83bcdf7371a0de\",\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-c12a1025-9ab9-471a-a093-a051abf80c69\",\"providerReference\":\"SIM-NADRA-e0ed1177-81d5-4759-8efb-00ef7651b1a8\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:28:23.788Z\",\"_id\":\"6ab033d7bf83bcdf7371a0df\"}],\"createdAt\":\"2026-09-20T19:28:23.790Z\",\"updatedAt\":\"2026-09-20T19:28:23.790Z\",\"__v\":0},{\"_id\":\"6ab0356cbf83bcdf7371a1d1\",\"userId\":\"650000000000000000000012\",\"serviceId\":\"cnic-renewal\",\"trackingId\":\"PKO-NADRA-2026-054b828a-1a99-4cd2-a1c3-04da3f715454\",\"providerReference\":\"SIM-NADRA-8f2cbdeb-bdc5-4061-8498-5a69184d232d\",\"status\":\"Choose renewal through NADRA/PakID.\",\"workflowSnapshot\":[\"Choose renewal through NADRA/PakID.\",\"Confirm records and complete biometric requirements.\",\"Pay the applicable fee.\",\"Track and receive the renewed card.\"],\"submittedData\":{\"priority\":\"normal\"},\"statusHistory\":[{\"status\":\"Choose renewal through NADRA/PakID.\",\"timestamp\":\"2026-09-20T19:35:08.912Z\",\"_id\":\"6ab0356cbf83bcdf7371a1d2\"}],\"createdAt\":\"2026-09-20T19:35:08.912Z\",\"updatedAt\":\"2026-09-20T19:35:08.912Z\",\"__v\":0}]}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Success envelope",
+          "passed": true
+        },
+        {
+          "name": "Only token owner's applications, never another user's",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 — POST /government/applications rejects missing JWT",
+      "status": 401,
+      "body": "{\"success\":false,\"message\":\"A Bearer token is required.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 — POST /government/applications rejects invalid JWT",
+      "status": 401,
+      "body": "{\"success\":false,\"message\":\"Invalid or expired token.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications/{{trackingId}} rejects missing JWT",
+      "status": 401,
+      "body": "{\"success\":false,\"message\":\"A Bearer token is required.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications/{{trackingId}} rejects invalid JWT",
+      "status": 401,
+      "body": "{\"success\":false,\"message\":\"Invalid or expired token.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications rejects missing JWT",
+      "status": 401,
+      "body": "{\"success\":false,\"message\":\"A Bearer token is required.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications rejects invalid JWT",
+      "status": 401,
+      "body": "{\"success\":false,\"message\":\"Invalid or expired token.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 401",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "13 — Different user cannot read known owner tracking ID",
+      "status": 403,
+      "body": "{\"success\":false,\"message\":\"You cannot view another user's application.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 403",
+          "passed": true
+        },
+        {
+          "name": "Error contains no application data",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "13b — Identity-looking submittedData is rejected and not returned",
+      "status": 400,
+      "body": "{\"success\":false,\"message\":\"submittedData must not contain citizen identity fields.\"}",
+      "assertions": [
+        {
+          "name": "HTTP 400 rejection",
+          "passed": true
+        },
+        {
+          "name": "Rejected response contains no saved application data",
+          "passed": true
+        },
+        {
+          "name": "Privacy reason is explicit",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "14 — Assistant returns an unambiguous service match",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":{\"matched\":true,\"serviceId\":\"cnic-replacement\",\"confidence\":0.9182350300623017,\"service\":{\"processingTime\":{\"min\":6,\"max\":15,\"unit\":\"days (priority-dependent; excludes delivery)\"},\"_id\":\"6aafe36b3e9d8960223e3ec4\",\"serviceId\":\"cnic-replacement\",\"__v\":0,\"category\":\"Identity & NADRA\",\"createdAt\":\"2026-09-20T13:45:19.571Z\",\"dataSource\":\"seed\",\"department\":\"NADRA\",\"description\":\"Use the NADRA reprint/lost route for an existing identity record. Fees shown are for standard CNIC; Smart NIC and delivery cost extra or have different rates. Confirm case-specific evidence with NADRA.\",\"eligibility\":[\"Existing CNIC holder whose card is lost, stolen or damaged.\"],\"fees\":[{\"tier\":\"Standard CNIC normal\",\"amount\":400,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762c\"},{\"tier\":\"Standard CNIC urgent\",\"amount\":1150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762d\"},{\"tier\":\"Standard CNIC executive\",\"amount\":2150,\"currency\":\"PKR\",\"_id\":\"6ab0354b42f3a17c7391762e\"}],\"officialLink\":\"https://www.nadra.gov.pk/identityDocument/cnic\",\"requiredDocuments\":[\"Existing CNIC number; a copy or damaged card if available.\",\"Photograph and biometric capture as required.\",\"Any additional evidence specifically requested by NADRA.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Request a replacement for a lost or damaged CNIC.\",\"tags\":[\"lost cnic\",\"duplicate cnic\",\"stolen cnic\",\"damaged identity card\",\"cnic replacement\",\"cnic kho gaya\",\"shanakhti card replacement\",\"card gum ho gaya\",\"cnic toot gaya\",\"cnic dobara banwana\"],\"title\":\"CNIC Replacement\",\"updatedAt\":\"2026-09-20T19:34:35.719Z\",\"workflow\":[\"Select reprint/lost at NADRA/PakID.\",\"Verify the existing record and identity.\",\"Pay the duplicate-card fee.\",\"Track and receive the replacement.\"]}}}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Assistant returns the correct real catalog service",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "15 — Assistant rejects an unrelated message",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":{\"matched\":false}}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Nonsense is not forced into a service match",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "16 — Passport service contains live DGIP crawler data",
+      "status": 200,
+      "body": "{\"success\":true,\"data\":{\"processingTime\":{\"min\":2,\"max\":21,\"unit\":\"working days (DGIP published; courier time excluded)\"},\"_id\":\"6aafe36c3e9d8960223e3ec7\",\"serviceId\":\"passport-renewal\",\"__v\":0,\"category\":\"Passport & Immigration\",\"createdAt\":\"2026-09-20T13:45:19.862Z\",\"dataSource\":\"crawler\",\"department\":\"Directorate General of Immigration & Passports (DGI&P)\",\"description\":\"DGI&P ordinary passport renewal. Published validity options: Five years, Ten years. MRP fee tiers, documents and processing times were crawled from the official page; separate Executive Passport Office service charges are not included.\",\"eligibility\":[\"Pakistani adult with an existing passport and valid CNIC/NICOP.\",\"Online applicants must satisfy the DGI&P renewal conditions; other cases should consult a passport office.\"],\"fees\":[{\"tier\":\"36 Pages / 5 Years / MRP Fast Track\",\"amount\":12500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779c\"},{\"tier\":\"36 Pages / 10 Years / MRP Fast Track\",\"amount\":16200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779d\"},{\"tier\":\"72 Pages / 5 Years / MRP Fast Track\",\"amount\":18500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779e\"},{\"tier\":\"72 Pages / 10 Years / MRP Fast Track\",\"amount\":25200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c7391779f\"},{\"tier\":\"100 Pages / 5 Years / MRP Fast Track\",\"amount\":23000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a0\"},{\"tier\":\"100 Pages / 10 Years / MRP Fast Track\",\"amount\":32000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a1\"},{\"tier\":\"36 Pages / 5 Years / MRP Normal\",\"amount\":4500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a2\"},{\"tier\":\"36 Pages / 5 Years / MRP Urgent\",\"amount\":7500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a3\"},{\"tier\":\"36 Pages / 10 Years / MRP Normal\",\"amount\":6700,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a4\"},{\"tier\":\"36 Pages / 10 Years / MRP Urgent\",\"amount\":11200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a5\"},{\"tier\":\"72 Pages / 5 Years / MRP Normal\",\"amount\":8200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a6\"},{\"tier\":\"72 Pages / 5 Years / MRP Urgent\",\"amount\":13500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a7\"},{\"tier\":\"72 Pages / 10 Years / MRP Normal\",\"amount\":12400,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a8\"},{\"tier\":\"72 Pages / 10 Years / MRP Urgent\",\"amount\":20200,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177a9\"},{\"tier\":\"100 Pages / 5 Years / MRP Normal\",\"amount\":9000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177aa\"},{\"tier\":\"100 Pages / 5 Years / MRP Urgent\",\"amount\":18000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177ab\"},{\"tier\":\"100 Pages / 10 Years / MRP Normal\",\"amount\":13500,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177ac\"},{\"tier\":\"100 Pages / 10 Years / MRP Urgent\",\"amount\":27000,\"currency\":\"PKR\",\"_id\":\"6ab0355442f3a17c739177ad\"}],\"officialLink\":\"https://dgip.gov.pk/passport/ordinary-passport.php\",\"requiredDocuments\":[\"Original Valid CNIC/NICOP with a photocopy.\",\"Previous Passport in original with its photocopy, (if issued).\",\"NOC (No Objection Certificate) from the concerned department in case of government, semi-government or autonomous body employees.\",\"Foreign Passport along with its photocopy, (for Dual-Nationals only).\",\"In case of a Lost passport, bring a Lost passport Police report mentioning the previous passport number.\",\"For minors aged 10 and above must provide either an Original Updated Child Registration Certificate (CRC) containing (fingerprints and photograph) OR a Juvenile Card, along with one photocopy.\",\"For minors below 10 years of age must submit either an Original Child Registration Certificate (CRC / Form\\\"B\\\") OR a Family Registration Certificate (FRC), along with one photocopy.\",\"Original valid CNICs or Passports of both Parents along with photocopies. (Reference: Passport Rules 2021)\",\"A minor seeking a passport shall be accompanied by either of the parents or legal guardian, appointed by the court of law, alongwith the original valid CNICs/Passports of both parents or legal guardian, as the case may be.\",\"In case parents are separated/divorced, bring custody papers granted by the Court of Law.\",\"In case the parents of the minor are divorced or separated and the application for a passport is submitted by either of the parents, in respect of the minor. Explicit permission will be required for the issuance of a passport, in the shape of the other parent's physical presence, or through his/her consent on duly attested non-judicial stamp paper. (Reference: Passport Rules 2021)\",\"In the case of a guardian, bring a guardianship certificate, issued by the court of law and the appointed Guardian will visit the Passport office personally with the minor, along with his/her original CNIC and its photocopy.\",\"Foreign Passport along with its photocopy, (for Dual Nationals only).\",\"In case either of the parent is deceased, his/her original Death Certificate along with a photocopy.\"],\"serviceType\":\"transactional\",\"shortDescription\":\"Renew an ordinary Pakistani Machine-Readable Passport or e-Passport.\",\"tags\":[\"passport renewal\",\"renew passport\",\"expired passport\",\"pakistani passport\",\"passport renew karwana\",\"passport expire ho gaya\",\"passport ki tajdeed\",\"passport dobara\"],\"title\":\"Passport Renewal\",\"updatedAt\":\"2026-09-20T19:34:45.758Z\",\"workflow\":[\"Application Submitted\",\"Under Verification\",\"Approved for Production\",\"Passport Printing\",\"Dispatched\",\"Ready for Collection / Delivery\",\"Completed\"]}}",
+      "assertions": [
+        {
+          "name": "HTTP 200",
+          "passed": true
+        },
+        {
+          "name": "Passport record reflects live DGIP crawler values",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "government-service",
+  "version": "1.0.0",
+  "description": "PakistanOne Government Microservice",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node seed/services.js",
+    "seed:offices": "node seed/offices.js",
+    "crawl:dgip": "node scripts/runDgipCrawler.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.7.3",
+    "node-cron": "^4.6.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

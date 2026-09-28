@@ -1,0 +1,1002 @@
+{
+  "info": {
+    "name": "PakistanOne Government — Core Gateway Acceptance",
+    "description": "Run in order through api-gateway only (default port 3000). See docs/government-postman.md for mandatory fixtures, credentials and current blockers. Creates two mock applications per complete run. This stage is NOT passed until every request/assertion succeeds against running services with a real test database. Public requests explicitly have no authentication. No secrets are included.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "ownerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ownerUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "serviceId",
+      "value": "cnic-renewal",
+      "type": "string"
+    },
+    {
+      "key": "category",
+      "value": "Identity & NADRA",
+      "type": "string"
+    },
+    {
+      "key": "search",
+      "value": "cnic kho gaya",
+      "type": "string"
+    },
+    {
+      "key": "latitude",
+      "value": "31.5204",
+      "type": "string"
+    },
+    {
+      "key": "longitude",
+      "value": "74.3587",
+      "type": "string"
+    },
+    {
+      "key": "matchingOfficeId",
+      "value": "650000000000000000000001",
+      "type": "string"
+    },
+    {
+      "key": "unsupportedOfficeId",
+      "value": "650000000000000000000002",
+      "type": "string"
+    },
+    {
+      "key": "noOfficeServiceId",
+      "value": "tax-filer-status",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const base = pm.variables.get(\"baseUrl\");",
+          "if (!base || /:5003(?:\\/|$)/.test(base)) throw new Error(\"Use the API gateway URL, not government-service port 5003.\");",
+          "if (pm.request.url.toString().includes(\"/applications\") && !pm.info.requestName.includes(\"rejects\")) {",
+          "  [\"ownerToken\", \"otherToken\", \"ownerUserId\", \"otherUserId\"].forEach(key => {",
+          "   if (!pm.variables.get(key)) throw new Error(\"Set local environment variable: \" + key);",
+          "  });",
+          "  if (pm.variables.get(\"ownerUserId\") === pm.variables.get(\"otherUserId\")) throw new Error(\"Two distinct test users are required.\");",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — All seeded services (public)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/services"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "[\"trackingId\", \"otherTrackingId\", \"workflowAtSubmission\", \"catalogBaseline\"].forEach(key => pm.collectionVariables.unset(key));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"All 12 seed IDs present, no duplicate IDs\", () => {",
+              " pm.expect(result.data).to.be.an(\"array\");",
+              " const ids = result.data.map(s => s.serviceId);",
+              " pm.expect(ids).to.include.members([\"cnic-renewal\",\"cnic-replacement\",\"frc\",\"nicop\",\"passport-renewal\",\"driving-license\",\"learner-driving-license\",\"tax-filer-status\",\"police-character-certificate\",\"birth-certificate\",\"domicile-certificate\",\"degree-attestation\"]);",
+              " pm.expect(new Set(ids).size).to.eql(ids.length);",
+              "});",
+              "pm.collectionVariables.set(\"catalogBaseline\", JSON.stringify(result.data));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — Category filter (public)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/services?category=Identity%20%26%20NADRA"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Exactly the baseline category matches\", () => {",
+              " const expected = JSON.parse(pm.collectionVariables.get(\"catalogBaseline\")).filter(s => s.category === pm.variables.get(\"category\")).map(s => s.serviceId).sort();",
+              " pm.expect(expected.length).to.be.above(0);",
+              " pm.expect(result.data.map(s => s.serviceId).sort()).to.eql(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 — Roman Urdu tag/title search (public)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/services?search={{search}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Exact case-insensitive title/tag matches\", () => {",
+              " const term = pm.variables.get(\"search\").toLowerCase();",
+              " const expected = JSON.parse(pm.collectionVariables.get(\"catalogBaseline\")).filter(s => [s.title, ...(s.tags || [])].some(v => v.toLowerCase().includes(term))).map(s => s.serviceId).sort();",
+              " pm.expect(expected).to.include(\"cnic-replacement\");",
+              " pm.expect(result.data.map(s => s.serviceId).sort()).to.eql(expected);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 — Service found (public)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/services/{{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Requested service and nonempty workflow\", () => {",
+              " pm.expect(result.data.serviceId).to.eql(pm.variables.get(\"serviceId\"));",
+              " pm.expect(result.data.workflow).to.be.an(\"array\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 — Service not found (public)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/services/__postman_missing_service__"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 — Nearby excludes closer unsupported fixture",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/offices/nearby?lat={{latitude}}&lng={{longitude}}&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Matching office included; closer unsupported office excluded\", () => {",
+              " pm.expect(result.data).to.be.an(\"array\").and.not.empty;",
+              " const ids = result.data.map(o => String(o._id));",
+              " pm.expect(ids).to.include(pm.variables.get(\"matchingOfficeId\"));",
+              " pm.expect(ids).not.to.include(pm.variables.get(\"unsupportedOfficeId\"));",
+              " result.data.forEach(o => pm.expect(o.servicesSupported).to.include(pm.variables.get(\"serviceId\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 — No office capability matches returns empty array",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/offices/nearby?lat={{latitude}}&lng={{longitude}}&serviceId={{noOfficeServiceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"No matches is an empty array\", () => pm.expect(result.data).to.eql([]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 — Missing required lat returns 400",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/offices/nearby?lng={{longitude}}&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 — Missing required lng returns 400",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/offices/nearby?lat={{latitude}}&serviceId={{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 — Missing required serviceId returns 400",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/offices/nearby?lat={{latitude}}&lng={{longitude}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09a — Capture workflow immediately before submission",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/services/{{serviceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Workflow is nonempty\", () => pm.expect(result.data.workflow).to.be.an(\"array\").and.not.empty);",
+              "if (pm.response.code === 200 && Array.isArray(result.data.workflow) && result.data.workflow.length) {",
+              " pm.collectionVariables.set(\"workflowAtSubmission\", JSON.stringify(result.data.workflow));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09b — Owner submits; body userId cannot override token",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{ownerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/government/applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"officeId\": \"{{matchingOfficeId}}\",\n  \"submittedData\": {\n    \"priority\": \"normal\"\n  },\n  \"userId\": \"{{otherUserId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get(\"workflowAtSubmission\")) throw new Error(\"Run 09a first.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Owner, tracking ID, provider and snapshot saved\", () => {",
+              " pm.expect(result.data.userId).to.eql(pm.variables.get(\"ownerUserId\"));",
+              " pm.expect(result.data.serviceId).to.eql(pm.variables.get(\"serviceId\"));",
+              " pm.expect(result.data.trackingId).to.match(/^PKO-/);",
+              " pm.expect(result.data.providerReference).to.match(/^SIM-NADRA-/);",
+              " const expected = JSON.parse(pm.collectionVariables.get(\"workflowAtSubmission\"));",
+              " pm.expect(result.data.workflowSnapshot).to.eql(expected);",
+              " pm.expect(result.data.status).to.eql(expected[0]);",
+              " pm.expect(result.data.statusHistory[0].status).to.eql(expected[0]);",
+              "});",
+              "if (pm.response.code === 201 && result.data.trackingId) pm.collectionVariables.set(\"trackingId\", result.data.trackingId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 — Owner reads tracking ID with original snapshot",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{ownerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications/{{trackingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Owner and submission-time workflow preserved\", () => {",
+              " pm.expect(result.data.trackingId).to.eql(pm.collectionVariables.get(\"trackingId\"));",
+              " pm.expect(result.data.userId).to.eql(pm.variables.get(\"ownerUserId\"));",
+              " pm.expect(result.data.workflowSnapshot).to.eql(JSON.parse(pm.collectionVariables.get(\"workflowAtSubmission\")));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11a — Other user creates independent application",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{otherToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/government/applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"submittedData\": {\n    \"priority\": \"normal\"\n  },\n  \"userId\": \"{{ownerUserId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Second application belongs to different user\", () => {",
+              " pm.expect(pm.variables.get(\"otherUserId\")).not.to.eql(pm.variables.get(\"ownerUserId\"));",
+              " pm.expect(result.data.userId).to.eql(pm.variables.get(\"otherUserId\"));",
+              " pm.expect(result.data.trackingId).not.to.eql(pm.collectionVariables.get(\"trackingId\"));",
+              "});",
+              "if (pm.response.code === 201 && result.data.trackingId) pm.collectionVariables.set(\"otherTrackingId\", result.data.trackingId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 — Owner list is isolated despite query userId",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{ownerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications?userId={{otherUserId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Only token owner's applications, never another user's\", () => {",
+              " pm.expect(result.data).to.be.an(\"array\").and.not.empty;",
+              " result.data.forEach(a => pm.expect(a.userId).to.eql(pm.variables.get(\"ownerUserId\")));",
+              " const ids = result.data.map(a => a.trackingId);",
+              " pm.expect(ids).to.include(pm.collectionVariables.get(\"trackingId\"));",
+              " pm.expect(ids).not.to.include(pm.collectionVariables.get(\"otherTrackingId\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 — Other user list is isolated despite query userId",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{otherToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications?userId={{ownerUserId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Success envelope\", () => pm.expect(result.success).to.eql(true));",
+              "pm.test(\"Only token owner's applications, never another user's\", () => {",
+              " pm.expect(result.data).to.be.an(\"array\").and.not.empty;",
+              " result.data.forEach(a => pm.expect(a.userId).to.eql(pm.variables.get(\"otherUserId\")));",
+              " const ids = result.data.map(a => a.trackingId);",
+              " pm.expect(ids).to.include(pm.collectionVariables.get(\"otherTrackingId\"));",
+              " pm.expect(ids).not.to.include(pm.collectionVariables.get(\"trackingId\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — POST /government/applications rejects missing JWT",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/government/applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"submittedData\": {}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — POST /government/applications rejects invalid JWT",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "definitely-not-a-jwt",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/government/applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"submittedData\": {}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications/{{trackingId}} rejects missing JWT",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications/{{trackingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications/{{trackingId}} rejects invalid JWT",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "definitely-not-a-jwt",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications/{{trackingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications rejects missing JWT",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — GET /government/applications rejects invalid JWT",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "definitely-not-a-jwt",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 — Different user cannot read known owner tracking ID",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{otherToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/government/applications/{{trackingId}}"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"ownerUserId\") === pm.variables.get(\"otherUserId\")) throw new Error(\"Use two different users.\");",
+              "if (!pm.collectionVariables.get(\"trackingId\")) throw new Error(\"Run owner submission first.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+              "pm.test(\"Error contains no application data\", () => { const result = pm.response.json(); pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); pm.expect(result.message).to.be.a(\"string\").and.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13b — Identity-looking submittedData is rejected and not returned",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{ownerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"submittedData\": {\n    \"privacyProbeId\": \"POSTMAN-IDENTITY-BOUNDARY-20260920\",\n    \"urgencyTier\": \"normal\",\n    \"applicationPurpose\": \"privacy boundary acceptance test\",\n    \"name\": \"POSTMAN PRIVACY PROBE\",\n    \"cnic\": \"00000-0000000-0\",\n    \"dateOfBirth\": \"2000-01-01\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/government/applications"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400 rejection\", () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test(\"Rejected response contains no saved application data\", () => { pm.expect(result.success).to.eql(false); pm.expect(result).not.to.have.property(\"data\"); });",
+              "pm.test(\"Privacy reason is explicit\", () => pm.expect(result.message).to.match(/identity fields/i));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 — Assistant returns an unambiguous service match",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "noauth" },
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"replace my lost cnic\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/government/assistant/query"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Assistant returns the correct real catalog service\", () => {",
+              " pm.expect(result.success).to.eql(true);",
+              " pm.expect(result.data.matched).to.eql(true);",
+              " pm.expect(result.data.serviceId).to.eql(\"cnic-replacement\");",
+              " pm.expect(result.data.confidence).to.be.at.least(0.6);",
+              " pm.expect(result.data.service.serviceId).to.eql(\"cnic-replacement\");",
+              " pm.expect(result.data.service.title).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 — Assistant rejects an unrelated message",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "noauth" },
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"please help me with something\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/government/assistant/query"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Nonsense is not forced into a service match\", () => {",
+              " pm.expect(result.success).to.eql(true);",
+              " pm.expect(result.data).to.eql({ matched: false });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 — Passport service contains live DGIP crawler data",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "noauth" },
+        "header": [],
+        "url": "{{baseUrl}}/government/services/passport-renewal"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test(\"Passport record reflects live DGIP crawler values\", () => {",
+              " const service = result.data;",
+              " pm.expect(result.success).to.eql(true);",
+              " pm.expect(service.serviceId).to.eql(\"passport-renewal\");",
+              " pm.expect(service.dataSource).to.eql(\"crawler\");",
+              " pm.expect(service.officialLink).to.match(/^https:\\/\\/dgip\\.gov\\.pk\\/passport\\//);",
+              " pm.expect(service.description).to.match(/crawled from the official page/i);",
+              " pm.expect(service.fees).to.be.an(\"array\").and.not.empty;",
+              " pm.expect(service.requiredDocuments).to.be.an(\"array\").and.not.empty;",
+              " pm.expect(service.processingTime.unit).to.match(/DGIP published/i);",
+              " pm.expect(service.workflow).to.eql([\"Application Submitted\",\"Under Verification\",\"Approved for Production\",\"Passport Printing\",\"Dispatched\",\"Ready for Collection / Delivery\",\"Completed\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

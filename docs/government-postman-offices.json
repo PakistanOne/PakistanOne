@@ -1,0 +1,26 @@
+[
+  {
+    "_id": { "$oid": "650000000000000000000001" },
+    "name": "TEST ONLY - CNIC capable office",
+    "department": "NADRA",
+    "address": "Synthetic acceptance fixture, not a real office",
+    "city": "Lahore",
+    "location": { "lat": 31.5304, "lng": 74.3587 },
+    "servicesSupported": ["cnic-renewal"],
+    "estimatedWaitTime": 10,
+    "openingHours": [],
+    "accessibilityFeatures": []
+  },
+  {
+    "_id": { "$oid": "650000000000000000000002" },
+    "name": "TEST ONLY - closer but unsupported office",
+    "department": "DGI&P",
+    "address": "Synthetic acceptance fixture, not a real office",
+    "city": "Lahore",
+    "location": { "lat": 31.5204, "lng": 74.3587 },
+    "servicesSupported": ["passport-renewal"],
+    "estimatedWaitTime": 0,
+    "openingHours": [],
+    "accessibilityFeatures": []
+  }
+]

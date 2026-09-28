@@ -114,6 +114,7 @@ The existing Education API service classes still have their own URL constants. C
 - Auth uses the existing AuthProvider and SecureStorageUtil for session state and JWT storage.
 - Google sign-in obtains an ID token and sends it to `/api/auth/google`; Auth verifies it and returns the application's JWT. The server client ID in GoogleAuthService must match Auth's GOOGLE_CLIENT_ID. A different Android package/signing setup may require corresponding Google OAuth configuration.
 - E-Identity lives in `features/e_identity/` with models, services, and screens. Open it through Profile → E-Identity. It supports create, view, and edit. It calls the gateway's `/identity/profile` routes with the existing JWT.
+- Government lives in `features/government/`, with its own models, service client, screens, and widgets. It communicates only through the gateway's `/government` prefix, uses the existing visual language, and does not import Education feature files. Its assistant depends on the Government and AI backend services being started.
 - Existing placeholder module screens are not proof that their backend integrations are complete. Confirm the module requirements before implementing features.
 
 Use snake_case Dart filenames, PascalCase classes, and camelCase variables/methods. Register navigation centrally, reuse shared UI, and preserve existing assets.
@@ -127,3 +128,5 @@ Keep pubspec.yaml and pubspec.lock in Git. Do not commit generated caches, build
 Run Flutter analysis and the affected user journey before submitting a pull request into alaina. Use `flutter build apk --debug` when Android build verification is needed. Windows scaffolding is incomplete in this checkout; do not assume Windows is a working build target.
 
 The latest development session passed analysis, built and launched Android, and confirmed Google sign-in on a phone. There is no comprehensive automated frontend test suite yet.
+
+Government images are bundled under `assets/images/government/` and must remain declared in `pubspec.yaml`. When testing a physical phone, set `gatewayUrlDev` to the current LAN IP of the computer running port 3000; do not use another developer's saved IP address.

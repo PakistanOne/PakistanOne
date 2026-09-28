@@ -3,7 +3,7 @@ class ApiConfig {
   // Base URLs
   // =========================
 
-  static const String gatewayUrlDev = 'http://192.168.1.11:3000';
+  static const String gatewayUrlDev = 'http://192.168.1.10:3000';
   static const String gatewayUrlProd = 'https://api.pakistanone.com';
   static const String gatewayUrl = gatewayUrlDev;
   static const String baseUrlDev = '$gatewayUrlDev/api';

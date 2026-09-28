@@ -5,7 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/dashboard/widgets/placeholder_screen.dart';
 import 'package:pakistanone/features/education/screens/education_location_gate.dart';
-import 'package:pakistanone/features/placeholder_modules/screens/government_services_screen.dart';
+import 'package:pakistanone/features/government/screens/government_home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/bills_screen.dart';
 import 'package:pakistanone/features/dashboard/services/weather_service.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
         label: 'Government Services',
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const GovernmentServicesScreen()),
+          MaterialPageRoute(builder: (_) => const GovernmentHomeScreen()),
         ),
       ),
       _HomeServiceItem(

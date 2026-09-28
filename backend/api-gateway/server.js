@@ -13,6 +13,7 @@ app.use(cors());
 const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:5000';
 const EDUCATION_SERVICE_URL = process.env.EDUCATION_SERVICE_URL || 'http://localhost:5001';
 const IDENTITY_SERVICE_URL = process.env.IDENTITY_SERVICE_URL || 'http://localhost:5002';
+const GOVERNMENT_SERVICE_URL = process.env.GOVERNMENT_SERVICE_URL || 'http://localhost:5003';
 
 // Proxy /api/auth to Auth Service
 app.use('/api/auth', createProxyMiddleware({
@@ -31,6 +32,14 @@ app.use('/api/institutes', createProxyMiddleware({
 // Proxy /identity to Identity Service (User-facing only)
 app.use('/identity', createProxyMiddleware({
   target: IDENTITY_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (path, req) => req.originalUrl,
+}));
+
+// Proxy /government to Government Service (User-facing only).
+// Includes services, offices/nearby, applications and the future assistant/query.
+app.use('/government', createProxyMiddleware({
+  target: GOVERNMENT_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
 }));

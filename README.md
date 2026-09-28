@@ -6,7 +6,7 @@ Citizen-services app built with Flutter and independent Node.js/Express services
 
 - `frontend/`: Flutter app, shared UI, and feature modules.
 - `backend/api-gateway/`: public entry point for the app.
-- `backend/services/`: Auth, Education, and Identity services.
+- `backend/services/`: Auth, Education, Identity, Government, and AI services.
 - [Backend guide](backend/README.md): ports, environment setup, database ownership, and gateway integration.
 - [Frontend guide](frontend/README.md): structure, shared components, networking, and device setup.
 
@@ -18,11 +18,11 @@ Install backend packages with `npm ci` inside each service and the gateway; the 
 
 Create local environment files using the backend guide and example files. Obtain actual development credentials privately from the project owner.
 
-Run Gateway (3000), Auth (5000), Identity (5002), and Flutter in separate terminals for the sign-in/E-Identity journey. Also run Education (5001) when using education features. Run each Node service from its own directory with `node server.js`; run Flutter from frontend with `flutter run`.
+Run Gateway (3000), Auth (5000), Identity (5002), and Flutter in separate terminals for the sign-in/E-Identity journey. Also run Education (5001) for education features, and Government (5003) plus AI (5004) for Government search, offices, applications, and the assistant. Run Node services from their own directories with `node server.js`; run the AI service with `run.ps1`; run Flutter from frontend with `flutter run`.
 
 ## Current features and verification
 
-Auth includes password login/registration, password recovery endpoints, and Google sign-in. E-Identity supports creating, reading, and updating the signed-in user's profile. Education has its own backend and frontend. Other module screens may still contain placeholder content; a screen's presence does not mean its backend is complete.
+Auth includes password login/registration, password recovery endpoints, and Google sign-in. E-Identity supports creating, reading, and updating the signed-in user's profile. Education has its own backend and frontend. Government includes its isolated catalog, nearby-office lookup, application ownership checks, DGIP passport crawler, intent-classification assistant, and Flutter feature screens. Other module screens may still contain placeholder content; a screen's presence does not mean its backend is complete.
 
 The recent Android debug build launched on a physical device, Google sign-in was confirmed by the user, and Flutter analysis passed. Identity API cases were exercised against the running gateway/service. These results describe the recent development session, not an automated test suite.
 

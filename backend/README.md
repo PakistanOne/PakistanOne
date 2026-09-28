@@ -8,6 +8,8 @@
 | Auth service | 5000 | /api/auth |
 | Education service | 5001 | /api/institutes |
 | Identity service | 5002 | /identity |
+| Government service | 5003 | /government |
+| AI service (FastAPI) | 5004 | Internal `/classify` only |
 
 Environment variables can override these defaults. Agree on an unused port for each new service; do not reuse an existing assignment.
 
@@ -54,10 +56,13 @@ Do not import another service's models, use cross-service populate, or read its 
 
 Copy the .env.example in each service/gateway to a local .env and fill in real values privately. Never commit those values.
 
-- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL.
+- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL.
 - Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
 - Education: PORT, MONGO_URI.
 - Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV.
+- Government: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AI_SERVICE_URL, AI_CONFIDENCE_THRESHOLD, and optional DGIP_CRAWL_CRON.
+
+The AI service has no database or `.env` requirement in v1. Run `setup.ps1` once on a new machine, then use `run.ps1`. It is only called privately by Government through `AI_SERVICE_URL`; do not expose port 5004 through the gateway.
 
 Protected services must use the same development JWT_SECRET as Auth. GOOGLE_CLIENT_ID must match the web/server client ID used by Flutter GoogleAuthService. Do not generate a different JWT secret per service in this current design.
 
@@ -91,7 +96,26 @@ cd backend/services/education-service
 node server.js
 ```
 
-Then run Flutter from frontend in another terminal. Gateway + Auth + Identity + Flutter is four terminals; including Education makes five.
+For Government, use another terminal:
+
+```powershell
+cd backend/services/government-service
+npm run seed:offices
+npm run seed
+node server.js
+```
+
+Seed commands are needed only when the selected Government database is empty or deliberately reset; they upsert the catalog and local demo offices.
+
+For AI, use another terminal:
+
+```powershell
+cd backend/services/ai-service
+.\setup.ps1 # first machine setup only
+.\run.ps1
+```
+
+Then run Flutter from frontend in another terminal. Gateway + Auth + Identity + Flutter is four terminals; adding Education, Government, and AI makes seven.
 
 ## Register a new service
 
@@ -131,3 +155,9 @@ verify-internal.js is a development proof-of-concept that signs test JWTs and wr
 Before connecting a new frontend feature, verify its backend through the gateway. Test authentication, ownership, persistence, and relevant errors. Report what was actually tested. Do not log tokens, passwords, or OTPs.
 
 Work on a feature branch from origin/alaina and open a pull request into alaina. Coordinate edits to shared gateway/configuration files.
+
+## Government and AI verification
+
+The Government service owns the `pakistanone_government` database and never shares models or collections with other services. Its public routes are forwarded only through `/government` at the gateway. Catalog browsing and assistant query are public; application submission and tracking require the Auth-issued JWT and enforce ownership.
+
+Use `PakistanOne_Government.postman_collection.json` through the gateway for the acceptance cases. See [Government Postman guide](../docs/government-postman.md) for the required test setup. The DGIP crawler persists data to MongoDB before it is served; it never fetches a government website during an app request.

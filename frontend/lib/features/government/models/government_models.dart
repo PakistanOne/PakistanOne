@@ -1,0 +1,168 @@
+class GovernmentFee {
+  final String tier;
+  final num amount;
+  final String currency;
+
+  const GovernmentFee({
+    required this.tier,
+    required this.amount,
+    required this.currency,
+  });
+
+  factory GovernmentFee.fromJson(Map<String, dynamic> json) => GovernmentFee(
+    tier: json['tier']?.toString() ?? '',
+    amount: json['amount'] as num? ?? 0,
+    currency: json['currency']?.toString() ?? 'PKR',
+  );
+}
+
+class GovernmentServiceItem {
+  final String id;
+  final String title;
+  final String department;
+  final String category;
+  final String serviceType;
+  final String shortDescription;
+  final String description;
+  final List<String> eligibility;
+  final List<String> requiredDocuments;
+  final List<GovernmentFee> fees;
+  final int? processingMin;
+  final int? processingMax;
+  final String processingUnit;
+  final List<String> workflow;
+  final String officialLink;
+  final String contactEmail;
+  final String dataSource;
+
+  const GovernmentServiceItem({
+    required this.id,
+    required this.title,
+    required this.department,
+    required this.category,
+    required this.serviceType,
+    required this.shortDescription,
+    required this.description,
+    required this.eligibility,
+    required this.requiredDocuments,
+    required this.fees,
+    required this.processingMin,
+    required this.processingMax,
+    required this.processingUnit,
+    required this.workflow,
+    required this.officialLink,
+    required this.contactEmail,
+    required this.dataSource,
+  });
+
+  bool get isTransactional => serviceType == 'transactional';
+
+  factory GovernmentServiceItem.fromJson(Map<String, dynamic> json) {
+    final processing =
+        json['processingTime'] as Map<String, dynamic>? ?? const {};
+    List<String> strings(String key) => (json[key] as List? ?? const [])
+        .map((value) => value.toString())
+        .toList();
+    return GovernmentServiceItem(
+      id: json['serviceId']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      department: json['department']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
+      serviceType: json['serviceType']?.toString() ?? 'informational',
+      shortDescription: json['shortDescription']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      eligibility: strings('eligibility'),
+      requiredDocuments: strings('requiredDocuments'),
+      fees: (json['fees'] as List? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(GovernmentFee.fromJson)
+          .toList(),
+      processingMin: (processing['min'] as num?)?.toInt(),
+      processingMax: (processing['max'] as num?)?.toInt(),
+      processingUnit: processing['unit']?.toString() ?? '',
+      workflow: strings('workflow'),
+      officialLink: json['officialLink']?.toString() ?? '',
+      contactEmail:
+          (json['contactEmail'] ?? json['email'])?.toString() ?? '',
+      dataSource: json['dataSource']?.toString() ?? 'seed',
+    );
+  }
+}
+
+class GovernmentOfficeItem {
+  final String id;
+  final String name;
+  final String address;
+  final String city;
+  final String province;
+  final double latitude;
+  final double longitude;
+  final String phone;
+  final double distanceKm;
+  final bool isOpen;
+  final int? estimatedWaitTime;
+  final String insiderTip;
+
+  const GovernmentOfficeItem({
+    required this.id,
+    required this.name,
+    required this.address,
+    required this.city,
+    required this.province,
+    required this.latitude,
+    required this.longitude,
+    required this.phone,
+    required this.distanceKm,
+    required this.isOpen,
+    required this.estimatedWaitTime,
+    required this.insiderTip,
+  });
+
+  factory GovernmentOfficeItem.fromJson(Map<String, dynamic> json) {
+    final location = json['location'] as Map<String, dynamic>? ?? const {};
+    return GovernmentOfficeItem(
+      id: json['_id']?.toString() ?? '',
+      name: json['name']?.toString() ?? 'Government office',
+      address: json['address']?.toString() ?? '',
+      city: json['city']?.toString() ?? '',
+      province: json['province']?.toString() ?? '',
+      latitude: (location['lat'] as num?)?.toDouble() ?? 0,
+      longitude: (location['lng'] as num?)?.toDouble() ?? 0,
+      phone: json['phone']?.toString() ?? '',
+      distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0,
+      isOpen: json['isOpen'] == true,
+      estimatedWaitTime: (json['estimatedWaitTime'] as num?)?.toInt(),
+      insiderTip: json['insiderTip']?.toString() ?? '',
+    );
+  }
+}
+
+class GovernmentApplicationItem {
+  final String id;
+  final String serviceId;
+  final String trackingId;
+  final String status;
+  final List<String> workflow;
+  final DateTime? createdAt;
+
+  const GovernmentApplicationItem({
+    required this.id,
+    required this.serviceId,
+    required this.trackingId,
+    required this.status,
+    required this.workflow,
+    required this.createdAt,
+  });
+
+  factory GovernmentApplicationItem.fromJson(Map<String, dynamic> json) =>
+      GovernmentApplicationItem(
+        id: json['_id']?.toString() ?? '',
+        serviceId: json['serviceId']?.toString() ?? '',
+        trackingId: json['trackingId']?.toString() ?? '',
+        status: json['status']?.toString() ?? '',
+        workflow: (json['workflowSnapshot'] as List? ?? const [])
+            .map((value) => value.toString())
+            .toList(),
+        createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+      );
+}
