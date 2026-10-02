@@ -1,3 +1,4 @@
+import '../../../core/network/api_config.dart';
 import 'dart:convert';
 
 import 'package:geolocator/geolocator.dart';
@@ -154,7 +155,7 @@ class Institute {
 
 class InstitutesService {
   static const String _baseUrl =
-      'http://127.0.0.1:3000';
+      ApiConfig.gatewayUrl;
 
   static Future<List<Institute>>
       fetchInstitutesByCategory({
