@@ -1,0 +1,14 @@
+﻿,birth-certificate,cnic-renewal,cnic-replacement,degree-attestation,domicile-certificate,driving-license,frc,learner-driving-license,nicop,out-of-domain,passport-renewal,police-character-certificate,tax-filer-status
+birth-certificate,30,0,0,0,0,0,0,0,0,0,0,0,0
+cnic-renewal,0,19,11,0,0,0,0,0,0,0,0,0,0
+cnic-replacement,0,10,20,0,0,0,0,0,0,0,0,0,0
+degree-attestation,0,0,0,30,0,0,0,0,0,0,0,0,0
+domicile-certificate,0,0,0,0,30,0,0,0,0,0,0,0,0
+driving-license,0,0,0,0,0,20,0,10,0,0,0,0,0
+frc,0,0,0,0,0,0,20,0,10,0,0,0,0
+learner-driving-license,0,0,0,0,0,0,0,30,0,0,0,0,0
+nicop,0,10,0,0,0,0,0,0,20,0,0,0,0
+out-of-domain,0,0,0,0,0,0,0,0,0,30,0,0,0
+passport-renewal,0,0,0,0,0,0,0,0,10,0,20,0,0
+police-character-certificate,0,0,0,10,0,0,0,0,0,0,0,20,0
+tax-filer-status,0,0,0,0,0,0,0,0,0,0,0,0,30

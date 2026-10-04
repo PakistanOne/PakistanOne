@@ -72,7 +72,6 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
     appBar: AppBar(
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
@@ -123,10 +122,10 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
                   child: Text(
                     '${visible.length} ${visible.length == 1 ? 'service' : 'services'} found',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF1C2922),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -137,7 +136,8 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
                   child: EmptyState(
                     icon: Icons.search_off_rounded,
                     title: 'No matching services',
-                    subtitle: 'Try another service, document or department name.',
+                    subtitle:
+                        'Try another service, document or department name.',
                   ),
                 )
               else
@@ -152,7 +152,8 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => ServiceDetailScreen(service: visible[index]),
+                          builder: (_) =>
+                              ServiceDetailScreen(service: visible[index]),
                         ),
                       ),
                     ),
@@ -260,14 +261,14 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
               icon: const Icon(Icons.close_rounded),
             ),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: Theme.of(context).colorScheme.surface,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(17),
-        borderSide: const BorderSide(color: Color(0xFFE0E9E3)),
+        borderSide: BorderSide(color: governmentBorder(context)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(17),
-        borderSide: const BorderSide(color: Color(0xFFE0E9E3)),
+        borderSide: BorderSide(color: governmentBorder(context)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(17),
@@ -290,7 +291,7 @@ class _ServiceResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: Theme.of(context).colorScheme.surface,
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       onTap: onTap,
@@ -299,14 +300,16 @@ class _ServiceResultCard extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFDDE7E1)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: .04),
-              blurRadius: 13,
-              offset: const Offset(0, 5),
-            ),
-          ],
+          border: Border.all(color: governmentBorder(context)),
+          boxShadow: Theme.of(context).brightness == Brightness.dark
+              ? const []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: .04),
+                    blurRadius: 13,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
         ),
         child: Row(
           children: [
@@ -322,7 +325,7 @@ class _ServiceResultCard extends StatelessWidget {
                         governmentServiceImageFor(service.id),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
-                          color: AppColors.lightGreenBackground,
+                          color: governmentTint(context),
                           child: Icon(
                             governmentIconFor(
                               '${service.category} ${service.title}',
@@ -373,10 +376,10 @@ class _ServiceResultCard extends StatelessWidget {
                     service.shortDescription,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10.8,
                       height: 1.35,
-                      color: AppColors.textSecondary,
+                      color: governmentMutedText(context),
                     ),
                   ),
                   const SizedBox(height: 7),
@@ -393,7 +396,10 @@ class _ServiceResultCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: governmentMutedText(context),
+            ),
           ],
         ),
       ),

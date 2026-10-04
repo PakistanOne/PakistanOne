@@ -23,6 +23,8 @@ const PASSPORT_STATUS_WORKFLOW = Object.freeze([
 class DgipPassportCrawler extends BaseCrawler {
   constructor(options = {}) {
     super({
+      sourceKey: 'dgip-passport',
+      sourceName: 'Directorate General of Immigration & Passports',
       entryPoints: [
         'https://dgip.gov.pk/passport/ordinary-passport.php',
         'https://dgip.gov.pk/passport/types.php',

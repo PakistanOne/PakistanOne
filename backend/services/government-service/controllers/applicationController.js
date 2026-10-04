@@ -3,6 +3,9 @@ const provider = require('../providers');
 const applicationService = new ApplicationService(provider);
 
 const handleError = (res, error) => {
+  if (error.code === 'IDENTITY_UNAVAILABLE') {
+    return res.status(503).json({ success: false, message: error.message });
+  }
   const status = error instanceof ForbiddenError ? 403 :
     error instanceof NotFoundError ? 404 : error instanceof ValidationError ? 400 : 500;
   return res.status(status).json({
@@ -33,4 +36,13 @@ const getApplicationsByUser = async (req, res) => {
   } catch (error) { return handleError(res, error); }
 };
 
-module.exports = { submitApplication, getApplicationByTrackingId, getApplicationsByUser };
+const prepareApplication = async (req, res) => {
+  try {
+    const application = await applicationService.prepareApplication(
+      req.user.userId, req.body, req.headers.authorization,
+    );
+    return res.status(201).json({ success: true, data: application });
+  } catch (error) { return handleError(res, error); }
+};
+
+module.exports = { submitApplication, prepareApplication, getApplicationByTrackingId, getApplicationsByUser };

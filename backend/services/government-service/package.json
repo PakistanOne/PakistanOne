@@ -10,6 +10,7 @@
     "seed": "node seed/services.js",
     "seed:offices": "node seed/offices.js",
     "crawl:dgip": "node scripts/runDgipCrawler.js",
+    "crawl:all": "node scripts/runAllOfficialCrawlers.js",
     "test": "node --test"
   },
   "dependencies": {

@@ -65,9 +65,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
       );
       return;
     }
-    _open(
-      CategoryBrowseScreen(title: 'Search results', initialSearch: query),
-    );
+    _open(CategoryBrowseScreen(title: 'Search results', initialSearch: query));
   }
 
   @override
@@ -76,7 +74,6 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
         _services.map((service) => service.category).toSet().toList()..sort();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF8),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
@@ -114,15 +111,15 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
                   child: _ErrorState(message: _error!, onRetry: _load),
                 )
               else ...[
-                const SliverPadding(
-                  padding: EdgeInsets.fromLTRB(18, 22, 18, 13),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 13),
                   sliver: SliverToBoxAdapter(
                     child: Text(
                       'Government services',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF17211C),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -145,9 +142,8 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
                       return _CategoryCard(
                         category: category,
                         count: count,
-                        onTap: () => _open(
-                          CategoryBrowseScreen(category: category),
-                        ),
+                        onTap: () =>
+                            _open(CategoryBrowseScreen(category: category)),
                       );
                     }, childCount: categories.length),
                   ),
@@ -267,14 +263,14 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
           color: AppColors.primary,
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Theme.of(context).colorScheme.surface,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(17),
-          borderSide: const BorderSide(color: Color(0xFFE0E9E3)),
+          borderSide: BorderSide(color: governmentBorder(context)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(17),
-          borderSide: const BorderSide(color: Color(0xFFE0E9E3)),
+          borderSide: BorderSide(color: governmentBorder(context)),
         ),
       ),
     ),
@@ -305,11 +301,15 @@ class _QuickAction extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  const _QuickAction({required this.icon, required this.label, required this.onTap});
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: Theme.of(context).colorScheme.surface,
     borderRadius: BorderRadius.circular(18),
     child: InkWell(
       onTap: onTap,
@@ -318,14 +318,14 @@ class _QuickAction extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0xFFDDE7E1)),
+          border: Border.all(color: governmentBorder(context)),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: AppColors.lightGreenBackground,
+                color: governmentTint(context),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: AppColors.primary, size: 21),
@@ -334,7 +334,10 @@ class _QuickAction extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -348,11 +351,15 @@ class _CategoryCard extends StatelessWidget {
   final String category;
   final int count;
   final VoidCallback onTap;
-  const _CategoryCard({required this.category, required this.count, required this.onTap});
+  const _CategoryCard({
+    required this.category,
+    required this.count,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.lightGreenBackground,
+    color: governmentTint(context),
     borderRadius: BorderRadius.circular(19),
     child: InkWell(
       onTap: onTap,
@@ -361,7 +368,7 @@ class _CategoryCard extends StatelessWidget {
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(19),
-          border: Border.all(color: const Color(0xFFD3E7DC)),
+          border: Border.all(color: governmentBorder(context)),
         ),
         child: Row(
           children: [
@@ -369,7 +376,7 @@ class _CategoryCard extends StatelessWidget {
               width: 43,
               height: 43,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(13),
               ),
               child: Icon(
@@ -388,12 +395,18 @@ class _CategoryCard extends StatelessWidget {
                     category,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Text(
                     '$count ${count == 1 ? 'service' : 'services'}',
-                    style: const TextStyle(fontSize: 10, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: governmentMutedText(context),
+                    ),
                   ),
                 ],
               ),
@@ -417,7 +430,11 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cloud_off_rounded, size: 58, color: AppColors.textSecondary),
+          const Icon(
+            Icons.cloud_off_rounded,
+            size: 58,
+            color: AppColors.textSecondary,
+          ),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 12),

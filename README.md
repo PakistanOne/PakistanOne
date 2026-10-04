@@ -22,7 +22,7 @@ Run Gateway (3000), Auth (5000), Identity (5002), and Flutter in separate termin
 
 ## Current features and verification
 
-Auth includes password login/registration, password recovery endpoints, and Google sign-in. E-Identity supports creating, reading, and updating the signed-in user's profile. Education has its own backend and frontend. Government includes its isolated catalog, nearby-office lookup, application ownership checks, DGIP passport crawler, intent-classification assistant, and Flutter feature screens. Other module screens may still contain placeholder content; a screen's presence does not mean its backend is complete.
+Auth includes password login/registration, password recovery endpoints, and Google sign-in. E-Identity supports profiles plus a private Cloudinary-backed Document Vault with reviewed on-device OCR, document consent, retention, and in-app expiry notices. Government includes its isolated catalog, nearby-office lookup, application ownership checks, database-first official-source crawlers with field-level seed fallback, intent-classification assistant, Flutter feature screens, and an Apply journey that prepares an application using Vault references without copying identity data into Government. Other module screens may still contain placeholder content; a screen's presence does not mean its backend is complete.
 
 The recent Android debug build launched on a physical device, Google sign-in was confirmed by the user, and Flutter analysis passed. Identity API cases were exercised against the running gateway/service. These results describe the recent development session, not an automated test suite.
 

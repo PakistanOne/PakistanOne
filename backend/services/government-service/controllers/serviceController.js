@@ -1,4 +1,5 @@
 const serviceCatalogService = require('../services/serviceCatalogService');
+const { getRequirements } = require('../services/applicationRequirements');
 
 const listServices = async (req, res) => {
   const { category, search } = req.query;
@@ -27,4 +28,7 @@ const getServiceById = async (req, res) => {
   }
 };
 
-module.exports = { listServices, getServiceById };
+const getApplicationRequirements = (req, res) =>
+  res.json({ success: true, data: getRequirements(req.params.serviceId) });
+
+module.exports = { listServices, getServiceById, getApplicationRequirements };

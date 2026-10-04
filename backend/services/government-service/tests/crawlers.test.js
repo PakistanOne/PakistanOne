@@ -2,16 +2,20 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const BaseCrawler = require('../crawlers/BaseCrawler');
 const DgipPassportCrawler = require('../crawlers/DgipPassportCrawler');
+const StructuredOfficialCrawler = require('../crawlers/StructuredOfficialCrawler');
+const sourceExtractors = require('../crawlers/sourceExtractors');
 const GovernmentOffice = require('../models/GovernmentOffice');
 
 test('BaseCrawler follows only discovered, allowlisted DGIP links and upserts crawler data', async () => {
   const writes = [];
-  const model = { updateOne: async (...args) => writes.push(args) };
+  const snapshotRepository = { upsertServicePatch: async data => writes.push(data) };
   class TestCrawler extends BaseCrawler {
     constructor() {
-      super({ entryPoints: ['https://dgip.gov.pk/passport/a.php'],
+      super({ sourceKey: 'test-source', sourceName: 'Test Source',
+        entryPoints: ['https://dgip.gov.pk/passport/a.php'],
         allowlistPattern: /^\/(?:passport|contactus)\//, allowedHost: 'dgip.gov.pk',
-        collections: { services: model, offices: model }, maxPages: 5, delayMs: 0 });
+        collections: { offices: { updateOne: async () => {} } }, snapshotRepository,
+        maxPages: 5, delayMs: 0 });
     }
     async fetchPage(url) {
       if (url.endsWith('/a.php')) return `<a href="b.php?x=1#part">B</a><a href="/visa/no.php">Visa</a>
@@ -20,7 +24,8 @@ test('BaseCrawler follows only discovered, allowlisted DGIP links and upserts cr
       throw new Error('Unexpected URL');
     }
     extract(html, url) { return { id: url.endsWith('/a.php') ? 'a' : 'b' }; }
-    normalize(raw) { return { services: [{ serviceId: raw.id }] }; }
+    normalize(raw) { return { services: [{ serviceId: raw.id, shortDescription: `Verified service ${raw.id}`,
+      officialLink: `https://dgip.gov.pk/${raw.id}` }] }; }
   }
   const report = await new TestCrawler().crawl();
   assert.deepEqual(report.pagesVisited, [
@@ -28,11 +33,46 @@ test('BaseCrawler follows only discovered, allowlisted DGIP links and upserts cr
   ]);
   assert.equal(report.discovered.length, 1);
   assert.equal(writes.length, 2);
-  for (const [filter, update, options] of writes) {
-    assert.equal(filter.serviceId, update.$set.serviceId);
-    assert.equal(update.$set.dataSource, 'crawler');
-    assert.deepEqual(options, { upsert: true, runValidators: true });
+  for (const write of writes) {
+    assert.equal(write.sourceKey, 'test-source');
+    assert.match(write.patch.officialLink, /^https:\/\/dgip\.gov\.pk\//);
+    assert.ok(write.expiresAt > write.crawledAt);
   }
+});
+
+test('source-specific extractors publish only verified official fields', () => {
+  const driving = sourceExtractors.drivingRequirements({ bodyText:
+    'Requirements: CNIC of the Concerned District. Medical Form duly signed. Fee Slip deposit in the designated Bank. After fulfilling the above requirements.' });
+  assert.equal(driving.requiredDocuments.length, 3);
+  const police = sourceExtractors.policeClearance({ bodyText:
+    'Submit the application along with CNIC, passport copy & 2 pictures in the SP office. Collect the certificate within 7 working days.' });
+  assert.equal(police.processingTime.max, 7);
+  assert.equal(police.requiredDocuments.length, 1);
+  const birth = sourceExtractors.birthRegistration({ tables: [[
+    ['1', 'Registration & Certificate of Birth', 'Download Form', '2 Days'],
+  ]] });
+  assert.deepEqual(birth.processingTime, { min: 2, max: 2, unit: 'days (official notified target)' });
+  const degree = sourceExtractors.degreeAttestation({ bodyText:
+    'Applicants are required to upload clear and legible scanned copies of their CNIC (both front and back) along with degree(s) / transcript(s). The attestation fee is Rs. 3,000 per document.' });
+  assert.equal(degree.fees[0].amount, 3000);
+  assert.ok(degree.requiredDocuments.length >= 2);
+});
+
+test('structured official crawler only publishes strongly labelled sections', () => {
+  const crawler = new StructuredOfficialCrawler({
+    sourceKey: 'kp-test', sourceName: 'KP Test', allowedHost: 'example.gov.pk', delayMs: 0,
+    pages: [{ url: 'https://example.gov.pk/service', serviceIds: ['driving-license'] }],
+  });
+  const html = `<main><h1>Driving licence</h1><h2>Required Documents</h2>
+    <ul><li>Original CNIC</li><li>Medical certificate</li></ul><h2>Eligibility Criteria</h2>
+    <p>Applicant must be at least 18 years old.</p><h2>Processing Time</h2><p>3 to 7 working days</p>
+    <h2>News</h2><p>This unrelated content must not be published.</p></main>`;
+  const normalized = crawler.normalize(crawler.extract(html, 'https://example.gov.pk/service'),
+    'https://example.gov.pk/service').services[0];
+  assert.deepEqual(normalized.requiredDocuments, ['Original CNIC', 'Medical certificate']);
+  assert.deepEqual(normalized.eligibility, ['Applicant must be at least 18 years old.']);
+  assert.deepEqual(normalized.processingTime, { min: 3, max: 7, unit: 'days (published by the official source)' });
+  assert.equal(normalized.description, undefined);
 });
 
 test('DGIP extractor maps fees, documents, processing, workflow and regional offices', async () => {

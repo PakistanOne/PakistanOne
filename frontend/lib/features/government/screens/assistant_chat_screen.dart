@@ -43,7 +43,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
         () => _messages.add(
           _ChatMessage(
             text: result.service == null
-                ? 'I could not confidently match that request. Try mentioning the document or service you need.'
+                ? 'I can currently help only with the government services available in PakistanOne. That request is outside this module, but more services may be added in the future. Try asking about a CNIC, passport, licence, tax status, certificate, domicile, or degree attestation.'
                 : 'This looks like ${result.service!.title}.',
             isUser: false,
             service: result.service,
@@ -101,8 +101,8 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: AppColors.borderColor,
+                        borderSide: BorderSide(
+                          color: governmentBorder(context),
                         ),
                       ),
                     ),
@@ -159,7 +159,7 @@ class _Bubble extends StatelessWidget {
         ),
         border: message.isUser
             ? null
-            : Border.all(color: AppColors.borderColor),
+            : Border.all(color: governmentBorder(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +178,7 @@ class _Bubble extends StatelessWidget {
           if (message.service != null) ...[
             const SizedBox(height: 10),
             Material(
-              color: AppColors.lightGreenBackground,
+              color: governmentTint(context),
               borderRadius: BorderRadius.circular(14),
               child: InkWell(
                 borderRadius: BorderRadius.circular(14),

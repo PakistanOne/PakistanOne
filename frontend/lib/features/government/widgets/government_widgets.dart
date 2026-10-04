@@ -29,6 +29,19 @@ IconData governmentIconFor(String value) {
 String governmentServiceImageFor(String serviceId) =>
     'assets/images/government/$serviceId.jpg';
 
+Color governmentMutedText(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurfaceVariant;
+
+Color governmentBorder(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? Theme.of(context).dividerColor
+    : AppColors.borderColor;
+
+Color governmentTint(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? const Color(0xFF173C30)
+    : AppColors.lightGreenBackground;
+
 class GovernmentSectionCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -46,14 +59,16 @@ class GovernmentSectionCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(18),
-      border: Border.all(color: AppColors.borderColor),
-      boxShadow: const [
-        BoxShadow(
-          color: AppColors.shadowColor,
-          blurRadius: 18,
-          offset: Offset(0, 7),
-        ),
-      ],
+      border: Border.all(color: governmentBorder(context)),
+      boxShadow: Theme.of(context).brightness == Brightness.dark
+          ? const []
+          : const [
+              BoxShadow(
+                color: AppColors.shadowColor,
+                blurRadius: 18,
+                offset: Offset(0, 7),
+              ),
+            ],
     ),
     child: child,
   );
@@ -86,7 +101,7 @@ class GovernmentServiceCard extends StatelessWidget {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreenBackground,
+                  color: governmentTint(context),
                   borderRadius: BorderRadius.circular(17),
                 ),
                 child: Icon(
@@ -112,10 +127,10 @@ class GovernmentServiceCard extends StatelessWidget {
                       service.shortDescription,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 1.35,
-                        color: AppColors.textSecondary,
+                        color: governmentMutedText(context),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -132,9 +147,9 @@ class GovernmentServiceCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.textSecondary,
+                color: governmentMutedText(context),
               ),
             ],
           ),
@@ -170,9 +185,9 @@ class GovernmentBulletList extends StatelessWidget {
                 Expanded(
                   child: Text(
                     value,
-                    style: const TextStyle(
+                    style: TextStyle(
                       height: 1.4,
-                      color: AppColors.textSecondary,
+                      color: governmentMutedText(context),
                     ),
                   ),
                 ),

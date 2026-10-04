@@ -166,3 +166,39 @@ class GovernmentApplicationItem {
         createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       );
 }
+
+class GovernmentDocumentRequirement {
+  final String type;
+  final String label;
+  final bool permanent;
+  const GovernmentDocumentRequirement({required this.type, required this.label, required this.permanent});
+  factory GovernmentDocumentRequirement.fromJson(Map<String, dynamic> json) => GovernmentDocumentRequirement(
+    type: json['type']?.toString() ?? '',
+    label: json['label']?.toString() ?? 'Document',
+    permanent: json['permanent'] == true,
+  );
+}
+
+class GovernmentApplicationField {
+  final String key;
+  final String label;
+  final String placeholder;
+  final List<String> options;
+  const GovernmentApplicationField({required this.key, required this.label, required this.placeholder, required this.options});
+  factory GovernmentApplicationField.fromJson(Map<String, dynamic> json) => GovernmentApplicationField(
+    key: json['key']?.toString() ?? '',
+    label: json['label']?.toString() ?? '',
+    placeholder: json['placeholder']?.toString() ?? '',
+    options: (json['options'] as List? ?? const []).map((value) => value.toString()).toList(),
+  );
+}
+
+class GovernmentApplicationRequirements {
+  final List<GovernmentDocumentRequirement> documents;
+  final List<GovernmentApplicationField> fields;
+  const GovernmentApplicationRequirements({required this.documents, required this.fields});
+  factory GovernmentApplicationRequirements.fromJson(Map<String, dynamic> json) => GovernmentApplicationRequirements(
+    documents: (json['documents'] as List? ?? const []).whereType<Map<String, dynamic>>().map(GovernmentDocumentRequirement.fromJson).toList(),
+    fields: (json['fields'] as List? ?? const []).whereType<Map<String, dynamic>>().map(GovernmentApplicationField.fromJson).toList(),
+  );
+}

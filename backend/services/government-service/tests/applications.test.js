@@ -7,6 +7,7 @@ const serviceRepository = require('../repositories/serviceRepository');
 const GovernmentApplication = require('../models/GovernmentApplication');
 const IGovernmentProvider = require('../providers/IGovernmentProvider');
 const MockNadraProvider = require('../providers/MockNadraProvider');
+const identityClient = require('../integrations/identityClient');
 const { ApplicationService, ForbiddenError } = require('../services/applicationService');
 
 test('application service and protected routes (no database writes)', async (t) => {
@@ -35,6 +36,12 @@ test('application service and protected routes (no database writes)', async (t) 
   const provider = new TestProvider();
   const submitSpy = t.mock.method(provider, 'submitApplication', provider.submitApplication);
   const applicationService = new ApplicationService(provider);
+  const validateConsent = t.mock.method(identityClient, 'validateDocumentConsent', async ({ userId, serviceId, documentIds }) => {
+    assert.equal(userId, 'owner');
+    assert.equal(serviceId, 'cnic-renewal');
+    assert.deepEqual(documentIds, ['document-1']);
+    return [{ documentId: 'document-1', type: 'cnic', displayName: 'Existing CNIC' }];
+  });
   t.mock.method(console, 'warn', () => {});
   for (const data of [{ name: 'private' }, { nested: [{ CNIC_number: 'private' }] },
     { nested: { date_of_birth: 'private' } }, { fatherName: 'private' }, { contact: { email: 'private' } }]) {
@@ -50,6 +57,26 @@ test('application service and protected routes (no database writes)', async (t) 
   assert.notEqual(saved.workflowSnapshot, service.workflow);
   service.workflow.push('COMPLETED');
   assert.deepEqual(saved.workflowSnapshot, ['RECEIVED', 'VERIFIED']);
+
+  const prepared = await applicationService.prepareApplication('owner', {
+    serviceId: 'cnic-renewal',
+    documentIds: ['document-1'],
+    identityConsentId: 'consent-1',
+    declarationAccepted: true,
+    submittedData: { priority: 'Urgent' },
+  }, 'Bearer test-token');
+  assert.equal(validateConsent.mock.callCount(), 1);
+  assert.equal(prepared.status, 'Application Prepared');
+  assert.equal(prepared.preparationStatus, 'prepared');
+  assert.deepEqual(prepared.documentReferences, [
+    { documentId: 'document-1', type: 'cnic', displayName: 'Existing CNIC' },
+  ]);
+  assert.equal(prepared.submittedData.cnic, undefined);
+  assert.deepEqual(prepared.workflowSnapshot, ['Application Prepared', 'RECEIVED', 'VERIFIED', 'COMPLETED']);
+  await assert.rejects(applicationService.prepareApplication('owner', {
+    serviceId: 'cnic-renewal', documentIds: ['document-1'], identityConsentId: 'consent-1',
+    declarationAccepted: true, submittedData: { cnic: 'must-not-cross-boundary' },
+  }, 'Bearer test-token'), /identity fields/);
   await assert.rejects(applicationService.getApplicationByTrackingId(saved.trackingId, 'other'), ForbiddenError);
 
   const mock = new MockNadraProvider();

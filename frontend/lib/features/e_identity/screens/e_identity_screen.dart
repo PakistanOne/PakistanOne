@@ -3,6 +3,7 @@ import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/utils/snackbar_util.dart';
 import 'package:pakistanone/features/e_identity/models/e_identity_profile.dart';
 import 'package:pakistanone/features/e_identity/services/e_identity_service.dart';
+import 'package:pakistanone/features/e_identity/screens/document_vault_screen.dart';
 import 'package:pakistanone/shared/widgets/custom_text_field.dart';
 import 'package:pakistanone/shared/widgets/primary_button.dart';
 
@@ -48,6 +49,11 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
     if (saved == true) _load();
   }
 
+  void _openVault() => Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const DocumentVaultScreen()),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('E-Identity')),
@@ -56,10 +62,19 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
         : _error != null
         ? _MessageState(message: _error!, onPressed: _load)
         : _profile == null
-        ? _MessageState(
-            message: 'Create your secure identity profile to continue.',
-            buttonText: 'Create profile',
-            onPressed: _openForm,
+        ? Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.badge_outlined, size: 58, color: AppColors.primaryGreen),
+                const SizedBox(height: 16),
+                const Text('Create your identity profile or add documents to your secure vault.', textAlign: TextAlign.center),
+                const SizedBox(height: 18),
+                PrimaryButton(text: 'Create profile', onPressed: _openForm),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(onPressed: _openVault, icon: const Icon(Icons.folder_copy_outlined), label: const Text('Open document vault')),
+              ]),
+            ),
           )
         : RefreshIndicator(
             onRefresh: _load,
@@ -125,6 +140,12 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
                   },
                 ),
                 const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _openVault,
+                  icon: const Icon(Icons.folder_copy_outlined),
+                  label: const Text('Document Vault'),
+                ),
+                const SizedBox(height: 10),
                 PrimaryButton(text: 'Edit identity', onPressed: _openForm),
               ],
             ),
@@ -364,12 +385,10 @@ class _SectionCard extends StatelessWidget {
 
 class _MessageState extends StatelessWidget {
   final String message;
-  final String buttonText;
   final VoidCallback onPressed;
   const _MessageState({
     required this.message,
     required this.onPressed,
-    this.buttonText = 'Try again',
   });
 
   @override
@@ -387,7 +406,7 @@ class _MessageState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 18),
-          FilledButton(onPressed: onPressed, child: Text(buttonText)),
+          FilledButton(onPressed: onPressed, child: const Text('Try again')),
         ],
       ),
     ),

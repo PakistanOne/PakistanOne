@@ -122,6 +122,36 @@ class GovernmentApiService {
     );
   }
 
+  Future<GovernmentApplicationRequirements> getApplicationRequirements(String serviceId) async {
+    final response = await http.get(
+      _uri('/services/$serviceId/application-requirements'),
+      headers: await _headers(),
+    ).timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
+    return GovernmentApplicationRequirements.fromJson(await _data(response) as Map<String, dynamic>);
+  }
+
+  Future<GovernmentApplicationItem> prepareApplication({
+    required String serviceId,
+    required List<String> documentIds,
+    required String identityConsentId,
+    required Map<String, dynamic> answers,
+    String? officeId,
+  }) async {
+    final response = await http.post(
+      _uri('/applications/prepare'),
+      headers: await _headers(authenticated: true),
+      body: jsonEncode({
+        'serviceId': serviceId,
+        if (officeId?.isNotEmpty == true) 'officeId': officeId,
+        'submittedData': answers,
+        'documentIds': documentIds,
+        'identityConsentId': identityConsentId,
+        'declarationAccepted': true,
+      }),
+    ).timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
+    return GovernmentApplicationItem.fromJson(await _data(response) as Map<String, dynamic>);
+  }
+
   Future<List<GovernmentApplicationItem>> getApplications() async {
     final response = await http
         .get(

@@ -1,11 +1,12 @@
 from pathlib import Path
+import json
 
 import joblib
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, classification_report
-from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.model_selection import StratifiedGroupKFold
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -15,13 +16,14 @@ MODEL_DIR = BASE_DIR / "model"
 
 def load_dataset() -> pd.DataFrame:
     data = pd.read_csv(DATA_PATH, encoding="utf-8")
-    if list(data.columns) != ["text", "serviceId"]:
-        raise ValueError("intents.csv must contain exactly: text,serviceId")
+    if list(data.columns) != ["text", "serviceId", "groupId"]:
+        raise ValueError("intents.csv must contain exactly: text,serviceId,groupId")
 
     data = data.dropna().copy()
     data["text"] = data["text"].astype(str).str.strip()
     data["serviceId"] = data["serviceId"].astype(str).str.strip()
-    data = data[(data["text"] != "") & (data["serviceId"] != "")].drop_duplicates()
+    data["groupId"] = data["groupId"].astype(str).str.strip()
+    data = data[(data["text"] != "") & (data["serviceId"] != "") & (data["groupId"] != "")].drop_duplicates()
 
     counts = data["serviceId"].value_counts()
     if len(counts) < 2 or counts.min() < 4:
@@ -31,13 +33,14 @@ def load_dataset() -> pd.DataFrame:
 
 def train() -> None:
     data = load_dataset()
-    train_text, test_text, train_labels, test_labels = train_test_split(
-        data["text"],
-        data["serviceId"],
-        test_size=0.25,
-        random_state=42,
-        stratify=data["serviceId"],
-    )
+    splitter = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    train_indices, test_indices = next(splitter.split(
+        data["text"], data["serviceId"], groups=data["groupId"]
+    ))
+    train_text = data.iloc[train_indices]["text"]
+    train_labels = data.iloc[train_indices]["serviceId"]
+    test_text = data.iloc[test_indices]["text"]
+    test_labels = data.iloc[test_indices]["serviceId"]
 
     # Character n-grams handle spelling variation in Roman Urdu and preserve
     # useful word fragments across English, Urdu, and Roman Urdu input.
@@ -53,13 +56,17 @@ def train() -> None:
     classifier = LogisticRegression(
         max_iter=1000,
         class_weight="balanced",
-        C=10.0,
+        C=20.0,
         random_state=42,
     )
     classifier.fit(train_features, train_labels)
 
     predictions = classifier.predict(test_features)
-    print(f"Held-out accuracy: {accuracy_score(test_labels, predictions):.3f}")
+    accuracy = accuracy_score(test_labels, predictions)
+    report = classification_report(test_labels, predictions, zero_division=0, output_dict=True)
+    labels = sorted(data["serviceId"].unique())
+    matrix = confusion_matrix(test_labels, predictions, labels=labels)
+    print(f"Held-out accuracy: {accuracy:.3f}")
     print(classification_report(test_labels, predictions, zero_division=0))
 
     # The split above is only for evaluation. Refit the deployable artifacts on
@@ -70,6 +77,20 @@ def train() -> None:
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(classifier, MODEL_DIR / "classifier.joblib")
     joblib.dump(vectorizer, MODEL_DIR / "vectorizer.joblib")
+    (MODEL_DIR / "metrics.json").write_text(
+        json.dumps({
+            "datasetRows": len(data),
+            "classCount": len(labels),
+            "heldOutRows": len(test_labels),
+            "accuracy": accuracy,
+            "evaluation": "5-fold stratified group split; one fold reported, related rewrites kept together",
+            "classificationReport": report,
+        }, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    pd.DataFrame(matrix, index=labels, columns=labels).to_csv(
+        MODEL_DIR / "confusion_matrix.csv", encoding="utf-8-sig"
+    )
     print(f"Saved model artifacts to {MODEL_DIR}")
 
 

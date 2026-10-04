@@ -92,7 +92,9 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
         throw Exception('Location permission is required to recenter the map.');
       }
       final position = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+        ),
       );
       if (!mounted) return;
       setState(() => _center = LatLng(position.latitude, position.longitude));
@@ -100,7 +102,9 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
+          SnackBar(
+            content: Text(error.toString().replaceFirst('Exception: ', '')),
+          ),
         );
       }
     }
@@ -238,8 +242,8 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: office.isOpen
-                              ? AppColors.lightGreenBackground
-                              : AppColors.borderColor,
+                              ? governmentTint(context)
+                              : governmentBorder(context),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -249,7 +253,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                             fontWeight: FontWeight.w700,
                             color: office.isOpen
                                 ? AppColors.primary
-                                : AppColors.textSecondary,
+                                : governmentMutedText(context),
                           ),
                         ),
                       ),
@@ -262,8 +266,8 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                       office.city,
                       office.province,
                     ].where((value) => value.isNotEmpty).join(', '),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: governmentMutedText(context),
                       height: 1.4,
                     ),
                   ),
@@ -384,7 +388,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
           child: FloatingActionButton.small(
             heroTag: 'government-offices-recenter',
             tooltip: 'Recenter on my location',
-            backgroundColor: Colors.white,
+            backgroundColor: Theme.of(context).colorScheme.surface,
             foregroundColor: AppColors.primary,
             onPressed: _recenter,
             child: const Icon(Icons.my_location_rounded),
@@ -407,7 +411,7 @@ class _OfficeFact extends StatelessWidget {
       const SizedBox(width: 4),
       Text(
         text,
-        style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+        style: TextStyle(fontSize: 11.5, color: governmentMutedText(context)),
       ),
     ],
   );

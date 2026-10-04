@@ -3,6 +3,8 @@ const IGovernmentProvider = require('../providers/IGovernmentProvider');
 const applicationRepository = require('../repositories/applicationRepository');
 const serviceRepository = require('../repositories/serviceRepository');
 const { containsIdentityFields } = require('../utils/submittedData');
+const identityClient = require('../integrations/identityClient');
+const { getRequirements } = require('./applicationRequirements');
 
 class ValidationError extends Error {}
 class NotFoundError extends Error {}
@@ -51,6 +53,44 @@ class ApplicationService {
       userId, serviceId, officeId, trackingId, providerReference,
       status, workflowSnapshot, submittedData,
       statusHistory: [{ status, timestamp: new Date() }],
+    });
+  }
+
+  async prepareApplication(userId, payload, authorization) {
+    const { serviceId, officeId, submittedData = {}, documentIds = [], identityConsentId, declarationAccepted } = payload || {};
+    if (!declarationAccepted) throw new ValidationError('You must accept the declaration before preparing the application.');
+    if (!serviceId || !identityConsentId || !Array.isArray(documentIds) || !documentIds.length) {
+      throw new ValidationError('Service, document consent and required documents are required.');
+    }
+    if (!submittedData || typeof submittedData !== 'object' || Array.isArray(submittedData) || containsIdentityFields(submittedData)) {
+      throw new ValidationError('Application answers must not contain citizen identity fields.');
+    }
+    const service = await serviceRepository.findByServiceId(serviceId);
+    if (!service) throw new NotFoundError('Government service not found.');
+    if (service.serviceType !== 'transactional') throw new ValidationError('This informational service does not accept applications.');
+
+    let documents;
+    try {
+      documents = await identityClient.validateDocumentConsent({
+        userId, serviceId, consentId: identityConsentId, documentIds, authorization,
+      });
+    } catch (error) {
+      if (error.code === 'IDENTITY_UNAVAILABLE') throw error;
+      throw new ValidationError(error.message);
+    }
+    const availableTypes = new Set(documents.map(document => document.type));
+    const missing = getRequirements(serviceId).documents.filter(required => !availableTypes.has(required.type));
+    if (missing.length) throw new ValidationError(`Missing required document: ${missing[0].label}.`);
+
+    const now = new Date();
+    const workflowSnapshot = ['Application Prepared', ...(service.workflow || []).filter(step => step !== 'Application Prepared')];
+    const department = (service.department || 'GOV').replace(/[^a-z0-9]/gi, '').slice(0, 12).toUpperCase() || 'GOV';
+    const trackingId = `PKO-${department}-${now.getUTCFullYear()}-${randomUUID()}`;
+    return applicationRepository.create({
+      userId, serviceId, officeId, trackingId, status: 'Application Prepared',
+      workflowSnapshot, submittedData, preparationStatus: 'prepared', identityConsentId,
+      documentReferences: documents, declarationAcceptedAt: now,
+      statusHistory: [{ status: 'Application Prepared', timestamp: now }],
     });
   }
 

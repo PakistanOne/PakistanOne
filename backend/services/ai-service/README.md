@@ -26,6 +26,22 @@ Training reads `data/intents.csv`, prints held-out evaluation metrics, and write
 
 - `model/classifier.joblib`
 - `model/vectorizer.joblib`
+- `model/metrics.json`
+- `model/confusion_matrix.csv`
+
+The current reproducible dataset contains 1,950 examples: 150 for each of
+the 12 service classes plus 150 examples for the `out-of-domain` rejection
+class. Every class is split evenly into 50 English, 50 Roman Urdu and 50 Urdu
+phrases. Rebuild it with:
+
+```powershell
+.\.venv\Scripts\python.exe generate_natural_intents.py
+```
+
+These are controlled synthetic variations intended for a project prototype.
+They must not be presented as real citizen-collected research data. Real,
+consented and anonymized user queries should gradually replace or supplement
+them before production use.
 
 ## Run
 
@@ -56,13 +72,17 @@ Response shape:
 
 ## Add or replace training examples
 
-`data/intents.csv` is UTF-8 and has exactly two columns: `text,serviceId`. The included English, Urdu and Roman Urdu phrases are a provisional starter dataset, not final linguistic research data. Review them and replace or expand them with the approved phrases before treating model quality as production-ready.
+`data/intents.csv` is UTF-8 and has three columns: `text,serviceId,groupId`.
+`groupId` identifies related rewrites so the evaluator never places close
+variants in both training and testing. The included English, Urdu and Roman
+Urdu phrases are a project-authored prototype dataset, not final linguistic
+research data. Review them before treating model quality as production-ready.
 
 When editing the dataset:
 
 1. Use only one citizen phrase per row.
 2. Use one of the existing government-service `serviceId` values exactly.
-3. Keep classes balanced, with at least 15–20 varied phrases per service.
+3. Keep classes balanced, currently 150 phrases per service.
 4. Include natural English, Urdu and Roman Urdu wording, spelling variation and short conversational requests.
 5. Do not include real names, CNIC numbers, phone numbers or other personal data.
 6. Run `python train.py` again and review the held-out accuracy and per-class report.

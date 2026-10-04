@@ -59,8 +59,8 @@ Copy the .env.example in each service/gateway to a local .env and fill in real v
 - Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL.
 - Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
 - Education: PORT, MONGO_URI.
-- Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV.
-- Government: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AI_SERVICE_URL, AI_CONFIDENCE_THRESHOLD, and optional DGIP_CRAWL_CRON.
+- Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, Cloudinary credentials, DOCUMENT_RETENTION_DAYS, and DOCUMENT_EXTENSION_DAYS.
+- Government: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AI_SERVICE_URL, IDENTITY_SERVICE_URL, AI_CONFIDENCE_THRESHOLD, and optional GOVERNMENT_CRAWL_CRON.
 
 The AI service has no database or `.env` requirement in v1. Run `setup.ps1` once on a new machine, then use `run.ps1`. It is only called privately by Government through `AI_SERVICE_URL`; do not expose port 5004 through the gateway.
 
@@ -140,11 +140,29 @@ Public Identity routes, reached through port 3000:
 - POST /identity/profile
 - GET /identity/profile
 - PATCH /identity/profile
+- GET /identity/documents
+- POST /identity/documents (multipart images/PDFs, maximum two files and 10 MB per file)
+- POST /identity/documents/consent
+- POST /identity/documents/:id/extend
+- DELETE /identity/documents/:id
+- GET /identity/notifications
+- PATCH /identity/notifications/:id/read
 
 Internal Identity route, reached directly on port 5002:
 - GET /internal/identity/:userId
+- POST /internal/identity/:userId/documents/validate
 
 The internal route requires a forwarded JWT and rejects a different userId with 403. It returns only fullName, cnic, dateOfBirth, phone, address, and city. It is not registered in the gateway. A route being named internal is not a substitute for deployment network restrictions.
+
+### Document Vault and application preparation
+
+Identity owns all document files and extracted identity data. Files are uploaded as authenticated Cloudinary assets; MongoDB stores their private Cloudinary identifiers and metadata. Government stores only document references plus the user's short-lived consent ID, never the CNIC image or extracted CNIC fields.
+
+CNIC remains in E-Identity until the user deletes it. Other documents receive a 30-day retention date. A daily Identity job creates a warning during the final seven days; the user can keep the document for another 90 days. Expired, unused documents are removed from Cloudinary and MongoDB. The current notification inbox is inside the Document Vault. Background phone push notifications will require a later Firebase Cloud Messaging setup.
+
+The Flutter Apply flow checks eligibility, gathers required Vault documents, records explicit consent, collects only non-identity application answers, and calls `POST /government/applications/prepare`. The resulting status is `Application Prepared`; it must not be presented as submitted to a real authority. Existing simulated submission APIs remain for compatibility and tests.
+
+Cloudinary is required only for actual file upload/deletion. Create one private development Cloudinary account, copy Cloud name, API key, and API secret into Identity's local `.env`, and never commit them. Restart Identity after changing `.env`.
 
 ## Verification and collaboration
 
@@ -160,4 +178,8 @@ Work on a feature branch from origin/alaina and open a pull request into alaina.
 
 The Government service owns the `pakistanone_government` database and never shares models or collections with other services. Its public routes are forwarded only through `/government` at the gateway. Catalog browsing and assistant query are public; application submission and tracking require the Auth-issued JWT and enforce ownership.
 
-Use `PakistanOne_Government.postman_collection.json` through the gateway for the acceptance cases. See [Government Postman guide](../docs/government-postman.md) for the required test setup. The DGIP crawler persists data to MongoDB before it is served; it never fetches a government website during an app request.
+Use `PakistanOne_Government.postman_collection.json` through the gateway for the acceptance cases. See [Government Postman guide](../docs/government-postman.md) for the required test setup. All crawlers persist validated data to MongoDB before it is served; the app request path never fetches a government website.
+
+`GovernmentService` remains the verified seed baseline. `GovernmentServiceSnapshot` stores field-level official-source values with independent 30-day expiry metadata, and `CrawlerRun` stores source health without exposing crawler errors to Flutter. The catalog overlays only fresh validated fields and otherwise returns the corresponding seed field.
+
+Run every configured official source manually with `npm run crawl:all` from `government-service`. The daily scheduler uses `GOVERNMENT_CRAWL_CRON` (default `0 3 * * *`, Asia/Karachi) and runs sources sequentially. A page must expose at least one substantive, validated service field; merely reaching an official URL is not enough to label a service as crawler-backed. The current adapters cover DGIP, NADRA/PakID, KP Right to Public Services, KP Local Government, KP e-Domicile, FBR IRIS and HEC. CAPTCHA/login-only, unreachable, changed or insufficiently structured pages fail safely and continue serving seed data.

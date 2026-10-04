@@ -1,14 +1,21 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
+const crawlerRepository = require('../repositories/crawlerRepository');
+const { validatePatch } = require('../services/crawlerValidationService');
 
 class BaseCrawler {
-  constructor({ entryPoints, allowlistPattern, allowedHost, collections, maxPages = 40, delayMs = 250 }) {
+  constructor({ sourceKey, sourceName, entryPoints, allowlistPattern, allowedHost, collections,
+    maxPages = 40, delayMs = 250, freshnessDays = 30, snapshotRepository = crawlerRepository }) {
+    this.sourceKey = sourceKey;
+    this.sourceName = sourceName;
     this.entryPoints = entryPoints;
     this.allowlistPattern = allowlistPattern;
     this.allowedHost = allowedHost.replace(/^www\./, '').toLowerCase();
     this.collections = collections;
     this.maxPages = maxPages;
     this.delayMs = delayMs;
+    this.freshnessDays = freshnessDays;
+    this.snapshotRepository = snapshotRepository;
   }
 
   async fetchPage(url) {
@@ -52,6 +59,19 @@ class BaseCrawler {
   }
 
   async saveToDb(data, targetCollection) {
+    if (targetCollection === 'services') {
+      for (const record of data) {
+        const { serviceId } = record;
+        const patch = await validatePatch(record);
+        const crawledAt = new Date();
+        const expiresAt = new Date(crawledAt.getTime() + this.freshnessDays * 86400000);
+        await this.snapshotRepository.upsertServicePatch({
+          serviceId, sourceKey: this.sourceKey, sourceName: this.sourceName,
+          priority: 100, patch, sourceUrl: this.currentUrl, crawledAt, expiresAt,
+        });
+      }
+      return;
+    }
     const Model = this.collections[targetCollection];
     if (!Model) throw new Error(`Unknown crawler target collection: ${targetCollection}`);
     for (const record of data) {
@@ -73,6 +93,7 @@ class BaseCrawler {
       if (visited.has(url)) continue;
       visited.add(url);
       try {
+        this.currentUrl = url;
         const html = await this.fetchPage(url);
         report.pagesVisited.push(url);
         const discovered = this.discoverLinks(html, url);
@@ -97,7 +118,7 @@ class BaseCrawler {
         await new Promise(resolve => setTimeout(resolve, this.delayMs));
       }
     }
-    if (!report.pagesVisited.length) throw new Error('DGIP crawl failed: no entry page could be fetched.');
+    if (!report.pagesVisited.length) throw new Error(`${this.sourceName} crawl failed: no entry page could be fetched.`);
     return report;
   }
 }

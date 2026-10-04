@@ -21,6 +21,18 @@ const governmentApplicationSchema = new mongoose.Schema(
       },
     },
     statusHistory: [{ status: String, timestamp: Date }],
+    preparationStatus: {
+      type: String,
+      enum: ['prepared', 'officially-submitted'],
+      default: 'officially-submitted',
+    },
+    identityConsentId: String,
+    documentReferences: [{
+      documentId: { type: String, required: true },
+      type: { type: String, required: true },
+      displayName: String,
+    }],
+    declarationAcceptedAt: Date,
   },
   { timestamps: true }
 );

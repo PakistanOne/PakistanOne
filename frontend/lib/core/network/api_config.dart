@@ -3,7 +3,9 @@ class ApiConfig {
   // Base URLs
   // =========================
 
-  static const String gatewayUrlDev = 'http://192.168.1.10:3000';
+  // Android devices connected over USB reach the local gateway through
+  // `adb reverse tcp:3000 tcp:3000`, avoiding Wi-Fi IP changes.
+  static const String gatewayUrlDev = 'http://127.0.0.1:3000';
   static const String gatewayUrlProd = 'https://api.pakistanone.com';
   static const String gatewayUrl = gatewayUrlDev;
   static const String baseUrlDev = '$gatewayUrlDev/api';

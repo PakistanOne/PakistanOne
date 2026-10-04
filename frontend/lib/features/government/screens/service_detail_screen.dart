@@ -4,7 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
-import 'package:pakistanone/features/government/screens/application_tracking_screen.dart';
+import 'package:pakistanone/features/government/screens/government_application_screen.dart';
 import 'package:pakistanone/features/government/screens/assistant_chat_screen.dart';
 import 'package:pakistanone/features/government/screens/nearby_offices_screen.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
@@ -21,7 +21,6 @@ class ServiceDetailScreen extends StatefulWidget {
 
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   final MapController _mapController = MapController();
-  bool _submitting = false;
   bool _officesLoading = true;
   List<GovernmentOfficeItem> _nearbyOffices = const [];
   LatLng _mapCenter = const LatLng(34.1688, 73.2215);
@@ -47,7 +46,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       return null;
     }
     return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+      ),
     );
   }
 
@@ -93,30 +94,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     );
   }
 
-  Future<void> _startApplication() async {
-    setState(() => _submitting = true);
-    try {
-      final application = await GovernmentApiService().submitApplication(
-        widget.service.id,
-      );
-      if (!mounted) return;
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) =>
-              ApplicationTrackingScreen(initialApplication: application),
-        ),
-      );
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _submitting = false);
-    }
-  }
+  Future<void> _startApplication() async => Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (_) => GovernmentApplicationScreen(service: widget.service),
+    ),
+  );
 
   Future<void> _openOfficialLink() async {
     final uri = Uri.tryParse(widget.service.officialLink);
@@ -130,30 +113,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     }
   }
 
-  Future<void> _sendEmail() async {
-    final email = widget.service.contactEmail.trim();
-    if (email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A verified contact email is not available for this service.'),
-        ),
-      );
-      return;
-    }
-    if (!await launchUrl(Uri(scheme: 'mailto', path: email))) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Unable to open an email app.')),
-        );
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final service = widget.service;
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
@@ -189,11 +152,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 children: [
                   Text(
                     service.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       height: 1.2,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF17211C),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -209,8 +172,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       Expanded(
                         child: Text(
                           service.department,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: governmentMutedText(context),
                             height: 1.4,
                           ),
                         ),
@@ -227,8 +190,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     icon: Icons.info_outline_rounded,
                     child: Text(
                       service.description,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: governmentMutedText(context),
                         height: 1.5,
                       ),
                     ),
@@ -246,7 +209,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     _DetailSection(
                       title: 'Required documents',
                       icon: Icons.description_outlined,
-                      child: GovernmentBulletList(values: service.requiredDocuments),
+                      child: GovernmentBulletList(
+                        values: service.requiredDocuments,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 16),
@@ -263,19 +228,19 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   ],
                   if (service.isTransactional) ...[
                     const SizedBox(height: 22),
-                    const Text(
+                    Text(
                       'Location',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF17211C),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Your position and offices supporting this service are shown together.',
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: governmentMutedText(context),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -297,16 +262,18 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     child: Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE4ECE7)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .035),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(color: governmentBorder(context)),
+        boxShadow: Theme.of(context).brightness == Brightness.dark
+            ? const []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .035),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
@@ -338,18 +305,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
       const SizedBox(width: 9),
       Expanded(
         child: _ServiceActionButton(
-          icon: Icons.email_outlined,
-          label: 'Email',
-          onTap: _sendEmail,
-        ),
-      ),
-      const SizedBox(width: 9),
-      Expanded(
-        child: _ServiceActionButton(
           icon: Icons.assignment_turned_in_outlined,
           label: widget.service.isTransactional ? 'Apply' : 'Check',
           isPrimary: true,
-          isLoading: _submitting,
+          isLoading: false,
           onTap: widget.service.isTransactional
               ? _startApplication
               : _openOfficialLink,
@@ -368,13 +327,13 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           label: 'Department',
           value: widget.service.department,
         ),
-        const Divider(height: 20, color: Color(0xFFE7EEE9)),
+        Divider(height: 20, color: governmentBorder(context)),
         _InformationRow(
           icon: Icons.category_outlined,
           label: 'Category',
           value: widget.service.category,
         ),
-        const Divider(height: 20, color: Color(0xFFE7EEE9)),
+        Divider(height: 20, color: governmentBorder(context)),
         _InformationRow(
           icon: Icons.touch_app_outlined,
           label: 'Service type',
@@ -401,7 +360,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           (entry) => Column(
             children: [
               if (entry.key > 0)
-                const Divider(height: 20, color: Color(0xFFE7EEE9)),
+                Divider(height: 20, color: governmentBorder(context)),
               _InformationRow(
                 icon: Icons.account_balance_wallet_outlined,
                 label: entry.value.tier,
@@ -411,7 +370,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           ),
         ),
         if (widget.service.processingMin != null) ...[
-          const Divider(height: 20, color: Color(0xFFE7EEE9)),
+          Divider(height: 20, color: governmentBorder(context)),
           _InformationRow(
             icon: Icons.schedule_outlined,
             label: 'Processing time',
@@ -435,18 +394,22 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: const Color(0xFFFBFDFC),
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFE1ECE6)),
+          border: Border.all(color: governmentBorder(context)),
         ),
         child: Column(
           children: [
-            const Icon(Icons.location_off_outlined, size: 40, color: AppColors.textSecondary),
+            Icon(
+              Icons.location_off_outlined,
+              size: 40,
+              color: governmentMutedText(context),
+            ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'No mapped office currently supports this service.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: governmentMutedText(context)),
             ),
             const SizedBox(height: 10),
             TextButton.icon(
@@ -463,9 +426,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     final firstPoint = LatLng(first.latitude, first.longitude);
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFBFDFC),
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE1ECE6)),
+        border: Border.all(color: governmentBorder(context)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -478,10 +441,14 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   Positioned.fill(
                     child: FlutterMap(
                       mapController: _mapController,
-                      options: MapOptions(initialCenter: firstPoint, initialZoom: 13.5),
+                      options: MapOptions(
+                        initialCenter: firstPoint,
+                        initialZoom: 13.5,
+                      ),
                       children: [
                         TileLayer(
-                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          urlTemplate:
+                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                           userAgentPackageName: 'com.example.pakistanone',
                         ),
                         MarkerLayer(
@@ -498,7 +465,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                             ),
                             ..._nearbyOffices.map(
                               (office) => Marker(
-                                point: LatLng(office.latitude, office.longitude),
+                                point: LatLng(
+                                  office.latitude,
+                                  office.longitude,
+                                ),
                                 width: 52,
                                 height: 52,
                                 child: GestureDetector(
@@ -507,7 +477,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                     decoration: BoxDecoration(
                                       color: AppColors.primary,
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 3),
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 3,
+                                      ),
                                     ),
                                     child: const Icon(
                                       Icons.account_balance_rounded,
@@ -529,7 +502,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     child: FloatingActionButton.small(
                       heroTag: 'government-service-recenter',
                       tooltip: 'Recenter on my location',
-                      backgroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
                       foregroundColor: AppColors.primary,
                       onPressed: () => _loadNearbyOffices(recenterOnUser: true),
                       child: const Icon(Icons.my_location_rounded),
@@ -545,9 +518,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 child: FilledButton.icon(
                   onPressed: _openNearbyOffices,
                   icon: const Icon(Icons.location_on_outlined),
-                  label: Text(
-                    'Find nearby offices (${_nearbyOffices.length})',
-                  ),
+                  label: Text('Find nearby offices (${_nearbyOffices.length})'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 13),
@@ -589,13 +560,18 @@ class _ServiceActionButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: isLoading
                 ? const SizedBox(
                     width: 19,
                     height: 19,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -618,8 +594,10 @@ class _ServiceActionButton extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              side: const BorderSide(color: Color(0xFFC6DBCF)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              side: BorderSide(color: governmentBorder(context)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -644,7 +622,11 @@ class _DetailSection extends StatelessWidget {
   final String title;
   final IconData icon;
   final Widget child;
-  const _DetailSection({required this.title, required this.icon, required this.child});
+  const _DetailSection({
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) => GovernmentSectionCard(
@@ -656,7 +638,7 @@ class _DetailSection extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: AppColors.lightGreenBackground,
+                color: governmentTint(context),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: AppColors.primary, size: 21),
@@ -665,7 +647,10 @@ class _DetailSection extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -681,21 +666,38 @@ class _InformationRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  const _InformationRow({required this.icon, required this.label, required this.value});
+  const _InformationRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Icon(icon, size: 20, color: const Color(0xFF718078)),
+      Icon(icon, size: 20, color: governmentMutedText(context)),
       const SizedBox(width: 11),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: governmentMutedText(context),
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(value, style: const TextStyle(fontSize: 13, height: 1.4, fontWeight: FontWeight.w600)),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
       ),
@@ -726,11 +728,19 @@ class _WorkflowPreview extends StatelessWidget {
                 ),
                 child: Text(
                   '${index + 1}',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (index < steps.length - 1)
-                Container(width: 2, height: 30, color: AppColors.borderColor),
+                Container(
+                  width: 2,
+                  height: 30,
+                  color: governmentBorder(context),
+                ),
             ],
           ),
           const SizedBox(width: 11),

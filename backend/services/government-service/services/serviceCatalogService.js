@@ -1,4 +1,5 @@
 const serviceRepository = require('../repositories/serviceRepository');
+const { resolveServices } = require('./serviceSnapshotResolver');
 
 class ServiceNotFoundError extends Error {
   constructor() {
@@ -7,7 +8,7 @@ class ServiceNotFoundError extends Error {
   }
 }
 
-const listServices = ({ category, search } = {}) => {
+const listServices = async ({ category, search } = {}) => {
   const filters = {};
   if (category) filters.category = category;
   if (search) {
@@ -17,13 +18,13 @@ const listServices = ({ category, search } = {}) => {
       { tags: { $regex: pattern, $options: 'i' } },
     ];
   }
-  return serviceRepository.findAll(filters);
+  return resolveServices(await serviceRepository.findAll(filters));
 };
 
 const getServiceById = async (serviceId) => {
   const service = await serviceRepository.findByServiceId(serviceId);
   if (!service) throw new ServiceNotFoundError();
-  return service;
+  return (await resolveServices([service]))[0];
 };
 
 module.exports = { listServices, getServiceById, ServiceNotFoundError };

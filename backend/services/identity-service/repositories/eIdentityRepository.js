@@ -22,9 +22,16 @@ const existsForUserId = async (userId) => {
   return count > 0;
 };
 
+const upsertByUserId = async (userId, updateData) => EIdentityProfile.findOneAndUpdate(
+  { userId },
+  { $set: updateData, $setOnInsert: { userId } },
+  { upsert: true, returnDocument: 'after', runValidators: true }
+);
+
 module.exports = {
   create,
   findByUserId,
   updateByUserId,
   existsForUserId,
+  upsertByUserId,
 };

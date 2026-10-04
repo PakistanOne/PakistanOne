@@ -98,13 +98,13 @@ class _ApplicationTrackingScreenState extends State<ApplicationTrackingScreen> {
                             padding: const EdgeInsets.all(13),
                             decoration: BoxDecoration(
                               color: active
-                                  ? AppColors.lightGreenBackground
+                                  ? governmentTint(context)
                                   : Theme.of(context).colorScheme.surface,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: active
                                     ? AppColors.primary
-                                    : AppColors.borderColor,
+                                    : governmentBorder(context),
                               ),
                             ),
                             child: Column(
@@ -156,9 +156,12 @@ class _ApplicationTimeline extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Tracking ID',
-                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: governmentMutedText(context),
+                ),
               ),
               const SizedBox(height: 4),
               SelectableText(
@@ -179,7 +182,7 @@ class _ApplicationTimeline extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 'Current status: ${application.status}',
-                style: const TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: governmentMutedText(context)),
               ),
             ],
           ),
@@ -211,7 +214,7 @@ class _ApplicationTimeline extends StatelessWidget {
                           border: Border.all(
                             color: completed
                                 ? AppColors.primary
-                                : AppColors.borderColor,
+                                : governmentBorder(context),
                             width: 2,
                           ),
                         ),
@@ -220,7 +223,7 @@ class _ApplicationTimeline extends StatelessWidget {
                           size: completed ? 17 : 8,
                           color: completed
                               ? Colors.white
-                              : AppColors.borderColor,
+                              : governmentBorder(context),
                         ),
                       ),
                       if (index < application.workflow.length - 1)
@@ -229,7 +232,7 @@ class _ApplicationTimeline extends StatelessWidget {
                           height: 42,
                           color: completed && index < current
                               ? AppColors.primary
-                              : AppColors.borderColor,
+                              : governmentBorder(context),
                         ),
                     ],
                   ),
@@ -246,7 +249,9 @@ class _ApplicationTimeline extends StatelessWidget {
                               fontWeight: active
                                   ? FontWeight.w800
                                   : FontWeight.w600,
-                              color: completed ? null : AppColors.textSecondary,
+                              color: completed
+                                  ? null
+                                  : governmentMutedText(context),
                             ),
                           ),
                           if (active)
