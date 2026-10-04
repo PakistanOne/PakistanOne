@@ -1,0 +1,710 @@
+{
+  "generatedAt": "2026-10-01T11:20:25.847Z",
+  "dryRun": false,
+  "totalResults": 56,
+  "results": [
+    {
+      "institute": "Abbottabad Public School",
+      "website": "https://aps.edu.pk",
+      "crawlerType": "generic",
+      "status": "no-data",
+      "extractedData": {}
+    },
+    {
+      "institute": "Army Burn Hall College for Boys",
+      "website": "https://abhc.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "info@abhc.edu.pk",
+        "phone": "+92 992-381823"
+      },
+      "mappedData": {
+        "email": "info@abhc.edu.pk",
+        "admissionsContact": "+92 992-381823"
+      },
+      "safeData": {
+        "email": "info@abhc.edu.pk",
+        "admissionsContact": "+92 992-381823"
+      }
+    },
+    {
+      "institute": "Army Burn Hall College for Girls",
+      "website": "https://abhcg.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "info@abhcg.edu.pk",
+        "phone": "+92-992-340572",
+        "admissionStatus": "open"
+      },
+      "mappedData": {
+        "email": "info@abhcg.edu.pk",
+        "admissionsContact": "+92-992-340572",
+        "admissionStatus": "open"
+      },
+      "safeData": {
+        "email": "info@abhcg.edu.pk",
+        "admissionsContact": "+92-992-340572",
+        "admissionStatus": "open"
+      }
+    },
+    {
+      "institute": "Beaconhouse School System Abbottabad",
+      "website": "https://www.beaconhouse.net",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "info@beaconhouse.net"
+      },
+      "mappedData": {
+        "email": "info@beaconhouse.net"
+      },
+      "safeData": {
+        "email": "info@beaconhouse.net"
+      }
+    },
+    {
+      "institute": "The City School Abbottabad Campus",
+      "website": "https://thecityschool.edu.pk",
+      "crawlerType": "generic",
+      "status": "no-data",
+      "extractedData": {}
+    },
+    {
+      "institute": "The Smart School Abbottabad Campus",
+      "website": "https://thesmartschools.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "smartinfo@thesmartschools.edu.pk",
+        "admissionStatus": "open"
+      },
+      "mappedData": {
+        "email": "smartinfo@thesmartschools.edu.pk",
+        "admissionStatus": "open"
+      },
+      "safeData": {
+        "email": "smartinfo@thesmartschools.edu.pk",
+        "admissionStatus": "open"
+      }
+    },
+    {
+      "institute": "Dar-e-Arqam School Abbottabad",
+      "website": "https://dar-e-arqam.org.pk",
+      "crawlerType": "generic",
+      "status": "no-data",
+      "extractedData": {}
+    },
+    {
+      "institute": "Iqra Academy Abbottabad",
+      "website": "https://www.iqraacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND www.iqraacademy.edu.pk"
+    },
+    {
+      "institute": "Abbottabad Grammar School & College",
+      "website": "https://ags.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND ags.edu.pk"
+    },
+    {
+      "institute": "Tameer-i-Wattan Public School & College Abbottabad",
+      "website": "https://tameeriwattan.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "info@twpsc.edu.pk",
+        "phone": "+92-992-412801",
+        "admissionStatus": "open"
+      },
+      "mappedData": {
+        "email": "info@twpsc.edu.pk",
+        "admissionsContact": "+92-992-412801",
+        "admissionStatus": "open"
+      },
+      "safeData": {
+        "email": "info@twpsc.edu.pk",
+        "admissionsContact": "+92-992-412801",
+        "admissionStatus": "open"
+      }
+    },
+    {
+      "institute": "The First Frontier School & College",
+      "website": "https://firstfrontier.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND firstfrontier.edu.pk"
+    },
+    {
+      "institute": "Abbottabad Christian High School",
+      "website": "https://achschool.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND achschool.edu.pk"
+    },
+    {
+      "institute": "Government High School No. 1 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "biseatd.edu.pk"
+    },
+    {
+      "institute": "Government High School No. 2 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "biseatd.edu.pk"
+    },
+    {
+      "institute": "Government Girls High School No. 1 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "biseatd.edu.pk"
+    },
+    {
+      "institute": "Government Girls High School No. 2 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "biseatd.edu.pk"
+    },
+    {
+      "institute": "Government Girls Higher Secondary School Comprehensive Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "biseatd.edu.pk"
+    },
+    {
+      "institute": "Al-Imtiaz Academy Abbottabad",
+      "website": "https://alimtiazacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND alimtiazacademy.edu.pk"
+    },
+    {
+      "institute": "Banat Taleem-ul-Quran High School & College",
+      "website": "https://btqschool.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND btqschool.edu.pk"
+    },
+    {
+      "institute": "Gandhara Public School Abbottabad",
+      "website": "https://gandharaschool.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND gandharaschool.edu.pk"
+    },
+    {
+      "institute": "Pakistan International Public School & College Abbottabad",
+      "website": "https://pipsc.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "phone": "+92-992-382374",
+        "admissionStatus": "open"
+      },
+      "mappedData": {
+        "admissionsContact": "+92-992-382374",
+        "admissionStatus": "open"
+      },
+      "safeData": {
+        "admissionsContact": "+92-992-382374",
+        "admissionStatus": "open"
+      }
+    },
+    {
+      "institute": "Modernage Public School & College Abbottabad",
+      "website": "https://modernage.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND modernage.edu.pk"
+    },
+    {
+      "institute": "Al-Quran Beacon Public School Abbottabad",
+      "website": "https://alquranbeacon.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND alquranbeacon.edu.pk"
+    },
+    {
+      "institute": "Boys Career School and College Abbottabad",
+      "website": "https://boyscareer.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND boyscareer.edu.pk"
+    },
+    {
+      "institute": "Government Post Graduate College No. 1 Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Post Graduate College Mandian Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Degree College Havelian Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Degree College Sherwan Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Degree College Nathia Gali Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Girls Postgraduate College No. 1 Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Girls Degree College No. 2 Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Girls Degree College Qalandarabad Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "Government Girls Degree College Neloar Saidan Abbottabad",
+      "website": "https://admission.hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "admission.hed.gkp.pk"
+    },
+    {
+      "institute": "Government College of Management Sciences Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "crawlerType": "generic",
+      "status": "skipped-shared-portal",
+      "portal": "hed.gkp.pk"
+    },
+    {
+      "institute": "The Creators College of Science and Commerce",
+      "website": "https://thecreatorscollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND thecreatorscollege.edu.pk"
+    },
+    {
+      "institute": "Islamia Modern College of Emerging Sciences",
+      "website": "https://imces.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND imces.edu.pk"
+    },
+    {
+      "institute": "Pakistan Institute of Professional Studies Abbottabad",
+      "website": "https://pips.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "phone": "0992-392666",
+        "admissionStatus": "open",
+        "fee": "Rs. 125000"
+      },
+      "mappedData": {
+        "admissionsContact": "0992-392666",
+        "admissionStatus": "open"
+      },
+      "safeData": {
+        "admissionsContact": "0992-392666",
+        "admissionStatus": "open"
+      }
+    },
+    {
+      "institute": "Justice Law College Abbottabad",
+      "website": "https://justicelawcollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND justicelawcollege.edu.pk"
+    },
+    {
+      "institute": "The Quaid Degree College of Education Abbottabad",
+      "website": "https://quaidcollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND quaidcollege.edu.pk"
+    },
+    {
+      "institute": "Women Institute of Learning Abbottabad",
+      "website": "https://wil.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND wil.edu.pk"
+    },
+    {
+      "institute": "The Muslim College of Computer Sciences Abbottabad",
+      "website": "https://muslimcollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND muslimcollege.edu.pk"
+    },
+    {
+      "institute": "The Mission College of Science Abbottabad",
+      "website": "https://missioncollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND missioncollege.edu.pk"
+    },
+    {
+      "institute": "The Message School & College Abbottabad",
+      "website": "https://themessagecollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND themessagecollege.edu.pk"
+    },
+    {
+      "institute": "The Peace Group of Colleges Abbottabad",
+      "website": "https://peacecollege.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND peacecollege.edu.pk"
+    },
+    {
+      "institute": "KIPS Evening Coaching Abbottabad",
+      "website": "https://kips.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "info@kips.edu.pk"
+      },
+      "mappedData": {
+        "email": "info@kips.edu.pk"
+      },
+      "safeData": {
+        "email": "info@kips.edu.pk"
+      }
+    },
+    {
+      "institute": "Stars Academy Abbottabad",
+      "website": "https://starsacademy.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND starsacademy.pk"
+    },
+    {
+      "institute": "STEP Academy Abbottabad",
+      "website": "https://step.pgc.edu",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "step@pgc.edu",
+        "phone": "0800-78608",
+        "scholarship": "need-based scholarship"
+      },
+      "mappedData": {
+        "email": "step@pgc.edu",
+        "admissionsContact": "0800-78608",
+        "scholarships": [
+          {
+            "name": "Need-Based Scholarship",
+            "type": "need-based",
+            "description": "need-based scholarship"
+          }
+        ]
+      },
+      "safeData": {
+        "email": "step@pgc.edu",
+        "admissionsContact": "0800-78608"
+      }
+    },
+    {
+      "institute": "Askari Academy Abbottabad",
+      "website": "https://askariacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND askariacademy.edu.pk"
+    },
+    {
+      "institute": "MM Academy Abbottabad",
+      "website": "https://mmacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND mmacademy.edu.pk"
+    },
+    {
+      "institute": "Abbottabad Coaching & IT Academy",
+      "website": "https://acitacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND acitacademy.edu.pk"
+    },
+    {
+      "institute": "PICT Academy Abbottabad",
+      "website": "https://pictacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND pictacademy.edu.pk"
+    },
+    {
+      "institute": "HSE Academy Abbottabad",
+      "website": "https://hseacademy.edu.pk",
+      "crawlerType": "generic",
+      "status": "failed",
+      "error": "getaddrinfo ENOTFOUND hseacademy.edu.pk"
+    },
+    {
+      "institute": "COMSATS University Islamabad, Abbottabad Campus",
+      "website": "https://cuiatd.edu.pk",
+      "crawlerType": "comsats-dedicated",
+      "status": "success",
+      "scrapedData": {
+        "campus": "Abbottabad",
+        "admissionOpenDate": "2026-05-30T19:00:00.000Z",
+        "applicationDeadline": "2026-08-10T18:59:00.000Z",
+        "entryTests": [
+          {
+            "testType": "NAT-IE",
+            "testDate": "2026-07-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IM",
+            "testDate": "2026-07-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-ICS",
+            "testDate": "2026-07-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-Other",
+            "testDate": "2026-07-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "GAT (General)",
+            "testDate": "2026-07-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IE",
+            "testDate": "2026-07-26T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IM",
+            "testDate": "2026-07-26T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-ICS",
+            "testDate": "2026-07-26T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-Other",
+            "testDate": "2026-07-26T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "GAT (General)",
+            "testDate": "2026-07-26T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IE",
+            "testDate": "2026-08-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IM",
+            "testDate": "2026-08-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-ICS",
+            "testDate": "2026-08-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-Other",
+            "testDate": "2026-08-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "GAT (General)",
+            "testDate": "2026-08-12T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IE",
+            "testDate": "2026-08-30T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-IM",
+            "testDate": "2026-08-30T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-ICS",
+            "testDate": "2026-08-30T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "NAT-Other",
+            "testDate": "2026-08-30T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          },
+          {
+            "testType": "GAT (General)",
+            "testDate": "2026-08-30T05:00:00.000Z",
+            "testTime": "10:00",
+            "testLocation": "COMSATS University Abbottabad Mandian, Opp. Ayub Hospital Mansehra Road, Abbottabad"
+          }
+        ],
+        "sourceUrl": "https://admissions.comsats.edu.pk/Home/Keydates",
+        "scrapedAt": "2026-10-01T11:19:43.166Z"
+      },
+      "mappedData": {
+        "admissionOpenDate": "2026-05-30T19:00:00.000Z",
+        "lastDateToApplyDate": "2026-08-10T18:59:00.000Z",
+        "lastDateToApply": "2026-08-10T18:59:00.000Z",
+        "entryTestDate": null,
+        "admissionStatus": "closed"
+      },
+      "safeData": {
+        "admissionOpenDate": "2026-05-30T19:00:00.000Z",
+        "lastDateToApplyDate": "2026-08-10T18:59:00.000Z",
+        "lastDateToApply": "2026-08-10T18:59:00.000Z",
+        "admissionStatus": "closed"
+      }
+    },
+    {
+      "institute": "Abbottabad University of Science and Technology",
+      "website": "https://aust.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "registrar@aust.edu.pk",
+        "phone": "0992811720",
+        "admissionStatus": "open",
+        "scholarship": "Merit-Based Scholarships Available"
+      },
+      "mappedData": {
+        "email": "registrar@aust.edu.pk",
+        "admissionsContact": "0992811720",
+        "admissionStatus": "open",
+        "scholarships": [
+          {
+            "name": "Merit-Based Scholarship",
+            "type": "merit",
+            "description": "Merit-Based Scholarships Available"
+          }
+        ]
+      },
+      "safeData": {
+        "email": "registrar@aust.edu.pk",
+        "admissionsContact": "0992811720",
+        "admissionStatus": "open"
+      }
+    },
+    {
+      "institute": "University of Engineering and Technology Peshawar, Abbottabad Campus",
+      "website": "https://www.uetpeshawar.edu.pk/abbottabad-campus/",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "email": "registrar@uetpeshawar.edu.pk",
+        "scholarship": "Merit & Need Based Scholarships"
+      },
+      "mappedData": {
+        "email": "registrar@uetpeshawar.edu.pk",
+        "scholarships": [
+          {
+            "name": "Merit-Based Scholarship",
+            "type": "merit",
+            "description": "Merit & Need Based Scholarships"
+          }
+        ]
+      },
+      "safeData": {
+        "email": "registrar@uetpeshawar.edu.pk"
+      }
+    },
+    {
+      "institute": "Hazara University Mansehra",
+      "website": "https://admissions.hu.edu.pk",
+      "crawlerType": "generic",
+      "status": "success",
+      "extractedData": {
+        "phone": "0997-414190",
+        "admissionStatus": "open",
+        "admissionDeadline": "31st July 2026",
+        "scholarship": "50% Scholarship on Tuition Fee Available in Selected Programs"
+      },
+      "mappedData": {
+        "admissionsContact": "0997-414190",
+        "admissionStatus": "open",
+        "lastDateToApply": "31st July 2026",
+        "lastDateToApplyDate": "2026-07-30T19:00:00.000Z",
+        "scholarships": [
+          {
+            "name": "Scholarship",
+            "type": "other",
+            "description": "50% Scholarship on Tuition Fee Available in Selected Programs"
+          }
+        ]
+      },
+      "safeData": {
+        "admissionsContact": "0997-414190",
+        "admissionStatus": "open",
+        "lastDateToApply": "31st July 2026",
+        "lastDateToApplyDate": "2026-07-30T19:00:00.000Z"
+      }
+    }
+  ]
+}

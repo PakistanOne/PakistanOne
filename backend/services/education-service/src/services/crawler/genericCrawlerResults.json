@@ -1,0 +1,776 @@
+{
+  "generatedAt": "2026-10-01T08:26:59.443Z",
+  "testMode": true,
+  "mongoDbUpdated": false,
+  "summary": {
+    "institutesSelected": 55,
+    "uniqueWebsitesCrawled": 43,
+    "crawlerCompleted": 18,
+    "crawlerFailed": 25,
+    "duplicateSharedWebsitesSkipped": 12,
+    "institutesWithExtractedData": 15,
+    "institutesWithoutExtractedData": 3,
+    "fieldCoverage": {
+      "email": 12,
+      "phone": 8,
+      "admissionStatus": 7,
+      "admissionDeadline": 2,
+      "fee": 1,
+      "scholarship": 4
+    }
+  },
+  "results": [
+    {
+      "name": "Abbottabad Public School",
+      "website": "https://aps.edu.pk",
+      "normalizedWebsite": "aps.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Army Burn Hall College for Boys",
+      "website": "https://abhc.edu.pk",
+      "normalizedWebsite": "abhc.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@abhc.edu.pk",
+        "phone": "+92 992-381823"
+      },
+      "foundFields": [
+        "email",
+        "phone"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "name": "Army Burn Hall College for Girls",
+      "website": "https://abhcg.edu.pk",
+      "normalizedWebsite": "abhcg.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@abhcg.edu.pk",
+        "phone": "+92-992-340572",
+        "admissionStatus": "open"
+      },
+      "foundFields": [
+        "email",
+        "phone",
+        "admissionStatus"
+      ],
+      "fieldCount": 3
+    },
+    {
+      "name": "Beaconhouse School System Abbottabad",
+      "website": "https://www.beaconhouse.net",
+      "normalizedWebsite": "beaconhouse.net",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@beaconhouse.net"
+      },
+      "foundFields": [
+        "email"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "name": "The City School Abbottabad Campus",
+      "website": "https://thecityschool.edu.pk",
+      "normalizedWebsite": "thecityschool.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "The Smart School Abbottabad Campus",
+      "website": "https://thesmartschools.edu.pk",
+      "normalizedWebsite": "thesmartschools.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "smartinfo@thesmartschools.edu.pk",
+        "admissionStatus": "open"
+      },
+      "foundFields": [
+        "email",
+        "admissionStatus"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "name": "Dar-e-Arqam School Abbottabad",
+      "website": "https://dar-e-arqam.org.pk",
+      "normalizedWebsite": "dar-e-arqam.org.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Iqra Academy Abbottabad",
+      "website": "https://www.iqraacademy.edu.pk",
+      "normalizedWebsite": "iqraacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND www.iqraacademy.edu.pk"
+    },
+    {
+      "name": "Abbottabad Grammar School & College",
+      "website": "https://ags.edu.pk",
+      "normalizedWebsite": "ags.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND ags.edu.pk"
+    },
+    {
+      "name": "Tameer-i-Wattan Public School & College Abbottabad",
+      "website": "https://tameeriwattan.edu.pk",
+      "normalizedWebsite": "tameeriwattan.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@twpsc.edu.pk",
+        "phone": "+92-992-412801",
+        "admissionStatus": "open",
+        "admissionDeadline": "1st Feb 2024"
+      },
+      "foundFields": [
+        "email",
+        "phone",
+        "admissionStatus",
+        "admissionDeadline"
+      ],
+      "fieldCount": 4
+    },
+    {
+      "name": "The First Frontier School & College",
+      "website": "https://firstfrontier.edu.pk",
+      "normalizedWebsite": "firstfrontier.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND firstfrontier.edu.pk"
+    },
+    {
+      "name": "Abbottabad Christian High School",
+      "website": "https://achschool.edu.pk",
+      "normalizedWebsite": "achschool.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND achschool.edu.pk"
+    },
+    {
+      "name": "Government High School No. 1 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "normalizedWebsite": "biseatd.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@biseatd.edu.pk"
+      },
+      "foundFields": [
+        "email"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "name": "Government High School No. 2 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "normalizedWebsite": "biseatd.edu.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government High School No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls High School No. 1 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "normalizedWebsite": "biseatd.edu.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government High School No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls High School No. 2 Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "normalizedWebsite": "biseatd.edu.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government High School No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls Higher Secondary School Comprehensive Abbottabad",
+      "website": "https://biseatd.edu.pk",
+      "normalizedWebsite": "biseatd.edu.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government High School No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Al-Imtiaz Academy Abbottabad",
+      "website": "https://alimtiazacademy.edu.pk",
+      "normalizedWebsite": "alimtiazacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND alimtiazacademy.edu.pk"
+    },
+    {
+      "name": "Banat Taleem-ul-Quran High School & College",
+      "website": "https://btqschool.edu.pk",
+      "normalizedWebsite": "btqschool.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND btqschool.edu.pk"
+    },
+    {
+      "name": "Gandhara Public School Abbottabad",
+      "website": "https://gandharaschool.edu.pk",
+      "normalizedWebsite": "gandharaschool.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND gandharaschool.edu.pk"
+    },
+    {
+      "name": "Pakistan International Public School & College Abbottabad",
+      "website": "https://pipsc.edu.pk",
+      "normalizedWebsite": "pipsc.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "phone": "+92-992-382374",
+        "admissionStatus": "open"
+      },
+      "foundFields": [
+        "phone",
+        "admissionStatus"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "name": "Modernage Public School & College Abbottabad",
+      "website": "https://modernage.edu.pk",
+      "normalizedWebsite": "modernage.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND modernage.edu.pk"
+    },
+    {
+      "name": "Al-Quran Beacon Public School Abbottabad",
+      "website": "https://alquranbeacon.edu.pk",
+      "normalizedWebsite": "alquranbeacon.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND alquranbeacon.edu.pk"
+    },
+    {
+      "name": "Boys Career School and College Abbottabad",
+      "website": "https://boyscareer.edu.pk",
+      "normalizedWebsite": "boyscareer.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND boyscareer.edu.pk"
+    },
+    {
+      "name": "Government Post Graduate College No. 1 Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@hed.gpk.pk"
+      },
+      "foundFields": [
+        "email"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "name": "Government Post Graduate College Mandian Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Degree College Havelian Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Degree College Sherwan Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Degree College Nathia Gali Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls Postgraduate College No. 1 Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls Degree College No. 2 Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls Degree College Qalandarabad Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "Government Girls Degree College Neloar Saidan Abbottabad",
+      "website": "https://admission.hed.gkp.pk",
+      "normalizedWebsite": "admission.hed.gkp.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "admissionhedkp@gmail.com"
+      },
+      "foundFields": [
+        "email"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "name": "Government College of Management Sciences Abbottabad",
+      "website": "https://hed.gkp.pk",
+      "normalizedWebsite": "hed.gkp.pk",
+      "status": "skipped_duplicate",
+      "success": false,
+      "skipped": true,
+      "reason": "Duplicate/shared website. Portal data cannot safely be treated as institute-specific data.",
+      "duplicateOf": "Government Post Graduate College No. 1 Abbottabad",
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0
+    },
+    {
+      "name": "The Creators College of Science and Commerce",
+      "website": "https://thecreatorscollege.edu.pk",
+      "normalizedWebsite": "thecreatorscollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND thecreatorscollege.edu.pk"
+    },
+    {
+      "name": "Islamia Modern College of Emerging Sciences",
+      "website": "https://imces.edu.pk",
+      "normalizedWebsite": "imces.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND imces.edu.pk"
+    },
+    {
+      "name": "Pakistan Institute of Professional Studies Abbottabad",
+      "website": "https://pips.edu.pk",
+      "normalizedWebsite": "pips.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "phone": "0992-392666",
+        "admissionStatus": "open",
+        "fee": "Rs. 125000"
+      },
+      "foundFields": [
+        "phone",
+        "admissionStatus",
+        "fee"
+      ],
+      "fieldCount": 3
+    },
+    {
+      "name": "Justice Law College Abbottabad",
+      "website": "https://justicelawcollege.edu.pk",
+      "normalizedWebsite": "justicelawcollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND justicelawcollege.edu.pk"
+    },
+    {
+      "name": "The Quaid Degree College of Education Abbottabad",
+      "website": "https://quaidcollege.edu.pk",
+      "normalizedWebsite": "quaidcollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND quaidcollege.edu.pk"
+    },
+    {
+      "name": "Women Institute of Learning Abbottabad",
+      "website": "https://wil.edu.pk",
+      "normalizedWebsite": "wil.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND wil.edu.pk"
+    },
+    {
+      "name": "The Muslim College of Computer Sciences Abbottabad",
+      "website": "https://muslimcollege.edu.pk",
+      "normalizedWebsite": "muslimcollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND muslimcollege.edu.pk"
+    },
+    {
+      "name": "The Mission College of Science Abbottabad",
+      "website": "https://missioncollege.edu.pk",
+      "normalizedWebsite": "missioncollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND missioncollege.edu.pk"
+    },
+    {
+      "name": "The Message School & College Abbottabad",
+      "website": "https://themessagecollege.edu.pk",
+      "normalizedWebsite": "themessagecollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND themessagecollege.edu.pk"
+    },
+    {
+      "name": "The Peace Group of Colleges Abbottabad",
+      "website": "https://peacecollege.edu.pk",
+      "normalizedWebsite": "peacecollege.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND peacecollege.edu.pk"
+    },
+    {
+      "name": "KIPS Evening Coaching Abbottabad",
+      "website": "https://kips.edu.pk",
+      "normalizedWebsite": "kips.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "info@kips.edu.pk"
+      },
+      "foundFields": [
+        "email"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "name": "Stars Academy Abbottabad",
+      "website": "https://starsacademy.pk",
+      "normalizedWebsite": "starsacademy.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND starsacademy.pk"
+    },
+    {
+      "name": "STEP Academy Abbottabad",
+      "website": "https://step.pgc.edu",
+      "normalizedWebsite": "step.pgc.edu",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "step@pgc.edu",
+        "phone": "0800-78608",
+        "scholarship": "need-based scholarship"
+      },
+      "foundFields": [
+        "email",
+        "phone",
+        "scholarship"
+      ],
+      "fieldCount": 3
+    },
+    {
+      "name": "Askari Academy Abbottabad",
+      "website": "https://askariacademy.edu.pk",
+      "normalizedWebsite": "askariacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND askariacademy.edu.pk"
+    },
+    {
+      "name": "MM Academy Abbottabad",
+      "website": "https://mmacademy.edu.pk",
+      "normalizedWebsite": "mmacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND mmacademy.edu.pk"
+    },
+    {
+      "name": "Abbottabad Coaching & IT Academy",
+      "website": "https://acitacademy.edu.pk",
+      "normalizedWebsite": "acitacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND acitacademy.edu.pk"
+    },
+    {
+      "name": "PICT Academy Abbottabad",
+      "website": "https://pictacademy.edu.pk",
+      "normalizedWebsite": "pictacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND pictacademy.edu.pk"
+    },
+    {
+      "name": "HSE Academy Abbottabad",
+      "website": "https://hseacademy.edu.pk",
+      "normalizedWebsite": "hseacademy.edu.pk",
+      "status": "failed",
+      "success": false,
+      "skipped": false,
+      "extractedData": {},
+      "foundFields": [],
+      "fieldCount": 0,
+      "error": "getaddrinfo ENOTFOUND hseacademy.edu.pk"
+    },
+    {
+      "name": "Abbottabad University of Science and Technology",
+      "website": "https://aust.edu.pk",
+      "normalizedWebsite": "aust.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "registrar@aust.edu.pk",
+        "phone": "0992811720",
+        "admissionStatus": "open",
+        "scholarship": "Merit-Based Scholarships Available"
+      },
+      "foundFields": [
+        "email",
+        "phone",
+        "admissionStatus",
+        "scholarship"
+      ],
+      "fieldCount": 4
+    },
+    {
+      "name": "University of Engineering and Technology Peshawar, Abbottabad Campus",
+      "website": "https://www.uetpeshawar.edu.pk/abbottabad-campus/",
+      "normalizedWebsite": "uetpeshawar.edu.pk/abbottabad-campus",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "email": "registrar@uetpeshawar.edu.pk",
+        "scholarship": "Merit & Need Based Scholarships"
+      },
+      "foundFields": [
+        "email",
+        "scholarship"
+      ],
+      "fieldCount": 2
+    },
+    {
+      "name": "Hazara University Mansehra",
+      "website": "https://admissions.hu.edu.pk",
+      "normalizedWebsite": "admissions.hu.edu.pk",
+      "status": "completed",
+      "success": true,
+      "skipped": false,
+      "extractedData": {
+        "phone": "0997-414190",
+        "admissionStatus": "open",
+        "admissionDeadline": "31st July 2026",
+        "scholarship": "50% Scholarship on Tuition Fee Available in Selected Programs"
+      },
+      "foundFields": [
+        "phone",
+        "admissionStatus",
+        "admissionDeadline",
+        "scholarship"
+      ],
+      "fieldCount": 4
+    }
+  ]
+}

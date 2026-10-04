@@ -11,3 +11,6 @@
 **/local.properties
 *.jks
 *.keystore
+*.log
+hs_err_pid*
+replay_pid*

@@ -179,7 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.mosque,
         label: 'Islamic Services',
-        onTap: () => _openPlaceholder(context, 'Islamic Services'),
+        onTap: () => Navigator.pushNamed(context, RouteNames.islamicServices),
       ),
       _HomeServiceItem(
         icon: Icons.shopping_bag,

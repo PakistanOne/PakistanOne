@@ -10,7 +10,7 @@ import 'package:pakistanone/features/placeholder_modules/screens/bills_screen.da
 import 'package:pakistanone/features/placeholder_modules/screens/daily_life_screen.dart';
 import 'package:pakistanone/features/government/screens/government_home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/health_screen.dart';
-import 'package:pakistanone/features/placeholder_modules/screens/islamic_services_screen.dart';
+import 'package:pakistanone/features/islamic/screens/islamic_home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/profile_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/settings_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/tourism_screen.dart';
@@ -90,7 +90,7 @@ class AppRoutes {
         );
       case RouteNames.islamicServices:
         return MaterialPageRoute(
-          builder: (_) => const IslamicServicesScreen(),
+          builder: (_) => const IslamicHomeScreen(),
           settings: settings,
         );
       case RouteNames.dailyLife:

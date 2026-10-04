@@ -1,0 +1,794 @@
+[
+  {
+    "order": 1,
+    "arabic": "مُحَمَّدٌ ﷺ",
+    "name": "Muhammad",
+    "meaning": "The Most Praised One",
+    "meaningUrdu": "جن کی سب سے زیادہ تعریف کی گئی ہے",
+    "reference": "Quran 33:40 · Sahih Bukhari 4896"
+  },
+  {
+    "order": 2,
+    "arabic": "أَحْمَدُ ﷺ",
+    "name": "Ahmad",
+    "meaning": "The Most Praiseworthy",
+    "meaningUrdu": "اللہ کی سب سے زیادہ حمد بیان کرنے والے",
+    "reference": "Quran 61:6 · Sahih Bukhari 4896"
+  },
+  {
+    "order": 3,
+    "arabic": "حَامِدٌ ﷺ",
+    "name": "Hamid",
+    "meaning": "The Praiser of Allah",
+    "meaningUrdu": "اللہ کی حمد و شکر کرنے والے",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 4,
+    "arabic": "مَحْمُودٌ ﷺ",
+    "name": "Mahmud",
+    "meaning": "The Praised and Acclaimed",
+    "meaningUrdu": "تعریف کیے گئے، ستودہ صفات",
+    "reference": "Sunan at-Tirmidhi"
+  },
+  {
+    "order": 5,
+    "arabic": "قَاسِمٌ ﷺ",
+    "name": "Qasim",
+    "meaning": "The Distributor of Divine Bounties",
+    "meaningUrdu": "نعمتِ الٰہی کو تقسیم کرنے والے",
+    "reference": "Sahih Bukhari 3114"
+  },
+  {
+    "order": 6,
+    "arabic": "عَاقِبٌ ﷺ",
+    "name": "Aqib",
+    "meaning": "The Final Successor (No Prophet After)",
+    "meaningUrdu": "سب سے آخری نبی، خاتم النبیین",
+    "reference": "Sahih Bukhari 4896"
+  },
+  {
+    "order": 7,
+    "arabic": "فَاتِحٌ ﷺ",
+    "name": "Fatih",
+    "meaning": "The Opener of Hearts and Truth",
+    "meaningUrdu": "حق اور رحمت کے دروازے کھولنے والے",
+    "reference": "Shama'il Muhammadiyyah"
+  },
+  {
+    "order": 8,
+    "arabic": "خَاتَمٌ ﷺ",
+    "name": "Khatam",
+    "meaning": "The Seal of All Prophets",
+    "meaningUrdu": "سلسلہ نبوت کو مکمل فرمانے والے",
+    "reference": "Quran 33:40"
+  },
+  {
+    "order": 9,
+    "arabic": "حَاشِرٌ ﷺ",
+    "name": "Hashir",
+    "meaning": "The Gatherer on the Day of Resurrection",
+    "meaningUrdu": "جن کے قدموں پر لوگ جمع کیے جائیں گے",
+    "reference": "Sahih Bukhari 4896"
+  },
+  {
+    "order": 10,
+    "arabic": "مَاحٍ ﷺ",
+    "name": "Mahi",
+    "meaning": "The Eradicator of Disbelief",
+    "meaningUrdu": "جن کے ذریعے اللہ کفر کو مٹاتا ہے",
+    "reference": "Sahih Bukhari 4896"
+  },
+  {
+    "order": 11,
+    "arabic": "دَاعٍ ﷺ",
+    "name": "Da'i",
+    "meaning": "The Caller to Allah with Permission",
+    "meaningUrdu": "اللہ تعالیٰ کی طرف بلانے والے",
+    "reference": "Quran 33:46"
+  },
+  {
+    "order": 12,
+    "arabic": "رَشِيدٌ ﷺ",
+    "name": "Rashid",
+    "meaning": "The Rightly Guided and Guiding",
+    "meaningUrdu": "سیدھی راہ پر قائم اور رہنمائی فرمانے والے",
+    "reference": "Musnad Ahmad"
+  },
+  {
+    "order": 13,
+    "arabic": "مَنْصُورٌ ﷺ",
+    "name": "Mansur",
+    "meaning": "The Victorious by Divine Aid",
+    "meaningUrdu": "اللہ کی نصرت سے فتح یاب ہونے والے",
+    "reference": "Sunan Abi Dawud"
+  },
+  {
+    "order": 14,
+    "arabic": "نَبِيُّ الرَّحْمَةِ ﷺ",
+    "name": "Nabiyy-ur-Rahmah",
+    "meaning": "The Prophet of Mercy",
+    "meaningUrdu": "رحمت والے نبی، سراپا رحمت",
+    "reference": "Sahih Muslim 2355"
+  },
+  {
+    "order": 15,
+    "arabic": "نَبِيُّ التَّوْبَةِ ﷺ",
+    "name": "Nabiyy-ut-Tawbah",
+    "meaning": "The Prophet of Repentance",
+    "meaningUrdu": "توبہ اور مغفرت کا راستہ دکھانے والے نبی",
+    "reference": "Sahih Muslim 2355"
+  },
+  {
+    "order": 16,
+    "arabic": "نَبِيُّ المَلَاحِمِ ﷺ",
+    "name": "Nabiyy-ul-Malahim",
+    "meaning": "The Prophet of Victory for Truth",
+    "meaningUrdu": "حق و باطل کے معرکوں میں نصرت پانے والے",
+    "reference": "Sahih Muslim 2355"
+  },
+  {
+    "order": 17,
+    "arabic": "رَحْمَةٌ لِلْعَالَمِينَ ﷺ",
+    "name": "Rahmatul-lil-Alameen",
+    "meaning": "Mercy to All the Worlds",
+    "meaningUrdu": "تمام جہانوں کے لیے باعثِ رحمت",
+    "reference": "Quran 21:107"
+  },
+  {
+    "order": 18,
+    "arabic": "صَادِقٌ ﷺ",
+    "name": "Sadiq",
+    "meaning": "The Utterly Truthful",
+    "meaningUrdu": "سچے، صداقت کے پیکر",
+    "reference": "Sahih Bukhari"
+  },
+  {
+    "order": 19,
+    "arabic": "مَصْدُوقٌ ﷺ",
+    "name": "Masduq",
+    "meaning": "The Confirmed in Truth",
+    "meaningUrdu": "جن کی صداقت کی اللہ نے تصدیق فرمائی",
+    "reference": "Sahih Bukhari 3208"
+  },
+  {
+    "order": 20,
+    "arabic": "رَءُوفٌ ﷺ",
+    "name": "Ra'uf",
+    "meaning": "The Deeply Kind and Gentle",
+    "meaningUrdu": "نہایت شفیق اور مہربان",
+    "reference": "Quran 9:128"
+  },
+  {
+    "order": 21,
+    "arabic": "رَحِيمٌ ﷺ",
+    "name": "Rahim",
+    "meaning": "The Merciful to the Believers",
+    "meaningUrdu": "اہلِ ایمان پر بے حد رحم فرمانے والے",
+    "reference": "Quran 9:128"
+  },
+  {
+    "order": 22,
+    "arabic": "مُجْتَبَى ﷺ",
+    "name": "Mujtaba",
+    "meaning": "The Chosen and Elevated",
+    "meaningUrdu": "اللہ کے چنے ہوئے اور پسندیدہ",
+    "reference": "Sunan an-Nasa'i"
+  },
+  {
+    "order": 23,
+    "arabic": "مُصْطَفَى ﷺ",
+    "name": "Mustafa",
+    "meaning": "The Purified and Selected One",
+    "meaningUrdu": "سب سے برگزیدہ اور منتخب رسول",
+    "reference": "Sahih Muslim 2276"
+  },
+  {
+    "order": 24,
+    "arabic": "حَبِيبُ اللَّهِ ﷺ",
+    "name": "Habibullah",
+    "meaning": "The Beloved of Allah",
+    "meaningUrdu": "اللہ تعالیٰ کے حبیب اور پیارے",
+    "reference": "Jami` at-Tirmidhi 3616"
+  },
+  {
+    "order": 25,
+    "arabic": "صَفِيُّ اللَّهِ ﷺ",
+    "name": "Safiyullah",
+    "meaning": "The Pure Friend of Allah",
+    "meaningUrdu": "اللہ کے برگزیدہ اور مخلص بندے",
+    "reference": "Jami` at-Tirmidhi 3616"
+  },
+  {
+    "order": 26,
+    "arabic": "نَجِيُّ اللَّهِ ﷺ",
+    "name": "Najiyyullah",
+    "meaning": "The Confidant of Allah",
+    "meaningUrdu": "اللہ تعالیٰ کے رازدار و مقرب",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 27,
+    "arabic": "خَلِيلُ اللَّهِ ﷺ",
+    "name": "Khalilullah",
+    "meaning": "The Intimate Friend of Allah",
+    "meaningUrdu": "اللہ کے خلیل اور گہرے دوست",
+    "reference": "Sahih Muslim 532"
+  },
+  {
+    "order": 28,
+    "arabic": "كَلِيمُ اللَّهِ ﷺ",
+    "name": "Kalimullah",
+    "meaning": "The One Who Addressed Allah (Miraj)",
+    "meaningUrdu": "شبِ معراج اللہ سے ہم کلام ہونے والے",
+    "reference": "Sahih Bukhari 349"
+  },
+  {
+    "order": 29,
+    "arabic": "خَاتَمُ الأَنْبِيَاءِ ﷺ",
+    "name": "Khatam-ul-Anbiya",
+    "meaning": "The Seal of All Prophets",
+    "meaningUrdu": "تمام انبیاء کے سلسلے کو ختم فرمانے والے",
+    "reference": "Quran 33:40"
+  },
+  {
+    "order": 30,
+    "arabic": "سَيِّدُ المُرْسَلِينَ ﷺ",
+    "name": "Sayyid-ul-Mursalin",
+    "meaning": "The Leader of All Messengers",
+    "meaningUrdu": "تمام رسولوں کے سردار",
+    "reference": "Sunan ad-Darimi"
+  },
+  {
+    "order": 31,
+    "arabic": "إِمَامُ المُتَّقِينَ ﷺ",
+    "name": "Imam-ul-Muttaqin",
+    "meaning": "The Leader of the Righteous",
+    "meaningUrdu": "تمام پرہیزگاروں کے پیشوا",
+    "reference": "Musnad Ahmad"
+  },
+  {
+    "order": 32,
+    "arabic": "قَائِدُ الغُرِّ المُحَجَّلِينَ ﷺ",
+    "name": "Qaid-ul-Ghurril-Muhajjalin",
+    "meaning": "Leader of the Radiant-Faced Believers",
+    "meaningUrdu": "نورانی چہرے والے مومنوں کے قائد",
+    "reference": "Sahih Bukhari 136"
+  },
+  {
+    "order": 33,
+    "arabic": "شَفِيعُ المُذْنِبِينَ ﷺ",
+    "name": "Shafi'-ul-Mudhnibin",
+    "meaning": "The Intercessor for Believers",
+    "meaningUrdu": "گناہ گاروں کی شفاعت فرمانے والے",
+    "reference": "Sahih Bukhari 7510"
+  },
+  {
+    "order": 34,
+    "arabic": "صَاحِبُ المَقَامِ المَحْمُودِ ﷺ",
+    "name": "Sahibul Maqam-il-Mahmud",
+    "meaning": "Owner of the Praised Station",
+    "meaningUrdu": "مقامِ محمود کے مالک",
+    "reference": "Quran 17:79"
+  },
+  {
+    "order": 35,
+    "arabic": "صَاحِبُ الحَوْضِ المَوْرُودِ ﷺ",
+    "name": "Sahibul Hawd-il-Mawrud",
+    "meaning": "Master of the Blessed Fountain (Kawthar)",
+    "meaningUrdu": "حوضِ کوثر کے ساقی",
+    "reference": "Sahih Muslim 2292"
+  },
+  {
+    "order": 36,
+    "arabic": "صَاحِبُ اللِّوَاءِ المَعْقُودِ ﷺ",
+    "name": "Sahibul Liwa-il-Ma'qud",
+    "meaning": "Bearer of the Banner of Praise",
+    "meaningUrdu": "حمد کے پرچم کے علمبردار",
+    "reference": "Jami` at-Tirmidhi 3615"
+  },
+  {
+    "order": 37,
+    "arabic": "صَاحِبُ الوَسِيلَةِ ﷺ",
+    "name": "Sahibul Wasilah",
+    "meaning": "Recipient of the Highest Rank in Paradise",
+    "meaningUrdu": "جنت کے اعلیٰ ترین مقام کے حقدار",
+    "reference": "Sahih Muslim 384"
+  },
+  {
+    "order": 38,
+    "arabic": "صَاحِبُ الفَضِيلَةِ ﷺ",
+    "name": "Sahibul Fadilah",
+    "meaning": "Possessor of Supreme Excellence",
+    "meaningUrdu": "تمام مخلوق پر فضیلت رکھنے والے",
+    "reference": "Sahih Bukhari 614"
+  },
+  {
+    "order": 39,
+    "arabic": "شَاهِدٌ ﷺ",
+    "name": "Shahid",
+    "meaning": "The Witness over the Nations",
+    "meaningUrdu": "تمام امتوں پر گواہ",
+    "reference": "Quran 33:45"
+  },
+  {
+    "order": 40,
+    "arabic": "شَهِيدٌ ﷺ",
+    "name": "Shaheed",
+    "meaning": "The Present and Attesting Witness",
+    "meaningUrdu": "حاضر و ناظر گواہی دینے والے",
+    "reference": "Quran 2:143"
+  },
+  {
+    "order": 41,
+    "arabic": "مَشْهُودٌ ﷺ",
+    "name": "Mashhud",
+    "meaning": "The Witnessed and Celebrated One",
+    "meaningUrdu": "جن کی عظمت پر کائنات گواہ ہے",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 42,
+    "arabic": "بَشِيرٌ ﷺ",
+    "name": "Bashir",
+    "meaning": "The Bringer of Good News",
+    "meaningUrdu": "خوشخبری سنانے والے",
+    "reference": "Quran 2:119"
+  },
+  {
+    "order": 43,
+    "arabic": "مُبَشِّرٌ ﷺ",
+    "name": "Mubashshir",
+    "meaning": "The Conveyor of Glad Tidings of Jannah",
+    "meaningUrdu": "جنت اور رضائے الٰہی کی بشارت دینے والے",
+    "reference": "Quran 33:45"
+  },
+  {
+    "order": 44,
+    "arabic": "نَذِيرٌ ﷺ",
+    "name": "Nadhir",
+    "meaning": "The Warner against Misguidance",
+    "meaningUrdu": "عذابِ الٰہی سے ڈرانے والے",
+    "reference": "Quran 33:45"
+  },
+  {
+    "order": 45,
+    "arabic": "مُنْذِرٌ ﷺ",
+    "name": "Mundhir",
+    "meaning": "The Admonisher to the Right Path",
+    "meaningUrdu": "خبردار کرنے والے، ہدایت کی راہ دکھانے والے",
+    "reference": "Quran 79:45"
+  },
+  {
+    "order": 46,
+    "arabic": "نُورٌ ﷺ",
+    "name": "Nur",
+    "meaning": "The Divine Light Dispelling Darkness",
+    "meaningUrdu": "سراپا نور اور ہدایت کی روشنی",
+    "reference": "Quran 5:15"
+  },
+  {
+    "order": 47,
+    "arabic": "سِرَاجٌ ﷺ",
+    "name": "Siraj",
+    "meaning": "The Illuminating Sun of Truth",
+    "meaningUrdu": "چمکتا ہوا چراغ",
+    "reference": "Quran 33:46"
+  },
+  {
+    "order": 48,
+    "arabic": "مُنِيرٌ ﷺ",
+    "name": "Munir",
+    "meaning": "The Radiant and Shining Light",
+    "meaningUrdu": "روشن و تابناک فرمانے والے",
+    "reference": "Quran 33:46"
+  },
+  {
+    "order": 49,
+    "arabic": "مِصْبَاحٌ ﷺ",
+    "name": "Misbah",
+    "meaning": "The Lamp of Guidance for the Lost",
+    "meaningUrdu": "ہدایت کا روشن چراغ",
+    "reference": "Shama'il Muhammadiyyah"
+  },
+  {
+    "order": 50,
+    "arabic": "هُدًى ﷺ",
+    "name": "Huda",
+    "meaning": "The Embodiment of True Guidance",
+    "meaningUrdu": "مجسم ہدایت",
+    "reference": "Quran 2:2"
+  },
+  {
+    "order": 51,
+    "arabic": "مَهْدِيٌّ ﷺ",
+    "name": "Mahdi",
+    "meaning": "The Perfectly Guided by Allah",
+    "meaningUrdu": "اللہ کی طرف سے کامل ہدایت یافتہ",
+    "reference": "Sunan Abi Dawud"
+  },
+  {
+    "order": 52,
+    "arabic": "هَادٍ ﷺ",
+    "name": "Hadi",
+    "meaning": "The Guide to the Straight Path",
+    "meaningUrdu": "صراطِ مستقیم دکھانے والے",
+    "reference": "Quran 42:52"
+  },
+  {
+    "order": 53,
+    "arabic": "مُهْدٍ ﷺ",
+    "name": "Muhdi",
+    "meaning": "The Giver of Guidance and Blessings",
+    "meaningUrdu": "تحفہ رحمت پیش کرنے والے",
+    "reference": "Sunan ad-Darimi 79"
+  },
+  {
+    "order": 54,
+    "arabic": "طٰهٰ ﷺ",
+    "name": "Ta-Ha",
+    "meaning": "O Pure & Radiant Messenger",
+    "meaningUrdu": "اے پاکیزہ رہنما رسول",
+    "reference": "Quran 20:1"
+  },
+  {
+    "order": 55,
+    "arabic": "يٰسٓ ﷺ",
+    "name": "Ya-Sin",
+    "meaning": "O Chief of Humanity",
+    "meaningUrdu": "اے انسانوں کے سید و سردار",
+    "reference": "Quran 36:1"
+  },
+  {
+    "order": 56,
+    "arabic": "مُزَّمِّلٌ ﷺ",
+    "name": "Muzzammil",
+    "meaning": "The One Enfolded in His Cloak",
+    "meaningUrdu": "چادر میں لپٹنے والے رسول",
+    "reference": "Quran 73:1"
+  },
+  {
+    "order": 57,
+    "arabic": "مُدَّثِّرٌ ﷺ",
+    "name": "Muddaththir",
+    "meaning": "The One Wrapped in Garments",
+    "meaningUrdu": "کملی اوڑھنے والے رسول",
+    "reference": "Quran 74:1"
+  },
+  {
+    "order": 58,
+    "arabic": "طَاهِرٌ ﷺ",
+    "name": "Tahir",
+    "meaning": "The Pure in Body and Soul",
+    "meaningUrdu": "پاکیزہ، ہر ناپاکی سے پاک",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 59,
+    "arabic": "مُطَهَّرٌ ﷺ",
+    "name": "Mutahhar",
+    "meaning": "Purified by Divine Grace",
+    "meaningUrdu": "اللہ کی طرف سے پاک و صاف کیے گئے",
+    "reference": "Musnad Ahmad"
+  },
+  {
+    "order": 60,
+    "arabic": "طَيِّبٌ ﷺ",
+    "name": "Tayyib",
+    "meaning": "The Fragrant and Good Natured",
+    "meaningUrdu": "خوشبودار، پاکیزہ خصلت والے",
+    "reference": "Sahih Bukhari 3561"
+  },
+  {
+    "order": 61,
+    "arabic": "سَيِّدٌ ﷺ",
+    "name": "Sayyid",
+    "meaning": "The Master of the Children of Adam",
+    "meaningUrdu": "اولادِ آدم کے سردار",
+    "reference": "Sahih Muslim 2278"
+  },
+  {
+    "order": 62,
+    "arabic": "رَسُولٌ ﷺ",
+    "name": "Rasul",
+    "meaning": "The Messenger of Allah",
+    "meaningUrdu": "اللہ تعالیٰ کے بھیجے ہوئے رسول",
+    "reference": "Quran 3:144"
+  },
+  {
+    "order": 63,
+    "arabic": "نَبِيٌّ ﷺ",
+    "name": "Nabi",
+    "meaning": "The Prophet Receiving Divine News",
+    "meaningUrdu": "غیب کی خبریں دینے والے نبی",
+    "reference": "Quran 33:40"
+  },
+  {
+    "order": 64,
+    "arabic": "عَبْدُ اللَّهِ ﷺ",
+    "name": "Abdullah",
+    "meaning": "The Perfect Servant of Allah",
+    "meaningUrdu": "اللہ کے مخلص اور برگزیدہ بندے",
+    "reference": "Quran 72:19"
+  },
+  {
+    "order": 65,
+    "arabic": "صَفْوَةُ اللَّهِ ﷺ",
+    "name": "Safwatullah",
+    "meaning": "The Elite Selection of Allah",
+    "meaningUrdu": "کائنات میں اللہ کی سب سے بہترین پسند",
+    "reference": "Jami` at-Tirmidhi"
+  },
+  {
+    "order": 66,
+    "arabic": "حُجَّةُ اللَّهِ ﷺ",
+    "name": "Hujjatullah",
+    "meaning": "The Proof of Allah for Humanity",
+    "meaningUrdu": "انسانوں پر اللہ کی حتمی حجت",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 67,
+    "arabic": "بُرْهَانٌ ﷺ",
+    "name": "Burhan",
+    "meaning": "The Clear and Conclusive Evidence",
+    "meaningUrdu": "روشن اور واضح دلیل",
+    "reference": "Quran 4:174"
+  },
+  {
+    "order": 68,
+    "arabic": "فَصِيحُ اللِّسَانِ ﷺ",
+    "name": "Fasih-ul-Lisan",
+    "meaning": "The Most Eloquent in Speech",
+    "meaningUrdu": "سب سے فصیح اور شیریں کلام فرمانے والے",
+    "reference": "Al-Mu'jam al-Kabir"
+  },
+  {
+    "order": 69,
+    "arabic": "كَرِيمٌ ﷺ",
+    "name": "Karim",
+    "meaning": "The Noble and Generous",
+    "meaningUrdu": "نہایت سخی، باوقار اور عالی نسب",
+    "reference": "Quran 69:40"
+  },
+  {
+    "order": 70,
+    "arabic": "جَوَادٌ ﷺ",
+    "name": "Jawad",
+    "meaning": "The Bountiful Giver",
+    "meaningUrdu": "کھلے دل سے خیر تقسیم کرنے والے",
+    "reference": "Sahih Bukhari 3554"
+  },
+  {
+    "order": 71,
+    "arabic": "نَاصِحٌ ﷺ",
+    "name": "Nasih",
+    "meaning": "The Sincere Advisor to Creation",
+    "meaningUrdu": "سچے خیر خواہ اور مخلص ناصح",
+    "reference": "Sahih Muslim 55"
+  },
+  {
+    "order": 72,
+    "arabic": "نَاصِحُ الأُمَّةِ ﷺ",
+    "name": "Nasih-ul-Ummah",
+    "meaning": "The Well-Wisher of the Entire Ummah",
+    "meaningUrdu": "پوری امت کی بھلائی چاہنے والے",
+    "reference": "Sunan Abi Dawud"
+  },
+  {
+    "order": 73,
+    "arabic": "بَرٌّ ﷺ",
+    "name": "Barr",
+    "meaning": "The Devoted and Kind Benefactor",
+    "meaningUrdu": "نیکی اور احسان فرمانے والے",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 74,
+    "arabic": "عَفُوٌّ ﷺ",
+    "name": "Afuww",
+    "meaning": "The Forgiver of Wrongs and Errors",
+    "meaningUrdu": "معاف فرمانے اور درگزر کرنے والے",
+    "reference": "Sahih Bukhari 2125"
+  },
+  {
+    "order": 75,
+    "arabic": "صَبُورٌ ﷺ",
+    "name": "Sabur",
+    "meaning": "The Most Patient under Trials",
+    "meaningUrdu": "تکالیف پر بے مثال صبر فرمانے والے",
+    "reference": "Sahih Bukhari"
+  },
+  {
+    "order": 76,
+    "arabic": "شَكُورٌ ﷺ",
+    "name": "Shakur",
+    "meaning": "The Most Grateful to Allah",
+    "meaningUrdu": "اللہ کا بہت زیادہ شکر ادا کرنے والے",
+    "reference": "Sahih Bukhari 1130"
+  },
+  {
+    "order": 77,
+    "arabic": "قَانِتٌ ﷺ",
+    "name": "Qanit",
+    "meaning": "The Devoutly Obedient to Allah",
+    "meaningUrdu": "عاجزی سے اللہ کی اطاعت کرنے والے",
+    "reference": "Quran 66:12"
+  },
+  {
+    "order": 78,
+    "arabic": "أَوَّابٌ ﷺ",
+    "name": "Awwab",
+    "meaning": "The Constantly Turning to Allah",
+    "meaningUrdu": "ہر وقت اللہ کی طرف رجوع فرمانے والے",
+    "reference": "Sahih Bukhari 6307"
+  },
+  {
+    "order": 79,
+    "arabic": "ذَاكِرٌ ﷺ",
+    "name": "Dhakir",
+    "meaning": "The Constant Rememberer of Allah",
+    "meaningUrdu": "ہر آن اللہ کا ذکر کرنے والے",
+    "reference": "Sahih Muslim 373"
+  },
+  {
+    "order": 80,
+    "arabic": "شَافِعٌ ﷺ",
+    "name": "Shafi'",
+    "meaning": "The Gracious Intercessor",
+    "meaningUrdu": "شفاعت کی درخواست پیش فرمانے والے",
+    "reference": "Sahih Bukhari 3340"
+  },
+  {
+    "order": 81,
+    "arabic": "مُشَفَّعٌ ﷺ",
+    "name": "Mushaffa'",
+    "meaning": "The One Whose Intercession is Accepted",
+    "meaningUrdu": "جن کی شفاعت ہمیشہ قبول فرمائی جائے گی",
+    "reference": "Sahih Bukhari 3340"
+  },
+  {
+    "order": 82,
+    "arabic": "أَمِينٌ ﷺ",
+    "name": "Amin",
+    "meaning": "The Trustworthy beyond Doubt",
+    "meaningUrdu": "امانت دار، صادق و امین",
+    "reference": "Sahih Bukhari"
+  },
+  {
+    "order": 83,
+    "arabic": "مَأْمُونٌ ﷺ",
+    "name": "Ma'mun",
+    "meaning": "The Trusted and Relied Upon",
+    "meaningUrdu": "جن کی دیانت پر سب کو مکمل اعتماد ہے",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 84,
+    "arabic": "وَفِيٌّ ﷺ",
+    "name": "Wafi",
+    "meaning": "The Perfect Keeper of Covenants",
+    "meaningUrdu": "عہد و پیمان کو پورا فرمانے والے",
+    "reference": "Shama'il Muhammadiyyah"
+  },
+  {
+    "order": 85,
+    "arabic": "هَاشِمِيٌّ ﷺ",
+    "name": "Hashimi",
+    "meaning": "From the Noble House of Hashim",
+    "meaningUrdu": "بنو ہاشم کے معزز و محترم فرزند",
+    "reference": "Sahih Muslim 2276"
+  },
+  {
+    "order": 86,
+    "arabic": "قُرَشِيٌّ ﷺ",
+    "name": "Qurashi",
+    "meaning": "Of the Noble Tribe of Quraysh",
+    "meaningUrdu": "قریش کے اعلیٰ ترین خاندان سے وابستہ",
+    "reference": "Sahih Muslim 2276"
+  },
+  {
+    "order": 87,
+    "arabic": "عَرَبِيٌّ ﷺ",
+    "name": "Arabi",
+    "meaning": "The Pure Arabic Prophet",
+    "meaningUrdu": "عرب کے سب سے عظیم اور فصیح فرزند",
+    "reference": "Quran 42:7"
+  },
+  {
+    "order": 88,
+    "arabic": "أُمِّيٌّ ﷺ",
+    "name": "Ummi",
+    "meaning": "The Unlettered Prophet Taught by Allah",
+    "meaningUrdu": "جن کا استاد خود خالقِ کائنات ہے",
+    "reference": "Quran 7:157"
+  },
+  {
+    "order": 89,
+    "arabic": "تِهَامِيٌّ ﷺ",
+    "name": "Tihami",
+    "meaning": "From the Blessed Region of Tihamah",
+    "meaningUrdu": "سرزمینِ تہامہ سے تعلق رکھنے والے",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 90,
+    "arabic": "حِجَازِيٌّ ﷺ",
+    "name": "Hijazi",
+    "meaning": "From the Holy Land of Hijaz",
+    "meaningUrdu": "حجازِ مقدس کی مبارک ہستی",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 91,
+    "arabic": "أَبْطَحِيٌّ ﷺ",
+    "name": "Abtahi",
+    "meaning": "From the Valleys of Makkah",
+    "meaningUrdu": "بطحاء (مکہ مکرمہ) کے باسی",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 92,
+    "arabic": "حَرَمِيٌّ ﷺ",
+    "name": "Harami",
+    "meaning": "Born and Associated with the Haram",
+    "meaningUrdu": "حرمِ پاک کے تقدس سے وابستہ",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 93,
+    "arabic": "زَاهِدٌ ﷺ",
+    "name": "Zahid",
+    "meaning": "The Ascetic Indifferent to Worldly Luster",
+    "meaningUrdu": "دنیا کی آسائشوں سے بے نیاز",
+    "reference": "Sahih Muslim 2974"
+  },
+  {
+    "order": 94,
+    "arabic": "عَارِفٌ ﷺ",
+    "name": "Arif",
+    "meaning": "The Supreme Knower of Allah",
+    "meaningUrdu": "اللہ تعالیٰ کی کامل معرفت رکھنے والے",
+    "reference": "Sahih Bukhari 20"
+  },
+  {
+    "order": 95,
+    "arabic": "شُجَاعٌ ﷺ",
+    "name": "Shuja'",
+    "meaning": "The Most Courageous in Battle and Truth",
+    "meaningUrdu": "انتہائی بہادر اور شجاع رسول",
+    "reference": "Sahih Muslim 2307"
+  },
+  {
+    "order": 96,
+    "arabic": "حَسَنٌ ﷺ",
+    "name": "Hasan",
+    "meaning": "The Beautiful in Character and Grace",
+    "meaningUrdu": "نہایت خوبصورت اور حسین سیرت والے",
+    "reference": "Sahih Bukhari 3549"
+  },
+  {
+    "order": 97,
+    "arabic": "جَمِيلٌ ﷺ",
+    "name": "Jamil",
+    "meaning": "The Comely and Splendid in Form",
+    "meaningUrdu": "جمال و جلال کے بے مثل پیکر",
+    "reference": "Shama'il Muhammadiyyah"
+  },
+  {
+    "order": 98,
+    "arabic": "غَوْثٌ ﷺ",
+    "name": "Ghawth",
+    "meaning": "The Refuge and Source of Help for the Needy",
+    "meaningUrdu": "بے سہاروں کا سہارا اور فریاد رس",
+    "reference": "Dalail-un-Nubuwwah"
+  },
+  {
+    "order": 99,
+    "arabic": "غِيَاثٌ ﷺ",
+    "name": "Ghiyath",
+    "meaning": "The Succor and Deliverer from Distress",
+    "meaningUrdu": "مصیبت کے وقت کام آنے والی رحمت",
+    "reference": "Dalail-un-Nubuwwah"
+  }
+]

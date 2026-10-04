@@ -1,0 +1,62 @@
+[
+  {
+    "category": "wake-up",
+    "order": 1,
+    "title": "Supplication for when you wake up",
+    "arabic": "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+    "transliteration": "Alhamdu lillahil-ladhi ahyana ba'da ma amatana wa ilayhin-nushur.",
+    "translationEnglish": "All praise is for Allah who gave us life after having taken it from us, and unto Him is the resurrection.",
+    "reference": "Sahih al-Bukhari 6312",
+    "repeatCount": 1
+  },
+  {
+    "category": "leaving-home",
+    "order": 1,
+    "title": "What to say when leaving the home",
+    "arabic": "بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+    "transliteration": "Bismillah, tawakkaltu 'alallah, wa la hawla wa la quwwata illa billah.",
+    "translationEnglish": "In the name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.",
+    "reference": "Sunan Abi Dawud 5095; Jami' at-Tirmidhi 3426",
+    "repeatCount": 1
+  },
+  {
+    "category": "after-prayer",
+    "order": 1,
+    "title": "What to say after completing the prayer",
+    "arabic": "أَسْتَغْفِرُ اللَّهَ",
+    "transliteration": "Astaghfirullah.",
+    "translationEnglish": "I ask Allah for forgiveness.",
+    "reference": "Sahih Muslim 591",
+    "repeatCount": 3
+  },
+  {
+    "category": "undressing",
+    "order": 1,
+    "title": "What to say when undressing",
+    "arabic": "بِسْمِ اللَّهِ",
+    "transliteration": "Bismillah.",
+    "translationEnglish": "In the name of Allah.",
+    "reference": "Jami' at-Tirmidhi 606",
+    "repeatCount": 1
+  },
+  {
+    "category": "entering-restroom",
+    "order": 1,
+    "title": "Invocation for entering the restroom",
+    "arabic": "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ",
+    "transliteration": "Allahumma inni a'udhu bika minal-khubthi wal-khaba'ith.",
+    "translationEnglish": "O Allah, I seek refuge in You from evil and the evil ones.",
+    "reference": "Sahih al-Bukhari 142; Sahih Muslim 375",
+    "repeatCount": 1
+  },
+  {
+    "category": "leaving-restroom",
+    "order": 1,
+    "title": "Invocation for leaving the restroom",
+    "arabic": "غُفْرَانَكَ",
+    "transliteration": "Ghufranak.",
+    "translationEnglish": "I ask You for forgiveness.",
+    "reference": "Sunan Abi Dawud 30; Jami' at-Tirmidhi 7",
+    "repeatCount": 1
+  }
+]

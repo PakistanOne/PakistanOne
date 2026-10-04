@@ -1,0 +1,695 @@
+[
+  {
+    "number": 1,
+    "arabic": "الرَّحْمَٰنُ",
+    "transliteration": "Ar-Rahman",
+    "meaningEnglish": "The Entirely Merciful",
+    "meaningUrdu": "نہایت رحم فرمانے والا"
+  },
+  {
+    "number": 2,
+    "arabic": "الرَّحِيمُ",
+    "transliteration": "Ar-Rahim",
+    "meaningEnglish": "The Especially Merciful",
+    "meaningUrdu": "بہت زیادہ اور مسلسل رحم فرمانے والا"
+  },
+  {
+    "number": 3,
+    "arabic": "الْمَلِكُ",
+    "transliteration": "Al-Malik",
+    "meaningEnglish": "The King",
+    "meaningUrdu": "حقیقی بادشاہ اور کائنات کا مالک"
+  },
+  {
+    "number": 4,
+    "arabic": "الْقُدُّوسُ",
+    "transliteration": "Al-Quddus",
+    "meaningEnglish": "The Most Holy",
+    "meaningUrdu": "ہر عیب اور خامی سے پاک"
+  },
+  {
+    "number": 5,
+    "arabic": "السَّلَامُ",
+    "transliteration": "As-Salam",
+    "meaningEnglish": "The Source of Peace",
+    "meaningUrdu": "سلامتی کا سرچشمہ"
+  },
+  {
+    "number": 6,
+    "arabic": "الْمُؤْمِنُ",
+    "transliteration": "Al-Mu'min",
+    "meaningEnglish": "The Granter of Security",
+    "meaningUrdu": "امن و امان عطا فرمانے والا"
+  },
+  {
+    "number": 7,
+    "arabic": "الْمُهَيْمِنُ",
+    "transliteration": "Al-Muhaymin",
+    "meaningEnglish": "The Guardian",
+    "meaningUrdu": "نگہبان اور ہر چیز پر نگران"
+  },
+  {
+    "number": 8,
+    "arabic": "الْعَزِيزُ",
+    "transliteration": "Al-Aziz",
+    "meaningEnglish": "The Almighty",
+    "meaningUrdu": "سب پر غالب اور زبردست"
+  },
+  {
+    "number": 9,
+    "arabic": "الْجَبَّارُ",
+    "transliteration": "Al-Jabbar",
+    "meaningEnglish": "The Compeller",
+    "meaningUrdu": "زبردست اقتدار والا"
+  },
+  {
+    "number": 10,
+    "arabic": "الْمُتَكَبِّرُ",
+    "transliteration": "Al-Mutakabbir",
+    "meaningEnglish": "The Supreme",
+    "meaningUrdu": "حقیقی بڑائی اور کبریائی والا"
+  },
+  {
+    "number": 11,
+    "arabic": "الْخَالِقُ",
+    "transliteration": "Al-Khaliq",
+    "meaningEnglish": "The Creator",
+    "meaningUrdu": "پیدا فرمانے والا"
+  },
+  {
+    "number": 12,
+    "arabic": "الْبَارِئُ",
+    "transliteration": "Al-Bari'",
+    "meaningEnglish": "The Originator",
+    "meaningUrdu": "وجود میں لانے والا"
+  },
+  {
+    "number": 13,
+    "arabic": "الْمُصَوِّرُ",
+    "transliteration": "Al-Musawwir",
+    "meaningEnglish": "The Fashioner",
+    "meaningUrdu": "صورتیں بنانے والا"
+  },
+  {
+    "number": 14,
+    "arabic": "الْغَفَّارُ",
+    "transliteration": "Al-Ghaffar",
+    "meaningEnglish": "The Oft-Forgiving",
+    "meaningUrdu": "بار بار بخشنے والا"
+  },
+  {
+    "number": 15,
+    "arabic": "الْقَهَّارُ",
+    "transliteration": "Al-Qahhar",
+    "meaningEnglish": "The Subduer",
+    "meaningUrdu": "سب پر مکمل غلبہ رکھنے والا"
+  },
+  {
+    "number": 16,
+    "arabic": "الْوَهَّابُ",
+    "transliteration": "Al-Wahhab",
+    "meaningEnglish": "The Bestower",
+    "meaningUrdu": "بے حساب عطا فرمانے والا"
+  },
+  {
+    "number": 17,
+    "arabic": "الرَّزَّاقُ",
+    "transliteration": "Ar-Razzaq",
+    "meaningEnglish": "The Provider",
+    "meaningUrdu": "رزق عطا فرمانے والا"
+  },
+  {
+    "number": 18,
+    "arabic": "الْفَتَّاحُ",
+    "transliteration": "Al-Fattah",
+    "meaningEnglish": "The Opener",
+    "meaningUrdu": "کھولنے اور فیصلہ فرمانے والا"
+  },
+  {
+    "number": 19,
+    "arabic": "الْعَلِيمُ",
+    "transliteration": "Al-'Alim",
+    "meaningEnglish": "The All-Knowing",
+    "meaningUrdu": "ہر چیز کا علم رکھنے والا"
+  },
+  {
+    "number": 20,
+    "arabic": "الْقَابِضُ",
+    "transliteration": "Al-Qabid",
+    "meaningEnglish": "The Withholder",
+    "meaningUrdu": "روکنے اور تنگی فرمانے والا"
+  },
+  {
+    "number": 21,
+    "arabic": "الْبَاسِطُ",
+    "transliteration": "Al-Basit",
+    "meaningEnglish": "The Expander",
+    "meaningUrdu": "فراخی اور کشادگی عطا فرمانے والا"
+  },
+  {
+    "number": 22,
+    "arabic": "الْخَافِضُ",
+    "transliteration": "Al-Khafid",
+    "meaningEnglish": "The Abaser",
+    "meaningUrdu": "نیچا کرنے والا"
+  },
+  {
+    "number": 23,
+    "arabic": "الرَّافِعُ",
+    "transliteration": "Ar-Rafi'",
+    "meaningEnglish": "The Exalter",
+    "meaningUrdu": "بلند کرنے والا"
+  },
+  {
+    "number": 24,
+    "arabic": "الْمُعِزُّ",
+    "transliteration": "Al-Mu'izz",
+    "meaningEnglish": "The Giver of Honour",
+    "meaningUrdu": "عزت عطا فرمانے والا"
+  },
+  {
+    "number": 25,
+    "arabic": "الْمُذِلُّ",
+    "transliteration": "Al-Mudhill",
+    "meaningEnglish": "The One Who Humbles",
+    "meaningUrdu": "ذلت دینے والا"
+  },
+  {
+    "number": 26,
+    "arabic": "السَّمِيعُ",
+    "transliteration": "As-Sami'",
+    "meaningEnglish": "The All-Hearing",
+    "meaningUrdu": "سب کچھ سننے والا"
+  },
+  {
+    "number": 27,
+    "arabic": "الْبَصِيرُ",
+    "transliteration": "Al-Basir",
+    "meaningEnglish": "The All-Seeing",
+    "meaningUrdu": "سب کچھ دیکھنے والا"
+  },
+  {
+    "number": 28,
+    "arabic": "الْحَكَمُ",
+    "transliteration": "Al-Hakam",
+    "meaningEnglish": "The Judge",
+    "meaningUrdu": "فیصلہ فرمانے والا"
+  },
+  {
+    "number": 29,
+    "arabic": "الْعَدْلُ",
+    "transliteration": "Al-'Adl",
+    "meaningEnglish": "The Just",
+    "meaningUrdu": "کامل عدل فرمانے والا"
+  },
+  {
+    "number": 30,
+    "arabic": "اللَّطِيفُ",
+    "transliteration": "Al-Latif",
+    "meaningEnglish": "The Subtle, The Kind",
+    "meaningUrdu": "نہایت باریک بین اور لطف فرمانے والا"
+  },
+  {
+    "number": 31,
+    "arabic": "الْخَبِيرُ",
+    "transliteration": "Al-Khabir",
+    "meaningEnglish": "The All-Aware",
+    "meaningUrdu": "ہر چیز سے باخبر"
+  },
+  {
+    "number": 32,
+    "arabic": "الْحَلِيمُ",
+    "transliteration": "Al-Halim",
+    "meaningEnglish": "The Forbearing",
+    "meaningUrdu": "نہایت بردبار"
+  },
+  {
+    "number": 33,
+    "arabic": "الْعَظِيمُ",
+    "transliteration": "Al-'Azim",
+    "meaningEnglish": "The Magnificent",
+    "meaningUrdu": "عظمت والا"
+  },
+  {
+    "number": 34,
+    "arabic": "الْغَفُورُ",
+    "transliteration": "Al-Ghafur",
+    "meaningEnglish": "The Most Forgiving",
+    "meaningUrdu": "بہت زیادہ بخشنے والا"
+  },
+  {
+    "number": 35,
+    "arabic": "الشَّكُورُ",
+    "transliteration": "Ash-Shakur",
+    "meaningEnglish": "The Appreciative",
+    "meaningUrdu": "قدردان اور بہت اجر عطا فرمانے والا"
+  },
+  {
+    "number": 36,
+    "arabic": "الْعَلِيُّ",
+    "transliteration": "Al-'Aliyy",
+    "meaningEnglish": "The Most High",
+    "meaningUrdu": "سب سے بلند"
+  },
+  {
+    "number": 37,
+    "arabic": "الْكَبِيرُ",
+    "transliteration": "Al-Kabir",
+    "meaningEnglish": "The Most Great",
+    "meaningUrdu": "سب سے بڑا"
+  },
+  {
+    "number": 38,
+    "arabic": "الْحَفِيظُ",
+    "transliteration": "Al-Hafiz",
+    "meaningEnglish": "The Preserver",
+    "meaningUrdu": "حفاظت فرمانے والا"
+  },
+  {
+    "number": 39,
+    "arabic": "الْمُقِيتُ",
+    "transliteration": "Al-Muqit",
+    "meaningEnglish": "The Sustainer",
+    "meaningUrdu": "روزی اور قوت پہنچانے والا"
+  },
+  {
+    "number": 40,
+    "arabic": "الْحَسِيبُ",
+    "transliteration": "Al-Hasib",
+    "meaningEnglish": "The Reckoner",
+    "meaningUrdu": "حساب لینے والا اور کافی ہونے والا"
+  },
+  {
+    "number": 41,
+    "arabic": "الْجَلِيلُ",
+    "transliteration": "Al-Jalil",
+    "meaningEnglish": "The Majestic",
+    "meaningUrdu": "جلال اور عظمت والا"
+  },
+  {
+    "number": 42,
+    "arabic": "الْكَرِيمُ",
+    "transliteration": "Al-Karim",
+    "meaningEnglish": "The Most Generous",
+    "meaningUrdu": "نہایت سخی اور کریم"
+  },
+  {
+    "number": 43,
+    "arabic": "الرَّقِيبُ",
+    "transliteration": "Ar-Raqib",
+    "meaningEnglish": "The Watchful",
+    "meaningUrdu": "ہر چیز کی نگرانی فرمانے والا"
+  },
+  {
+    "number": 44,
+    "arabic": "الْمُجِيبُ",
+    "transliteration": "Al-Mujib",
+    "meaningEnglish": "The Responsive",
+    "meaningUrdu": "دعا قبول فرمانے والا"
+  },
+  {
+    "number": 45,
+    "arabic": "الْوَاسِعُ",
+    "transliteration": "Al-Wasi'",
+    "meaningEnglish": "The All-Encompassing",
+    "meaningUrdu": "بے پایاں وسعت والا"
+  },
+  {
+    "number": 46,
+    "arabic": "الْحَكِيمُ",
+    "transliteration": "Al-Hakim",
+    "meaningEnglish": "The All-Wise",
+    "meaningUrdu": "کامل حکمت والا"
+  },
+  {
+    "number": 47,
+    "arabic": "الْوَدُودُ",
+    "transliteration": "Al-Wadud",
+    "meaningEnglish": "The Loving",
+    "meaningUrdu": "محبت فرمانے والا"
+  },
+  {
+    "number": 48,
+    "arabic": "الْمَجِيدُ",
+    "transliteration": "Al-Majid",
+    "meaningEnglish": "The Most Glorious",
+    "meaningUrdu": "بزرگی اور عظمت والا"
+  },
+  {
+    "number": 49,
+    "arabic": "الْبَاعِثُ",
+    "transliteration": "Al-Ba'ith",
+    "meaningEnglish": "The Resurrector",
+    "meaningUrdu": "دوبارہ زندہ کرنے والا"
+  },
+  {
+    "number": 50,
+    "arabic": "الشَّهِيدُ",
+    "transliteration": "Ash-Shahid",
+    "meaningEnglish": "The Witness",
+    "meaningUrdu": "ہر چیز پر گواہ"
+  },
+  {
+    "number": 51,
+    "arabic": "الْحَقُّ",
+    "transliteration": "Al-Haqq",
+    "meaningEnglish": "The Truth",
+    "meaningUrdu": "برحق اور حقیقی ذات"
+  },
+  {
+    "number": 52,
+    "arabic": "الْوَكِيلُ",
+    "transliteration": "Al-Wakil",
+    "meaningEnglish": "The Trustee",
+    "meaningUrdu": "کارساز اور بھروسے کے لائق"
+  },
+  {
+    "number": 53,
+    "arabic": "الْقَوِيُّ",
+    "transliteration": "Al-Qawiyy",
+    "meaningEnglish": "The All-Strong",
+    "meaningUrdu": "کامل قوت والا"
+  },
+  {
+    "number": 54,
+    "arabic": "الْمَتِينُ",
+    "transliteration": "Al-Matin",
+    "meaningEnglish": "The Firm",
+    "meaningUrdu": "نہایت مضبوط"
+  },
+  {
+    "number": 55,
+    "arabic": "الْوَلِيُّ",
+    "transliteration": "Al-Waliyy",
+    "meaningEnglish": "The Protecting Friend",
+    "meaningUrdu": "حامی، دوست اور مددگار"
+  },
+  {
+    "number": 56,
+    "arabic": "الْحَمِيدُ",
+    "transliteration": "Al-Hamid",
+    "meaningEnglish": "The Praiseworthy",
+    "meaningUrdu": "ہر تعریف کے لائق"
+  },
+  {
+    "number": 57,
+    "arabic": "الْمُحْصِي",
+    "transliteration": "Al-Muhsi",
+    "meaningEnglish": "The Enumerator",
+    "meaningUrdu": "ہر چیز کا شمار رکھنے والا"
+  },
+  {
+    "number": 58,
+    "arabic": "الْمُبْدِئُ",
+    "transliteration": "Al-Mubdi'",
+    "meaningEnglish": "The Originator",
+    "meaningUrdu": "پہلی بار پیدا کرنے والا"
+  },
+  {
+    "number": 59,
+    "arabic": "الْمُعِيدُ",
+    "transliteration": "Al-Mu'id",
+    "meaningEnglish": "The Restorer",
+    "meaningUrdu": "دوبارہ لوٹانے والا"
+  },
+  {
+    "number": 60,
+    "arabic": "الْمُحْيِي",
+    "transliteration": "Al-Muhyi",
+    "meaningEnglish": "The Giver of Life",
+    "meaningUrdu": "زندگی عطا فرمانے والا"
+  },
+  {
+    "number": 61,
+    "arabic": "الْمُمِيتُ",
+    "transliteration": "Al-Mumit",
+    "meaningEnglish": "The Bringer of Death",
+    "meaningUrdu": "موت دینے والا"
+  },
+  {
+    "number": 62,
+    "arabic": "الْحَيُّ",
+    "transliteration": "Al-Hayy",
+    "meaningEnglish": "The Ever-Living",
+    "meaningUrdu": "ہمیشہ زندہ رہنے والا"
+  },
+  {
+    "number": 63,
+    "arabic": "الْقَيُّومُ",
+    "transliteration": "Al-Qayyum",
+    "meaningEnglish": "The Self-Sustaining",
+    "meaningUrdu": "خود قائم اور سب کو قائم رکھنے والا"
+  },
+  {
+    "number": 64,
+    "arabic": "الْوَاجِدُ",
+    "transliteration": "Al-Wajid",
+    "meaningEnglish": "The Finder",
+    "meaningUrdu": "ہر چیز کو پانے والا، کسی چیز سے محروم نہیں"
+  },
+  {
+    "number": 65,
+    "arabic": "الْمَاجِدُ",
+    "transliteration": "Al-Maajid",
+    "meaningEnglish": "The Illustrious",
+    "meaningUrdu": "بزرگی اور شرف والا"
+  },
+  {
+    "number": 66,
+    "arabic": "الْوَاحِدُ",
+    "transliteration": "Al-Wahid",
+    "meaningEnglish": "The One",
+    "meaningUrdu": "ایک اور یکتا"
+  },
+  {
+    "number": 67,
+    "arabic": "الْأَحَدُ",
+    "transliteration": "Al-Ahad",
+    "meaningEnglish": "The One and Unique",
+    "meaningUrdu": "واحد و یکتا، جس کا کوئی شریک نہیں"
+  },
+  {
+    "number": 68,
+    "arabic": "الصَّمَدُ",
+    "transliteration": "As-Samad",
+    "meaningEnglish": "The Self-Sufficient, The One Needed by All",
+    "meaningUrdu": "بے نیاز، جس کے سب محتاج ہیں"
+  },
+  {
+    "number": 69,
+    "arabic": "الْقَادِرُ",
+    "transliteration": "Al-Qadir",
+    "meaningEnglish": "The All-Capable",
+    "meaningUrdu": "ہر چیز پر قدرت رکھنے والا"
+  },
+  {
+    "number": 70,
+    "arabic": "الْمُقْتَدِرُ",
+    "transliteration": "Al-Muqtadir",
+    "meaningEnglish": "The All-Powerful",
+    "meaningUrdu": "کامل اقتدار اور قدرت والا"
+  },
+  {
+    "number": 71,
+    "arabic": "الْمُقَدِّمُ",
+    "transliteration": "Al-Muqaddim",
+    "meaningEnglish": "The One Who Brings Forward",
+    "meaningUrdu": "جسے چاہے آگے کرنے والا"
+  },
+  {
+    "number": 72,
+    "arabic": "الْمُؤَخِّرُ",
+    "transliteration": "Al-Mu'akhkhir",
+    "meaningEnglish": "The One Who Delays",
+    "meaningUrdu": "جسے چاہے پیچھے رکھنے والا"
+  },
+  {
+    "number": 73,
+    "arabic": "الْأَوَّلُ",
+    "transliteration": "Al-Awwal",
+    "meaningEnglish": "The First",
+    "meaningUrdu": "سب سے پہلے، جس سے پہلے کچھ نہیں"
+  },
+  {
+    "number": 74,
+    "arabic": "الْآخِرُ",
+    "transliteration": "Al-Akhir",
+    "meaningEnglish": "The Last",
+    "meaningUrdu": "سب کے بعد باقی رہنے والا"
+  },
+  {
+    "number": 75,
+    "arabic": "الظَّاهِرُ",
+    "transliteration": "Az-Zahir",
+    "meaningEnglish": "The Manifest",
+    "meaningUrdu": "ظاہر اور سب سے بلند"
+  },
+  {
+    "number": 76,
+    "arabic": "الْبَاطِنُ",
+    "transliteration": "Al-Batin",
+    "meaningEnglish": "The Hidden",
+    "meaningUrdu": "پوشیدہ اور ہر باطن سے باخبر"
+  },
+  {
+    "number": 77,
+    "arabic": "الْوَالِي",
+    "transliteration": "Al-Wali",
+    "meaningEnglish": "The Ruler",
+    "meaningUrdu": "حاکم اور تمام امور کا کارساز"
+  },
+  {
+    "number": 78,
+    "arabic": "الْمُتَعَالِي",
+    "transliteration": "Al-Muta'ali",
+    "meaningEnglish": "The Most Exalted",
+    "meaningUrdu": "نہایت بلند و برتر"
+  },
+  {
+    "number": 79,
+    "arabic": "الْبَرُّ",
+    "transliteration": "Al-Barr",
+    "meaningEnglish": "The Source of Goodness",
+    "meaningUrdu": "بہت احسان اور بھلائی فرمانے والا"
+  },
+  {
+    "number": 80,
+    "arabic": "التَّوَّابُ",
+    "transliteration": "At-Tawwab",
+    "meaningEnglish": "The Accepter of Repentance",
+    "meaningUrdu": "بار بار توبہ قبول فرمانے والا"
+  },
+  {
+    "number": 81,
+    "arabic": "الْمُنْتَقِمُ",
+    "transliteration": "Al-Muntaqim",
+    "meaningEnglish": "The Avenger",
+    "meaningUrdu": "بدلہ لینے والا"
+  },
+  {
+    "number": 82,
+    "arabic": "الْعَفُوُّ",
+    "transliteration": "Al-'Afuww",
+    "meaningEnglish": "The Pardoner",
+    "meaningUrdu": "معاف اور درگزر فرمانے والا"
+  },
+  {
+    "number": 83,
+    "arabic": "الرَّؤُوفُ",
+    "transliteration": "Ar-Ra'uf",
+    "meaningEnglish": "The Most Compassionate",
+    "meaningUrdu": "نہایت شفقت فرمانے والا"
+  },
+  {
+    "number": 84,
+    "arabic": "مَالِكُ الْمُلْكِ",
+    "transliteration": "Malik al-Mulk",
+    "meaningEnglish": "The Owner of Dominion",
+    "meaningUrdu": "تمام بادشاہی اور اقتدار کا مالک"
+  },
+  {
+    "number": 85,
+    "arabic": "ذُو الْجَلَالِ وَالْإِكْرَامِ",
+    "transliteration": "Dhul-Jalali wal-Ikram",
+    "meaningEnglish": "The Possessor of Majesty and Honour",
+    "meaningUrdu": "جلال اور عزت و اکرام والا"
+  },
+  {
+    "number": 86,
+    "arabic": "الْمُقْسِطُ",
+    "transliteration": "Al-Muqsit",
+    "meaningEnglish": "The Equitable",
+    "meaningUrdu": "عدل و انصاف فرمانے والا"
+  },
+  {
+    "number": 87,
+    "arabic": "الْجَامِعُ",
+    "transliteration": "Al-Jami'",
+    "meaningEnglish": "The Gatherer",
+    "meaningUrdu": "جمع فرمانے والا"
+  },
+  {
+    "number": 88,
+    "arabic": "الْغَنِيُّ",
+    "transliteration": "Al-Ghaniyy",
+    "meaningEnglish": "The Self-Sufficient",
+    "meaningUrdu": "بے نیاز"
+  },
+  {
+    "number": 89,
+    "arabic": "الْمُغْنِي",
+    "transliteration": "Al-Mughni",
+    "meaningEnglish": "The Enricher",
+    "meaningUrdu": "غنی اور بے نیاز کرنے والا"
+  },
+  {
+    "number": 90,
+    "arabic": "الْمَانِعُ",
+    "transliteration": "Al-Mani'",
+    "meaningEnglish": "The Preventer",
+    "meaningUrdu": "روکنے والا"
+  },
+  {
+    "number": 91,
+    "arabic": "الضَّارُّ",
+    "transliteration": "Ad-Darr",
+    "meaningEnglish": "The One Who Can Bring Harm",
+    "meaningUrdu": "اپنی حکمت سے ضرر پہنچانے پر قادر"
+  },
+  {
+    "number": 92,
+    "arabic": "النَّافِعُ",
+    "transliteration": "An-Nafi'",
+    "meaningEnglish": "The One Who Brings Benefit",
+    "meaningUrdu": "نفع پہنچانے والا"
+  },
+  {
+    "number": 93,
+    "arabic": "النُّورُ",
+    "transliteration": "An-Nur",
+    "meaningEnglish": "The Light",
+    "meaningUrdu": "نور"
+  },
+  {
+    "number": 94,
+    "arabic": "الْهَادِي",
+    "transliteration": "Al-Hadi",
+    "meaningEnglish": "The Guide",
+    "meaningUrdu": "ہدایت دینے والا"
+  },
+  {
+    "number": 95,
+    "arabic": "الْبَدِيعُ",
+    "transliteration": "Al-Badi'",
+    "meaningEnglish": "The Incomparable Originator",
+    "meaningUrdu": "بے مثال پیدا فرمانے والا"
+  },
+  {
+    "number": 96,
+    "arabic": "الْبَاقِي",
+    "transliteration": "Al-Baqi",
+    "meaningEnglish": "The Everlasting",
+    "meaningUrdu": "ہمیشہ باقی رہنے والا"
+  },
+  {
+    "number": 97,
+    "arabic": "الْوَارِثُ",
+    "transliteration": "Al-Warith",
+    "meaningEnglish": "The Inheritor",
+    "meaningUrdu": "سب کے بعد باقی رہنے والا وارث"
+  },
+  {
+    "number": 98,
+    "arabic": "الرَّشِيدُ",
+    "transliteration": "Ar-Rashid",
+    "meaningEnglish": "The Guide to the Right Way",
+    "meaningUrdu": "درست راستہ دکھانے والا"
+  },
+  {
+    "number": 99,
+    "arabic": "الصَّبُورُ",
+    "transliteration": "As-Sabur",
+    "meaningEnglish": "The Most Patient",
+    "meaningUrdu": "نہایت صبر فرمانے والا"
+  }
+]

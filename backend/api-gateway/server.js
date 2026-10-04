@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 const express = require('express');
 const cors = require('cors');
 const { createProxyMiddleware } = require('http-proxy-middleware');
@@ -7,49 +8,119 @@ const app = express();
 
 app.use(cors());
 
-// The gateway only routes requests, it doesn't parse body so proxy can pass it as-is
-// Exception: if you need to do something with the body, but for simple proxying, leave it raw.
+// The gateway only routes requests, it doesn't parse body
+// so the proxy can pass it as-is.
 
-const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL || 'http://localhost:5000';
-const EDUCATION_SERVICE_URL = process.env.EDUCATION_SERVICE_URL || 'http://localhost:5001';
-const IDENTITY_SERVICE_URL = process.env.IDENTITY_SERVICE_URL || 'http://localhost:5002';
-const GOVERNMENT_SERVICE_URL = process.env.GOVERNMENT_SERVICE_URL || 'http://localhost:5003';
+const AUTH_SERVICE_URL =
+  process.env.AUTH_SERVICE_URL || 'http://localhost:5000';
 
+const EDUCATION_SERVICE_URL =
+  process.env.EDUCATION_SERVICE_URL || 'http://localhost:5001';
+
+const IDENTITY_SERVICE_URL =
+  process.env.IDENTITY_SERVICE_URL || 'http://localhost:5002';
+
+const GOVERNMENT_SERVICE_URL =
+  process.env.GOVERNMENT_SERVICE_URL || 'http://localhost:5003';
+
+// Islamic Service
+const ISLAMIC_SERVICE_URL =
+  process.env.ISLAMIC_SERVICE_URL || 'http://localhost:5006';
+
+
+// ======================================================
 // Proxy /api/auth to Auth Service
+// ======================================================
 app.use('/api/auth', createProxyMiddleware({
   target: AUTH_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
 }));
 
+
+// ======================================================
 // Proxy /api/institutes to Education Service
+// ======================================================
 app.use('/api/institutes', createProxyMiddleware({
   target: EDUCATION_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
 }));
 
-// Proxy /identity to Identity Service (User-facing only)
+
+// ======================================================
+// Proxy /api/education to Education Service
+// Used by the Education AI assistant
+// ======================================================
+app.use('/api/education', createProxyMiddleware({
+  target: EDUCATION_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (path, req) => req.originalUrl,
+}));
+
+
+// ======================================================
+// Proxy /identity to Identity Service
+// ======================================================
 app.use('/identity', createProxyMiddleware({
   target: IDENTITY_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
 }));
 
-// Proxy /government to Government Service (User-facing only).
-// Includes services, offices/nearby, applications and the future assistant/query.
+
+// ======================================================
+// Proxy /government to Government Service
+// ======================================================
 app.use('/government', createProxyMiddleware({
   target: GOVERNMENT_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
 }));
 
+
+// ======================================================
+// Proxy /api/islamic to Islamic Service
+//
+// Examples:
+//
+// Gateway:
+// http://localhost:3000/api/islamic/prayer-times
+//
+// becomes:
+//
+// Islamic Service:
+// http://localhost:5006/api/islamic/prayer-times
+//
+// The same applies to:
+// - Asma-ul-Husna
+// - Prophet Names
+// - Azkar
+// - Qibla
+// - Mosques
+// - Mosque Managers
+// - Jamaat Timings
+// - Manager Ratings
+// ======================================================
+app.use('/api/islamic', createProxyMiddleware({
+  target: ISLAMIC_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (path, req) => req.originalUrl,
+}));
+
+
+// ======================================================
 // Health check
+// ======================================================
 app.get('/api/gateway/status', (req, res) => {
-  res.json({ status: 'API Gateway is running' });
+  res.json({
+    status: 'API Gateway is running',
+  });
 });
 
+
 const PORT = process.env.PORT || 3000;
+
 app.listen(PORT, () => {
   console.log(`API Gateway running on port ${PORT}`);
 });
