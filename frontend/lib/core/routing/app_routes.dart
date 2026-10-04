@@ -9,7 +9,7 @@ import 'package:pakistanone/features/dashboard/screens/home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/bills_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/daily_life_screen.dart';
 import 'package:pakistanone/features/government/screens/government_home_screen.dart';
-import 'package:pakistanone/features/placeholder_modules/screens/health_screen.dart';
+import 'package:pakistanone/features/health/screens/health_home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/islamic_services_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/profile_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/settings_screen.dart';
@@ -68,11 +68,11 @@ class AppRoutes {
           builder: (_) => const EducationLocationGate(),
           settings: settings,
         );
-      case RouteNames.health:
-        return MaterialPageRoute(
-          builder: (_) => const HealthScreen(),
-          settings: settings,
-        );
+     case RouteNames.health:
+  return MaterialPageRoute(
+    builder: (_) => const HealthHomeScreen(),
+    settings: settings,
+  );
       case RouteNames.governmentServices:
         return MaterialPageRoute(
           builder: (_) => const GovernmentHomeScreen(),
