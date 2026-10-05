@@ -1,7 +1,9 @@
 const express = require('express');
 
 const {
+  getMyManagerStatus,
   registerAsManager,
+  getMyMosqueManager,
   getMosqueManagers,
   getManagerById
 } = require('../controllers/mosqueManagerController');
@@ -9,6 +11,10 @@ const {
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
+
+router.get('/managers/me', protect, getMyManagerStatus);
+
+router.get('/mosques/:mosqueId/managers/me', protect, getMyMosqueManager);
 
 
 // ======================================================

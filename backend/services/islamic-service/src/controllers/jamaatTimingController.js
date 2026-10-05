@@ -8,7 +8,8 @@ const {
   validateSubmissionDate,
   validatePrayerTimes,
   verifyApprovedManager,
-  buildTimingUpdate
+  buildTimingUpdate,
+  findDisplayedTiming
 } = require('../services/jamaatTimingService');
 
 
@@ -137,6 +138,14 @@ const submitJamaatTimings = async (req, res) => {
         isActive: true
       });
 
+    // A direct manager edit becomes the public schedule. Start from the
+    // currently displayed schedule so switching managers with a partial PUT
+    // cannot erase omitted prayers or restore that manager's older values.
+    const { timing: displayedTiming } = await findDisplayedTiming(
+      mosqueId, timingDate
+    );
+    const baseline = displayedTiming || existingTiming;
+
     // --------------------------------------------------
     // Validate submitted prayer times.
     //
@@ -154,20 +163,22 @@ const submitJamaatTimings = async (req, res) => {
           isha
         },
         {
-          existingTimes: existingTiming
+          existingTimes: baseline
             ? {
-                fajr: existingTiming.fajr,
-                dhuhr: existingTiming.dhuhr,
-                asr: existingTiming.asr,
-                maghrib: existingTiming.maghrib,
-                isha: existingTiming.isha
+                fajr: baseline.fajr,
+                dhuhr: baseline.dhuhr,
+                asr: baseline.asr,
+                maghrib: baseline.maghrib,
+                isha: baseline.isha
               }
             : {}
         }
       );
 
-    const timingUpdate =
-      buildTimingUpdate(validatedTimes);
+    const timingUpdate = {
+      ...buildTimingUpdate(baseline || {}),
+      ...buildTimingUpdate(validatedTimes)
+    };
 
     let savedTiming;
 
@@ -430,8 +441,7 @@ const getMosqueTimingSubmissions =
 // This is the endpoint the map/details screen can
 // eventually use.
 //
-// It selects the highest-ranked APPROVED manager who
-// actually has a timing submission for that date.
+// It selects the most recently saved active manager schedule for that date.
 // ======================================================
 const getDisplayedJamaatTiming =
   async (req, res) => {
@@ -471,44 +481,11 @@ const getDisplayedJamaatTiming =
       const timingDate =
         validateSubmissionDate(date);
 
-      // ------------------------------------------------
-      // Managers ranked by community trust.
-      // ------------------------------------------------
-      const managers =
-        await MosqueManager.find({
-          mosque: mosqueId,
-          status: 'approved',
-          isActive: true
-        })
-          .sort({
-            averageRating: -1,
-            ratingCount: -1,
-            createdAt: 1
-          })
-          .lean();
+      const { timing: selectedTiming, manager: selectedManager } =
+        await findDisplayedTiming(mosqueId, timingDate);
 
-      let selectedManager = null;
-      let selectedTiming = null;
-
-      // ------------------------------------------------
-      // Start from highest-ranked manager.
-      // Select the first one who has timings for date.
-      // ------------------------------------------------
-      for (const manager of managers) {
-        const timing =
-          await JamaatTiming.findOne({
-            mosque: mosqueId,
-            manager: manager._id,
-            date: timingDate,
-            isActive: true
-          }).lean();
-
-        if (timing) {
-          selectedManager = manager;
-          selectedTiming = timing;
-          break;
-        }
-      }
+      // Public timings must be revalidated after every successful save.
+      res.set('Cache-Control', 'no-store');
 
       if (!selectedTiming) {
         return res.status(404).json({
@@ -530,7 +507,7 @@ const getDisplayedJamaatTiming =
 
         date,
 
-        trustedManager: {
+        trustedManager: selectedManager ? {
           managerId:
             selectedManager._id,
 
@@ -539,7 +516,7 @@ const getDisplayedJamaatTiming =
 
           ratingCount:
             selectedManager.ratingCount
-        },
+        } : null,
 
         data: {
           fajr: selectedTiming.fajr,

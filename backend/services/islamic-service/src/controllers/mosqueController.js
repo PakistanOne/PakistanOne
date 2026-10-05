@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Mosque = require('../models/Mosque');
+const MosqueManager = require('../models/MosqueManager');
+const { PRAYERS, validateSubmissionDate } = require('../services/jamaatTimingService');
 
 // ======================================================
 // REGISTER A NEW MOSQUE
@@ -77,6 +79,24 @@ const registerMosque = async (req, res) => {
       });
     }
 
+    let initialJamaatTimings;
+    if (req.body.timings !== undefined) {
+      try {
+        const date = validateSubmissionDate(req.body.date);
+        const times = req.body.timings;
+        if (!times || PRAYERS.some(p => typeof times[p] !== 'string' ||
+          !/^([01]\d|2[0-3]):[0-5]\d$/.test(times[p]))) {
+          throw new Error('Provide all five Jamaat timings in HH:MM format.');
+        }
+        // A new mosque needs its entire schedule, including today's passed prayers.
+        initialJamaatTimings = { date, ...Object.fromEntries(PRAYERS.map(p => [p, times[p]])) };
+      } catch (error) {
+        return res.status(400).json({ success: false, message: error.message });
+      }
+    }
+    const existingManager = await MosqueManager.exists({ user: userId, status: 'approved', isActive: true });
+    const enrollManager = Boolean(existingManager) || req.body.registerAsManager === true;
+
     // -------------------------------
     // Prevent obvious duplicate mosque
     // registration near same location.
@@ -111,7 +131,10 @@ const registerMosque = async (req, res) => {
     // Create mosque
     // GeoJSON = [longitude, latitude]
     // -------------------------------
-    const mosque = await Mosque.create({
+    let mosque;
+    let manager;
+    await mongoose.connection.transaction(async session => {
+    [mosque] = await Mosque.create([{
       name: name.trim(),
 
       address:
@@ -124,13 +147,20 @@ const registerMosque = async (req, res) => {
         coordinates: [lng, lat]
       },
 
-      registeredBy: userId
+      registeredBy: userId,
+      ...(initialJamaatTimings ? { initialJamaatTimings } : {})
+    }], { session });
+    if (enrollManager) {
+      [manager] = await MosqueManager.create([{ mosque: mosque._id, user: userId,
+        status: 'approved', isActive: true }], { session });
+    }
     });
 
     return res.status(201).json({
       success: true,
       message: 'Mosque registered successfully.',
-      data: mosque
+      data: mosque,
+      managerRegistration: manager ? { isRegistered: true, managerId: manager._id } : { isRegistered: false }
     });
   } catch (error) {
     console.error('Register mosque error:', error);
@@ -282,7 +312,8 @@ const getMosqueById = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      data: mosque
+      data: mosque,
+      managerRegistration: manager ? { isRegistered: true, managerId: manager._id } : { isRegistered: false }
     });
   } catch (error) {
     console.error(

@@ -1,223 +1,139 @@
-import 'package:flutter/material.dart';
-import 'package:pakistanone/core/theme/app_colors.dart';
-import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:pakistanone/features/islamic/screens/azan_times_screen.dart';
+import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
+import 'jamaat_map_screen.dart';
+import 'islamic_names_screen.dart';
+import 'azkar_screen.dart';
+import 'qibla_screen.dart';
+import 'tasbeeh_screen.dart';
 class IslamicHomeScreen extends StatelessWidget {
   const IslamicHomeScreen({super.key});
 
-  // ============================================================
-  // TEMPORARY IMAGES
-  //
-  // Replace these URLs later with your own cloud-hosted images.
-  // No other UI code will need to change.
-  // ============================================================
+  static const Color _green = Color(0xFF006B3C);
+
   static const String _heroImage =
-      'https://images.unsplash.com/photo-1564769625905-50e93615e769'
+      'https://res.cloudinary.com/njljfdyb/image/upload/v1791109795/image1_w87z0h.jpg'
       '?auto=format&fit=crop&w=1200&q=85';
 
-  static const String _jamaatImage =
-      'https://images.unsplash.com/photo-1585036156171-384164a8c675'
-      '?auto=format&fit=crop&w=1200&q=85';
+static const String _jamaatImage =
+    'https://res.cloudinary.com/njljfdyb/image/upload/v1791109803/image2_cgh5lt.jpg'
+    '?auto=format&fit=crop&w=1200&q=85';
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8FAF9),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    return Scaffold(
+      backgroundColor:
+          isDark ? const Color(0xFF0F1F1A) : const Color(0xFFF7FAF8),
       body: SafeArea(
         child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 30),
-
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // ==================================================
-                // HEADER
-                // ==================================================
-                _buildHeader(context),
-
-                const SizedBox(height: 12),
-
-                // ==================================================
-                // MODULE SWITCHER
-                // ==================================================
-                const ModuleServiceNav(
-                  selected: 'Islamic',
-                  accent: AppColors.primaryGreen,
-                ),
-
-                const SizedBox(height: 24),
-
-                // ==================================================
-                // ISLAMIC HERO
-                // ==================================================
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: _IslamicHeroCard(
-                    imageUrl: _heroImage,
-                  ),
-                ),
-
-                const SizedBox(height: 30),
-
-                // ==================================================
-                // SERVICES TITLE
-                // ==================================================
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    'Islamic Services',
-                    style: TextStyle(
-                      fontSize: 24,
-                      height: 1.15,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF17211C),
-                      letterSpacing: -0.4,
+          padding: const EdgeInsets.only(bottom: 30),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // =====================================================
+              // HEADER
+              // =====================================================
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Theme.of(context).colorScheme.onSurface,
+                        size: 20,
+                      ),
                     ),
+                    Expanded(
+                      child: Text(
+                        'Islamic Services',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 48),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // =====================================================
+              // MODULE NAVIGATION
+              // =====================================================
+              const ModuleServiceNav(
+                selected: 'Islamic',
+                accent: _green,
+              ),
+
+              const SizedBox(height: 20),
+
+              // =====================================================
+              // HERO
+              // =====================================================
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                child: _IslamicHeroCard(
+                  imageUrl: _heroImage,
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // =====================================================
+              // SECTION TITLE
+              // =====================================================
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Text(
+                  'Islamic services',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? Colors.white
+                        : const Color(0xFF17211C),
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 18),
+              const SizedBox(height: 14),
 
-                // ==================================================
-                // SERVICE GRID
-                // ==================================================
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+              // =====================================================
+              // SERVICE CARDS
+              // =====================================================
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                child: _IslamicServicesGrid(),
+              ),
 
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
+              const SizedBox(height: 22),
 
-                    crossAxisSpacing: 14,
-                    mainAxisSpacing: 14,
-
-                    childAspectRatio: 1.58,
-
-                    children: const [
-                      _IslamicServiceCard(
-                        title: 'Prayer Times',
-                        subtitle: 'Daily prayer schedule',
-                        icon: Icons.access_time_rounded,
-                      ),
-
-                      _IslamicServiceCard(
-                        title: 'Qibla',
-                        subtitle: 'Find Qibla direction',
-                        icon: Icons.explore_outlined,
-                      ),
-
-                      _IslamicServiceCard(
-                        title: 'Azkar',
-                        subtitle: 'Daily remembrance',
-                        icon: Icons.auto_stories_outlined,
-                      ),
-
-                      _IslamicServiceCard(
-                        title: 'Asma-ul-Husna',
-                        subtitle: 'The 99 beautiful names',
-                        icon: Icons.auto_awesome_outlined,
-                      ),
-
-                      _IslamicServiceCard(
-                        title: 'Prophet Names',
-                        subtitle: 'Learn the blessed names',
-                        icon: Icons.menu_book_outlined,
-                      ),
-
-                      _IslamicServiceCard(
-                        title: 'Tasbeeh',
-                        subtitle: 'Digital dhikr counter',
-                        icon: Icons.touch_app_outlined,
-                      ),
-                    ],
-                  ),
+              // =====================================================
+              // JAMAAT TIMINGS
+              // =====================================================
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 18),
+                child: _JamaatTimingCard(
+                  imageUrl: _jamaatImage,
                 ),
-
-                const SizedBox(height: 26),
-
-                // ==================================================
-                // FEATURED JAMAAT TIMINGS
-                // ==================================================
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-
-                  child: _JamaatFeatureCard(
-                    imageUrl: _jamaatImage,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
-  // ============================================================
-  // HEADER
-  // ============================================================
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        18,
-        14,
-        18,
-        8,
-      ),
-
-      child: Row(
-        children: [
-          SizedBox(
-            width: 42,
-            height: 42,
-
-            child: IconButton(
-              onPressed: () {
-                Navigator.of(context).maybePop();
-              },
-
-              padding: EdgeInsets.zero,
-
-              icon: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 22,
-                color: Color(0xFF17211C),
-              ),
-            ),
-          ),
-
-          const Expanded(
-            child: Text(
-              'Islamic Services',
-              textAlign: TextAlign.center,
-
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF17211C),
-                letterSpacing: -0.35,
-              ),
-            ),
-          ),
-
-          // Balances the back button so the title stays centered.
-          const SizedBox(
-            width: 42,
-            height: 42,
-          ),
-        ],
-      ),
-    );
-  }
-
 }
-
 
 // ============================================================================
 // HERO CARD
@@ -232,450 +148,536 @@ class _IslamicHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 210,
-
-      clipBehavior: Clip.antiAlias,
-
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(27),
-        color: AppColors.primaryGreen,
-      ),
-
-      child: Stack(
-        fit: StackFit.expand,
-
-        children: [
-          // Mosque image
-          Image.network(
-            imageUrl,
-            fit: BoxFit.cover,
-
-            errorBuilder: (
-              context,
-              error,
-              stackTrace,
-            ) {
-              return Container(
-                color: AppColors.primaryGreen,
-              );
-            },
-          ),
-
-          // Green image treatment.
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-
-                colors: [
-                  AppColors.primaryGreen.withValues(
-                    alpha: 0.20,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: SizedBox(
+        width: double.infinity,
+        height: 185,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  color: const Color(0xFF006B3C),
+                  child: const Center(
+                    child: Icon(
+                      Icons.mosque_rounded,
+                      size: 90,
+                      color: Colors.white24,
+                    ),
                   ),
+                );
+              },
+            ),
 
-                  AppColors.primaryGreen.withValues(
-                    alpha: 0.82,
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Color(0xEB006B3C),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            const Positioned(
+              left: 18,
+              right: 18,
+              bottom: 16,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'DAILY REMINDER',
+                    style: TextStyle(
+                      color: Color(0xFFBDE8D1),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    'Indeed, in the remembrance of Allah do hearts find rest.',
+                    maxLines: 2,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      height: 1.16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Qur\'an 13:28',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              22,
-              22,
-              22,
-              22,
-            ),
-
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(
-                      alpha: 0.15,
-                    ),
-
-                    borderRadius: BorderRadius.circular(20),
-
-                    border: Border.all(
-                      color: Colors.white.withValues(
-                        alpha: 0.35,
-                      ),
-                    ),
-                  ),
-
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-
-                    children: [
-                      Icon(
-                        Icons.auto_awesome_rounded,
-                        color: Colors.white,
-                        size: 15,
-                      ),
-
-                      SizedBox(width: 7),
-
-                      Text(
-                        'DAILY REMINDER',
-
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.7,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(height: 13),
-
-                const Text(
-                  '“Indeed, in the remembrance\nof Allah do hearts find rest.”',
-
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    height: 1.28,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-
-                const SizedBox(height: 7),
-
-                Text(
-                  'Qur\'an 13:28',
-
-                  style: TextStyle(
-                    color: Colors.white.withValues(
-                      alpha: 0.82,
-                    ),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
+// ============================================================================
+// ISLAMIC SERVICES GRID
+// ============================================================================
+
+class _IslamicServicesGrid extends StatelessWidget {
+  const _IslamicServicesGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1.62,
+      ),
+      children: [
+        // ===========================================================
+        // AZAN TIMES — CONNECTED
+        // ===========================================================
+        _IslamicServiceCard(
+          title: 'Azan Times',
+          subtitle: 'View daily prayer times',
+          icon: Icons.access_time_rounded,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const AzanTimesScreen(),
+              ),
+            );
+          },
+        ),
+
+        _IslamicServiceCard(
+          title: 'Qibla',
+          subtitle: 'Find Qibla direction',
+          icon: Icons.explore_rounded,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QiblaScreen())),
+        ),
+
+        _IslamicServiceCard(
+          title: 'Azkar',
+          subtitle: 'Read daily Azkar',
+          icon: Icons.auto_stories_rounded,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AzkarScreen())),
+        ),
+
+        _IslamicServiceCard(
+          title: '99 Names',
+          subtitle: 'Explore Asma-ul-Husna',
+          icon: Icons.auto_awesome_rounded,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IslamicNamesScreen())),
+        ),
+
+        _IslamicServiceCard(
+          title: 'Prophet Names',
+          subtitle: 'Learn the blessed names',
+          icon: Icons.menu_book_rounded,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IslamicNamesScreen(prophet: true))),
+        ),
+
+        _IslamicServiceCard(
+          title: 'Tasbeeh',
+          subtitle: 'Digital dhikr counter',
+          icon: Icons.touch_app_rounded,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TasbeehScreen())),
+        ),
+      ],
+    );
+  }
+}
 
 // ============================================================================
-// SMALL ISLAMIC SERVICE CARD
+// SERVICE CARD
 // ============================================================================
 
 class _IslamicServiceCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
+  final VoidCallback? onTap;
 
   const _IslamicServiceCard({
     required this.title,
     required this.subtitle,
     required this.icon,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
+    const green = Color(0xFF006B3C);
+    const background = Color(0xFFEAF7F0);
 
-      decoration: BoxDecoration(
-        color: const Color(0xFFEAF5EF),
-
-        borderRadius: BorderRadius.circular(23),
-
-        border: Border.all(
-          color: const Color(0xFFCDE4D7),
-        ),
-      ),
-
-      child: Row(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(
-                alpha: 0.88,
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: green.withValues(alpha: 0.12),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.028),
+                blurRadius: 9,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.76),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(
+                  icon,
+                  color: green,
+                  size: 24,
+                ),
               ),
 
-              borderRadius: BorderRadius.circular(17),
-            ),
+              const SizedBox(width: 10),
 
-            child: Icon(
-              icon,
-              size: 27,
-              color: AppColors.primaryGreen,
-            ),
-          ),
-
-          const SizedBox(width: 12),
-
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-
-              children: [
-                Text(
-                  title,
-
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF17211C),
-                  ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 12.2,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF17211C),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 10.2,
+                        height: 1.25,
+                        color: Color(0xFF66716B),
+                      ),
+                    ),
+                  ],
                 ),
-
-                const SizedBox(height: 5),
-
-                Text(
-                  subtitle,
-
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    height: 1.25,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFF7A837E),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-
 // ============================================================================
-// JAMAAT FEATURE CARD
+// SPECIAL JAMAAT TIMINGS CARD
 // ============================================================================
 
-class _JamaatFeatureCard extends StatelessWidget {
+class _JamaatTimingCard extends StatefulWidget {
   final String imageUrl;
 
-  const _JamaatFeatureCard({
+  const _JamaatTimingCard({
     required this.imageUrl,
   });
 
   @override
+  State<_JamaatTimingCard> createState() => _JamaatTimingCardState();
+}
+
+class _JamaatTimingCardState extends State<_JamaatTimingCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2600),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  void _openJamaatTimings() {
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => const JamaatMapScreen(),
+    ),
+  );
+}
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 205,
+    return AnimatedBuilder(
+      animation: _animationController,
+      builder: (context, child) {
+        final value = _animationController.value;
 
-      clipBehavior: Clip.antiAlias,
+        final arrowOffset =
+            3.0 * math.sin(value * math.pi * 2);
 
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(27),
-        color: AppColors.primaryGreen,
-      ),
-
-      child: Stack(
-        fit: StackFit.expand,
-
-        children: [
-          Image.network(
-            imageUrl,
-            fit: BoxFit.cover,
-
-            errorBuilder: (
-              context,
-              error,
-              stackTrace,
-            ) {
-              return Container(
-                color: AppColors.primaryGreen,
-              );
-            },
-          ),
-
-          // Green overlay similar to Education's
-          // featured recommendation card.
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-
-                colors: [
-                  AppColors.primaryGreen.withValues(
-                    alpha: 0.42,
-                  ),
-
-                  AppColors.primaryGreen.withValues(
-                    alpha: 0.92,
+        return Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+          child: InkWell(
+            onTap: _openJamaatTimings,
+            borderRadius: BorderRadius.circular(24),
+            splashColor: Colors.white.withValues(alpha: 0.15),
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: 158,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF006B3C)
+                        .withValues(alpha: 0.18),
+                    blurRadius: 22,
+                    offset: const Offset(0, 9),
                   ),
                 ],
               ),
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              22,
-              20,
-              20,
-              20,
-            ),
-
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(
-                      alpha: 0.14,
-                    ),
-
-                    borderRadius: BorderRadius.circular(20),
-
-                    border: Border.all(
-                      color: Colors.white.withValues(
-                        alpha: 0.30,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Stack(
+                  children: [
+                    // =================================================
+                    // MOSQUE IMAGE
+                    // =================================================
+                    Positioned.fill(
+                      child: Image.network(
+                        widget.imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            color: const Color(0xFF0B6D45),
+                            child: const Center(
+                              child: Icon(
+                                Icons.mosque_rounded,
+                                color: Colors.white24,
+                                size: 100,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  ),
 
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-
-                    children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        size: 15,
-                        color: Colors.white,
-                      ),
-
-                      SizedBox(width: 6),
-
-                      Text(
-                        'LIVE NEARBY MOSQUES',
-
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                          color: Colors.white,
+                    // =================================================
+                    // GREEN GRADIENT
+                    // =================================================
+                    const Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0xED003C24),
+                              Color(0xC9006B3C),
+                              Color(0x8F008B50),
+                            ],
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
+                    ),
 
-                const Spacer(),
+                    // =================================================
+                    // MOVING SHIMMER
+                    // =================================================
+                    Positioned(
+                      top: -90,
+                      bottom: -90,
+                      left: -120 + (value * 560),
+                      child: Transform.rotate(
+                        angle: -0.28,
+                        child: Container(
+                          width: 54,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withValues(alpha: 0),
+                                Colors.white.withValues(alpha: 0.14),
+                                Colors.white.withValues(alpha: 0),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
 
-                const Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-
+                    // =================================================
+                    // CONTENT
+                    // =================================================
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        18,
+                        16,
+                        18,
+                        16,
+                      ),
+                      child: Row(
                         children: [
-                          Text(
-                            'Jamaat Timings',
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              mainAxisAlignment:
+                                  MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.16),
+                                    borderRadius:
+                                        BorderRadius.circular(30),
+                                    border: Border.all(
+                                      color: Colors.white
+                                          .withValues(alpha: 0.18),
+                                    ),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.location_on_rounded,
+                                        size: 13,
+                                        color: Color(0xFFB9FFD4),
+                                      ),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'NEARBY MOSQUES',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9.5,
+                                          letterSpacing: 0.55,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
 
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 23,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.3,
+                                const SizedBox(height: 12),
+
+                                const Text(
+                                  'Jamaat Timings',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.15,
+                                  ),
+                                ),
+
+                                const SizedBox(height: 7),
+
+                                const Text(
+                                  'Find nearby mosques and check their latest Jamaat timings.',
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Color(0xFFE6F5EC),
+                                    fontSize: 12.5,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
 
-                          SizedBox(height: 6),
+                          const SizedBox(width: 12),
 
-                          Text(
-                            'Find nearby mosques and check their Jamaat timings.',
-
-                            style: TextStyle(
-                              color: Color(0xFFE8F2ED),
-                              fontSize: 13.5,
-                              height: 1.35,
-                              fontWeight: FontWeight.w400,
+                          // =================================================
+                          // MOVING ARROW
+                          // =================================================
+                          Transform.translate(
+                            offset: Offset(arrowOffset, 0),
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black
+                                        .withValues(alpha: 0.14),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.arrow_forward_rounded,
+                                color: Color(0xFF006B3C),
+                                size: 23,
+                              ),
                             ),
                           ),
                         ],
                       ),
                     ),
-
-                    SizedBox(width: 16),
-
-                    _JamaatArrowButton(),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-
-// ============================================================================
-// JAMAAT ARROW
-//
-// Static for now.
-// Later this will navigate to the Jamaat map.
-// ============================================================================
-
-class _JamaatArrowButton extends StatelessWidget {
-  const _JamaatArrowButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 58,
-      height: 58,
-
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-      ),
-
-      child: const Icon(
-        Icons.arrow_forward_rounded,
-        size: 29,
-        color: AppColors.primaryGreen,
-      ),
+        );
+      },
     );
   }
 }

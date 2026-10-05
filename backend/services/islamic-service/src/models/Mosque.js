@@ -16,6 +16,12 @@ const mosqueSchema = new mongoose.Schema(
       default: ''
     },
 
+    // Public registration schedule, independent of optional manager membership.
+    initialJamaatTimings: {
+      date: Date,
+      fajr: String, dhuhr: String, asr: String, maghrib: String, isha: String
+    },
+
     // Location selected on the map
     // GeoJSON format is used so MongoDB can find nearby mosques efficiently.
     location: {

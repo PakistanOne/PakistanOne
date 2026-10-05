@@ -229,8 +229,49 @@ const getManagerById = async (req, res) => {
   }
 };
 
+// Authenticated lookup of the current user's persisted registration.
+const getMyMosqueManager = async (req, res) => {
+  try {
+    const { mosqueId } = req.params;
+    const userId = req.user?.id || req.user?._id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: 'Authentication is required.' });
+    }
+    if (!mongoose.Types.ObjectId.isValid(mosqueId) ||
+        !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ success: false, message: 'Invalid mosque or user ID.' });
+    }
+    const mosque = await Mosque.findOne({ _id: mosqueId, isActive: true }).lean();
+    if (!mosque) {
+      return res.status(404).json({ success: false, message: 'Mosque not found.' });
+    }
+    // Include inactive registrations: they are still registered, but must
+    // not be granted timing-management access by the frontend.
+    const manager = await MosqueManager.findOne({ mosque: mosqueId, user: userId }).lean();
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json({ success: true, data: manager });
+  } catch (error) {
+    console.error('Get own mosque manager error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to check manager registration.' });
+  }
+};
+
+const getMyManagerStatus = async (req, res) => {
+  try {
+    const isManager = Boolean(await MosqueManager.exists({
+      user: req.user.id || req.user._id, status: 'approved', isActive: true
+    }));
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json({ success: true, data: { isManager } });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to check manager registration.' });
+  }
+};
+
 module.exports = {
+  getMyManagerStatus,
   registerAsManager,
+  getMyMosqueManager,
   getMosqueManagers,
   getManagerById
 };

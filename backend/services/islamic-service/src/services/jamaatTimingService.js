@@ -1,4 +1,6 @@
 const MosqueManager = require('../models/MosqueManager');
+const JamaatTiming = require('../models/JamaatTiming');
+const Mosque = require('../models/Mosque');
 
 // ======================================================
 // CONSTANTS
@@ -25,6 +27,13 @@ const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 // ======================================================
 // DATE HELPERS
 // ======================================================
+
+function pakistanNow() {
+  const shifted = new Date(Date.now() + 5 * 60 * 60 * 1000);
+  return new Date(shifted.getUTCFullYear(), shifted.getUTCMonth(),
+    shifted.getUTCDate(), shifted.getUTCHours(), shifted.getUTCMinutes(),
+    shifted.getUTCSeconds(), shifted.getUTCMilliseconds());
+}
 
 function startOfDay(date) {
   const result = new Date(date);
@@ -91,7 +100,7 @@ function parseDateOnly(dateString) {
 function validateSubmissionDate(dateString) {
   const submittedDate = parseDateOnly(dateString);
 
-  const today = startOfDay(new Date());
+  const today = startOfDay(pakistanNow());
 
   const maximumDate = new Date(today);
 
@@ -167,7 +176,7 @@ function combineDateAndTime(date, time) {
 // ======================================================
 
 function isToday(date) {
-  const today = new Date();
+  const today = pakistanNow();
 
   return (
     date.getFullYear() === today.getFullYear() &&
@@ -227,7 +236,7 @@ function validatePrayerTimes(
   // value to remain unchanged when editing the record.
   // --------------------------------------------------
   if (isToday(date)) {
-    const now = new Date();
+    const now = pakistanNow();
 
     const existingTimes =
       options.existingTimes || {};
@@ -250,6 +259,12 @@ function validatePrayerTimes(
         existingTime === submittedTime
       ) {
         continue;
+      }
+
+      if (existingTime && combineDateAndTime(date, existingTime) <= now) {
+        throw new Error(
+          `${prayer} Jamaat time has already passed for today and cannot be changed.`
+        );
       }
 
       const prayerDateTime =
@@ -323,6 +338,54 @@ function buildTimingUpdate(validatedTimes) {
 }
 
 
+// Ratings remain metadata; direct manager saves take effect immediately.
+// Use the same selection for the PUT baseline and public GET.
+async function findDisplayedTiming(mosqueId, date) {
+  const managers = await MosqueManager.find({
+    mosque: mosqueId, status: 'approved', isActive: true
+  }).sort({ averageRating: -1, ratingCount: -1, createdAt: 1 }).lean();
+  const timing = await JamaatTiming.findOne({
+    mosque: mosqueId,
+    date,
+    manager: { $in: managers.map(manager => manager._id) },
+    isActive: true
+  }).sort({ updatedAt: -1, createdAt: -1, _id: -1 }).lean();
+  // Older partial submissions predate the public-schedule merge in PUT.
+  // Retain their omitted prayers from the legacy public (rating-ranked)
+  // sources without overwriting any prayer supplied by the latest editor.
+  let displayed = timing ? { ...timing } : null;
+  if (!displayed || PRAYERS.some(prayer => !displayed[prayer])) {
+    const mosque = await Mosque.findOne({ _id: mosqueId, isActive: true }).lean();
+    const seed = mosque?.initialJamaatTimings;
+    if (seed?.date && +new Date(seed.date) === +date) {
+      if (!displayed) displayed = { ...seed, mosque: mosqueId };
+      else for (const prayer of PRAYERS) {
+        if (!displayed[prayer]) displayed[prayer] = seed[prayer];
+      }
+    }
+  }
+  if (displayed && PRAYERS.some(prayer => !displayed[prayer])) {
+    for (const manager of managers) {
+      const fallback = await JamaatTiming.findOne({
+        mosque: mosqueId, date, manager: manager._id, isActive: true
+      }).lean();
+      if (fallback) {
+        for (const prayer of PRAYERS) {
+          if (!displayed[prayer] && fallback[prayer]) {
+            displayed[prayer] = fallback[prayer];
+          }
+        }
+      }
+      if (PRAYERS.every(prayer => displayed[prayer])) break;
+    }
+  }
+  return {
+    timing: displayed,
+    manager: timing ? managers.find(manager =>
+      manager._id.toString() === timing.manager.toString()) : null
+  };
+}
+
 // ======================================================
 // EXPORTS
 // ======================================================
@@ -335,5 +398,6 @@ module.exports = {
   validateSubmissionDate,
   validatePrayerTimes,
   verifyApprovedManager,
-  buildTimingUpdate
+  buildTimingUpdate,
+  findDisplayedTiming
 };

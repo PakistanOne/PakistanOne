@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:pakistanone/features/islamic/services/jamaat_reminder_service.dart';
 
 class SecureStorageUtil {
   static const _storage = FlutterSecureStorage();
@@ -13,6 +14,10 @@ class SecureStorageUtil {
   }
 
   static Future<void> deleteToken() async {
-    await _storage.delete(key: _tokenKey);
+    try {
+      await JamaatReminderService.clear();
+    } finally {
+      await _storage.delete(key: _tokenKey);
+    }
   }
 }
