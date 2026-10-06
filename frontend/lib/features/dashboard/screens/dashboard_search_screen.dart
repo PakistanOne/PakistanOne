@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/widgets/placeholder_screen.dart';
+import 'package:pakistanone/features/government/models/government_models.dart';
+import 'package:pakistanone/features/government/screens/service_detail_screen.dart';
+import 'package:pakistanone/features/government/services/government_api_service.dart';
+import 'package:pakistanone/features/government/widgets/government_widgets.dart';
 
 class DashboardSearchScreen extends StatefulWidget {
   const DashboardSearchScreen({super.key});
@@ -12,6 +18,8 @@ class DashboardSearchScreen extends StatefulWidget {
 class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
   final _controller = TextEditingController();
   String _query = '';
+  Timer? _governmentSearchDelay;
+  List<GovernmentServiceItem> _governmentResults = const [];
 
   static const _items = <_SearchItem>[
     _SearchItem(
@@ -88,6 +96,55 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
       ['islamic', 'prayer', 'namaz', 'mosque', 'qibla'],
     ),
     _SearchItem(
+      'Azan Times',
+      'View daily prayer times',
+      Icons.access_time_rounded,
+      RouteNames.islamicAzanTimes,
+      ['azan', 'azan time', 'prayer time', 'namaz time', 'salah time'],
+    ),
+    _SearchItem(
+      'Qibla',
+      'Find the Qibla direction',
+      Icons.explore_rounded,
+      RouteNames.islamicQibla,
+      ['qibla', 'qiblah', 'direction', 'kaaba'],
+    ),
+    _SearchItem(
+      'Azkar',
+      'Read daily Azkar and duas',
+      Icons.auto_stories_rounded,
+      RouteNames.islamicAzkar,
+      ['azkar', 'azkar', 'dua', 'duas', 'dhikr'],
+    ),
+    _SearchItem(
+      '99 Names of Allah',
+      'Explore Asma-ul-Husna and meanings',
+      Icons.auto_awesome_rounded,
+      RouteNames.islamicNames,
+      ['99 names', 'allah names', 'asma ul husna', 'asma-ul-husna'],
+    ),
+    _SearchItem(
+      'Prophet Names',
+      'Learn the blessed names of the Prophets',
+      Icons.menu_book_rounded,
+      RouteNames.islamicProphetNames,
+      ['prophet', 'prophet names', 'anbiya'],
+    ),
+    _SearchItem(
+      'Tasbeeh',
+      'Use the digital dhikr counter',
+      Icons.touch_app_rounded,
+      RouteNames.islamicTasbeeh,
+      ['tasbeeh', 'tasbih', 'counter', 'dhikr'],
+    ),
+    _SearchItem(
+      'Jamaat Timings',
+      'Find nearby mosques and Jamaat timings',
+      Icons.mosque_rounded,
+      RouteNames.islamicJamaatTimings,
+      ['jamaat', 'jamaat timing', 'jamah', 'mosque timing', 'masjid timing'],
+    ),
+    _SearchItem(
       'Daily Life Services',
       'Useful everyday services near you',
       Icons.shopping_bag_outlined,
@@ -142,14 +199,36 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
 
   @override
   void dispose() {
+    _governmentSearchDelay?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _query = value);
+    _governmentSearchDelay?.cancel();
+    final query = value.trim();
+    if (query.isEmpty) {
+      setState(() => _governmentResults = const []);
+      return;
+    }
+    _governmentSearchDelay = Timer(const Duration(milliseconds: 250), () async {
+      try {
+        final results = await GovernmentApiService().listServices(
+          search: query,
+        );
+        if (!mounted || _query.trim() != query) return;
+        setState(() => _governmentResults = results);
+      } catch (_) {
+        // Keep the dashboard's local results available if the service is offline.
+      }
+    });
   }
 
   List<_SearchItem> get _results {
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return _items.take(6).toList();
-    return _items
+    final modules = _items
         .where(
           (item) =>
               item.title.toLowerCase().contains(q) ||
@@ -159,6 +238,10 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
               ),
         )
         .toList();
+    final government = _governmentResults
+        .map((service) => _SearchItem.government(service))
+        .toList();
+    return [...government, ...modules];
   }
 
   @override
@@ -181,7 +264,7 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
               controller: _controller,
               autofocus: true,
               textInputAction: TextInputAction.search,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: _onQueryChanged,
               decoration: InputDecoration(
                 hintText: 'Search services, bills, education...',
                 prefixIcon: const Icon(Icons.search_rounded),
@@ -190,7 +273,7 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
                     : IconButton(
                         onPressed: () {
                           _controller.clear();
-                          setState(() => _query = '');
+                          _onQueryChanged('');
                         },
                         icon: const Icon(Icons.close_rounded),
                       ),
@@ -222,6 +305,15 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
   }
 
   void _open(_SearchItem item) {
+    if (item.governmentService != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ServiceDetailScreen(service: item.governmentService!),
+        ),
+      );
+      return;
+    }
     if (item.route != null) {
       Navigator.pushNamed(context, item.route!);
       return;
@@ -359,11 +451,22 @@ class _SearchItem {
   final IconData icon;
   final String? route;
   final List<String> keywords;
+  final GovernmentServiceItem? governmentService;
   const _SearchItem(
     this.title,
     this.subtitle,
     this.icon,
     this.route,
     this.keywords,
-  );
+  ) : governmentService = null;
+
+  _SearchItem.government(GovernmentServiceItem service)
+    : title = service.title,
+      subtitle = service.shortDescription.isNotEmpty
+          ? service.shortDescription
+          : service.department,
+      icon = governmentIconFor(service.category),
+      route = null,
+      keywords = const [],
+      governmentService = service;
 }

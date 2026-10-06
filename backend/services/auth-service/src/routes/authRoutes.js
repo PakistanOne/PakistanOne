@@ -10,6 +10,14 @@ const {
   resetPassword
 } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
+const {
+  getPersonalization,
+  addRecentService,
+  saveService,
+  removeRecentService,
+  removeSavedService,
+  submitServiceRequest,
+} = require('../controllers/personalizationController');
 
 // @route   POST /api/auth/register
 // @desc    Register a new user
@@ -26,6 +34,13 @@ router.post('/google', googleLogin);
 // @desc    Get user profile
 // @access  Private
 router.get('/profile', protect, getUserProfile);
+
+router.get('/personalization', protect, getPersonalization);
+router.post('/personalization/recent', protect, addRecentService);
+router.delete('/personalization/recent/:key', protect, removeRecentService);
+router.post('/personalization/saved', protect, saveService);
+router.delete('/personalization/saved/:key', protect, removeSavedService);
+router.post('/service-requests', protect, submitServiceRequest);
 
 // @route   POST /api/auth/forgot-password
 // @desc    Forgot Password (Generate OTP)

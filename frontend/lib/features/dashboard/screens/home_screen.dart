@@ -11,6 +11,11 @@ import 'package:pakistanone/features/dashboard/services/weather_service.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/screens/news_screen.dart';
 import 'package:pakistanone/features/dashboard/screens/dashboard_search_screen.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/screens/service_request_screen.dart';
+import 'package:pakistanone/features/dashboard/screens/quick_access_screen.dart';
+import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
+import 'package:pakistanone/features/dashboard/services/service_shortcut_navigation.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,11 +28,43 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   String _locationText = 'Fetching location...';
   String _temperatureText = '--°C';
+  bool _quickAccessLoading = true;
+  List<ServiceShortcut> _recentServices = const [];
 
   @override
   void initState() {
     super.initState();
     _loadWeather();
+    _loadPersonalization();
+  }
+
+  Future<void> _loadPersonalization() async {
+    try {
+      final snapshot = await PersonalizationService.instance.load();
+      if (!mounted) return;
+      setState(() {
+        _recentServices = snapshot.recent;
+      });
+    } catch (_) {
+      // The rest of the dashboard remains useful if personalization is offline.
+    } finally {
+      if (mounted) setState(() => _quickAccessLoading = false);
+    }
+  }
+
+  Future<void> _openShortcut(ServiceShortcut shortcut) async {
+    await PersonalizationService.instance.addToQuickAccess(shortcut);
+    if (!mounted) return;
+    await ServiceShortcutNavigation.open(context, shortcut);
+    await _loadPersonalization();
+  }
+
+  Future<void> _openQuickAccess() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const QuickAccessScreen()),
+    );
+    await _loadPersonalization();
   }
 
   Future<void> _loadWeather() async {
@@ -118,45 +155,28 @@ class _HomeScreenState extends State<HomeScreen> {
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final secondaryText = isDark ? const Color(0xFF9FB0A8) : AppColors.textGrey;
-    final quickAccessItems = [
-      _HomeServiceItem(
-        icon: Icons.local_atm,
-        label: 'Nearby ATMs',
-        onTap: () => _openPlaceholder(context, 'Nearby ATMs'),
-      ),
-      _HomeServiceItem(
-        icon: Icons.medical_services,
-        label: 'Pharmacies',
-        onTap: () => _openPlaceholder(context, 'Pharmacies'),
-      ),
-      _HomeServiceItem(
-        icon: Icons.local_gas_station,
-        label: 'Petrol Pumps',
-        onTap: () => _openPlaceholder(context, 'Petrol Pumps'),
-      ),
-      _HomeServiceItem(
-        icon: Icons.local_hospital,
-        label: 'Hospitals',
-        onTap: () => _openPlaceholder(context, 'Hospitals'),
-      ),
-    ];
-
     final allServiceItems = [
       _HomeServiceItem(
         icon: Icons.account_balance,
         label: 'Government Services',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const GovernmentHomeScreen()),
-        ),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const GovernmentHomeScreen()),
+          );
+          await _loadPersonalization();
+        },
       ),
       _HomeServiceItem(
         icon: Icons.receipt_long,
         label: 'Bills Payment',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const BillsScreen()),
-        ),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BillsScreen()),
+          );
+          await _loadPersonalization();
+        },
       ),
       _HomeServiceItem(
         icon: Icons.favorite,
@@ -171,15 +191,21 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.school,
         label: 'Education Services',
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => EducationLocationGate()),
-        ),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => EducationLocationGate()),
+          );
+          await _loadPersonalization();
+        },
       ),
       _HomeServiceItem(
         icon: Icons.mosque,
         label: 'Islamic Services',
-        onTap: () => Navigator.pushNamed(context, RouteNames.islamicServices),
+        onTap: () async {
+          await Navigator.pushNamed(context, RouteNames.islamicServices);
+          await _loadPersonalization();
+        },
       ),
       _HomeServiceItem(
         icon: Icons.shopping_bag,
@@ -199,7 +225,10 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.apps,
         label: 'More Services',
-        onTap: () => _openPlaceholder(context, 'More Services'),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ServiceRequestScreen()),
+        ),
       ),
     ];
 
@@ -361,17 +390,30 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
 
                   // ---------- Quick Access ----------
-                  Text(
-                    'Quick Access',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Quick Access',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _openQuickAccess,
+                        child: const Text('View all'),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 10),
-
-                  _IconServiceGrid(items: quickAccessItems),
+                  _QuickAccessSection(
+                    loading: _quickAccessLoading,
+                    items: _recentServices,
+                    onOpen: _openShortcut,
+                  ),
 
                   const SizedBox(height: 20),
 
@@ -623,6 +665,118 @@ class _NewsCarouselState extends State<_NewsCarousel> {
       ),
     ],
   );
+}
+
+class _QuickAccessSection extends StatelessWidget {
+  final bool loading;
+  final List<ServiceShortcut> items;
+  final Future<void> Function(ServiceShortcut) onOpen;
+
+  const _QuickAccessSection({
+    required this.loading,
+    required this.items,
+    required this.onOpen,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) {
+      return const SizedBox(
+        height: 92,
+        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      );
+    }
+    if (items.isEmpty) {
+      return Container(
+        width: double.infinity,
+        height: 82,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: Theme.of(context).dividerColor.withValues(alpha: .55),
+          ),
+        ),
+        child: const Row(
+          children: [
+            Icon(Icons.bolt_outlined, color: AppColors.primaryGreen, size: 25),
+            SizedBox(width: 11),
+            Expanded(
+              child: Text(
+                'Open a service to see it here, or use View all to manage shortcuts.',
+                style: TextStyle(fontSize: 11.5, height: 1.3),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      height: 91,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return SizedBox(
+            width: 82,
+            child: Material(
+              color: Theme.of(context).colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => onOpen(item),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(5, 7, 5, 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Theme.of(
+                        context,
+                      ).dividerColor.withValues(alpha: .55),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFE8F5EF),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          item.icon,
+                          size: 20,
+                          color: AppColors.primaryGreen,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        item.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          height: 1.05,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
 class _IconServiceGrid extends StatelessWidget {

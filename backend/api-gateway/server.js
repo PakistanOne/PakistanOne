@@ -106,6 +106,16 @@ app.use('/api/islamic', createProxyMiddleware({
   target: ISLAMIC_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
+  on: {
+    error: (_error, _req, res) => {
+      if (res.headersSent) return;
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: 'Islamic services are temporarily unavailable.',
+      }));
+    },
+  },
 }));
 
 

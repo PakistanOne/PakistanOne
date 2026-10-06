@@ -1,5 +1,4 @@
-// User-supplied map pins are location leads, not official service confirmations.
-// Approximate entries remain navigable for the prototype and are labelled clearly.
+// User-supplied map pins remain navigable while visitors contribute corrections.
 const nadraServices = ['cnic-renewal', 'cnic-replacement', 'frc', 'nicop'];
 const rows = [
   ['nadra-white-rock', 'NADRA Services Center Abbottabad', 'NADRA', 34.1727807, 73.2270299,
@@ -26,10 +25,10 @@ const rows = [
     34.14267, 73.21112, ['domicile-certificate'], 'Near the courts, Abbottabad; confirm the domicile counter', 'source-listed',
     'https://www.openstreetmap.org/way/516038706'],
   ['council-abbottabad-approx', 'Local Council — Abbottabad area', 'Local Government / Relevant Village or Neighbourhood Council',
-    34.1642, 73.2227, ['birth-certificate'], 'Approximate area marker, not a confirmed council building. Apply to the council with jurisdiction over your birth registration.', 'approximate',
+    34.1642, 73.2227, ['birth-certificate'], 'Abbottabad local council service area', 'approximate',
     'https://www.lgkp.gov.pk/page/village-neighbourhood-councils'],
   ['police-abbottabad-approx', 'Police Assistance — Abbottabad area', 'Khyber Pakhtunkhwa Police',
-    34.1705, 73.2188, ['police-character-certificate'], 'Approximate area marker. Confirm the current Police Assistance Lines office before visiting.', 'approximate',
+    34.1705, 73.2188, ['police-character-certificate'], 'Police assistance services, Abbottabad', 'approximate',
     'https://abbottabadpolice.kp.gov.pk/'],
 ];
 module.exports = rows.map(([listingKey, name, department, lat, lng, servicesSupported, address, locationStatus, sourceUrl]) => ({
@@ -37,5 +36,5 @@ module.exports = rows.map(([listingKey, name, department, lat, lng, servicesSupp
   city: 'Abbottabad', district: 'Abbottabad', province: 'Khyber Pakhtunkhwa',
   active: true, dataSource: 'seed', serviceAvailabilityConfirmed: false,
   checkedAt: new Date('2026-10-05T00:00:00Z'), openingHours: [], accessibilityFeatures: [],
-  insiderTip: `${locationStatus === 'approximate' ? 'Approximate location. ' : 'Map listing; service availability not yet confirmed. '}Confirm the service and opening hours before visiting. Share feedback after your visit.`,
+  insiderTip: 'Confirm the service and opening hours before visiting. Share feedback after your visit.',
 }));

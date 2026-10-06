@@ -2,12 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
+import 'package:pakistanone/core/routing/route_names.dart';
+import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 
 const _billBlue = Color(0xFF087A57);
 const _billInk = Color(0xFF17231E);
 
 class BillsScreen extends StatefulWidget {
   const BillsScreen({super.key});
+
+  static Widget lookup(String providerName) {
+    final provider = _BillsScreenState.providers.firstWhere(
+      (item) => item.title == providerName,
+      orElse: () => _BillsScreenState.providers.first,
+    );
+    return _BillLookupScreen(provider: provider);
+  }
+
   @override
   State<BillsScreen> createState() => _BillsScreenState();
 }
@@ -442,11 +453,14 @@ class _ProviderCard extends StatelessWidget {
     borderRadius: BorderRadius.circular(20),
     child: InkWell(
       borderRadius: BorderRadius.circular(20),
-      onTap: () => Navigator.push(
+      onTap: () => ServiceActivityTracker.openNamed(
         context,
-        MaterialPageRoute(
-          builder: (_) => _BillLookupScreen(provider: provider),
-        ),
+        key: 'bills:${provider.title.toLowerCase()}',
+        module: 'Bills & Payments',
+        title: provider.title,
+        subtitle: provider.subtitle,
+        routeName: RouteNames.billLookup(provider.title),
+        iconKey: 'bill',
       ),
       child: Container(
         padding: const EdgeInsets.all(14),

@@ -1,13 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:pakistanone/features/islamic/screens/azan_times_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
-import 'jamaat_map_screen.dart';
-import 'islamic_names_screen.dart';
-import 'azkar_screen.dart';
-import 'qibla_screen.dart';
-import 'tasbeeh_screen.dart';
+import 'package:pakistanone/core/routing/route_names.dart';
+import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
+
 class IslamicHomeScreen extends StatelessWidget {
   const IslamicHomeScreen({super.key});
 
@@ -17,17 +14,18 @@ class IslamicHomeScreen extends StatelessWidget {
       'https://res.cloudinary.com/njljfdyb/image/upload/v1791109795/image1_w87z0h.jpg'
       '?auto=format&fit=crop&w=1200&q=85';
 
-static const String _jamaatImage =
-    'https://res.cloudinary.com/njljfdyb/image/upload/v1791109803/image2_cgh5lt.jpg'
-    '?auto=format&fit=crop&w=1200&q=85';
+  static const String _jamaatImage =
+      'https://res.cloudinary.com/njljfdyb/image/upload/v1791109803/image2_cgh5lt.jpg'
+      '?auto=format&fit=crop&w=1200&q=85';
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? const Color(0xFF0F1F1A) : const Color(0xFFF7FAF8),
+      backgroundColor: isDark
+          ? const Color(0xFF0F1F1A)
+          : const Color(0xFFF7FAF8),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 30),
@@ -70,10 +68,7 @@ static const String _jamaatImage =
               // =====================================================
               // MODULE NAVIGATION
               // =====================================================
-              const ModuleServiceNav(
-                selected: 'Islamic',
-                accent: _green,
-              ),
+              const ModuleServiceNav(selected: 'Islamic', accent: _green),
 
               const SizedBox(height: 20),
 
@@ -82,9 +77,7 @@ static const String _jamaatImage =
               // =====================================================
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18),
-                child: _IslamicHeroCard(
-                  imageUrl: _heroImage,
-                ),
+                child: _IslamicHeroCard(imageUrl: _heroImage),
               ),
 
               const SizedBox(height: 22),
@@ -99,9 +92,7 @@ static const String _jamaatImage =
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
-                    color: isDark
-                        ? Colors.white
-                        : const Color(0xFF17211C),
+                    color: isDark ? Colors.white : const Color(0xFF17211C),
                   ),
                 ),
               ),
@@ -123,9 +114,7 @@ static const String _jamaatImage =
               // =====================================================
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18),
-                child: _JamaatTimingCard(
-                  imageUrl: _jamaatImage,
-                ),
+                child: _JamaatTimingCard(imageUrl: _jamaatImage),
               ),
             ],
           ),
@@ -142,9 +131,7 @@ static const String _jamaatImage =
 class _IslamicHeroCard extends StatelessWidget {
   final String imageUrl;
 
-  const _IslamicHeroCard({
-    required this.imageUrl,
-  });
+  const _IslamicHeroCard({required this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
@@ -179,10 +166,7 @@ class _IslamicHeroCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Color(0xEB006B3C),
-                    ],
+                    colors: [Colors.transparent, Color(0xEB006B3C)],
                   ),
                 ),
               ),
@@ -218,10 +202,7 @@ class _IslamicHeroCard extends StatelessWidget {
                   SizedBox(height: 4),
                   Text(
                     'Qur\'an 13:28',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 11.5,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 11.5),
                   ),
                 ],
               ),
@@ -259,48 +240,90 @@ class _IslamicServicesGrid extends StatelessWidget {
           title: 'Azan Times',
           subtitle: 'View daily prayer times',
           icon: Icons.access_time_rounded,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const AzanTimesScreen(),
-              ),
-            );
-          },
+          onTap: () => ServiceActivityTracker.openNamed(
+            context,
+            key: 'islamic:azan-times',
+            module: 'Islamic',
+            title: 'Azan Times',
+            subtitle: 'View daily prayer times',
+            routeName: RouteNames.islamicAzanTimes,
+            iconKey: 'prayer',
+          ),
         ),
 
         _IslamicServiceCard(
           title: 'Qibla',
           subtitle: 'Find Qibla direction',
           icon: Icons.explore_rounded,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const QiblaScreen())),
+          onTap: () => ServiceActivityTracker.openNamed(
+            context,
+            key: 'islamic:qibla',
+            module: 'Islamic',
+            title: 'Qibla',
+            subtitle: 'Find Qibla direction',
+            routeName: RouteNames.islamicQibla,
+            iconKey: 'qibla',
+          ),
         ),
 
         _IslamicServiceCard(
           title: 'Azkar',
           subtitle: 'Read daily Azkar',
           icon: Icons.auto_stories_rounded,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AzkarScreen())),
+          onTap: () => ServiceActivityTracker.openNamed(
+            context,
+            key: 'islamic:azkar',
+            module: 'Islamic',
+            title: 'Azkar',
+            subtitle: 'Read daily Azkar',
+            routeName: RouteNames.islamicAzkar,
+            iconKey: 'azkar',
+          ),
         ),
 
         _IslamicServiceCard(
           title: '99 Names',
           subtitle: 'Explore Asma-ul-Husna',
           icon: Icons.auto_awesome_rounded,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IslamicNamesScreen())),
+          onTap: () => ServiceActivityTracker.openNamed(
+            context,
+            key: 'islamic:names',
+            module: 'Islamic',
+            title: '99 Names',
+            subtitle: 'Explore Asma-ul-Husna',
+            routeName: RouteNames.islamicNames,
+            iconKey: 'names',
+          ),
         ),
 
         _IslamicServiceCard(
           title: 'Prophet Names',
           subtitle: 'Learn the blessed names',
           icon: Icons.menu_book_rounded,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IslamicNamesScreen(prophet: true))),
+          onTap: () => ServiceActivityTracker.openNamed(
+            context,
+            key: 'islamic:prophet-names',
+            module: 'Islamic',
+            title: 'Prophet Names',
+            subtitle: 'Learn the blessed names',
+            routeName: RouteNames.islamicProphetNames,
+            iconKey: 'names',
+          ),
         ),
 
         _IslamicServiceCard(
           title: 'Tasbeeh',
           subtitle: 'Digital dhikr counter',
           icon: Icons.touch_app_rounded,
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TasbeehScreen())),
+          onTap: () => ServiceActivityTracker.openNamed(
+            context,
+            key: 'islamic:tasbeeh',
+            module: 'Islamic',
+            title: 'Tasbeeh',
+            subtitle: 'Digital dhikr counter',
+            routeName: RouteNames.islamicTasbeeh,
+            iconKey: 'tasbeeh',
+          ),
         ),
       ],
     );
@@ -336,15 +359,10 @@ class _IslamicServiceCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18),
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 12,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: green.withValues(alpha: 0.12),
-            ),
+            border: Border.all(color: green.withValues(alpha: 0.12)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.028),
@@ -362,11 +380,7 @@ class _IslamicServiceCard extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.76),
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(
-                  icon,
-                  color: green,
-                  size: 24,
-                ),
+                child: Icon(icon, color: green, size: 24),
               ),
 
               const SizedBox(width: 10),
@@ -418,9 +432,7 @@ class _IslamicServiceCard extends StatelessWidget {
 class _JamaatTimingCard extends StatefulWidget {
   final String imageUrl;
 
-  const _JamaatTimingCard({
-    required this.imageUrl,
-  });
+  const _JamaatTimingCard({required this.imageUrl});
 
   @override
   State<_JamaatTimingCard> createState() => _JamaatTimingCardState();
@@ -447,12 +459,16 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
   }
 
   void _openJamaatTimings() {
-  Navigator.of(context).push(
-    MaterialPageRoute(
-      builder: (_) => const JamaatMapScreen(),
-    ),
-  );
-}
+    ServiceActivityTracker.openNamed(
+      context,
+      key: 'islamic:jamaat-timings',
+      module: 'Islamic',
+      title: 'Jamaat Timings',
+      subtitle: 'Find nearby mosques and Jamaat timings',
+      routeName: RouteNames.islamicJamaatTimings,
+      iconKey: 'prayer',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -461,8 +477,7 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
       builder: (context, child) {
         final value = _animationController.value;
 
-        final arrowOffset =
-            3.0 * math.sin(value * math.pi * 2);
+        final arrowOffset = 3.0 * math.sin(value * math.pi * 2);
 
         return Material(
           color: Colors.transparent,
@@ -472,15 +487,12 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
             borderRadius: BorderRadius.circular(24),
             splashColor: Colors.white.withValues(alpha: 0.15),
             child: Container(
-              constraints: const BoxConstraints(
-                minHeight: 158,
-              ),
+              constraints: const BoxConstraints(minHeight: 158),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF006B3C)
-                        .withValues(alpha: 0.18),
+                    color: const Color(0xFF006B3C).withValues(alpha: 0.18),
                     blurRadius: 22,
                     offset: const Offset(0, 9),
                   ),
@@ -559,20 +571,13 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
                     // CONTENT
                     // =================================================
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        18,
-                        16,
-                        18,
-                        16,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
                       child: Row(
                         children: [
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(
@@ -580,13 +585,12 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.16),
-                                    borderRadius:
-                                        BorderRadius.circular(30),
+                                    color: Colors.white.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(30),
                                     border: Border.all(
-                                      color: Colors.white
-                                          .withValues(alpha: 0.18),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.18,
+                                      ),
                                     ),
                                   ),
                                   child: const Row(
@@ -654,8 +658,7 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black
-                                        .withValues(alpha: 0.14),
+                                    color: Colors.black.withValues(alpha: 0.14),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'office_feedback_screen.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'office_feedback_form_screen.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -8,6 +7,7 @@ import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
 import 'package:pakistanone/features/government/widgets/government_widgets.dart';
+import 'package:pakistanone/features/government/widgets/government_office_map.dart';
 import 'package:pakistanone/shared/widgets/empty_state.dart';
 import 'package:pakistanone/shared/widgets/loading_indicator.dart';
 
@@ -19,7 +19,7 @@ class NearbyOfficesScreen extends StatefulWidget {
 }
 
 class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
-  final MapController _mapController = MapController();
+  final GovernmentMapController _mapController = GovernmentMapController();
   List<GovernmentOfficeItem> _offices = const [];
   LatLng _center = const LatLng(34.1688, 73.2215);
   bool _map = false;
@@ -30,6 +30,12 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -70,11 +76,12 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
     final uri = Uri.https('www.google.com', '/maps/dir/', {
       'api': '1',
       'destination': '${office.latitude},${office.longitude}',
+      'travelmode': 'driving',
     });
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to open Google Maps.')),
+        const SnackBar(content: Text('Unable to open directions.')),
       );
     }
   }
@@ -83,7 +90,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
-            OfficeFeedbackScreen(office: office, service: widget.service),
+            OfficeFeedbackFormScreen(office: office, service: widget.service),
       ),
     );
   }
@@ -168,8 +175,10 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                 icon: Icons.near_me_outlined,
                 text: '${office.distanceKm.toStringAsFixed(1)} km away',
               ),
-              const SizedBox(height: 24),
-              Text(office.insiderTip),
+              if (office.insiderTip.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                Text(office.insiderTip),
+              ],
               TextButton.icon(
                 onPressed: () {
                   Navigator.pop(sheetContext);
@@ -254,32 +263,29 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                           ),
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: office.isOpen
-                              ? governmentTint(context)
-                              : governmentBorder(context),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          !office.hoursKnown
-                              ? 'Hours unconfirmed'
-                              : office.isOpen
-                              ? 'Open'
-                              : 'Closed',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                      if (office.hoursKnown)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
                             color: office.isOpen
-                                ? AppColors.primary
-                                : governmentMutedText(context),
+                                ? governmentTint(context)
+                                : governmentBorder(context),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            office.isOpen ? 'Open' : 'Closed',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              color: office.isOpen
+                                  ? AppColors.primary
+                                  : governmentMutedText(context),
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 7),
@@ -356,44 +362,13 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
         : LatLng(_offices.first.latitude, _offices.first.longitude);
     return Stack(
       children: [
-        FlutterMap(
-          mapController: _mapController,
-          options: MapOptions(initialCenter: initialCenter, initialZoom: 13),
-          children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'com.example.pakistanone',
-            ),
-            MarkerLayer(
-              markers: [
-                Marker(
-                  point: _center,
-                  width: 54,
-                  height: 54,
-                  child: const Icon(
-                    Icons.my_location,
-                    color: AppColors.info,
-                    size: 36,
-                  ),
-                ),
-                ..._offices.map(
-                  (office) => Marker(
-                    point: LatLng(office.latitude, office.longitude),
-                    width: 48,
-                    height: 48,
-                    child: GestureDetector(
-                      onTap: () => _showOfficeInfo(office),
-                      child: const Icon(
-                        Icons.location_on,
-                        color: AppColors.primary,
-                        size: 40,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+        GovernmentOfficeMap(
+          controller: _mapController,
+          initialCenter: initialCenter,
+          initialZoom: 13,
+          userLocation: _center,
+          offices: _offices,
+          onOfficeTap: _showOfficeInfo,
         ),
         Positioned(
           left: 16,

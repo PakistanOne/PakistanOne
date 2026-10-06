@@ -21,7 +21,7 @@ async function summary(officeId, serviceId) {
     needsReview: result.unavailable > 0 || result.locationIncorrect > 0 };
 }
 async function submit(userId, officeId, data) {
-  const { serviceId, visited, serviceAvailable, locationCorrect, correctionType = '', comment = '' } = data || {};
+  const { serviceId, visited, serviceAvailable, locationCorrect, correctionType = '', comment = '', corrections = {} } = data || {};
   if (typeof visited !== 'boolean' || !['yes', 'no', 'unsure'].includes(serviceAvailable) ||
       !['yes', 'no', 'unsure'].includes(locationCorrect) ||
       !['', 'address', 'hours', 'contact', 'service', 'other'].includes(correctionType) ||
@@ -29,10 +29,60 @@ async function submit(userId, officeId, data) {
   if (!visited && (serviceAvailable !== 'unsure' || locationCorrect !== 'unsure')) {
     throw new FeedbackError('Visit answers require a visit; you can still suggest a correction.');
   }
-  if (!visited && (!correctionType || !comment.trim())) throw new FeedbackError('Describe your suggested correction.');
+  const cleanCorrections = validateCorrections(corrections);
+  if (!visited && !Object.keys(cleanCorrections).length && (!correctionType || !comment.trim())) {
+    throw new FeedbackError('Fill at least one correction field or mark that you visited.');
+  }
   await check(officeId, serviceId);
   await feedback.save({ userId, officeId, serviceId }, { visited, serviceAvailable, locationCorrect,
-    correctionType, comment: comment.trim(), reviewStatus: 'pending' });
+    correctionType, comment: comment.trim(), corrections: Object.keys(cleanCorrections).length ? cleanCorrections : undefined,
+    reviewStatus: 'pending' });
   return summary(officeId, serviceId);
+}
+const correctionLimits = {
+  name: 160, address: 500, phone: 24, website: 500, servicesOffered: 1000,
+  locationDetails: 1000, accessibility: 1000, other: 1000,
+};
+function validateCorrections(value) {
+  if (value == null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new FeedbackError('Invalid correction fields.');
+  const clean = {};
+  for (const [field, limit] of Object.entries(correctionLimits)) {
+    if (value[field] == null || value[field] === '') continue;
+    if (typeof value[field] !== 'string' || value[field].trim().length > limit) {
+      throw new FeedbackError(`Invalid ${field} correction.`);
+    }
+    clean[field] = value[field].trim();
+  }
+  if (clean.phone) {
+    const digits = clean.phone.replace(/\D/g, '');
+    if (!/^[+()\-\s\d]+$/.test(clean.phone) || digits.length < 7 || digits.length > 15) {
+      throw new FeedbackError('Enter a valid phone number.');
+    }
+  }
+  if (clean.website) {
+    let parsed;
+    try { parsed = new URL(clean.website); } catch (_) { throw new FeedbackError('Enter a valid website URL.'); }
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new FeedbackError('Enter a valid website URL.');
+  }
+  if (value.openingHours != null) {
+    if (!Array.isArray(value.openingHours) || value.openingHours.length > 7) {
+      throw new FeedbackError('Invalid opening hours.');
+    }
+    const days = new Set();
+    clean.openingHours = value.openingHours.map(row => {
+      if (!row || typeof row !== 'object' || !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].includes(row.day) || days.has(row.day)) {
+        throw new FeedbackError('Invalid opening hours.');
+      }
+      days.add(row.day);
+      if (row.closed === true) return { day: row.day, closed: true, open: '', close: '' };
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(row.open || '') || !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.close || '') || row.close <= row.open) {
+        throw new FeedbackError(`Invalid opening hours for ${row.day}.`);
+      }
+      return { day: row.day, closed: false, open: row.open, close: row.close };
+    });
+    if (!clean.openingHours.length) delete clean.openingHours;
+  }
+  return clean;
 }
 module.exports = { submit, summary, FeedbackError };

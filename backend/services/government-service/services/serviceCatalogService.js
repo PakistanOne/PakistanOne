@@ -16,6 +16,11 @@ const listServices = async ({ category, search } = {}) => {
     filters.$or = [
       { title: { $regex: pattern, $options: 'i' } },
       { tags: { $regex: pattern, $options: 'i' } },
+      { category: { $regex: pattern, $options: 'i' } },
+      { department: { $regex: pattern, $options: 'i' } },
+      { shortDescription: { $regex: pattern, $options: 'i' } },
+      { description: { $regex: pattern, $options: 'i' } },
+      { serviceId: { $regex: pattern, $options: 'i' } },
     ];
   }
   return resolveServices(await serviceRepository.findAll(filters));

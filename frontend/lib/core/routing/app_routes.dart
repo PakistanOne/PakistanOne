@@ -11,6 +11,12 @@ import 'package:pakistanone/features/placeholder_modules/screens/daily_life_scre
 import 'package:pakistanone/features/government/screens/government_home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/health_screen.dart';
 import 'package:pakistanone/features/islamic/screens/islamic_home_screen.dart';
+import 'package:pakistanone/features/islamic/screens/azan_times_screen.dart';
+import 'package:pakistanone/features/islamic/screens/azkar_screen.dart';
+import 'package:pakistanone/features/islamic/screens/islamic_names_screen.dart';
+import 'package:pakistanone/features/islamic/screens/qibla_screen.dart';
+import 'package:pakistanone/features/islamic/screens/tasbeeh_screen.dart';
+import 'package:pakistanone/features/islamic/screens/jamaat_map_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/profile_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/settings_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/tourism_screen.dart';
@@ -93,6 +99,41 @@ class AppRoutes {
           builder: (_) => const IslamicHomeScreen(),
           settings: settings,
         );
+      case RouteNames.islamicAzanTimes:
+        return MaterialPageRoute(
+          builder: (_) => const AzanTimesScreen(),
+          settings: settings,
+        );
+      case RouteNames.islamicQibla:
+        return MaterialPageRoute(
+          builder: (_) => const QiblaScreen(),
+          settings: settings,
+        );
+      case RouteNames.islamicAzkar:
+        return MaterialPageRoute(
+          builder: (_) => const AzkarScreen(),
+          settings: settings,
+        );
+      case RouteNames.islamicNames:
+        return MaterialPageRoute(
+          builder: (_) => const IslamicNamesScreen(),
+          settings: settings,
+        );
+      case RouteNames.islamicProphetNames:
+        return MaterialPageRoute(
+          builder: (_) => const IslamicNamesScreen(prophet: true),
+          settings: settings,
+        );
+      case RouteNames.islamicTasbeeh:
+        return MaterialPageRoute(
+          builder: (_) => const TasbeehScreen(),
+          settings: settings,
+        );
+      case RouteNames.islamicJamaatTimings:
+        return MaterialPageRoute(
+          builder: (_) => const JamaatMapScreen(),
+          settings: settings,
+        );
       case RouteNames.dailyLife:
         return MaterialPageRoute(
           builder: (_) => const DailyLifeScreen(),
@@ -121,6 +162,16 @@ class AppRoutes {
 
       // Default/Fallback Route
       default:
+        const billPrefix = '/bills/lookup/';
+        if (settings.name?.startsWith(billPrefix) == true) {
+          final provider = Uri.decodeComponent(
+            settings.name!.substring(billPrefix.length),
+          );
+          return MaterialPageRoute(
+            builder: (_) => BillsScreen.lookup(provider),
+            settings: settings,
+          );
+        }
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => Scaffold(

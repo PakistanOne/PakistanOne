@@ -137,11 +137,23 @@ class GovernmentOfficeItem {
       isOpen: json['isOpen'] == true,
       hoursKnown: (json['openingHours'] as List?)?.isNotEmpty == true,
       estimatedWaitTime: (json['estimatedWaitTime'] as num?)?.toInt(),
-      insiderTip: (json['insiderTip']?.toString() ?? '')
-          .replaceFirst(RegExp(r'^Demo listing:\s*', caseSensitive: false), '')
-          .replaceFirst(RegExp(r'^confirm\b'), 'Confirm'),
+      insiderTip: _cleanOfficeTip(json['insiderTip']?.toString() ?? ''),
     );
   }
+}
+
+String _cleanOfficeTip(String raw) {
+  final value = raw
+      .replaceFirst(RegExp(r'^Demo listing:\s*', caseSensitive: false), '')
+      .trim();
+  if (value.isEmpty) return '';
+  if (RegExp(
+    r'approximate|not (?:yet )?confirmed|unconfirmed|awaiting confirmation',
+    caseSensitive: false,
+  ).hasMatch(value)) {
+    return 'Confirm the service and opening hours before visiting. Share feedback after your visit.';
+  }
+  return value.replaceFirst(RegExp(r'^confirm\b'), 'Confirm');
 }
 
 class GovernmentApplicationItem {

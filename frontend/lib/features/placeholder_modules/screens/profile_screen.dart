@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:pakistanone/core/providers/app_settings_provider.dart';
 import 'package:pakistanone/features/auth/providers/auth_provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
+import 'package:pakistanone/features/dashboard/screens/saved_services_screen.dart';
 
 const _green = Color(0xFF087A57);
 
@@ -78,9 +79,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icons.bookmark_border_rounded,
                       title: 'Saved services',
                       subtitle: 'Your bookmarked services and institutes',
-                      onTap: () => _openInfo(
-                        'Saved services',
-                        'Services and institutes you save will appear here.',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SavedServicesScreen(),
+                        ),
                       ),
                     ),
                     _MenuTile(

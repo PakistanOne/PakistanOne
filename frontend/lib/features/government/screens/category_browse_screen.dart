@@ -6,6 +6,8 @@ import 'package:pakistanone/features/government/services/government_api_service.
 import 'package:pakistanone/features/government/widgets/government_widgets.dart';
 import 'package:pakistanone/shared/widgets/empty_state.dart';
 import 'package:pakistanone/shared/widgets/loading_indicator.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 
 class CategoryBrowseScreen extends StatefulWidget {
   final String? category;
@@ -68,6 +70,31 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
   Future<void> _refresh() async {
     setState(() => _future = _load());
     await _future;
+  }
+
+  Future<void> _openService(GovernmentServiceItem service) async {
+    try {
+      await PersonalizationService.instance.addToQuickAccess(
+        ServiceShortcut(
+          key: 'government-service:${service.id}',
+          module: 'Government',
+          title: service.title,
+          subtitle: service.department.isEmpty
+              ? service.category
+              : service.department,
+          kind: 'governmentService',
+          targetId: service.id,
+          iconKey: service.category.toLowerCase().contains('certificate')
+              ? 'certificate'
+              : 'government',
+        ),
+      );
+    } catch (_) {}
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: service)),
+    );
   }
 
   @override
@@ -149,13 +176,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
                     itemBuilder: (context, index) => _ServiceResultCard(
                       service: visible[index],
                       position: index + 1,
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ServiceDetailScreen(service: visible[index]),
-                        ),
-                      ),
+                      onTap: () => _openService(visible[index]),
                     ),
                   ),
                 ),

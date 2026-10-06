@@ -17,6 +17,15 @@ class RouteNames {
   static const String bills = '/bills';
   static const String transport = '/transport';
   static const String islamicServices = '/islamic-services';
+  static const String islamicAzanTimes = '/islamic-services/azan-times';
+  static const String islamicQibla = '/islamic-services/qibla';
+  static const String islamicAzkar = '/islamic-services/azkar';
+  static const String islamicNames = '/islamic-services/names';
+  static const String islamicProphetNames = '/islamic-services/prophet-names';
+  static const String islamicTasbeeh = '/islamic-services/tasbeeh';
+  static const String islamicJamaatTimings = '/islamic-services/jamaat-timings';
+  static String billLookup(String provider) =>
+      '/bills/lookup/${Uri.encodeComponent(provider)}';
   static const String dailyLife = '/daily-life';
   static const String tourism = '/tourism';
   static const String profile = '/profile';

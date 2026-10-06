@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
@@ -9,6 +8,7 @@ import 'package:pakistanone/features/government/screens/assistant_chat_screen.da
 import 'package:pakistanone/features/government/screens/nearby_offices_screen.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
 import 'package:pakistanone/features/government/widgets/government_widgets.dart';
+import 'package:pakistanone/features/government/widgets/government_office_map.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ServiceDetailScreen extends StatefulWidget {
@@ -20,7 +20,7 @@ class ServiceDetailScreen extends StatefulWidget {
 }
 
 class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
-  final MapController _mapController = MapController();
+  final GovernmentMapController _mapController = GovernmentMapController();
   bool _officesLoading = true;
   List<GovernmentOfficeItem> _nearbyOffices = const [];
   LatLng _mapCenter = const LatLng(34.1688, 73.2215);
@@ -33,6 +33,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     } else {
       _officesLoading = false;
     }
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
   }
 
   Future<Position?> _currentPosition() async {
@@ -442,65 +448,17 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         child: Column(
           children: [
             SizedBox(
-              height: 250,
+              height: 300,
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: FlutterMap(
-                      mapController: _mapController,
-                      options: MapOptions(
-                        initialCenter: firstPoint,
-                        initialZoom: 13.5,
-                      ),
-                      children: [
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'com.example.pakistanone',
-                        ),
-                        MarkerLayer(
-                          markers: [
-                            Marker(
-                              point: _mapCenter,
-                              width: 48,
-                              height: 48,
-                              child: const Icon(
-                                Icons.person_pin_circle_rounded,
-                                color: AppColors.info,
-                                size: 36,
-                              ),
-                            ),
-                            ..._nearbyOffices.map(
-                              (office) => Marker(
-                                point: LatLng(
-                                  office.latitude,
-                                  office.longitude,
-                                ),
-                                width: 52,
-                                height: 52,
-                                child: GestureDetector(
-                                  onTap: _openNearbyOffices,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 3,
-                                      ),
-                                    ),
-                                    child: const Icon(
-                                      Icons.account_balance_rounded,
-                                      color: Colors.white,
-                                      size: 25,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    child: GovernmentOfficeMap(
+                      controller: _mapController,
+                      initialCenter: firstPoint,
+                      initialZoom: 13.5,
+                      userLocation: _mapCenter,
+                      offices: _nearbyOffices,
+                      onOfficeTap: (_) => _openNearbyOffices(),
                     ),
                   ),
                   Positioned(

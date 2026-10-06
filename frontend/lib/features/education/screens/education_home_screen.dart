@@ -5,14 +5,32 @@ import 'package:pakistanone/features/education/screens/best_university_screen.da
 import 'package:pakistanone/features/education/screens/institutes_list_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'package:pakistanone/features/education/screens/education_chat_screen.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
+
 class EducationHomeScreen extends StatelessWidget {
   const EducationHomeScreen({super.key});
 
-  void _openCategory(
+  Future<void> _openCategory(
     BuildContext context, {
     required String category,
     required String title,
-  }) {
+  }) async {
+    final shortcut = ServiceShortcut(
+      key: 'education:$category',
+      module: 'Education',
+      title: title,
+      subtitle: 'Education services',
+      kind: 'educationCategory',
+      targetId: category,
+      iconKey: category,
+    );
+    try {
+      await PersonalizationService.instance.addToQuickAccess(shortcut);
+    } catch (_) {
+      // Opening the education service should not depend on personalization.
+    }
+    if (!context.mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) =>
@@ -23,30 +41,27 @@ class EducationHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
- return Scaffold(
-  backgroundColor: Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFF0F1F1A)
-      : const Color(0xFFF7FAF8),
+    return Scaffold(
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xFF0F1F1A)
+          : const Color(0xFFF7FAF8),
 
-  floatingActionButton: FloatingActionButton(
-    heroTag: 'education_ai_button',
-    backgroundColor: const Color(0xFF006B3C),
-    foregroundColor: Colors.white,
-    tooltip: 'Education AI Assistant',
-    onPressed: () {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => const EducationChatScreen(),
-        ),
-      );
-    },
-    child: const Icon(
-      Icons.smart_toy_rounded,
-      size: 28,
-    ),
-  ),
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'education_ai_button',
+        backgroundColor: const Color(0xFF006B3C),
+        foregroundColor: Colors.white,
+        tooltip: 'Education AI Assistant',
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => const EducationChatScreen(),
+            ),
+          );
+        },
+        child: const Icon(Icons.smart_toy_rounded, size: 28),
+      ),
 
-  body: SafeArea(
+      body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 30),
           child: Column(

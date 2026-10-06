@@ -19,5 +19,11 @@ test('feedback validates visits and service capabilities, excludes unsure from p
   await assert.rejects(service.submit('u', officeId, { ...data, visited: false }), service.FeedbackError);
   await assert.rejects(service.submit('u', officeId, { ...data, serviceId: 'frc' }), service.FeedbackError);
   await assert.rejects(service.submit('u', officeId, { ...data, comment: 'x'.repeat(1001) }), service.FeedbackError);
+  await assert.rejects(service.submit('u', officeId, { ...data, corrections: { phone: 'not a phone' } }), service.FeedbackError);
+  await assert.rejects(service.submit('u', officeId, { ...data, corrections: { website: 'not-a-url' } }), service.FeedbackError);
+  await service.submit('u', officeId, { serviceId: 'cnic-renewal', visited: false,
+    serviceAvailable: 'unsure', locationCorrect: 'unsure', corrections: {
+      phone: '+92 992 123456', openingHours: [{ day: 'Monday', closed: false, open: '09:00', close: '17:00' }],
+    } });
   await assert.rejects(service.summary('invalid', 'cnic-renewal'), service.FeedbackError);
 });

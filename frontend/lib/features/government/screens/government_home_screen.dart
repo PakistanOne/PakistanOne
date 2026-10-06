@@ -6,6 +6,8 @@ import 'package:pakistanone/features/government/screens/assistant_chat_screen.da
 import 'package:pakistanone/features/government/screens/category_browse_screen.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
 import 'package:pakistanone/features/government/widgets/government_widgets.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'package:pakistanone/shared/widgets/loading_indicator.dart';
 
@@ -56,6 +58,27 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
 
   void _open(Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+
+  Future<void> _openCategory(String category) async {
+    final shortcut = ServiceShortcut(
+      key: 'government:${category.toLowerCase()}',
+      module: 'Government',
+      title: category,
+      subtitle: 'Government services',
+      kind: 'governmentCategory',
+      targetId: category,
+      iconKey: category.toLowerCase().contains('certificate')
+          ? 'certificate'
+          : 'government',
+    );
+    try {
+      await PersonalizationService.instance.addToQuickAccess(shortcut);
+    } catch (_) {
+      // The category should still open if personalization is unavailable.
+    }
+    if (!mounted) return;
+    _open(CategoryBrowseScreen(category: category));
+  }
 
   void _search() {
     final query = _searchController.text.trim();
@@ -142,8 +165,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
                       return _CategoryCard(
                         category: category,
                         count: count,
-                        onTap: () =>
-                            _open(CategoryBrowseScreen(category: category)),
+                        onTap: () => _openCategory(category),
                       );
                     }, childCount: categories.length),
                   ),
