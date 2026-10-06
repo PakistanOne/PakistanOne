@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'health_screen.dart';
 import 'medicine_screen.dart';
@@ -20,16 +22,74 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
     super.dispose();
   }
 
-  void _open(String category, {String search = ''}) => Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => HealthScreen(category: category, initialSearch: search),
-    ),
-  );
-  void _medicines() => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => const MedicineScreen()),
-  );
+  Future<void> _open(String category, {String search = ''}) {
+    final isClinic = category == 'clinic';
+    final isAll = category == 'all';
+    ServiceActivityTracker.record(
+      ServiceShortcut(
+        key: isAll
+            ? 'health:search'
+            : 'health:${isClinic ? 'clinics' : 'hospitals'}',
+        module: 'Health',
+        title: isAll
+            ? 'Hospitals & Clinics'
+            : isClinic
+            ? 'Clinics'
+            : 'Hospitals',
+        subtitle: isAll
+            ? 'Search hospitals and clinics'
+            : isClinic
+            ? 'Find clinics around you'
+            : 'Find hospitals, departments and maps',
+        kind: 'healthCategory',
+        targetId: category,
+        iconKey: isClinic ? 'clinic' : 'hospital',
+      ),
+    );
+    return Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HealthScreen(category: category, initialSearch: search),
+      ),
+    );
+  }
+
+  Future<void> _medicines() {
+    ServiceActivityTracker.record(
+      const ServiceShortcut(
+        key: 'health:medicine-finder',
+        module: 'Health',
+        title: 'Medicine Finder',
+        subtitle: 'Search or scan medicines',
+        kind: 'healthMedicines',
+        targetId: 'medicine-finder',
+        iconKey: 'medicine',
+      ),
+    );
+    return Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MedicineScreen()),
+    );
+  }
+
+  Future<void> _assistant() {
+    ServiceActivityTracker.record(
+      const ServiceShortcut(
+        key: 'health:assistant',
+        module: 'Health',
+        title: 'AI Health Assistant',
+        subtitle: 'Ask about health records and information',
+        kind: 'healthAssistant',
+        targetId: 'health-assistant',
+        iconKey: 'assistant',
+      ),
+    );
+    return Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const HealthAssistantScreen()),
+    );
+  }
+
   void _runSearch() {
     final query = _search.text.trim();
     if (query.isEmpty) {
@@ -245,12 +305,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                   borderRadius: BorderRadius.circular(18),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(18),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const HealthAssistantScreen(),
-                      ),
-                    ),
+                    onTap: _assistant,
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(

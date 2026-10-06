@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/widgets/placeholder_screen.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
+import 'package:pakistanone/features/dashboard/services/service_shortcut_navigation.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
 import 'package:pakistanone/features/government/screens/service_detail_screen.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
@@ -76,10 +79,72 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
     ),
     _SearchItem(
       'Health Services',
-      'Hospitals, doctors and health resources',
+      'Hospitals, clinics, medicine finder and health resources',
       Icons.favorite_outline_rounded,
       RouteNames.health,
-      ['health', 'hospital', 'doctor', 'clinic', 'pharmacy', 'medicine'],
+      [
+        'health',
+        'hospital',
+        'doctor',
+        'clinic',
+        'pharmacy',
+        'medicine',
+        'healthcare',
+      ],
+      iconKey: 'health',
+    ),
+    _SearchItem(
+      'Hospitals',
+      'Find hospitals, departments, services and maps',
+      Icons.local_hospital_outlined,
+      null,
+      ['hospital', 'hospitals', 'emergency', 'medical centre', 'healthcare'],
+      kind: 'healthCategory',
+      targetId: 'hospital',
+      iconKey: 'hospital',
+    ),
+    _SearchItem(
+      'Clinics',
+      'Find clinics and care around you',
+      Icons.medical_services_outlined,
+      null,
+      ['clinic', 'clinics', 'doctor', 'medical care', 'nearby clinic'],
+      kind: 'healthCategory',
+      targetId: 'clinic',
+      iconKey: 'clinic',
+    ),
+    _SearchItem(
+      'Medicine Finder',
+      'Find, scan and compare medicines',
+      Icons.medication_outlined,
+      null,
+      [
+        'medicine',
+        'medicines',
+        'best medicine',
+        'find medicine',
+        'scan medicine',
+        'barcode',
+        'pharmacy',
+      ],
+      kind: 'healthMedicines',
+      targetId: 'medicine-finder',
+      iconKey: 'medicine',
+    ),
+    _SearchItem(
+      'AI Health Assistant',
+      'Ask about health records and general health information',
+      Icons.chat_bubble_outline_rounded,
+      null,
+      [
+        'health assistant',
+        'medical assistant',
+        'health question',
+        'doctor help',
+      ],
+      kind: 'healthAssistant',
+      targetId: 'health-assistant',
+      iconKey: 'assistant',
     ),
     _SearchItem(
       'Transport Services',
@@ -159,25 +224,11 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
       ['atm', 'bank', 'cash'],
     ),
     _SearchItem(
-      'Pharmacies',
-      'Find nearby medicine and pharmacy services',
-      Icons.medical_services_outlined,
-      null,
-      ['pharmacy', 'medical store', 'medicine'],
-    ),
-    _SearchItem(
       'Petrol Pumps',
       'Find fuel stations near you',
       Icons.local_gas_station_outlined,
       null,
       ['petrol', 'fuel', 'gas station'],
-    ),
-    _SearchItem(
-      'Hospitals',
-      'Find hospitals and emergency care',
-      Icons.local_hospital_outlined,
-      null,
-      ['hospital', 'emergency', 'clinic'],
     ),
     _SearchItem(
       'Profile & Settings',
@@ -314,8 +365,10 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
       );
       return;
     }
-    if (item.route != null) {
-      Navigator.pushNamed(context, item.route!);
+    final shortcut = item.shortcut;
+    if (shortcut != null) {
+      ServiceActivityTracker.record(shortcut);
+      ServiceShortcutNavigation.open(context, shortcut);
       return;
     }
     Navigator.push(
@@ -451,14 +504,37 @@ class _SearchItem {
   final IconData icon;
   final String? route;
   final List<String> keywords;
+  final String kind;
+  final String? targetId;
+  final String iconKey;
   final GovernmentServiceItem? governmentService;
   const _SearchItem(
     this.title,
     this.subtitle,
     this.icon,
     this.route,
-    this.keywords,
-  ) : governmentService = null;
+    this.keywords, {
+    this.kind = 'namedRoute',
+    this.targetId,
+    this.iconKey = 'service',
+  }) : governmentService = null;
+
+  ServiceShortcut? get shortcut {
+    final destination = targetId ?? route;
+    if (destination == null) return null;
+    return ServiceShortcut(
+      key:
+          '${kind == 'namedRoute' ? 'search' : 'health'}:${destination.replaceAll('/', '-')}',
+      module: kind.startsWith('health') || route == RouteNames.health
+          ? 'Health'
+          : 'PakistanOne',
+      title: title,
+      subtitle: subtitle,
+      kind: kind,
+      targetId: destination,
+      iconKey: iconKey,
+    );
+  }
 
   _SearchItem.government(GovernmentServiceItem service)
     : title = service.title,
@@ -468,5 +544,8 @@ class _SearchItem {
       icon = governmentIconFor(service.category),
       route = null,
       keywords = const [],
+      kind = 'governmentService',
+      targetId = service.id,
+      iconKey = 'government',
       governmentService = service;
 }

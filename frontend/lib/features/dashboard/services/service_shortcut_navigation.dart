@@ -4,6 +4,9 @@ import 'package:pakistanone/features/education/screens/institutes_list_screen.da
 import 'package:pakistanone/features/government/screens/category_browse_screen.dart';
 import 'package:pakistanone/features/government/screens/service_detail_screen.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
+import 'package:pakistanone/features/health/screens/health_assistant_screen.dart';
+import 'package:pakistanone/features/health/screens/health_screen.dart';
+import 'package:pakistanone/features/health/screens/medicine_screen.dart';
 
 class ServiceShortcutNavigation {
   static Future<void> open(
@@ -45,6 +48,29 @@ class ServiceShortcutNavigation {
         MaterialPageRoute(
           builder: (_) => ServiceDetailScreen(service: service),
         ),
+      );
+      return;
+    }
+    if (shortcut.kind == 'healthCategory') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HealthScreen(category: shortcut.targetId),
+        ),
+      );
+      return;
+    }
+    if (shortcut.kind == 'healthMedicines') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const MedicineScreen()),
+      );
+      return;
+    }
+    if (shortcut.kind == 'healthAssistant') {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const HealthAssistantScreen()),
       );
       return;
     }

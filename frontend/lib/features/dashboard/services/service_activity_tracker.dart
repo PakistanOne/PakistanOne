@@ -7,6 +7,14 @@ import 'package:pakistanone/features/dashboard/services/personalization_service.
 class ServiceActivityTracker {
   const ServiceActivityTracker._();
 
+  static void record(ServiceShortcut shortcut) {
+    unawaited(
+      PersonalizationService.instance
+          .addToQuickAccess(shortcut)
+          .catchError((_) {}),
+    );
+  }
+
   static Future<T?> openNamed<T>(
     BuildContext context, {
     required String key,
@@ -25,11 +33,7 @@ class ServiceActivityTracker {
       targetId: routeName,
       iconKey: iconKey,
     );
-    unawaited(
-      PersonalizationService.instance
-          .addToQuickAccess(shortcut)
-          .catchError((_) {}),
-    );
+    record(shortcut);
     return Navigator.pushNamed<T>(context, routeName);
   }
 }

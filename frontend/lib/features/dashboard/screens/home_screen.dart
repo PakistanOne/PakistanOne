@@ -16,6 +16,7 @@ import 'package:pakistanone/features/dashboard/screens/service_request_screen.da
 import 'package:pakistanone/features/dashboard/screens/quick_access_screen.dart';
 import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 import 'package:pakistanone/features/dashboard/services/service_shortcut_navigation.dart';
+import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -181,7 +182,18 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.favorite,
         label: 'Health Services',
-        onTap: () => Navigator.pushNamed(context, RouteNames.health),
+        onTap: () async {
+          await ServiceActivityTracker.openNamed(
+            context,
+            key: 'health:home',
+            module: 'Health',
+            title: 'Health Services',
+            subtitle: 'Hospitals, clinics and medicine finder',
+            routeName: RouteNames.health,
+            iconKey: 'health',
+          );
+          await _loadPersonalization();
+        },
       ),
       _HomeServiceItem(
         icon: Icons.directions_bus,
