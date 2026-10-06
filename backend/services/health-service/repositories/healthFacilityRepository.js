@@ -18,6 +18,8 @@ async function upsertHealthFacility(data) {
   await candidate.validate();
 
   const allowedFields = [
+    'imageUrl',
+    'imageSourceUrl',
     'category',
     'name',
     'city',
@@ -36,12 +38,20 @@ async function upsertHealthFacility(data) {
     'lastCrawledAt',
   ];
 
+  const existing = await HealthFacility.findOne({facilityId: candidate.facilityId}).lean();
   const updates = {};
+  const empty = value => value == null || (typeof value === 'string' && !value.trim()) || (Array.isArray(value) && value.length === 0);
+  const pairedCoordinates = Number.isFinite(data.latitude) && Number.isFinite(data.longitude) && !empty(data.locationSourceUrl);
+
 
   for (const field of allowedFields) {
-    if (data[field] !== undefined) {
-      updates[field] = candidate[field];
-    }
+    if (data[field] === undefined) continue;
+    // A failed crawl must not clear a previously verified value.
+    if (existing && empty(data[field]) && !empty(existing[field])) continue;
+    if (['latitude', 'longitude', 'locationSourceUrl'].includes(field) && !pairedCoordinates) continue;
+    updates[field] = field === 'sourceUrls'
+      ? [...new Set([...(existing?.sourceUrls || []), ...(data.sourceUrls || [])])]
+      : candidate[field];
   }
 
   return HealthFacility.findOneAndUpdate(

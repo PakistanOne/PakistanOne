@@ -94,17 +94,20 @@ app.use(
     target: HEALTH_SERVICE_URL,
     changeOrigin: true,
 
-    // Frontend:
-    // /api/health/facilities
-    //
-    // Health service expects:
-    // /health/facilities
+    // Frontend sends:
+    // /api/health/...
 
-    pathRewrite: (path, req) =>
-      req.originalUrl.replace(
-        /^\/api\/health/,
-        '/health'
-      ),
+    // Health service expects:
+    // /health/...
+    pathRewrite: (path, req) => {
+      return req.originalUrl.replace(/^\/api\/health/, '/health');
+    },
+
+    on: {
+      error: (err, req, res) => {
+        console.error('Health proxy error:', err.message);
+      },
+    },
   })
 );
 
@@ -124,11 +127,8 @@ app.get('/api/gateway/status', (req, res) => {
 // START GATEWAY
 // =====================================================
 
-const PORT =
-  process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(
-    `API Gateway running on port ${PORT}`
-  );
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`API Gateway running on port ${PORT}`);
 });

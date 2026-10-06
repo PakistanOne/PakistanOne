@@ -382,7 +382,16 @@ function getBestIdentityScore(
 // HTTP
 // ==================================================
 
+const pageCache = new Map();
 async function fetchPage(url) {
+  const cached = pageCache.get(url);
+  if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached.result;
+  const result = fetchUncachedPage(url);
+  pageCache.set(url, { at: Date.now(), result });
+  return result;
+}
+
+async function fetchUncachedPage(url) {
   try {
     const response =
       await axios.get(url, {

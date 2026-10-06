@@ -1,3 +1,4 @@
+const { extractHealthImage } = require('./HealthImageExtractor');
 const axios = require('axios');
 const cheerio = require('cheerio');
 
@@ -1479,6 +1480,7 @@ async function crawlHealthWebsite(url) {
     // =================================================
 
     const result = {
+      ...extractHealthImage(homepageHtml, url),
 
       website: url,
 

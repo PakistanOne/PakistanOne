@@ -16,6 +16,7 @@ function sleep(ms) {
 }
 
 function isValidLatitude(value) {
+  if (value == null || String(value).trim() === '') return false;
   const number = Number(value);
 
   return (
@@ -136,6 +137,20 @@ function scoreResult(
   return score;
 }
 
+function matchesFacilityIdentity(result, clinic) {
+  const normalize = value => cleanText(value).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const city = normalize(clinic.city);
+  if (!city || !normalize(result.display_name).includes(city)) return false;
+  const target = normalize(String(clinic.name || '').split('(')[0]);
+  const actual = normalize(result.name || String(result.display_name || '').split(',')[0]);
+  if (actual === target && actual !== city) return true;
+  const generic = new Set(['clinic','hospital','medical','center','centre','dental','general','teaching','international','dr','doctor','and', ...city.split(' ')]);
+  const tokens = target.split(' ').filter(word => word.length > 2 && !generic.has(word));
+  if (!tokens.length || !tokens.every(word => actual.split(' ').includes(word))) return false;
+  // A city, street or neighbourhood match is never a facility pin.
+  return /clinic|hospital|healthcare|doctors|dentist/.test(String(result.type || result.addresstype || ''));
+}
+
 function chooseBestResult(
   results,
   clinic
@@ -143,6 +158,7 @@ function chooseBestResult(
   const valid =
     results
       .filter(result =>
+        matchesFacilityIdentity(result, clinic) &&
         isValidLatitude(
           result.lat
         ) &&
@@ -256,7 +272,7 @@ async function resolveClinicLocation(
             ),
 
           locationSourceUrl:
-            NOMINATIM_URL,
+            best.osm_type && best.osm_id ? `https://www.openstreetmap.org/${best.osm_type}/${best.osm_id}` : `${NOMINATIM_URL}?q=${encodeURIComponent(query)}&format=jsonv2`,
 
           locationProvider:
             'OpenStreetMap Nominatim',
@@ -295,5 +311,7 @@ async function resolveClinicLocation(
 }
 
 module.exports = {
+  chooseBestResult,
+  matchesFacilityIdentity,
   resolveClinicLocation,
 };

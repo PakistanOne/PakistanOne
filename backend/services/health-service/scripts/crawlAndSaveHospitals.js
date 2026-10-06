@@ -82,6 +82,7 @@ async function crawlAndSaveHospital(hospital) {
     website:
       hospital.website,
 
+    ...(crawled.imageUrl ? {imageUrl: crawled.imageUrl, imageSourceUrl: crawled.imageSourceUrl} : {}),
     address:
       crawled.address || null,
 

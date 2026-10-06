@@ -408,8 +408,9 @@ function isValidMedicalService(
     return false;
   }
 
-  const lower =
-    text.toLowerCase();
+  const lower = text.toLowerCase();
+  // Reject nonsensical all-consonant text found in some directory profiles.
+  if (/^[a-z]{6,}$/i.test(text) && !/[aeiou]/i.test(text)) return false;
 
   if (
     NON_MEDICAL_SERVICES.some(
@@ -1715,6 +1716,7 @@ function validateEnrichedClinic(
 // ==================================================
 
 module.exports = {
+  isValidMedicalService,
   enrichClinic,
   validateEnrichedClinic,
 };

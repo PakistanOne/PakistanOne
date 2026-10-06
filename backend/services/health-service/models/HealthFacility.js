@@ -22,6 +22,9 @@ const healthFacilitySchema = new mongoose.Schema(
   index: true,
 },
 
+    imageUrl: { type: String, trim: true, default: null },
+    imageSourceUrl: { type: String, trim: true, default: null },
+
     name: {
       type: String,
       required: true,
