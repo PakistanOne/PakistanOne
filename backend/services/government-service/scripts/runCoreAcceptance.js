@@ -73,7 +73,7 @@ async function main() {
     assert.deepEqual(persisted.servicesSupported, fixture.servicesSupported);
     assert.deepEqual(persisted.location, fixture.location);
   }
-  assert.equal(await Office.countDocuments({ name: /^DEMO - / }), 16);
+  assert.equal(await Office.countDocuments({ name: /^DEMO - /, active: { $ne: false } }), 0);
   assert.equal(await Office.countDocuments({ servicesSupported: 'tax-filer-status' }), 0);
   await mongoose.disconnect();
 

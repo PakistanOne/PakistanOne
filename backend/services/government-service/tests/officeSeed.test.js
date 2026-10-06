@@ -4,10 +4,12 @@ const { offices, legacyOfficeNames } = require('../seed/offices');
 const { haversineDistance } = require('../services/officeService');
 
 test('office seed stays focused on Abbottabad and nearby KP locations', () => {
-  assert.equal(offices.length, 16);
+  assert.equal(offices.length, 9);
   assert.deepEqual([...new Set(offices.map(office => office.city))].sort(),
-    ['Abbottabad', 'Haripur', 'Havelian', 'Mansehra']);
-  assert.equal(new Set(offices.map(office => office.department)).size, 8);
+    ['Abbottabad']);
+  assert.equal(new Set(offices.map(office => office.listingKey)).size, offices.length);
+  assert.ok(offices.every(office => !office.servicesSupported.includes('degree-attestation')));
+  assert.ok(offices.every(office => !office.servicesSupported.includes('tax-filer-status')));
   for (const office of offices) {
     assert.equal(office.province, 'Khyber Pakhtunkhwa');
     assert.equal(office.dataSource, 'seed');
@@ -17,9 +19,9 @@ test('office seed stays focused on Abbottabad and nearby KP locations', () => {
   }
 
   const nadra = offices.filter(office => office.department === 'NADRA');
-  assert.equal(nadra.length, 2);
+  assert.equal(nadra.length, 4);
   assert.ok(nadra.every(office => office.servicesSupported.includes('cnic-renewal')));
-  assert.notDeepEqual(nadra[0].servicesSupported, nadra[1].servicesSupported);
+  assert.ok(nadra.every(office => office.serviceAvailabilityConfirmed === false));
   assert.ok(nadra.some(office => office.servicesSupported.includes('frc')));
   assert.ok(nadra.some(office => office.servicesSupported.includes('nicop')));
 });

@@ -226,7 +226,14 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       child: _WorkflowPreview(steps: service.workflow),
                     ),
                   ],
-                  if (service.isTransactional) ...[
+                  if (service.id == 'degree-attestation') ...[
+                    const SizedBox(height: 22),
+                    const Text(
+                      'HEC degree attestation is now online and paperless. Use the official website to apply; an office visit is not required.',
+                    ),
+                  ],
+                  if (service.isTransactional &&
+                      service.id != 'degree-attestation') ...[
                     const SizedBox(height: 22),
                     Text(
                       'Location',
@@ -238,7 +245,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Your position and offices supporting this service are shown together.',
+                      'Your position and listed offices are shown together. Confirm service availability before visiting.',
                       style: TextStyle(
                         color: governmentMutedText(context),
                         fontSize: 12,

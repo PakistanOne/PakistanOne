@@ -82,8 +82,7 @@ class GovernmentServiceItem {
       processingUnit: processing['unit']?.toString() ?? '',
       workflow: strings('workflow'),
       officialLink: json['officialLink']?.toString() ?? '',
-      contactEmail:
-          (json['contactEmail'] ?? json['email'])?.toString() ?? '',
+      contactEmail: (json['contactEmail'] ?? json['email'])?.toString() ?? '',
       dataSource: json['dataSource']?.toString() ?? 'seed',
     );
   }
@@ -100,6 +99,7 @@ class GovernmentOfficeItem {
   final String phone;
   final double distanceKm;
   final bool isOpen;
+  final bool hoursKnown;
   final int? estimatedWaitTime;
   final String insiderTip;
 
@@ -114,6 +114,7 @@ class GovernmentOfficeItem {
     required this.phone,
     required this.distanceKm,
     required this.isOpen,
+    this.hoursKnown = false,
     required this.estimatedWaitTime,
     required this.insiderTip,
   });
@@ -122,7 +123,10 @@ class GovernmentOfficeItem {
     final location = json['location'] as Map<String, dynamic>? ?? const {};
     return GovernmentOfficeItem(
       id: json['_id']?.toString() ?? '',
-      name: json['name']?.toString() ?? 'Government office',
+      name: (json['name']?.toString() ?? 'Government office').replaceFirst(
+        RegExp(r'^DEMO\s*-\s*', caseSensitive: false),
+        '',
+      ),
       address: json['address']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
       province: json['province']?.toString() ?? '',
@@ -131,8 +135,11 @@ class GovernmentOfficeItem {
       phone: json['phone']?.toString() ?? '',
       distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0,
       isOpen: json['isOpen'] == true,
+      hoursKnown: (json['openingHours'] as List?)?.isNotEmpty == true,
       estimatedWaitTime: (json['estimatedWaitTime'] as num?)?.toInt(),
-      insiderTip: json['insiderTip']?.toString() ?? '',
+      insiderTip: (json['insiderTip']?.toString() ?? '')
+          .replaceFirst(RegExp(r'^Demo listing:\s*', caseSensitive: false), '')
+          .replaceFirst(RegExp(r'^confirm\b'), 'Confirm'),
     );
   }
 }
@@ -171,12 +178,17 @@ class GovernmentDocumentRequirement {
   final String type;
   final String label;
   final bool permanent;
-  const GovernmentDocumentRequirement({required this.type, required this.label, required this.permanent});
-  factory GovernmentDocumentRequirement.fromJson(Map<String, dynamic> json) => GovernmentDocumentRequirement(
-    type: json['type']?.toString() ?? '',
-    label: json['label']?.toString() ?? 'Document',
-    permanent: json['permanent'] == true,
-  );
+  const GovernmentDocumentRequirement({
+    required this.type,
+    required this.label,
+    required this.permanent,
+  });
+  factory GovernmentDocumentRequirement.fromJson(Map<String, dynamic> json) =>
+      GovernmentDocumentRequirement(
+        type: json['type']?.toString() ?? '',
+        label: json['label']?.toString() ?? 'Document',
+        permanent: json['permanent'] == true,
+      );
 }
 
 class GovernmentApplicationField {
@@ -184,21 +196,40 @@ class GovernmentApplicationField {
   final String label;
   final String placeholder;
   final List<String> options;
-  const GovernmentApplicationField({required this.key, required this.label, required this.placeholder, required this.options});
-  factory GovernmentApplicationField.fromJson(Map<String, dynamic> json) => GovernmentApplicationField(
-    key: json['key']?.toString() ?? '',
-    label: json['label']?.toString() ?? '',
-    placeholder: json['placeholder']?.toString() ?? '',
-    options: (json['options'] as List? ?? const []).map((value) => value.toString()).toList(),
-  );
+  const GovernmentApplicationField({
+    required this.key,
+    required this.label,
+    required this.placeholder,
+    required this.options,
+  });
+  factory GovernmentApplicationField.fromJson(Map<String, dynamic> json) =>
+      GovernmentApplicationField(
+        key: json['key']?.toString() ?? '',
+        label: json['label']?.toString() ?? '',
+        placeholder: json['placeholder']?.toString() ?? '',
+        options: (json['options'] as List? ?? const [])
+            .map((value) => value.toString())
+            .toList(),
+      );
 }
 
 class GovernmentApplicationRequirements {
   final List<GovernmentDocumentRequirement> documents;
   final List<GovernmentApplicationField> fields;
-  const GovernmentApplicationRequirements({required this.documents, required this.fields});
-  factory GovernmentApplicationRequirements.fromJson(Map<String, dynamic> json) => GovernmentApplicationRequirements(
-    documents: (json['documents'] as List? ?? const []).whereType<Map<String, dynamic>>().map(GovernmentDocumentRequirement.fromJson).toList(),
-    fields: (json['fields'] as List? ?? const []).whereType<Map<String, dynamic>>().map(GovernmentApplicationField.fromJson).toList(),
+  const GovernmentApplicationRequirements({
+    required this.documents,
+    required this.fields,
+  });
+  factory GovernmentApplicationRequirements.fromJson(
+    Map<String, dynamic> json,
+  ) => GovernmentApplicationRequirements(
+    documents: (json['documents'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(GovernmentDocumentRequirement.fromJson)
+        .toList(),
+    fields: (json['fields'] as List? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map(GovernmentApplicationField.fromJson)
+        .toList(),
   );
 }

@@ -3,6 +3,12 @@ const mongoose = require('mongoose');
 const governmentOfficeSchema = new mongoose.Schema(
   {
     name: String,
+    listingKey: { type: String, unique: true, sparse: true },
+    active: { type: Boolean, default: true },
+    locationStatus: { type: String, enum: ['user-supplied', 'approximate', 'source-listed'], default: 'approximate' },
+    sourceUrl: String,
+    checkedAt: Date,
+    serviceAvailabilityConfirmed: { type: Boolean, default: false },
     department: String,
     address: String,
     city: String,

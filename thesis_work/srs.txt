@@ -1,0 +1,1413 @@
+COMSATS University Islamabad,
+
+Abbottabad Campus
+
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS DOCUMENT)
+
+for
+
+PakistanOneVersion 1.0
+
+By
+
+ALAINA KHAN      CIIT/SP23-BSE-069/ATD
+
+MARYAM KHAN      CIIT/SP23-BSE-066/ATD
+
+FATIMA KHAN      CIIT/SP23-BSE-102/ATD
+
+SupervisorSir Mukhtiar Zamin
+
+Bachelor of Science in Computer Science (2023-2026)
+
+[TableofFigures] LIST OF FIGURES
+
+[TableofFigures] Figure 1: Use Case Diagram5
+
+[TableofFigures] Figure 2: Education Module Use Case Diagram6
+
+[TableofFigures] Figure 3: Gantt Chart50
+
+[TableofFigures] LIST OF TABLES
+
+[TableofFigures] Table 1: Register Account Use Case7
+
+[TableofFigures] Table 2: Login Use Case8
+
+[TableofFigures] Table 3: Forgot Password Use Case9
+
+[TableofFigures] Table 4: Reset Password Use Case10
+
+[TableofFigures] Table 5: Logout Use Case11
+
+[TableofFigures] Table 6: View Home(Dashboard) Use Case12
+
+[TableofFigures] Table 7: View Location & Weather Use Case13
+
+[TableofFigures] Table 8: Select & Open Service Module Use Case15
+
+[TableofFigures] Table 9: Browse Institutes by Category Use Case17
+
+[TableofFigures] Table 10: Search Institute / Program Use Case19
+
+[TableofFigures] Table 11:  View Institute Details Use Case21
+
+[TableofFigures] Table 12:  Find Best University Match Use Case23
+
+[TableofFigures] Table 13: User Registration (FR-AUTH-01)25
+
+[TableofFigures] Table 14: User Login (FR-AUTH-02)25
+
+[TableofFigures] Table 15: Forgot Password (FR-AUTH-03)26
+
+[TableofFigures] Table 16: Profile Management (FR-AUTH-04)26
+
+[TableofFigures] Table 17: User Logout (FR-AUTH-05)27
+
+[TableofFigures] Table 18: Browse Government Services (FR-GOV-01)27
+
+[TableofFigures] Table 19: Search Government Services (FR-GOV-02)28
+
+[TableofFigures] Table 20: View Government Service Information (FR-GOV-03)28
+
+[TableofFigures] Table 21: Open Official Government Website (FR-GOV-04)29
+
+[TableofFigures] Table 22: View Bill Categories (FR-BILL-01)29
+
+[TableofFigures] Table 23: Retrieve Bill Details (FR-BILL-02)30
+
+[TableofFigures] Table 24: Simulate Bill Payment (FR-BILL-03)30
+
+[TableofFigures] Table 25: View Payment History (FR-BILL-04)31
+
+[TableofFigures] Table 26: Select Health Problem (FR-HEALTH-01)31
+
+[TableofFigures] Table 27:  Search Nearby Healthcare Facilities (FR-HEALTH-02)32
+
+[TableofFigures] Table 28: View Healthcare Facility Details (FR-HEALTH-03)32
+
+[TableofFigures] Table 29: Route Navigation to Healthcare Facility (FR-HEALTH-04)33
+
+[TableofFigures] Table 30: Contact Healthcare Facility (FR-HEALTH-05)33
+
+[TableofFigures] Table 31: Select Transport Requirement (FR-TRANS-01)34
+
+[TableofFigures] Table 32: Search Nearby Transport Facilities (FR-TRANS-02)34
+
+[TableofFigures] Table 33: View Transport Facility Details (FR-TRANS-03)35
+
+[TableofFigures] Table 34: Route Navigation to Transport Facility (FR-TRANS-04)35
+
+[TableofFigures] Table 35: Contact Transport Facility (FR-TRANS-05)36
+
+[TableofFigures] Table 36: Search Educational Institutions (FR-EDU-01)36
+
+[TableofFigures] Table 37: View Institution Details (FR-EDU-02)37
+
+[TableofFigures] Table 38: Best Option Recommendation (FR-EDU-03)37
+
+[TableofFigures] Table 39: View Prayer Timings (FR-ISL-01)38
+
+[TableofFigures] Table 40: Display Qibla Direction (FR-ISL-02)38
+
+[TableofFigures] Table 41: Search Nearby Mosques and Islamic Centers (FR-ISL-03)39
+
+[TableofFigures] Table 42: Read Holy Quran (FR-ISL-04)39
+
+[TableofFigures] Table 43: Digital Tasbeeh Counter (FR-ISL-05)39
+
+[TableofFigures] Table 44: Browse Daily Life Categories (FR-DLS-01)40
+
+[TableofFigures] Table 45: Search Nearby Facilities (FR-DLS-02)40
+
+[TableofFigures] Table 46: View Facility Details (FR-DLS-03)41
+
+[TableofFigures] Table 47: Route Navigation to Selected Facility (FR-DLS-04)41
+
+[TableofFigures] Table 48: Contact Facility (FR-DLS-05)42
+
+[TableofFigures] Table 49: Create Community Alert (FR-ALERT-01)42
+
+[TableofFigures] Table 50: Upload Alert Information (FR-ALERT-02)43
+
+[TableofFigures] Table 51: View Community Alerts (FR-ALERT-03)43
+
+[TableofFigures] Table 52: Send Alert Notifications (FR-ALERT-04)44
+
+[TableofFigures] Table 53: Share Community Alert (FR-ALERT-05)44
+
+[TableofFigures] Table 54: Search Real Estate Offices (FR-RE-01)45
+
+[TableofFigures] Table 55: View Real Estate Office Details (FR-RE-02)45
+
+[TableofFigures] Table 56: Search Properties (FR-RE-03)46
+
+[TableofFigures] Table 57: Route Navigation to Property Location (FR-RE-04)46
+
+[TableofFigures] Table 58: Contact Real Estate Office (FR-RE-05)47
+
+Revision History
+
+Name | Date | Reason for changes | Version
+ |  |  | 
+ |  |  | 
+
+Application Evaluation History
+
+Comments (by committee) * include the ones given at scope time both in doc and presentation | Action Taken
+ | 
+ | 
+
+Supervised by
+
+Sir Mukhtiar Zamin
+
+Signature______________
+
+[Heading1] Introduction
+
+[pdq2pgselectionanchorcontainer] This Software Requirements Specification (SRS) document defines the functional and non-functional requirements for PakistanOne, a cross-platform mobile application designed to provide Pakistani citizens with centralized access to essential daily-life services through a single platform. The document serves as the primary reference for stakeholders, developers, testers, and the project supervisor by specifying the expected behavior, features, constraints, interfaces, and quality attributes of the system.[1]
+
+[NormalWeb] PakistanOne aims to simplify access to services such as Government Services, Bills Payment Simulation, Health Services, Transport, Education, Islamic Services, Daily Life Services, Alerts & Community Safety, and Real Estate. The application is being developed using Flutter for the frontend, Node.js with Express.js for the backend, and MongoDB Atlas as the database, while JWT authentication is used to provide secure user access. The project follows an Object-Oriented Design (OOD) methodology, a Unified Iterative Development (UID) process model, and a hybrid software architecture that combines MVC, Layered Architecture, and Microservices where appropriate to achieve modularity, scalability, maintainability, and ease of future enhancement.[6][9]
+
+[NormalWeb] This document describes the overall system, software requirements, use cases, functional and non-functional requirements, external interface requirements, constraints, and other specifications required for the successful design, implementation, testing, and maintenance of PakistanOne. It serves as the agreed baseline between the development team and stakeholders throughout the software development life cycle.
+
+[Heading2] Purpose
+
+[pdq2pgselectionanchorcontainer] The purpose of this Software Requirements Specification (SRS) document is to define the complete software requirements for the PakistanOne mobile application. This document serves as a formal agreement between the development team, project supervisor, and other stakeholders by clearly specifying the functional requirements, non-functional requirements, system constraints, external interfaces, and overall behavior of the proposed system.
+
+[NormalWeb] The SRS provides a structured foundation for the design, development, testing, deployment, and maintenance of PakistanOne. It ensures that all stakeholders have a common understanding of the system requirements and minimizes ambiguity throughout the software development life cycle.
+
+[NormalWeb] This document is intended for the project team, supervisor, testers, evaluators, and future developers who may be involved in the implementation, verification, enhancement, or maintenance of the PakistanOne application. It will also serve as the primary reference for subsequent software design and implementation documents throughout the project's Unified Iterative Development (UID) process.
+
+[Heading2] Scope
+
+[NormalWeb] PakistanOne is envisioned as a unified digital platform that brings together a wide range of public services and essential citizen utilities into a single mobile application. The project aims to simplify access to government information and everyday services through a centralized, secure, and user-friendly solution.
+
+[NormalWeb] The complete vision of PakistanOne includes multiple functional modules, such as Authentication & User Management, Home (Dashboard), Education Services, Government Services, Bills Payment Simulation, Health Services, Transport Services, Islamic Services, Daily Life Services, Alerts & Community Safety, Real Estate, and other citizen-centric services. These modules collectively represent the long-term scope of the project.
+
+[NormalWeb] The application is being developed using Flutter for the mobile frontend, Node.js with Express.js for the backend, and MongoDB Atlas for cloud-based data storage. Secure authentication is implemented using JSON Web Tokens (JWT) and password hashing, while communication between the frontend and backend is performed through RESTful APIs. The system is designed to provide a responsive, secure, scalable, and user-friendly experience.[11]
+
+[NormalWeb] PakistanOne follows an Object-Oriented Design (OOD) methodology and the Unified Iterative Development (UID) process model. The software architecture adopts a hybrid approach that combines Model-View-Controller (MVC), Layered Architecture, and Microservices where appropriate to ensure modularity, maintainability, scalability, and future extensibility.
+
+[Heading1] Overall Description
+
+[pdq2pgselectionanchorcontainer] PakistanOne is a cross-platform mobile application that provides Pakistani citizens with a centralized platform for accessing essential daily-life services through a single application. The system integrates modules such as Authentication & User Management, Government Services, Bills Payment Simulation, Health Services, Transport, Education, Islamic Services, Daily Life Services, Alerts & Community Safety, and Real Estate.
+
+[NormalWeb] The application is developed using Flutter, Node.js, Express.js, and MongoDB Atlas, with JWT for secure authentication and RESTful APIs for communication between the frontend and backend. The project follows an Object-Oriented Design (OOD) methodology, the Unified Iterative Development (UID) process model, and a hybrid architecture combining MVC, Layered Architecture, and Microservices where applicable to ensure scalability, maintainability, and future extensibility.[3][4][5][8]
+
+[Heading2] Product Perspective
+
+[pdq2pgselectionanchorcontainer] PakistanOne is a new cross-platform mobile application developed to provide a centralized platform for accessing essential daily-life services in Pakistan. It integrates multiple independent modules, including Authentication & User Management, Government Services, Bills Payment Simulation, Health Services, Transport, Education, Islamic Services, Daily Life Services, Alerts & Community Safety, and Real Estate, within a single application.
+
+[Heading2] Operating Environment
+
+[pdq2pgselectionanchorcontainer] OE-1: The system shall operate as a cross-platform mobile application on Android devices running Android 8.0 (Oreo) or later, with future support for iOS devices.
+
+[NormalWeb] OE-2: The frontend of the system shall be developed using Flutter SDK and Dart, while the backend shall operate using Node.js and Express.js.[5][7]
+
+[NormalWeb] OE-3: The system shall use MongoDB Atlas as the cloud-hosted NoSQL database for storing user information and application data.[19]
+
+[NormalWeb] OE-4: The backend server shall communicate with the mobile application through RESTful APIs over a secure internet connection.
+
+[NormalWeb] OE-5: The application shall require an active internet connection for user authentication, data synchronization, map services, and communication with backend APIs.
+
+[NormalWeb] OE-6: The system shall integrate Google Maps API for location-based services and JWT (JSON Web Tokens) for secure authentication and session management.[11]
+
+[NormalWeb] OE-7: The development and testing environment shall include Visual Studio Code as the IDE, Postman for API testing, and MongoDB Compass for database management.[12][13]
+
+[NormalWeb] OE-8: The system shall be accessible to users located throughout Pakistan, while the backend services and MongoDB Atlas database shall be hosted on secure cloud infrastructure.
+
+[Heading2] Design and Implementation Constraints
+
+[pdq2pgselectionanchorcontainer] CO-1: The system shall be developed using Flutter and Dart for the mobile application to ensure cross-platform compatibility and code reusability.
+
+[NormalWeb] CO-2: The backend shall be implemented using Node.js with the Express.js framework to provide RESTful API services.
+
+[NormalWeb] CO-3: The system shall use MongoDB Atlas as the primary NoSQL database for storing user and application data.
+
+[NormalWeb] CO-4: The system shall implement JWT (JSON Web Token) authentication for secure user authentication and session management.
+
+[NormalWeb] CO-5: The software shall follow an Object-Oriented Design (OOD) methodology and the Unified Iterative Development (UID) process model throughout the development lifecycle.
+
+[NormalWeb] CO-6: The system architecture shall follow a hybrid architecture combining Model-View-Controller (MVC), Layered Architecture, and Microservices where applicable to promote modularity, maintainability, and scalability.
+
+[NormalWeb] CO-7: The application shall communicate between the frontend and backend using RESTful APIs over HTTP/HTTPS.
+
+[NormalWeb] CO-8: The system shall integrate Google Maps API for location-based services and route guidance where required.
+
+[NormalWeb] CO-9: Due to the academic scope of the project, PakistanOne shall not integrate real banking systems, live government APIs, production payment gateways, or enterprise-scale external services. Bill payments are simulated and government information is provided through static or manually maintained data sources.
+
+[NormalWeb] CO-10: The development environment shall use Visual Studio Code as the primary IDE, Postman for API testing, MongoDB Compass for database management, and GitHub for version control.[14]
+
+[Heading1] Requirement Identifying Technique
+
+[Heading2] Use Case Diagram
+
+Figure 1: Use Case DiagramFigure 1: Use Case Diagram
+
+[Heading2] Module Use Case Diagrams
+
+[Heading3] Education Module Use Case Diagram
+
+[Caption] Figure 2: Education Module Use Case Diagram
+
+[Heading2] Fully Dressed Use Cases
+
+The following fully dressed use cases describe the modules implemented during the current iteration of the Unified Iterative Development (UID) process, namely Authentication & User Management, Home (Dashboard), and Education Services. Fully dressed use cases for the remaining modules will be added in subsequent development iterations.[2]
+
+[Caption] Table 1: Register Account Use Case
+
+Use Case ID | UC-01
+Use Case Name | Register Account
+Actors | Primary: User Secondary: Authentication Service
+Description | Creates a new PakistanOne user account.
+Trigger | User selects Sign Up.
+Preconditions | PRE-1: User is not logged in. PRE-2: Internet connection is available.
+Postconditions | POST-1: Account is created. POST-2: User data is stored securely. POST-3: User is redirected to the Login screen.
+Normal Flow | 1. User selects Sign Up. 2. System displays the registration form. 3. User enters the required information. 4. System validates the input. 5. System creates the account. 6. System displays a success message. 7. System redirects to the Login screen.
+Alternative Flows | AF-1: If the email already exists, the system displays an error and suggests Login or Forgot Password.
+Exceptions | EX-1: If the service is unavailable, the system displays an appropriate error message and terminates the process.
+Business Rules | BR-1: Email must be unique. BR-2: Password must contain at least 8 characters.
+Assumptions | AS-1: Backend services are available. AS-2: User provides valid information.
+
+[Caption] Table 2: Login Use Case
+
+Use Case ID | UC-02
+Use Case Name | Login
+Actors | Primary: User Secondary: Authentication Service
+Description | Authenticates a registered user and grants access to protected modules.
+Trigger | User selects Login.
+Preconditions | PRE-1: User has a registered account. PRE-2: Internet connection is available.
+Postconditions | POST-1: User is authenticated. POST-2: A secure session is established. POST-3: User is redirected to the Dashboard.
+Normal Flow | 1. User enters email and password. 2. System validates the entered credentials. 3. System verifies the user account. 4. System authenticates the user. 5. System generates a secure session token. 6. System grants access to protected modules. 7. System redirects the user to the Dashboard.
+Alternative Flows | AF-1: If the credentials are invalid, the system displays "Invalid email or password" and prompts the user to try again.
+Exceptions | EX-1: If the authentication service is unavailable or a network error occurs, the system displays an appropriate error message and terminates the login process.
+Business Rules | BR-1: Only registered users may log in. BR-2: Session tokens shall have a predefined expiration period.
+Assumptions | AS-1: Backend authentication services are available. AS-2: The application securely stores the user's session token.
+
+[Caption] Table 3: Forgot Password Use Case
+
+Use Case ID | UC-03
+Use Case Name | Forgot Password
+Actors | Primary: User Secondary: Authentication Service, Email Service (SMTP)
+Description | Allows a registered user to request a One-Time Password (OTP) to reset their password.
+Trigger | User selects Forgot Password.
+Preconditions | PRE-1: User has a registered email address. PRE-2: Internet connection is available.
+Postconditions | POST-1: An OTP is generated. POST-2: The OTP is sent to the registered email address. POST-3: User is redirected to the Reset Password screen.
+Normal Flow | 1. User selects Forgot Password. 2. System prompts for the registered email address. 3. User enters the email address. 4. System verifies the email. 5. System generates an OTP. 6. System sends the OTP to the registered email address. 7. System redirects the user to the Reset Password screen.
+Alternative Flows | AF-1: If the email is not registered, the system displays an appropriate message according to the defined security policy.
+Exceptions | EX-1: If the email service is unavailable, the system displays an error message and requests the user to try again later.
+Business Rules | BR-1: OTP shall expire after a predefined time period. BR-2: OTP requests shall be rate-limited to prevent misuse.
+Assumptions | AS-1: User has access to the registered email account. AS-2: Email service is operational.
+
+[Caption] Table 4: Reset Password Use Case
+
+Use Case ID | UC-04
+Use Case Name | Reset Password
+Actors | Primary: User Secondary: Authentication Service
+Description | Allows a user to verify their identity using an OTP and set a new password.
+Trigger | User submits the OTP and new password on the Reset Password screen.
+Preconditions | PRE-1: User has requested an OTP. PRE-2: User has received a valid OTP. PRE-3: Internet connection is available.
+Postconditions | POST-1: User's password is updated. POST-2: The OTP is invalidated. POST-3: User is redirected to the Login screen.
+Normal Flow | 1. User enters the OTP and new password. 2. User selects Reset Password. 3. System validates the OTP. 4. System verifies that the OTP has not expired. 5. System updates the user's password. 6. System invalidates the OTP. 7. System displays a success message. 8. System redirects the user to the Login screen.
+Alternative Flows | AF-1: If the OTP is invalid or expired, the system displays an error message and prompts the user to request a new OTP.
+Exceptions | EX-1: If the system is unable to update the password, the system displays an error message and terminates the process.
+Business Rules | BR-1: An OTP shall be valid for one successful use only. BR-2: The new password shall satisfy the defined password policy.
+Assumptions | AS-1: User has access to the registered email account. AS-2: Backend services are available.
+
+[Caption] Table 5: Logout Use Case
+
+Use Case ID | UC-05
+Use Case Name | Logout
+Actors | Primary: User Secondary: Authentication Service
+Description | Allows an authenticated user to securely end their session.
+Trigger | User selects Logout.
+Preconditions | PRE-1: User is authenticated. PRE-2: A valid session is active.
+Postconditions | POST-1: User session is terminated. POST-2: Session token is removed. POST-3: User is redirected to the Login screen.
+Normal Flow | 1. User selects Logout. 2. System clears the active session. 3. System removes the stored session token. 4. System redirects the user to the Login screen.
+Alternative Flows | AF-1: None.
+Exceptions | EX-1: If the session cannot be cleared, the system removes any locally stored session data, redirects the user to the Login screen, and requires re-authentication on the next access.
+Business Rules | BR-1: Logged-out users shall not access protected modules without logging in again. BR-2: A new authentication session is required for subsequent access.
+Assumptions | AS-1: The application securely manages session tokens. AS-2: Backend token invalidation is not required for the current JWT implementation.
+
+[Caption] Table 6: View Home(Dashboard) Use Case
+
+Field | Details
+Use Case ID | UC-06
+Use Case Name | View Home Dashboard
+Actors | Primary: User Secondary: None
+Description | Allows the User to open PakistanOne and view the Home Dashboard containing the welcome area, location and weather section, service cards, search area, and bottom navigation.
+Trigger | User launches the PakistanOne application.
+Preconditions | PRE-1: PakistanOne is installed on the device. PRE-2: The application is able to load HomeScreen .
+Postconditions | POST-1: The Home Dashboard is displayed. POST-2: Quick Access and All Services cards are visible. POST-3: The location and weather loading process is started.
+Normal Flow | 1. User launches PakistanOne . 2. System starts MyApp . 3. System sets HomeScreen as the initial screen. 4. System initializes the Home Screen state. 5. System displays the PakistanOne header and welcome text. 6. System displays the location and weather placeholders. 7. System displays the banner, search area, service cards, and bottom navigation. 8. System starts the location and weather process. 9. User views the Home Dashboard.
+Alternative Flows | AF-1: If location or weather data is unavailable, the system displays "Location unavailable" and "--°C" while keeping the Home Dashboard usable. AF-2: If the User selects a service card, the system continues to UC-06.
+Exceptions | EX-1: If HomeScreen cannot be initialized, the system cannot display the Home Dashboard. EX-2: If the banner asset is unavailable, the image may fail to display while the remaining dashboard content stays available.
+Business Rules | BR-1: HomeScreen shall be the initial application screen. BR-2: Location or weather failure shall not block access to the Home Dashboard. BR-3: Only configured service cards shall be displayed.
+Assumptions | AS-1: The device supports the Flutter application. AS-2: Required application assets are packaged correctly. AS-3: Search, drawer, notifications, and some bottom navigation destinations may remain incomplete during the current iteration.
+
+[Caption] Table 7: View Location & Weather Use Case
+
+Use Case ID | UC-0 7
+Use Case Name | View Location and Weather
+Actors | Primary: User Secondary: Device Location Service, OpenWeatherMap API
+Description | Allows the system to obtain the User's current position and display the current city name and temperature on the Home Dashboard.
+Trigger | HomeScreen is initialized and starts the location and weather loading process.
+Preconditions | PRE-1: The Home Dashboard is open. PRE-2: The device supports location services. PRE-3: Internet connectivity is available for weather retrieval.
+Postconditions | POST-1: The current city and temperature are displayed; or POST-2: "Location unavailable" and "--°C" are displayed if the process fails.
+Normal Flow | 1. System checks whether device location service is enabled. 2. System checks the current location permission status. 3. If permission is not granted, the system requests permission from the User. 4. User grants location permission. 5. System obtains the current GPS position. 6. System sends latitude and longitude for weather retrieval. 7. System requests current weather data from OpenWeatherMap . 8 . System reads the location name and rounds the temperature. 9 . System displays the location and temperature on the Home Dashboard.
+Alternative Flows | AF-1: If location service is OFF, the improved system prompts the User to enable it. If the User enables location, the flow continues; if the User cancels, unavailable values are displayed. AF-2: If permission is already granted, the system skips the permission request and obtains the current position. AF-3: If the User denies permission, the system displays unavailable values and keeps the Home Dashboard open. AF-4: If the weather request fails, the system displays unavailable values.
+Exceptions | EX-1: If location permission is permanently denied, the system cannot request normal runtime permission again and may direct the User to application settings. EX-2: If the network is unavailable or the weather response is invalid, the system displays unavailable values.
+Business Rules | BR-1: Location permission shall be requested only when it is not already granted. BR-2: Weather data shall be requested only after a valid position is available. BR-3: Location or weather failure shall not block the Home Dashboard. BR-4: Temperature shall be displayed in metric units and rounded to a whole number. BR-5: The weather API key shall not be exposed in public production code.
+Assumptions | AS-1: The User may allow or deny location permission. AS-2: OpenWeatherMap returns data in the expected JSON structure. AS-3: The custom prompt to enable location when GPS is OFF will be added in the improved implementation.
+
+[Caption] Table 8: Select & Open Service Module Use Case
+
+Use Case ID | UC-0 8
+Use Case Name | Select and Open Service Module
+Actors | Primary: User Secondary: None
+Description | Allows the User to select a Quick Access or All Services card and open its configured destination screen. In the current implementation, the system opens PlaceholderScreen with the selected service title.
+Trigger | User taps a service card on the Home Dashboard.
+Preconditions | PRE-1: The Home Dashboard is displayed. PRE-2: At least one ModuleCard is visible. PRE-3: The selected card has a valid onTap action.
+Postconditions | POST-1: The selected service screen or PlaceholderScreen is displayed. POST-2: The selected service title is passed to the opened screen. POST-3: Pressing Back returns the User to the Home Dashboard.
+Normal Flow | 1. System displays Quick Access and All Services cards. 2. User selects a service card. 3. System identifies the selected service title. 4. System starts navigation from HomeScreen . 5. System creates the configured destination screen. 6. In the current implementation, the system creates PlaceholderScreen with the selected title. 7. System displays "This is the [title]". 8. User views the opened screen. 9. User presses Back. 10. System returns to the Home Dashboard.
+Alternative Flows | AF-1: When a real service module is integrated, the system opens the actual module instead of PlaceholderScreen . AF-2: After returning to the Home Dashboard, the User may select a different service card and repeat the normal flow.
+Exceptions | EX-1: If the destination is not configured, the system cannot open the intended screen. EX-2: If the destination screen fails to build, the framework reports a screen-building error.
+Business Rules | BR-1: Every ModuleCard shall contain an icon, label, and onTap callback. BR-2: During the current iteration, the selected title shall be passed to PlaceholderScreen . BR-3: Internal use cases of Education, Health, Transport, and other modules are outside the Home Module scope. BR-4: Back navigation shall return the User to the previous Home Dashboard screen.
+Assumptions | AS-1: The selected service card is visible and enabled. AS-2: Actual service modules will replace PlaceholderScreen as integration progresses. AS-3: The User understands that placeholder screens do not yet provide final module functionality.
+
+[Caption] Table 9: Browse Institutes by Category Use Case
+
+Use Case ID | UC-0 9
+Use Case Name | Browse Institutes by Category
+Actors | Primary: Student/User Secondary: Location Service
+Description | Allows the user to select an education category such as University, College, School, or Coaching Centre and view relevant institutes sorted according to distance when location is available.
+Trigger | User selects a category card from the Education Home screen.
+Preconditions | PRE-1: User has opened the Education Module. PRE-2: Internet connection is available. PRE-3: Institute records exist in the database. PRE-4: Location service is enabled.
+Postconditions | POST-1: Institutes of the selected category are displayed. POST-2: Institutes are sorted by distance when location is available. POST-3: User can select an institute to view its details.
+Normal Flow | 1. User opens the Education Module. 2. System displays the Education Home screen with category cards. 3. User selects University, College, School, or Coaching Centre. 4. System checks current location availability. 5. System sends a request to fetch institutes for the selected category. 6. Backend returns matching institute records. 7. System calculates distance between the user and each institute when coordinates are available. 8. System sorts the institute list by distance. 9. System displays institute list cards with name, image, address, city, and distance. 10. User scrolls the list and selects an institute. 11. System opens the Institute Detail screen.
+Alternative Flows | AF-1: If location permission is not granted, the system asks the user to enable location. AF-2: If no institute exists for the selected category, the system displays an appropriate empty-state message. AF-3: If an institute image is missing, the system displays a default placeholder image.
+Exceptions | EX-1: If the backend service is unavailable, the system displays an error message and allows the user to retry. EX-2: If the device location cannot be retrieved, the system continues with limited location-based functionality.
+Business Rules | BR-1: Category values shall be limited to University, College, School, and Coaching Centre. BR-2: Institutes shall be sorted by nearest distance when user location is available. BR-3: Missing images shall not stop the list from loading. BR-4: The system shall not modify institute records during browsing.
+Assumptions | AS-1: Institute coordinates are stored correctly in the database. AS-2: The user allows location access when nearby sorting is required. AS-3: The database contains updated institute information.
+
+[Caption] Table 10: Search Institute / Program Use Case
+
+Use Case ID | UC- 10
+Use Case Name | Search Institute / Program
+Actors | Primary: Student/User Secondary: Institute Database/API
+Description | Allows the user to search for an institute or program using a keyword and view matching results from the Education Module.
+Trigger | User enters a search keyword in the Education Module search field.
+Preconditions | PRE-1: User has opened the Education Module. PRE-2: Internet connection is available. PRE-3: Institute records have been loaded or are available through the backend. PRE-4: Search keyword is entered by the user.
+Postconditions | POST-1: Matching institutes or programs are displayed. POST-2: User can select a result to view institute details. POST-3: If no result is found, an appropriate message is displayed.
+Normal Flow | 1. User opens the Education Module. 2 . System displays the search bar. 3. User enters an institute name, city, address, or program keyword. 4. System reads the entered keyword. 5. System filters the available institute records or sends a search request to the backend. 6. Backend returns matching records when required. 7. System displays the matching institute result/list. 8. User selects an institute from the result list. 9. System opens the Institute Detail screen.
+Alternative Flows | AF-1: If the search field is cleared, the system restores the full institute list. AF-2: If no matching result is found, the system displays a no-matching-institute message. AF-3: If the user enters a very general keyword, the system displays all relevant matching results.
+Exceptions | EX-1: If the backend service is unavailable, the system displays an error message and asks the user to try again later. EX-2: If the internet connection is lost during search, the system displays a network error message.
+Business Rules | BR-1: Search shall match available institute name, city, address, or program information. BR-2: Search shall not change or delete any institute record. BR-3: Search results shall remain within the Education Module scope. BR-4: Empty search input shall not be sent as an invalid request.
+Assumptions | AS-1: Institute data is available in the database. AS-2: Program information is available for universities where applicable.
+
+[Caption] Table 11:  View Institute Details Use Case
+
+Use Case ID | UC- 11
+UseCase Name | View Institute Details
+Actors | Primary: Student/User Secondary: Institute Database/API, Location Service, External Apps
+Description | Allows the user to view complete details of a selected institute, including image, overview, admission information, fee information, contact information, map location, and available external actions.
+Trigger | User selects an institute from a category list, search result, recommendation result, or map preview.
+Preconditions | PRE-1: User has opened the Education Module. PRE-2: User has selected an institute. PRE-3: Selected institute has a valid record in the database. PRE-4: Internet connection is available for loading updated details and map tiles.
+Postconditions | POST-1: Institute detail information is displayed to the user. POST-2: User can call, open website, send email, or get directions if the related data is available. POST-3: User can return to the Education Home or institute list screen.
+Normal Flow | 1. User selects an institute. 2. System opens the Institute Detail screen. 3. System loads the selected institute information. 4. System fetches the latest institute details using the institute ID. 5. System displays the institute image. 6. System displays institute name, address, city, overview, contact, admission information, fee information, programs, and scholarships where available. 7. System loads the map section using institute coordinates. 8. System shows user location and institute location on the map when location is available. 9. User chooses an available option such as Call, Website, Email, or Directions. 10. System opens the related external application according to the selected option.
+Alternative Flows | AF-1: If updated details cannot be fetched, the system displays the already available selected institute information. AF-2: If institute image is unavailable, the system displays a default placeholder image. AF-3: If map coordinates are unavailable, the system displays a message that map location is not available. AF-4: If contact, website, or email is missing, the system displays an appropriate unavailable message.
+Exceptions | EX-1: If Google Maps or an external app cannot be opened, the system displays an error message. EX-2: If the internet connection is lost, the system may fail to load updated details or map tiles and displays an appropriate message. EX- 3: If location permission is denied, the system does not show the user marker but can still show the institute marker when coordinates exist.
+Business Rules | BR-1: The system shall display only available institute information. BR-2: External apps shall open only after direct user selection. BR-3: Missing optional data shall not block the Institute Detail screen. BR-4: Map directions shall use institute latitude and longitude. BR-5: Viewing details shall not modify institute records.
+Assumptions | AS-1: Selected institute ID is valid. AS-2: Institute image URL and coordinates are stored correctly when available. AS-3: Phone, email, website, and map applications are available on the user device when selected.
+
+[Caption] Table 12:  Find Best University Match Use Case
+
+Use Case ID | UC- 12
+Use Case Name | Find Best University Match
+Actors | Primary: Student/User Secondary: Recommendation Service, University Database/API
+Description | Allows the user to enter academic marks, desired program, preferred city, semester budget, and result-awaiting status to receive suitable university recommendations.
+Trigger | User selects the Find My Best University option from the Education Home screen.
+Preconditions | PRE-1: User has opened the Education Module. PRE-2: Internet connection is available. PRE-3: University and program records exist in the database. PRE-4: User has academic and preference information required for the form.
+Postconditions | POST-1: Matching university recommendations are displayed. POST-2: User can view eligible universities according to marks, program, city, and budget. POST-3: User can select a recommended university to view its details.
+Normal Flow | 1. User selects Find My Best University. 2. System opens the Best University Match form. 3. User enters matric marks, intermediate marks, entry test marks where required, desired program, preferred city, semester budget, and result-awaiting status. 4. User submits the form. 5. System validates the entered information. 6. System sends marks, program, city, and budget to the backend. 7. Backend checks university programs against eligibility criteria. 8. Backend compares fee information with the user budget. 9. Backend identifies matching universities and scholarship-related information where available. 10. System displays recommendation results. 11. User reviews the results and may open an institute detail screen.
+Alternative Flows | AF-1: If required input is missing, the system highlights the missing field and shows a validation message. AF-2: If marks or budget values are invalid, the system asks the user to correct them. AF-3: If no university matches the criteria, the system displays a no-recommendation message. AF-4: If the user is result-awaiting, the system processes available marks according to the defined matching logic.
+Exceptions | EX-1 : If the recommendation API is unavailable, the system displays an error message and allows retry. EX-2: If the internet connection is lost, the system displays a network error message. EX-3: If university data is incomplete, the system ignores incomplete records or displays limited information where appropriate.
+Business Rules | BR-1: Marks shall be numeric and within the valid percentage range. BR-2: Semester budget shall be a positive numeric value. BR-3: Desired program shall be matched with available university programs. BR-4: Universities shall be recommended only when eligibility and budget conditions are satisfied. BR-5: Recommendations shall support decision-making but shall not guarantee admission.
+Assumptions | AS-1: University program eligibility criteria are stored correctly. AS-2: Fee information is available for comparison with the user budget. AS-3: User provides accurate academic and preference information.
+
+[Caption] Table 13: Browse Government Services
+
+Use Case ID | UC-1 3
+Use Case Name | Browse Government Services
+Actors | Primary: Citizen
+Description | Allows the citizen to explore the catalog of government services available through PakistanOne .
+Trigger | The citizen opens the Government Services module.
+Preconditions | PRE-1: PakistanOne is running. PRE- 2: An internet connection is available. PRE-3: The Government Service is reachable.
+Postconditions | POST-1: Available government services are displayed. POST-2: The citizen can select a category or service.
+Normal Flow | 1. The citizen opens the Government Services module. 2. PakistanOne requests the service catalog. 3. The Government Service retrieves the available services. 4. PakistanOne displays the services and their categories. 5. The citizen may select a service for further details.
+Alternative Flows | AF-1: The citizen selects a category, and the system displays services belonging to that category. AF-2: If no services exist in the selected category, the system displays an empty-state message.
+Exceptions | EX-1: If the catalog cannot be loaded, the system displays an error with a retry option.
+Business Rules | BR-1: Only services available in the official PakistanOne service catalog shall be displayed. BR-2: Informational and transactional services shall be clearly distinguishable.
+Assumptions | AS-1: The Government Service database contains valid service records.
+
+[Caption] Table 14: Search Government Services
+
+Use Case ID | UC- 14
+Use Case Name | Search Government Services
+Actors | Primary: Citizen
+Description | Allows the citizen to find government services using relevant keywords.
+Trigger | The citizen enters a query in the government-service search field.
+Preconditions | PRE-1: An internet connection is available. PRE-2: The Government Service is reachable.
+Postconditions | POST-1: Services matching the citizen’s query are displayed.
+Normal Flow | 1. The citizen enters a search term. 2. PakistanOne sends the query to the Government Service. 3. The system compares the query with service titles and tags. 4. The system returns matching services. 5. PakistanOne displays the results.
+Alternative Flows | AF-1: If no service matches the query, the system displays a “No results found” message. AF-2: The citizen changes or clears the query to view different results.
+Exceptions | EX-1: If the search request fails, the system displays an error and allows the citizen to retry.
+Business Rules | BR-1: Searches shall be case-insensitive. BR-2: Search input shall be safely processed before database matching.
+Assumptions | AS-1: Service titles and tags contain sufficient searchable terms.
+
+[Caption] Table 15: View Service Details
+
+Use Case ID | UC- 15
+Use Case Name | View Service Details
+Actors | Primary: Citizen
+Description | Displays detailed information about a selected government service.
+Trigger | The citizen selects a government service.
+Preconditions | PRE-1: The selected service exists in the catalog. PRE-2: An internet connection is available.
+Postconditions | POST-1: Detailed information about the selected service is displayed. POST-2: Relevant actions such as Apply, Check, Website, or Find Nearby Offices are available.
+Normal Flow | 1. The citizen selects a service. 2. PakistanOne requests the service record using its service ID. 3. The Government Service retrieves the record. 4. PakistanOne displays its description, department, category, eligibility, required documents, fees, processing time, and workflow. 5. The system displays the actions supported by that service.
+Alternative Flows | AF-1: For an informational service, PakistanOne displays a Check or Website action instead of an application process. AF-2: If no fees are recorded, the system advises the citizen to confirm the fee with the issuing authority.
+Exceptions | EX-1: If the service no longer exists, the system displays a service-not-found message. EX-2: If the request fails, the system displays an error.
+Business Rules | BR-1: Applications may only be prepared for transactional services. BR-2: Information must come from the Government Service catalog.
+Assumptions | AS-1: The selected service contains sufficiently complete metadata.
+
+[Caption] Table 16: Find Nearby Government Offices
+
+Use Case ID | UC- 16
+Use Case Name | Find Nearby Government Offices
+Actors | Primary: Citizen Secondary: Location Service, Map Service
+Description | Finds offices that support the selected service and orders them by proximity.
+Trigger | The citizen selects Find Nearby Offices or opens the location section of a transactional service.
+Preconditions | PRE-1: A government service has been selected. PRE-2: An internet connection is available. PRE-3: Office-location data exists for that service.
+Postconditions | POST-1: Matching offices are displayed in a list or on a map. POST-2: Distance, opening state, address, and available office information are shown.
+Normal Flow | 1. PakistanOne requests permission to obtain the citizen’s location. 2. The Location Service returns the current coordinates. 3. PakistanOne sends the coordinates and service ID to the Government Service. 4. The system filters offices that support the selected service. 5. The system calculates the distance to each matching office. 6. Offices are sorted by distance and estimated waiting time. 7. PakistanOne displays the offices in list or map form.
+Alternative Flows | AF-1: If location access is unavailable or denied, the system uses its configured default map location. AF-2: The citizen switches between list and map views. AF-3: The citizen selects Directions, and the external map application is opened.
+Exceptions | EX- 1: If no office supports the selected service, the system displays “No matching offices.” EX-2: If office lookup fails, the system displays an error or keeps the service details usable.
+Business Rules | BR-1: An office shall only be displayed if it supports the selected service. BR-2: Distance shall be calculated using valid latitude and longitude values. BR-3: Opening status shall be calculated using Pakistan Standard Time.
+Assumptions | AS-1: Stored office coordinates and opening hours are reasonably accurate.
+
+[Caption] Table 17: Access Official Government Portal
+
+Use Case ID | UC- 17
+Use Case Name | Access Official Government Portal
+Actors | Primary: Citizen Secondary: Official Government Portal
+Description | Opens the official external website associated with a government service.
+Trigger | The citizen selects Website or Check for an informational service.
+Preconditions | PRE-1: The selected service has an official link. PRE-2: The device can open external web links.
+Postconditions | POST-1: The official website is opened in an external browser or supported application.
+Normal Flow | 1. The citizen selects the Website or Check action. 2. PakistanOne validates the configured link. 3. PakistanOne asks the device to open the link externally. 4. The official portal is displayed.
+Alternative Flows | AF-1: If the service is informational, its primary Check action opens the same official portal.
+Exceptions | EX-1: If the URL is invalid or cannot be opened, PakistanOne displays “Official website is unavailable.”
+Business Rules | BR-1: Only the official link stored for the selected service shall be opened. BR-2: PakistanOne shall not represent external portal content as its own content.
+Assumptions | AS-1: The issuing authority maintains the external website.
+
+[Caption] Table 18: Prepare Government Application
+
+Use Case ID | UC- 18
+Use Case Name | Prepare Government Application
+Actors | Primary: Citizen Secondary: E Identity Service
+Description | Allows an authenticated citizen to prepare an application using eligibility confirmation, stored documents, application answers, and temporary document consent.
+Trigger | The citizen selects Apply for a transactional government service.
+Preconditions | PRE-1: The citizen is authenticated. PRE-2: The selected service is transactional. PRE-3: Application requirements exist for the service. PRE-4: The E Identity Service is available.
+Postconditions | POST-1: An Application Prepared record is created. POST-2: A unique tracking ID is generated. POST-3: The selected document consent is marked as used. POST-4: The application appears in the citizen’s tracking screen.
+Normal Flow | 1. PakistanOne loads the service’s application requirements and the citizen’s document vault. 2. The citizen confirms that they meet the eligibility conditions. 3. The system displays the required documents. 4. The citizen adds or selects the required documents from E Identity. 5. The citizen permits the selected service to use the document references. 6. The citizen enters the required application information. 7. PakistanOne displays a review page. 8. The citizen accepts the declaration. 9. E Identity creates temporary document consent. 10. The Government Service validates the consent and required documents. 11 . The system creates an Application Prepared record and tracking ID. 12. PakistanOne opens the tracking screen.
+Alternative Flows | AF-1: If a required document is missing, the citizen opens the Document Vault and adds it. AF-2: The citizen returns to an earlier step to correct information. AF-3: If no additional application fields are required, the citizen proceeds directly to review after document selection.
+Exceptions | EX-1: The process stops if eligibility is not confirmed. EX-2: The process stops if required documents or consent are missing. EX-3: The process stops if the declaration is not accepted. EX-4: If the E Identity Service is unavailable, the system displays an error and does not create the record. EX-5: Expired, used, mismatched, or invalid consent is rejected.
+Business Rules | BR-1: Only authenticated citizens may prepare applications. BR-2: Informational services shall not accept applications. BR-3: All required document types must be available. BR-4: Citizen identity fields shall not be duplicated in submitted application answers. BR-5: The system must state that preparation does not mean submission to a government authority.
+Assumptions | AS-1: The citizen provides accurate answers and confirms the correct documents.
+
+[Caption] Table 19: View and Track Applications
+
+Use Case ID | UC- 19
+Use Case Name | View and Track Applications
+Actors | Primary: Citizen
+Description | Allows an authenticated citizen to view their application records, tracking IDs, statuses, and workflow stages.
+Trigger | The citizen opens Application Tracking or completes application preparation.
+Preconditions | PRE-1: The citizen is authenticated. PRE-2: At least one application record may exist for the citizen.
+Postconditions | POST-1: The citizen’s applications and their current statuses are displayed.
+Normal Flow | 1. The citizen opens Application Tracking. 2. PakistanOne requests applications belonging to the authenticated citizen. 3. The Government Service retrieves only that citizen’s records. 4. PakistanOne displays the applications. 5. The citizen selects an application. 6. PakistanOne displays its tracking ID, current status, and workflow timeline.
+Alternative Flows | AF-1: If no applications exist, the system displays a “No applications yet” message. AF-2: The citizen refreshes the page to request the latest status.
+Exceptions | EX-1: If the tracking request fails, the system displays a tracking-unavailable message. EX-2: An attempt to access another citizen’s application is rejected.
+Business Rules | BR-1: Citizens shall only view their own applications. BR-2: A tracking ID alone shall not authorize access. BR-3: Each application shall preserve the workflow that existed when it was created.
+Assumptions | AS-1: Application status information is maintained by the Government Service or an authorized integration.
+
+[Caption] Table 20: Ask Service Assistant
+
+Use Case ID | UC- 20
+Use Case Name | Ask Service Assistant
+Actors | Primary: Citizen Secondary: AI Service
+Description | Helps the citizen identify a relevant government service from a natural-language request.
+Trigger | The citizen opens the Service Assistant and sends a message.
+Preconditions | PRE-1: An internet connection is available. PRE-2: The Government and AI services are operational.
+Postconditions | POST-1: A matching service is recommended, or a low-confidence fallback message is displayed.
+Normal Flow | 1. The citizen enters a request in English, Urdu, or Roman Urdu. 2. PakistanOne sends the message to the Government Service. 3. The Government Service sends the text to the AI Service. 4. The AI Service returns a service ID and confidence score. 5. The Government Service verifies that the confidence meets the configured threshold. 6. The Government Service retrieves the matching catalog record. 7. PakistanOne displays the recommended service. 8. The citizen may open the recommended service’s details.
+Alternative Flows | AF-1: If confidence is below the threshold, the system asks the citizen to provide a clearer service-related request. AF-2: If the request is outside the supported domain, no service is recommended.
+Exceptions | EX-1: If the AI Service is unavailable or times out, PakistanOne displays an unavailable message. EX-2: Blank or excessively long messages are rejected.
+Business Rules | BR-1: The message shall contain between 1 and 500 characters. BR-2: A service shall only be recommended when the result meets the configured confidence threshold. BR-3: Recommended service information must come from the Government Service catalog. BR-4: The assistant shall not invent government procedures or requirements.
+Assumptions | AS-1: The classifier has been trained on the service intents supported by PakistanOne .
+
+[Caption] Table 21: View E Identity Profile
+
+Use Case ID | UC- 21
+Use Case Name | View E Identity Profile
+Actors | Primary: Citizen
+Description | Displays the authenticated citizen’s stored E Identity information.
+Trigger | The citizen opens the E Identity module.
+Preconditions | PRE-1: The citizen is authenticated. PRE-2: An E Identity profile exists.
+Postconditions | POST-1: The citizen’s E Identity details are displayed.
+Normal Flow | 1. The citizen opens E Identity. 2. PakistanOne requests the authenticated citizen’s profile. 3. The E Identity Service retrieves the matching profile. 4. PakistanOne displays the personal, national identity, and contact information.
+Alternative Flows | AF-1: If no profile exists, the system offers the Create Profile action.
+Exceptions | EX-1: If loading fails, the system displays an error with a retry option.
+Business Rules | BR-1: A citizen shall only access their own profile. BR-2: Cross-user profile access shall be rejected.
+Assumptions | AS-1: The authenticated account is correctly associated with its profile.
+
+[Caption] Table 22: Update E Identity Profile
+
+Use Case ID | UC- 22
+Use Case Name | Update E Identity Profile
+Actors | Primary: Citizen
+Description | Allows the citizen to update permitted identity-profile information.
+Trigger | The citizen selects Edit Identity.
+Preconditions | PRE-1: The citizen is authenticated. PRE-2: An E Identity profile exists.
+Postconditions | POST-1: Accepted changes are stored. POST-2: The updated profile is displayed.
+Normal Flow | 1. The citizen selects Edit Identity. 2. The system displays the existing profile information. 3. The citizen changes the relevant fields. 4. The citizen saves the form. 5. The E Identity Service accepts only permitted profile sections. 6. The system updates and redisplays the profile.
+Alternative Flows | AF-1: The citizen cancels editing, and the original profile remains unchanged.
+Exceptions | EX-1: If the profile no longer exists, the system returns a profile-not-found error. EX-2: If saving fails, the original profile remains available.
+Business Rules | BR-1: Only personal information, national identity information, and contact information may be updated through this operation. BR-2: The citizen cannot change the profile’s owner user ID.
+Assumptions | AS-1: The citizen has authority to update their own identity information.
+
+[Caption] Table 23: View Document Vault
+
+Use Case ID | UC- 23
+Use Case Name | View Document Vault
+Actors | Primary: Citizen
+Description | Displays identity documents and document-retention notifications belonging to the citizen.
+Trigger | The citizen selects Open Document Vault.
+Preconditions | PRE-1: The citizen is authenticated.
+Postconditions | POST-1: Stored document summaries and unread notifications are displayed.
+Normal Flow | 1. The citizen opens the Document Vault. 2. PakistanOne requests the citizen’s document summaries and notifications. 3. The E Identity Service retrieves records owned by the citizen. 4. PakistanOne displays the documents and relevant notifications.
+Alternative Flows | AF-1: If the vault is empty, the system displays an empty state and an Add Document action. AF-2: When opened for an application requirement, a matching document may be selected and returned to the application process.
+Exceptions | EX-1: If the vault cannot be loaded, the system displays an error and retry option.
+Business Rules | BR-1: Only document records owned by the authenticated citizen shall be returned. BR-2: Sensitive storage identifiers shall not be exposed unnecessarily.
+Assumptions | AS-1: The document-storage service is correctly configured.
+
+[Heading1] Functional Requirements
+
+This section presents the functional requirements for all planned PakistanOne modules.
+
+[Heading2] Authentication & User Management
+
+FR-AUTH-01
+
+[Caption] Table 24: User Registration (FR-AUTH-01)
+
+Attribute | Description
+Identifier | FR-AUTH-01
+Title | User Registration
+Requirement | The system shall allow a new user to register by providing their full name, email address, password, and confirm password.
+Source | Project Scope, End Users
+Rationale | To provide secure access to the application.
+Business Rule | Email address must be unique. Password shall satisfy the defined password policy.
+Dependencies | None
+Priority | High
+
+FR-AUTH-02
+
+[Caption] Table 25: User Login (FR-AUTH-02)
+
+Attribute | Description
+Identifier | FR-AUTH-02
+Title | User Login
+Requirement | The system shall authenticate registered users using their email address and password.
+Source | Project Scope
+Rationale | To provide secure authentication.
+Business Rule | Password shall be verified using its encrypted hash. JWT token shall be generated upon successful login.
+Dependencies | FR-AUTH-01
+Priority | High
+
+FR-AUTH-03
+
+[Caption] Table 26: Forgot Password (FR-AUTH-03)
+
+Attribute | Description
+Identifier | FR-AUTH-03
+Title | Forgot Password
+Requirement | The system shall allow users to reset their password using OTP verification sent to their registered email address.
+Source | End Users
+Rationale | To enable secure account recovery.
+Business Rule | OTP shall expire after the configured time period.
+Dependencies | FR-AUTH-01
+Priority | High
+
+FR-AUTH-04
+
+[Caption] Table 27: Profile Management (FR-AUTH-04)
+
+Attribute | Description
+Identifier | FR-AUTH-04
+Title | Profile Management
+Requirement | The system shall allow authenticated users to view and update their profile information.
+Source | Project Scope
+Rationale | To keep user information up to date.
+Business Rule | Email address shall remain unique.
+Dependencies | FR-AUTH-02
+Priority | Medium
+
+FR-AUTH-05
+
+[Caption] Table 28: User Logout (FR-AUTH-05)
+
+Attribute | Description
+Identifier | FR-AUTH-05
+Title | User Logout
+Requirement | The system shall allow authenticated users to securely terminate their session.
+Source | Project Scope
+Rationale | To maintain application security.
+Business Rule | The JWT token shall be invalidated or removed after logout.
+Dependencies | FR-AUTH-02
+Priority | High
+
+[Heading2] Government Services
+
+FR-GOV-01
+
+[Caption] Table 29: Browse Government Services (FR-GOV-01)
+
+Attribute | Description
+Identifier | FR-GOV-01
+Title | Browse Government Services
+Requirement | The system shall display available government service categories including NADRA, Passport, FBR, Driving License, and Excise services.
+Source | Project Scope
+Rationale | To centralize government-related information.
+Business Rule | Categories shall be maintained by the administrator.
+Dependencies | None
+Priority | High
+
+FR-GOV-02
+
+[Caption] Table 30: Search Government Services (FR-GOV-02)
+
+Attribute | Description
+Identifier | FR-GOV-02
+Title | Search Government Services
+Requirement | The system shall allow users to search government services by name or category.
+Source | End Users
+Rationale | To improve accessibility.
+Business Rule | Search results shall match service names or keywords.
+Dependencies | FR-GOV-01
+Priority | Medium
+
+FR-GOV-03
+
+[Caption] Table 31: View Government Service Information (FR-GOV-03)
+
+Attribute | Description
+Identifier | FR-GOV-03
+Title | View Service Information
+Requirement | The system shall display required documents, office timings, office locations, contact information, and official website links for the selected government service.
+Source | Project Scope
+Rationale | To guide users in completing government procedures.
+Business Rule | Information shall be retrieved from the application database.
+Dependencies | FR-GOV-01
+Priority | High
+
+FR-GOV-04
+
+[Caption] Table 32: Open Official Government Website (FR-GOV-04)
+
+Attribute | Description
+Identifier | FR-GOV-04
+Title | Open Official Website
+Requirement | The system shall allow users to open the official website of the selected government department.
+Source | Project Scope
+Rationale | To provide direct access to official services.
+Business Rule | Only verified official website links shall be stored.
+Dependencies | FR-GOV-03
+Priority | Medium
+
+[Heading2] Bills Payment Simulation
+
+FR-BILL-01
+
+[Caption] Table 33: View Bill Categories (FR-BILL-01)
+
+Attribute | Description
+Identifier | FR-BILL-01
+Title | View Bill Categories
+Requirement | The system shall display available utility bill categories and service providers.
+Source | Project Scope
+Rationale | To enable users to choose the desired bill type.
+Business Rule | Categories shall be managed by the administrator.
+Dependencies | None
+Priority | High
+
+FR-BILL-02
+
+[Caption] Table 34: Retrieve Bill Details (FR-BILL-02)
+
+Attribute | Description
+Identifier | FR-BILL-02
+Title | Retrieve Bill Details
+Requirement | The system shall retrieve simulated bill information after the user enters a valid reference number.
+Source | Project Scope
+Rationale | To simulate bill inquiry functionality.
+Business Rule | Reference number shall follow the selected provider's format.
+Dependencies | FR-BILL-01
+Priority | High
+
+FR-BILL-03
+
+[Caption] Table 35: Simulate Bill Payment (FR-BILL-03)
+
+Attribute | Description
+Identifier | FR-BILL-03
+Title | Simulate Bill Payment
+Requirement | The system shall allow users to perform simulated bill payments without processing real financial transactions.
+Source | Project Scope
+Rationale | To demonstrate bill payment functionality for academic purposes.
+Business Rule | No real banking or payment gateway shall be integrated.
+Dependencies | FR-BILL-02
+Priority | High
+
+FR-BILL-04
+
+[Caption] Table 36: View Payment History (FR-BILL-04)
+
+Attribute | Description
+Identifier | FR-BILL-04
+Title | View Payment History
+Requirement | The system shall maintain and display a history of simulated bill payments for authenticated users.
+Source | End Users
+Rationale | To allow users to review previous transactions.
+Business Rule | History shall only contain simulated payments performed within the application.
+Dependencies | FR-BILL-03
+Priority | Medium
+
+[Heading2] Health Services
+
+FR-HEALTH-01
+
+[Caption] Table 37: Select Health Problem (FR-HEALTH-01)
+
+Attribute | Description
+Identifier | FR-HEALTH-01
+Title | Select Health Problem
+Requirement | The system shall allow users to select a health problem from predefined categories such as fever, injury, chest pain, medicine needed, or laboratory test.
+Source | Project Scope, End Users
+Rationale | To recommend appropriate healthcare facilities.
+Business Rule | Users shall select one health category before searching.
+Dependencies | None
+Priority | High
+
+FR-HEALTH-02
+
+[Caption] Table 38:  Search Nearby Healthcare Facilities (FR-HEALTH-02)
+
+Attribute | Description
+Identifier | FR-HEALTH-02
+Title | Search Nearby Healthcare Facilities
+Requirement | The system shall display nearby hospitals, clinics, pharmacies, laboratories, and emergency centers based on the selected health problem and the user's current location.
+Source | Project Scope
+Rationale | To provide quick access to healthcare facilities.
+Business Rule | User location permission shall be required.
+Dependencies | FR-HEALTH-01
+Priority | High
+
+FR-HEALTH-03
+
+[Caption] Table 39: View Healthcare Facility Details (FR-HEALTH-03)
+
+Attribute | Description
+Identifier | FR-HEALTH-03
+Title | View Healthcare Facility Details
+Requirement | The system shall display facility information including name, address, contact number, operating hours, distance, and map location.
+Source | Project Scope
+Rationale | To assist users in selecting an appropriate healthcare facility.
+Business Rule | Facility information shall be retrieved from the application database or integrated map service.
+Dependencies | FR-HEALTH-02
+Priority | High
+
+FR-HEALTH-04
+
+[Caption] Table 40: Route Navigation to Healthcare Facility (FR-HEALTH-04)
+
+Attribute | Description
+Identifier | FR-HEALTH-04
+Title | Route Navigation
+Requirement | The system shall provide navigation directions from the user's current location to the selected healthcare facility.
+Source | End Users
+Rationale | To help users reach healthcare facilities efficiently.
+Business Rule | Google Maps API shall be used for navigation.
+Dependencies | FR-HEALTH-03
+Priority | High
+
+FR-HEALTH-05
+
+[Caption] Table 41: Contact Healthcare Facility (FR-HEALTH-05)
+
+Attribute | Description
+Identifier | FR-HEALTH-05
+Title | Contact Healthcare Facility
+Requirement | The system shall allow users to contact the selected healthcare facility directly using the provided phone number.
+Source | End Users
+Rationale | To improve accessibility during emergencies.
+Business Rule | Contact number shall be valid before initiating the call.
+Dependencies | FR-HEALTH-03
+Priority | Medium
+
+[Heading2] Transport Services
+
+FR-TRANS-01
+
+[Caption] Table 42: Select Transport Requirement (FR-TRANS-01)
+
+Attribute | Description
+Identifier | FR-TRANS-01
+Title | Select Transport Requirement
+Requirement | The system shall allow users to select transport-related requirements such as bus stop, taxi, rickshaw, petrol pump, mechanic, or tyre repair.
+Source | Project Scope
+Rationale | To provide transport assistance.
+Business Rule | Users shall select a transport category before searching.
+Dependencies | None
+Priority | High
+
+FR-TRANS-02
+
+[Caption] Table 43: Search Nearby Transport Facilities (FR-TRANS-02)
+
+Attribute | Description
+Identifier | FR-TRANS-02
+Title | Search Nearby Transport Facilities
+Requirement | The system shall display nearby transport facilities based on the selected category and the user's current location.
+Source | Project Scope
+Rationale | To assist users in finding transport services.
+Business Rule | GPS permission shall be enabled.
+Dependencies | FR-TRANS-01
+Priority | High
+
+FR-TRANS-03
+
+[Caption] Table 44: View Transport Facility Details (FR-TRANS-03)
+
+Attribute | Description
+Identifier | FR-TRANS-03
+Title | View Transport Facility Details
+Requirement | The system shall display the name, address, contact information, distance, estimated travel time, and map location of the selected transport facility.
+Source | Project Scope
+Rationale | To help users make informed decisions.
+Business Rule | Data shall be retrieved from the application database or map service.
+Dependencies | FR-TRANS-02
+Priority | High
+
+FR-TRANS-04
+
+[Caption] Table 45: Route Navigation to Transport Facility (FR-TRANS-04)
+
+Attribute | Description
+Identifier | FR-TRANS-04
+Title | Route Navigation
+Requirement | The system shall provide navigation to the selected transport facility using map services.
+Source | End Users
+Rationale | To guide users to the destination.
+Business Rule | Google Maps API shall be used for navigation.
+Dependencies | FR-TRANS-03
+Priority | High
+
+FR-TRANS-05
+
+[Caption] Table 46: Contact Transport Facility (FR-TRANS-05)
+
+Attribute | Description
+Identifier | FR-TRANS-05
+Title | Contact Transport Facility
+Requirement | The system shall allow users to directly contact the selected transport facility using the available phone number.
+Source | End Users
+Rationale | To improve user convenience.
+Business Rule | Contact information shall be valid before initiating the call.
+Dependencies | FR-TRANS-03
+Priority | Medium
+
+[Heading2] Education Services
+
+FR-EDU-01
+
+[Caption] Table 47: Search Educational Institutions (FR-EDU-01)
+
+Attribute | Description
+Identifier | FR-EDU-01
+Title | Search Educational Institutions
+Requirement | The system shall allow users to search for schools, colleges, universities, and coaching centers by name, city, or category.
+Source | Project Scope
+Rationale | To simplify educational institution discovery.
+Business Rule | Search results shall match the entered criteria.
+Dependencies | None
+Priority | High
+
+FR-EDU-02
+
+[Caption] Table 48: View Institution Details (FR-EDU-02)
+
+Attribute | Description
+Identifier | FR-EDU-02
+Title | View Institution Details
+Requirement | The system shall display institution details including address, contact number, available programs, admission information, and map location.
+Source | Project Scope
+Rationale | To provide complete educational information.
+Business Rule | Information shall be maintained by the administrator or retrieved from approved sources.
+Dependencies | FR-EDU-01
+Priority | High
+
+FR-EDU-03
+
+[Caption] Table 49: Best Option Recommendation (FR-EDU-03)
+
+Attribute | Description
+Identifier | FR-EDU-03
+Title | Best Option Recommendation
+Requirement | The system shall recommend suitable universities based on the user's academic marks, preferred field, budget, and city preference.
+Source | Project Scope
+Rationale | To assist students in selecting appropriate institutions.
+Business Rule | Recommendations shall be generated according to predefined eligibility criteria.
+Dependencies | FR-EDU-02
+Priority | High
+
+[Heading2] Islamic Services
+
+FR-ISL-01
+
+[Caption] Table 50: View Prayer Timings (FR-ISL-01)
+
+Attribute | Description
+Identifier | FR-ISL-01
+Title | View Prayer Timings
+Requirement | The system shall display daily prayer timings based on the user's current location.
+Source | Project Scope
+Rationale | To provide accurate prayer schedules for users.
+Business Rule | Prayer timings shall be retrieved using the Aladhan API. [10]
+Dependencies | None
+Priority | High
+
+FR-ISL-02
+
+[Caption] Table 51: Display Qibla Direction (FR-ISL-02)
+
+Attribute | Description
+Identifier | FR-ISL-02
+Title | Display Qibla Direction
+Requirement | The system shall display the Qibla direction based on the user's current location.
+Source | Project Scope
+Rationale | To assist users in determining the correct prayer direction.
+Business Rule | Location permission shall be enabled before calculating the Qibla direction.
+Dependencies | None
+Priority | High
+
+FR-ISL-03
+
+[Caption] Table 52: Search Nearby Mosques and Islamic Centers (FR-ISL-03)
+
+Attribute | Description
+Identifier | FR-ISL-03
+Title | Search Nearby Mosques and Islamic Centers
+Requirement | The system shall allow users to locate nearby mosques, madrassas, Islamic centers, and Eid grounds.
+Source | Project Scope
+Rationale | To improve accessibility to nearby Islamic facilities.
+Business Rule | GPS shall be enabled for nearby search functionality.
+Dependencies | None
+Priority | High
+
+FR-ISL-04
+
+[Caption] Table 53: Read Holy Quran (FR-ISL-04)
+
+Attribute | Description
+Identifier | FR-ISL-04
+Title | Read Holy Quran
+Requirement | The system shall allow users to read the Holy Quran within the application.
+Source | Project Scope
+Rationale | To provide convenient access to Quranic content.
+Business Rule | Quran content shall be presented in an authenticated and accurate format.
+Dependencies | None
+Priority | Medium
+
+FR-ISL-05
+
+[Caption] Table 54: Digital Tasbeeh Counter (FR-ISL-05)
+
+Attribute | Description
+Identifier | FR-ISL-05
+Title | Digital Tasbeeh Counter
+Requirement | The system shall provide a digital Tasbeeh counter for users.
+Source | Project Scope
+Rationale | To facilitate daily remembrance (Zikr).
+Business Rule | The counter shall reset only upon user request.
+Dependencies | None
+Priority | Medium
+
+[Heading2] Daily Life Services
+
+FR-DLS-01
+
+[Caption] Table 55: Browse Daily Life Categories (FR-DLS-01)
+
+Attribute | Description
+Identifier | FR-DLS-01
+Title | Browse Daily Life Categories
+Requirement | The system shall display categories including restaurants, hotels, banks, ATMs, grocery stores, shopping malls, cafes, bakeries, petrol pumps, and electronic shops.
+Source | Project Scope
+Rationale | To centralize commonly used daily-life services.
+Business Rule | Categories shall be displayed from the application database.
+Dependencies | None
+Priority | High
+
+FR-DLS-02
+
+[Caption] Table 56: Search Nearby Facilities (FR-DLS-02)
+
+Attribute | Description
+Identifier | FR-DLS-02
+Title | Search Nearby Facilities
+Requirement | The system shall allow users to search nearby facilities based on the selected category and current location.
+Source | Project Scope
+Rationale | To provide location-based services.
+Business Rule | GPS permission shall be required.
+Dependencies | FR-DLS-01
+Priority | High
+
+FR-DLS-03
+
+[Caption] Table 57: View Facility Details (FR-DLS-03)
+
+Attribute | Description
+Identifier | FR-DLS-03
+Title | View Facility Details
+Requirement | The system shall display the selected facility's address, contact information, operating hours, distance, estimated travel time, and map location.
+Source | Project Scope
+Rationale | To provide complete facility information.
+Business Rule | Facility data shall be retrieved from the application database or map service.
+Dependencies | FR-DLS-02
+Priority | High
+
+FR-DLS-04
+
+[Caption] Table 58: Route Navigation to Selected Facility (FR-DLS-04)
+
+Attribute | Description
+Identifier | FR-DLS-04
+Title | Route Navigation
+Requirement | The system shall provide navigation directions to the selected facility using map services.
+Source | End Users
+Rationale | To improve accessibility.
+Business Rule | Google Maps API shall be used for navigation.
+Dependencies | FR-DLS-03
+Priority | High
+
+FR-DLS-05
+
+[Caption] Table 59: Contact Facility (FR-DLS-05)
+
+Attribute | Description
+Identifier | FR-DLS-05
+Title | Contact Facility
+Requirement | The system shall allow users to contact the selected facility directly using the available phone number.
+Source | End Users
+Rationale | To improve convenience for users.
+Business Rule | Valid contact information shall be available before initiating the call.
+Dependencies | FR-DLS-03
+Priority | Medium
+
+[Heading2] Alerts & Community Safety
+
+FR-ALERT-01
+
+[Caption] Table 60: Create Community Alert (FR-ALERT-01)
+
+Attribute | Description
+Identifier | FR-ALERT-01
+Title | Create Community Alert
+Requirement | The system shall allow authenticated users to create community alerts for missing persons, urgent blood requests, road blockages, or accidents.
+Source | Project Scope
+Rationale | To improve community awareness and emergency communication.
+Business Rule | Users shall provide the required alert details before submission.
+Dependencies | FR-AUTH-02
+Priority | High
+
+FR-ALERT-02
+
+[Caption] Table 61: Upload Alert Information (FR-ALERT-02)
+
+Attribute | Description
+Identifier | FR-ALERT-02
+Title | Upload Alert Information
+Requirement | The system shall allow users to upload images, location details, contact information, and descriptions when creating an alert.
+Source | Project Scope
+Rationale | To provide complete information for emergency situations.
+Business Rule | Image uploads shall follow the supported file formats and size limitations.
+Dependencies | FR-ALERT-01
+Priority | High
+
+FR-ALERT-03
+
+[Caption] Table 62: View Community Alerts (FR-ALERT-03)
+
+Attribute | Description
+Identifier | FR-ALERT-03
+Title | View Community Alerts
+Requirement | The system shall display active community alerts along with their details, location, and contact information.
+Source | Project Scope
+Rationale | To keep users informed about ongoing community incidents.
+Business Rule | Alerts shall be displayed in reverse chronological order or based on proximity.
+Dependencies | FR-ALERT-01
+Priority | High
+
+FR-ALERT-04
+
+[Caption] Table 63: Send Alert Notifications (FR-ALERT-04)
+
+Attribute | Description
+Identifier | FR-ALERT-04
+Title | Send Alert Notifications
+Requirement | The system shall notify nearby users when a new community alert is created.
+Source | Project Scope
+Rationale | To increase public awareness during emergencies.
+Business Rule | Notifications shall only be sent to users within the defined geographic area.
+Dependencies | FR-ALERT-01
+Priority | High
+
+FR-ALERT-05
+
+[Caption] Table 64: Share Community Alert (FR-ALERT-05)
+
+Attribute | Description
+Identifier | FR-ALERT-05
+Title | Share Community Alert
+Requirement | The system shall allow users to share community alerts through supported communication platforms.
+Source | End Users
+Rationale | To maximize the reach of emergency information.
+Business Rule | Only active alerts shall be shared.
+Dependencies | FR-ALERT-03
+Priority | Medium
+
+[Heading2] Real Estate
+
+FR-RE-01
+
+[Caption] Table 65: Search Real Estate Offices (FR-RE-01)
+
+Attribute | Description
+Identifier | FR-RE-01
+Title | Search Real Estate Offices
+Requirement | The system shall allow users to search for nearby real estate offices, property dealers, rental agencies, and plot dealers based on their current location or a specified city or area.
+Source | Project Scope
+Rationale | To simplify the discovery of real estate services.
+Business Rule | Search results shall be filtered according to the selected location or search criteria.
+Dependencies | None
+Priority | High
+
+FR-RE-02
+
+[Caption] Table 66: View Real Estate Office Details (FR-RE-02)
+
+Attribute | Description
+Identifier | FR-RE-02
+Title | View Real Estate Office Details
+Requirement | The system shall display the selected real estate office's name, address, contact information, operating hours, available services, and map location.
+Source | Project Scope
+Rationale | To provide users with complete office information before visiting or contacting the office.
+Business Rule | Office information shall be retrieved from the application database.
+Dependencies | FR-RE-01
+Priority | High
+
+FR-RE-03
+
+[Caption] Table 67: Search Properties (FR-RE-03)
+
+Attribute | Description
+Identifier | FR-RE-03
+Title | Search Properties
+Requirement | The system shall allow users to browse and search available properties for sale or rent using filters such as city, area, property type, and price range.
+Source | Project Scope
+Rationale | To help users find properties matching their preferences.
+Business Rule | Properties shall be displayed according to the applied search filters.
+Dependencies | FR-RE-01
+Priority | High
+
+FR-RE-04
+
+[Caption] Table 68: Route Navigation to Property Location (FR-RE-04)
+
+Attribute | Description
+Identifier | FR-RE-04
+Title | Route Navigation
+Requirement | The system shall provide navigation from the user's current location to the selected real estate office or property location using map services.
+Source | End Users
+Rationale | To improve accessibility and user convenience.
+Business Rule | Google Maps API shall be used for navigation.
+Dependencies | FR-RE-02
+Priority | High
+
+FR-RE-05
+
+[Caption] Table 69: Contact Real Estate Office (FR-RE-05)
+
+Attribute | Description
+Identifier | FR-RE-05
+Title | Contact Real Estate Office
+Requirement | The system shall allow users to directly contact the selected real estate office or property dealer using the available phone number.
+Source | End Users
+Rationale | To facilitate communication between users and property dealers.
+Business Rule | Contact information shall be validated before being displayed to users.
+Dependencies | FR-RE-02
+Priority | Medium
+
+[Heading1] Non-Functional Requirements
+
+[Heading2] Usability
+
+[ListParagraph] USE-1: The system shall provide an intuitive, simple, and user-friendly interface that enables users to navigate the application with minimal learning effort.
+
+[ListParagraph] USE-2: The application shall display clear and meaningful error messages (e.g., "Invalid email or password", "Network connection unavailable") and provide appropriate recovery guidance.
+
+[ListParagraph] USE-3: The system shall follow accessibility principles, including readable fonts, sufficient color contrast, and consistent navigation, to ensure usability for a wide range of users.
+
+[ListParagraph] USE-4: The application shall maintain a consistent user interface design and navigation across all modules of the system.
+
+[Heading2] Performance
+
+[ListParagraph] PER-1: The system shall complete user authentication (login/logout) within 2 seconds under normal network conditions.
+
+[ListParagraph] PER-2: The Dashboard shall load within 3 seconds after successful user authentication.
+
+[ListParagraph] PER-3: The system shall respond to 95% of API requests within 3 seconds under normal operating conditions.
+
+[ListParagraph] PER-4: The application shall retrieve and display educational content within 3 seconds, depending on network availability.
+
+[Heading2] Security
+
+[ListParagraph] SEC-1: The system shall store user passwords using secure bcrypt hashing and shall never store passwords in plain text.
+
+[ListParagraph] SEC-2: The system shall authenticate users using JSON Web Tokens (JWT) before granting access to protected resources.
+
+[ListParagraph] SEC-3: The system shall validate all user inputs on both the client and server sides to prevent unauthorized or malicious data submission.
+
+[ListParagraph] SEC-4: Only authenticated users shall be allowed to access protected modules and APIs.
+
+[Heading2] Reliability
+
+[ListParagraph] REL-1: The system shall maintain an operational availability of at least 99%, excluding scheduled maintenance periods.
+
+[ListParagraph] REL-2: The system shall recover gracefully from unexpected server failures without corrupting stored user data.
+
+[ListParagraph] REL-3: The system shall return appropriate error responses without exposing sensitive system information.
+
+[Heading2] Maintainability
+
+[ListParagraph] MAI-1: The system shall follow a modular architecture to allow future modules to be added with minimal impact on existing functionality.
+
+[ListParagraph] MAI-2: The source code shall be organized and documented to support future maintenance and enhancements.
+
+[ListParagraph] MAI-3: The system shall use version control (Git/GitHub) to facilitate collaborative development and change management.
+
+[Heading1] External Interface Requirements
+
+[Heading2] User Interfaces
+
+PakistanOne provides a Graphical User Interface (GUI) developed using Flutter for Android mobile devices. The interface is designed to be simple, consistent, and user-friendly, allowing users to navigate the application with minimal learning effort.
+
+The primary screens of the application include:
+
+Splash Screen
+
+Login Screen
+
+Registration Screen
+
+Forgot Password Screen
+
+Dashboard
+
+Education Module
+
+User Profile
+
+Settings
+
+Logout Confirmation
+
+The application follows a consistent layout, color scheme, typography, and navigation pattern throughout all modules.
+
+[Heading2] Software Interfaces
+
+PakistanOne interacts with the following software components:
+
+[ListParagraph] Flutter for mobile application development.
+
+[ListParagraph] Node.js with Express.js for backend REST API development.
+
+[ListParagraph] MongoDB Atlas for cloud database storage.
+
+[ListParagraph] JSON Web Tokens (JWT) for secure user authentication and session management.
+
+[ListParagraph] bcrypt for password hashing.
+
+[ListParagraph] RESTful APIs for communication between the Flutter frontend and backend services.
+
+[ListParagraph] Git and GitHub for version control and collaborative development.
+
+[Heading2] Communication Interfaces
+
+Communication between the mobile application and backend server is performed through secure RESTful APIs over the HTTPS protocol.
+
+Data exchanged between the client and server shall be formatted using JSON (JavaScript Object Notation).
+
+The communication interface shall:
+
+[ListParagraph] Use HTTPS to ensure secure data transmission.
+
+[ListParagraph] Authenticate protected requests using JWT tokens.
+
+[ListParagraph] Exchange request and response data in JSON format.
+
+[Heading1] Project Gantt Chart
+
+[Caption] Figure 3: Gantt Chart
+
+[Heading1] References
+
+IEEE Computer Society. (2018). IEEE Std 29148-2018: Systems and Software Engineering — Life Cycle Processes — Requirements Engineering. IEEE.
+
+Wiegers, K., & Beatty, J. (2013). Software Requirements (3rd ed.). Microsoft Press.
+
+Sommerville, I. (2016). Software Engineering (10th ed.). Pearson Education.
+
+Flutter Documentation. https://flutter.dev/docs
+
+Dart Documentation. https://dart.dev/guides
+
+Node.js Documentation. https://nodejs.org/docs
+
+Express.js Documentation. https://expressjs.com/
+
+MongoDB Documentation. https://www.mongodb.com/docs/
+
+JSON Web Token (JWT) Documentation. https://jwt.io/
+
+Aladhan Prayer Times API Documentation. https://aladhan.com/prayer-times-api
+
+REST API Tutorial. https://restfulapi.net/
+
+Visual Studio Code Documentation. https://code.visualstudio.com/docs
+
+Postman Learning Center. https://learning.postman.com/
+
+GitHub Documentation. https://docs.github.com/

@@ -6,6 +6,33 @@ import 'package:pakistanone/core/utils/secure_storage_util.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
 
 class GovernmentApiService {
+  Future<Map<String, dynamic>> officeFeedback(
+    String officeId,
+    String serviceId,
+  ) async {
+    final response = await http
+        .get(
+          _uri('/offices/$officeId/feedback', {'serviceId': serviceId}),
+          headers: await _headers(),
+        )
+        .timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
+    return await _data(response) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> submitOfficeFeedback(
+    String officeId,
+    Map<String, dynamic> data,
+  ) async {
+    final response = await http
+        .post(
+          _uri('/offices/$officeId/feedback'),
+          headers: await _headers(authenticated: true),
+          body: jsonEncode(data),
+        )
+        .timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
+    return await _data(response) as Map<String, dynamic>;
+  }
+
   Uri _uri(String path, [Map<String, String>? query]) => Uri.parse(
     '${ApiConfig.gatewayUrl}/government$path',
   ).replace(queryParameters: query);
@@ -122,12 +149,18 @@ class GovernmentApiService {
     );
   }
 
-  Future<GovernmentApplicationRequirements> getApplicationRequirements(String serviceId) async {
-    final response = await http.get(
-      _uri('/services/$serviceId/application-requirements'),
-      headers: await _headers(),
-    ).timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
-    return GovernmentApplicationRequirements.fromJson(await _data(response) as Map<String, dynamic>);
+  Future<GovernmentApplicationRequirements> getApplicationRequirements(
+    String serviceId,
+  ) async {
+    final response = await http
+        .get(
+          _uri('/services/$serviceId/application-requirements'),
+          headers: await _headers(),
+        )
+        .timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
+    return GovernmentApplicationRequirements.fromJson(
+      await _data(response) as Map<String, dynamic>,
+    );
   }
 
   Future<GovernmentApplicationItem> prepareApplication({
@@ -137,19 +170,23 @@ class GovernmentApiService {
     required Map<String, dynamic> answers,
     String? officeId,
   }) async {
-    final response = await http.post(
-      _uri('/applications/prepare'),
-      headers: await _headers(authenticated: true),
-      body: jsonEncode({
-        'serviceId': serviceId,
-        if (officeId?.isNotEmpty == true) 'officeId': officeId,
-        'submittedData': answers,
-        'documentIds': documentIds,
-        'identityConsentId': identityConsentId,
-        'declarationAccepted': true,
-      }),
-    ).timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
-    return GovernmentApplicationItem.fromJson(await _data(response) as Map<String, dynamic>);
+    final response = await http
+        .post(
+          _uri('/applications/prepare'),
+          headers: await _headers(authenticated: true),
+          body: jsonEncode({
+            'serviceId': serviceId,
+            if (officeId?.isNotEmpty == true) 'officeId': officeId,
+            'submittedData': answers,
+            'documentIds': documentIds,
+            'identityConsentId': identityConsentId,
+            'declarationAccepted': true,
+          }),
+        )
+        .timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
+    return GovernmentApplicationItem.fromJson(
+      await _data(response) as Map<String, dynamic>,
+    );
   }
 
   Future<List<GovernmentApplicationItem>> getApplications() async {

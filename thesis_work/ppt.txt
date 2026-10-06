@@ -1,0 +1,184 @@
+## Slide 1
+Project Title: Pakistan One
+Group Members:
+ALAINA KHAN (SP23-BSE-069)
+MARYAM KHAN (SP23-BSE-066)
+FATIMA KHAN (SP23-BSE-102)
+1
+Department of Computer
+Science
+COMSATS
+University Islamabad, Abbottabad Campus
+SUPERVISOR:
+Sir
+Mukhtiar
+Zamin
+.
+
+## Slide 2
+Agenda of the Presentation
+Introduction
+Scope
+Requirements
+System Design
+Development Progress
+Conclusion
+2
+
+## Slide 3
+Brief Introduction
+One platform for multiple citizen services
+Flutter + Node.js + MongoDB
+Secure and scalable architecture
+3
+
+## Slide 4
+Scope
+Current Iteration (30%)
+Authentication
+Dashboard
+Education Module
+Future Work
+Remaining service modules
+System integration
+4
+
+## Slide 5
+Functional Requirements
+User Registration
+User Login
+Dashboard
+Education Services
+5
+
+## Slide 6
+Non-Functional Requirements
+Security
+Performance
+Scalability
+Reliability
+Usability
+6
+
+## Slide 7
+User Goals
+Easy access to services
+Single user account
+Fast and secure experience
+Simple navigation
+7
+
+## Slide 8
+Use Cases
+Register
+Login
+Forget Password
+View Dashboard
+Logout
+Access Education Services
+8
+
+## Slide 9
+Use Case Diagram
+9
+
+## Slide 10
+Use Case Diagram
+10
+
+## Slide 11
+Class Diagram
+11
+
+## Slide 12
+System Sequence Diagram
+12
+
+## Slide 13
+System Sequence Diagram
+13
+
+## Slide 14
+System Sequence Diagram
+14
+
+## Slide 15
+System Sequence Diagram
+15
+
+## Slide 16
+System Sequence Diagram
+16
+
+## Slide 17
+System Sequence Diagram
+17
+
+## Slide 18
+Activity/State Machine Diagram
+18
+
+## Slide 19
+ER Diagram
+19
+
+## Slide 20
+Package Diagram
+20
+
+## Slide 21
+Deployment Diagram
+21
+
+## Slide 22
+Decision Table,
+Pseudocode
+Email Exists
+Password Correct
+JWT Generated
+Result
+Yes
+Yes
+Yes
+Login Successful
+Yes
+No
+No
+Invalid Email or Password
+No
+No
+No
+Invalid Email or Password
+22
+
+## Slide 23
+Schedule
+23
+
+## Slide 24
+Details of 1
+st
+Iteration (30%)
+Authentication Module
+Dashboard
+Education Module
+SRS & SDD Documentation
+System Design Diagrams
+24
+
+## Slide 25
+Details of 2
+nd
+Iteration (60%)
+Government Services
+Health Services
+Islamic Services
+System Integration & Testing
+25
+
+## Slide 26
+Conclusion
+30% development successfully completed
+Core architecture established
+Ready for the next development iteration
+26

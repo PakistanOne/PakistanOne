@@ -6,6 +6,9 @@ const officeController = require('../controllers/officeController');
 const assistantController = require('../controllers/assistantController');
 
 const router = express.Router();
+const officeFeedback = require('../controllers/officeFeedbackController');
+router.get('/offices/:officeId/feedback', officeFeedback.summary);
+router.post('/offices/:officeId/feedback', protect, officeFeedback.submit);
 
 router.get('/services', listServices);
 router.get('/services/:serviceId', getServiceById);

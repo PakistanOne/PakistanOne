@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'office_feedback_screen.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -76,6 +77,15 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
         const SnackBar(content: Text('Unable to open Google Maps.')),
       );
     }
+  }
+
+  void _feedback(GovernmentOfficeItem office) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            OfficeFeedbackScreen(office: office, service: widget.service),
+      ),
+    );
   }
 
   Future<void> _recenter() async {
@@ -159,6 +169,15 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                 text: '${office.distanceKm.toStringAsFixed(1)} km away',
               ),
               const SizedBox(height: 24),
+              Text(office.insiderTip),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(sheetContext);
+                  _feedback(office);
+                },
+                icon: const Icon(Icons.rate_review_outlined),
+                label: const Text('Visited here? Feedback / suggest an edit'),
+              ),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
@@ -202,7 +221,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
             icon: Icons.location_off_outlined,
             title: 'No matching offices',
             subtitle:
-                'No nearby office currently supports ${widget.service.title}.',
+                'We do not yet have a mapped office for ${widget.service.title}. Check the official website for guidance.',
           )
         : _map
         ? _mapView()
@@ -247,7 +266,11 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          office.isOpen ? 'Open' : 'Closed',
+                          !office.hoursKnown
+                              ? 'Hours unconfirmed'
+                              : office.isOpen
+                              ? 'Open'
+                              : 'Closed',
                           style: TextStyle(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
@@ -305,6 +328,11 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                       ),
                     ),
                   const SizedBox(height: 12),
+                  TextButton.icon(
+                    onPressed: () => _feedback(office),
+                    icon: const Icon(Icons.rate_review_outlined),
+                    label: const Text('Feedback / suggest an edit'),
+                  ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton.tonalIcon(
