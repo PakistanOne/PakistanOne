@@ -42,14 +42,15 @@ void main() {
     await tester.pump();
     expect(find.byType(FlutterMap), findsOneWidget);
     expect(find.text('Map unavailable'), findsNothing);
-    expect(find.text('Email unavailable'), findsOneWidget);
+    expect(find.text('Email'), findsNothing);
+    expect(find.text('Email unavailable'), findsNothing);
     final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
     expect(map.options.initialCenter.latitude, 34.14485);
     expect(map.options.initialCenter.longitude, 73.2122367);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets(
-    'missing contact and coordinates are explicit while map search stays available',
+    'missing contact actions are hidden while address map search stays available',
     (tester) async {
       tester.view.physicalSize = const Size(412, 2000);
       tester.view.devicePixelRatio = 1;
@@ -66,8 +67,11 @@ void main() {
         MaterialApp(home: HealthFacilityDetailScreen(facility: facility)),
       );
       await tester.pump();
-      expect(find.text('Phone unavailable'), findsOneWidget);
-      expect(find.text('Email unavailable'), findsOneWidget);
+      expect(find.text('Call'), findsNothing);
+      expect(find.text('Website'), findsNothing);
+      expect(find.text('Phone unavailable'), findsNothing);
+      expect(find.text('Email'), findsNothing);
+      expect(find.text('Email unavailable'), findsNothing);
       expect(find.byType(FlutterMap), findsNothing);
       expect(find.text('Map unavailable'), findsOneWidget);
       expect(find.text('View in Google Maps'), findsOneWidget);

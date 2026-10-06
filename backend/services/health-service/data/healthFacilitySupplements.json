@@ -337,7 +337,9 @@
     "facilityId": "ayub-teaching-hospital-abbottabad",
     "category": "hospital",
     "city": "Abbottabad",
-    "emails": [],
+    "emails": [
+      "info@ath.gov.pk"
+    ],
     "latitude": 34.20396388056491,
     "locationSourceUrl": "https://ath.gov.pk/",
     "longitude": 73.23428361478,
@@ -360,7 +362,8 @@
       "https://ath.gov.pk/about-us/",
       "https://ath.gov.pk/admin-dept/",
       "http://ath.gov.pk/emergency/",
-      "https://ath.gov.pk/wp-content/uploads/2026/01/Ayub-Hospital.pdf"
+      "https://ath.gov.pk/wp-content/uploads/2026/01/Ayub-Hospital.pdf",
+      "https://ath.gov.pk/ibp/contact"
     ],
     "imageSourceUrl": "https://ath.gov.pk/",
     "imageUrl": "https://ath.gov.pk/wp-content/uploads/2017/12/ayub.png"

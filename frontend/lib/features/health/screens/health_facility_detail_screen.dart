@@ -381,32 +381,31 @@ class _HealthFacilityDetailScreenState
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: healthGreen,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 16,
+                  if (canCall)
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: healthGreen,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 16,
+                        ),
                       ),
+                      onPressed: () => _contact(facility.phones, 'tel'),
+                      icon: const Icon(Icons.call),
+                      label: const Text('Call'),
                     ),
-                    onPressed: !canCall
-                        ? null
-                        : () => _contact(facility.phones, 'tel'),
-                    icon: const Icon(Icons.call),
-                    label: Text(canCall ? 'Call' : 'Phone unavailable'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: website == null ? null : () => _open(website),
-                    icon: const Icon(Icons.language),
-                    label: const Text('Website'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: !canEmail
-                        ? null
-                        : () => _contact(facility.emails, 'mailto'),
-                    icon: const Icon(Icons.email_outlined),
-                    label: Text(canEmail ? 'Email' : 'Email unavailable'),
-                  ),
+                  if (website != null)
+                    OutlinedButton.icon(
+                      onPressed: () => _open(website),
+                      icon: const Icon(Icons.language),
+                      label: const Text('Website'),
+                    ),
+                  if (canEmail)
+                    OutlinedButton.icon(
+                      onPressed: () => _contact(facility.emails, 'mailto'),
+                      icon: const Icon(Icons.email_outlined),
+                      label: const Text('Email'),
+                    ),
                 ],
               ),
               const SizedBox(height: 18),
