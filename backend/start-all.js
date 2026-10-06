@@ -15,7 +15,6 @@ const children = services.map(([name, folder]) => {
   const child = spawn('node', ['server.js'], {
     cwd: path.join(__dirname, folder),
     stdio: ['inherit', 'pipe', 'pipe'],
-    shell: process.platform === 'win32',
   });
 
   const write = stream => stream.on('data', data => {
