@@ -1,0 +1,232 @@
+[
+  {
+    "facilityId": "jinnah-international-hospital-abbottabad",
+    "name": "Jinnah International Hospital",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "address": "Awami Road, Murree Road, Nawansher, Abbottabad, Khyber Pakhtunkhwa",
+    "website": "https://jinnahhosp.com/",
+    "phones": [
+      "0992-390101"
+    ],
+    "emails": [
+      "info@jinnahhosp.com",
+      "hr@jinnahhosp.com"
+    ],
+    "openingHours": "24/7",
+    "services": [
+      "CT Scan",
+      "X-Ray",
+      "Ultrasound",
+      "ECG",
+      "EEG",
+      "Endoscopy",
+      "Laboratory",
+      "Bronchoscopy",
+      "Intensive Care Unit",
+      "Pharmacy"
+    ],
+    "sourceUrls": [
+      "https://jinnahhosp.com/",
+      "https://jinnahhosp.com/gallery-2/"
+    ],
+    "verifiedAt": "2026-10-05",
+    "imageUrl": "https://jinnahhosp.com/wp-content/uploads/2024/10/WhatsApp-Image-2024-10-16-at-6.22.14-PM.jpeg",
+    "imageSourceUrl": "https://jinnahhosp.com/gallery-2/"
+  },
+  {
+    "facilityId": "abbottabad-medical-complex",
+    "name": "Abbottabad Medical Complex",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "address": "N-35, Abbottabad, Khyber Pakhtunkhwa",
+    "website": "https://aimi.edu.pk/amc/",
+    "emails": [
+      "info@aimi.edu.pk"
+    ],
+    "sourceUrls": [
+      "https://aimi.edu.pk/amc/service/support-services"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "al-rasheed-hospital-and-kidney-center-abbottabad",
+    "name": "Al Rasheed Hospital & Kidney Center",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "address": "Main Mansehra Road, Opposite Gillani Mart, Kala Pull, Abbottabad, Khyber Pakhtunkhwa",
+    "website": "https://www.arh.com.pk/",
+    "phones": [
+      "0992-406982",
+      "0992-406983",
+      "+923177338830"
+    ],
+    "emails": [
+      "alrasheedhospital24.7@gmail.com"
+    ],
+    "sourceUrls": [
+      "https://www.arh.com.pk/"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "bach-christian-hospital-abbottabad",
+    "name": "Bach Christian Hospital",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "address": "Qalandarabad, Abbottabad, Pakistan",
+    "website": "https://bachchristianhospital.com/",
+    "sourceUrls": [
+      "https://bachchristianhospital.com/"
+    ],
+    "verifiedAt": "2026-10-05",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/fed3705b-5c42-4706-944b-ca0130be50e0/20250802_121227.jpg",
+    "imageSourceUrl": "https://bachchristianhospital.com/"
+  },
+  {
+    "facilityId": "ayub-teaching-hospital-abbottabad",
+    "name": "Ayub Teaching Hospital Abbottabad",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "address": "Mansehra Road, Abbottabad, Khyber Pakhtunkhwa",
+    "website": "https://ath.gov.pk/",
+    "sourceUrls": [
+      "https://ath.gov.pk/",
+      "https://ath.gov.pk/wp-content/uploads/2026/01/Ayub-Hospital.pdf"
+    ],
+    "verifiedAt": "2026-10-05",
+    "latitude": 34.20396388056491,
+    "longitude": 73.23428361478,
+    "locationSourceUrl": "https://ath.gov.pk/",
+    "imageUrl": "https://ath.gov.pk/wp-content/uploads/2017/12/ayub.png",
+    "imageSourceUrl": "https://ath.gov.pk/"
+  },
+  {
+    "facilityId": "valley-medical-complex-abbottabad",
+    "name": "Valley Medical Complex",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "website": "https://hills.com.pk/valley-medical-complex/",
+    "departments": [
+      "General Medicine",
+      "General Surgery",
+      "Pediatrics & Neonatology",
+      "Obstetrics & Gynecology",
+      "Nephrology",
+      "Dermatology",
+      "ICU/CCU"
+    ],
+    "sourceUrls": [
+      "https://hills.com.pk/valley-medical-complex/"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "pakistan-kidney-center-a-project-of-pakistan-welfare-society-islamabad-abbottabad",
+    "name": "Pakistan Kidney Center-A Project of Pakistan Welfare Society Islamabad",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "website": "https://www.pkc.com.pk/",
+    "departments": [
+      "Nephrology",
+      "Urology",
+      "Anesthesiology",
+      "Pathology"
+    ],
+    "services": [
+      "Haemodialysis",
+      "Urological ultrasound",
+      "Urological fluoroscopy",
+      "ESWL"
+    ],
+    "sourceUrls": [
+      "https://www.siu-urology.org/society/pakistan-kidney-center"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "dr-rohi-gul-clinic-abbottabad",
+    "name": "Dr. Rohi Gul Clinic",
+    "city": "Abbottabad",
+    "category": "clinic",
+    "phones": [
+      "0992-333412"
+    ],
+    "sourceUrls": [
+      "https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Dr-Rohi-Gul-Clinic-and-Laboratory-Abbottabad"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "shahina-jamil-teaching-hospital-abbottabad",
+    "name": "Shahina Jamil Teaching Hospital",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "website": "https://sjh.org.pk/",
+    "phones": [
+      "0992-380535"
+    ],
+    "emails": [
+      "info@sjh.org.pk"
+    ],
+    "departments": [
+      "General Medicine",
+      "General Surgery",
+      "Gynecology & Obstetrics",
+      "Pediatrics",
+      "Ophthalmology",
+      "ENT",
+      "Orthopedics",
+      "Dermatology",
+      "Dentistry",
+      "Psychiatry"
+    ],
+    "imageUrl": "https://www.sjh.org.pk/wp-content/uploads/2019/01/slider-2.jpg",
+    "imageSourceUrl": "https://sjh.org.pk/",
+    "latitude": 34.226639225542215,
+    "longitude": 73.23873795631569,
+    "locationSourceUrl": "https://sjh.org.pk/",
+    "sourceUrls": [
+      "https://sjh.org.pk/",
+      "https://www.lookup.pk/company/128325-Shahina-Jamil-Hospital"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "chinar-hospital-and-dialysis-center-abbottabad",
+    "name": "Chinar Hospital & Dialysis Center",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "phones": [
+      "0992-381511"
+    ],
+    "sourceUrls": [
+      "https://crescentcare.pk/panel-hospital/"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "al-azam-hospital-abbottabad",
+    "name": "Al Azam Hospital",
+    "city": "Abbottabad",
+    "category": "hospital",
+    "phones": [
+      "0992-464282"
+    ],
+    "sourceUrls": [
+      "https://www.bizsouthasia.com/PK/al-azam-hospital-lora-0992-464282"
+    ],
+    "verifiedAt": "2026-10-05"
+  },
+  {
+    "facilityId": "dr-syed-ghulam-murtaza-specialist-clinic-abbottabad",
+    "name": "Dr. Syed Ghulam Murtaza Specialist Clinic",
+    "city": "Abbottabad",
+    "category": "clinic",
+    "openingHours": "Wednesday–Sunday: 11:00 AM–4:00 PM (doctor consultation)",
+    "sourceUrls": [
+      "https://healthwire.pk/doctors/abbottabad/general-physician/dr-syed-ghulam-murtaza"
+    ],
+    "verifiedAt": "2026-10-05"
+  }
+]

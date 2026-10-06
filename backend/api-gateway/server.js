@@ -23,6 +23,9 @@ const IDENTITY_SERVICE_URL =
 const GOVERNMENT_SERVICE_URL =
   process.env.GOVERNMENT_SERVICE_URL || 'http://localhost:5003';
 
+const HEALTH_SERVICE_URL =
+  process.env.HEALTH_SERVICE_URL || 'http://localhost:5005';
+
 // Islamic Service
 const ISLAMIC_SERVICE_URL =
   process.env.ISLAMIC_SERVICE_URL || 'http://localhost:5006';
@@ -76,6 +79,25 @@ app.use('/government', createProxyMiddleware({
   target: GOVERNMENT_SERVICE_URL,
   changeOrigin: true,
   pathRewrite: (path, req) => req.originalUrl,
+}));
+
+// Health service uses /health/... internally while the mobile app uses the
+// consistent gateway route /api/health/....
+app.use('/api/health', createProxyMiddleware({
+  target: HEALTH_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (_path, req) =>
+    req.originalUrl.replace(/^\/api\/health/, '/health'),
+  on: {
+    error: (_error, _req, res) => {
+      if (res.headersSent) return;
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        message: 'Health services are temporarily unavailable.',
+      }));
+    },
+  },
 }));
 
 

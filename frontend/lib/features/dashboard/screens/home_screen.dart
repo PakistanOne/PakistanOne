@@ -181,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.favorite,
         label: 'Health Services',
-        onTap: () => _openPlaceholder(context, 'Health Services'),
+        onTap: () => Navigator.pushNamed(context, RouteNames.health),
       ),
       _HomeServiceItem(
         icon: Icons.directions_bus,

@@ -1,0 +1,8 @@
+{
+  "name": "pakistanone-backend",
+  "private": true,
+  "scripts": {
+    "start": "node start-all.js",
+    "start:all": "node start-all.js"
+  }
+}

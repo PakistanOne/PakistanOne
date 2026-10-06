@@ -1,0 +1,814 @@
+[
+  {
+    "facilityId": "abbott-poly-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Abbott Poly Clinic",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/22/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280264/images_1.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280264/images_1.jpg"
+  },
+  {
+    "facilityId": "abbott-surgical-hospital-abbottabad",
+    "category": "hospital",
+    "name": "Abbott Surgical Hospital",
+    "city": "Abbottabad",
+    "phones": [
+      "0992-384218"
+    ],
+    "emails": [],
+    "latitude": 34.2028733,
+    "longitude": 73.23584,
+    "locationSourceUrl": "https://instacare.pk/hospitals/abbottabad/musa-zai-colony/",
+    "sourceUrls": [
+      "https://instacare.pk/hospitals/abbottabad/musa-zai-colony/",
+      "https://admin.umt.edu.pk/Media/Site/UMT/SubSites/OHCM/FileManager/2022/adamjee/Panel-Hospital-List.pdf"
+    ]
+  },
+  {
+    "facilityId": "abbottabad-medical-complex",
+    "category": "hospital",
+    "city": "Abbottabad",
+    "emails": [
+      "info@aimi.edu.pk"
+    ],
+    "latitude": 34.2281266,
+    "locationSourceUrl": "https://aimi.edu.pk/amc/contact-us",
+    "longitude": 73.2417889,
+    "name": "Abbottabad Medical Complex",
+    "phones": [
+      "(099)-2406-615"
+    ],
+    "sourceUrls": [
+      "https://aimi.edu.pk/amc/",
+      "https://aimi.edu.pk/amc/contact-us",
+      "https://aimi.edu.pk/amc/service/clinical-services",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/general-medicine",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/cardiology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/nephrology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/pediatrics",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/pulmonology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/oncology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/psychiatry",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/gastroenterology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/neurology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/dermatology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/rheumatology",
+      "https://aimi.edu.pk/amc/service/clinical-services/medical-services/allergy-and-asthma",
+      "https://aimi.edu.pk/amc/service/clinical-services/support-services/consultant-s-opd",
+      "https://aimi.edu.pk/amc/service/clinical-services/support-services/wards",
+      "https://aimi.edu.pk/amc/service/clinical-services/support-services/icu",
+      "https://aimi.edu.pk/amc/service/clinical-services/support-services/ccu",
+      "https://aimi.edu.pk/amc/service/clinical-services/support-services/ot",
+      "https://www.pakadmissions.com/abbottabad-international-medical-college-aimc-abbottabad"
+    ],
+    "imageSourceUrl": "https://www.pakadmissions.com/abbottabad-international-medical-college-aimc-abbottabad",
+    "imageUrl": "https://www.pakadmissions.com/uploads/col_1764356773_150.JPG"
+  },
+  {
+    "facilityId": "abbottabad-psychiatric-center-dr-aftab-alam-khan-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [
+      "aftab@ayubmed.edu.pk"
+    ],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Abbottabad Psychiatric Center (Dr. Aftab Alam Khan)",
+    "phones": [
+      "0992-414463"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/4/",
+      "https://www.findhealthclinics.org/PK/Abbottabad/164670906739184/Prof-Dr-Aftab-Alam-Khan",
+      "https://ayubmed.edu.pk/faculty/medical-section/clinical-sciences/psychiatry/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280323/images_2.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280323/images_2.jpg"
+  },
+  {
+    "facilityId": "abdur-rauf-medical-center-abbottabad",
+    "category": "hospital",
+    "name": "Abdur Rauf Medical Center",
+    "city": "Abbottabad",
+    "phones": [],
+    "emails": [],
+    "latitude": null,
+    "longitude": null,
+    "locationSourceUrl": null,
+    "sourceUrls": []
+  },
+  {
+    "facilityId": "ahmad-dental-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Ahmad Dental Clinic",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/21/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280364/images_3.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280364/images_3.jpg"
+  },
+  {
+    "facilityId": "al-azam-hospital-abbottabad",
+    "category": "hospital",
+    "name": "Al Azam Hospital",
+    "city": "Abbottabad",
+    "phones": [
+      "0992-464282"
+    ],
+    "emails": [],
+    "latitude": 33.8877375,
+    "longitude": 73.281765625,
+    "locationSourceUrl": "https://www.bizsouthasia.com/PK/al-azam-hospital-lora-0992-464282",
+    "sourceUrls": [
+      "https://www.bizsouthasia.com/PK/al-azam-hospital-lora-0992-464282"
+    ]
+  },
+  {
+    "facilityId": "al-falah-international-hospital-abbottabad",
+    "category": "hospital",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.15084438,
+    "locationSourceUrl": "https://oladoc.com/pakistan/abbottabad/hospital",
+    "longitude": 73.22692849,
+    "name": "Al Falah International Hospital",
+    "phones": [
+      "(0992) 415354"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/29/",
+      "https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Al-Falah-International-Hospital-Abbottabad",
+      "https://www.apkamuaalij.com/hospitals/abbottabad/al-falah-international-hospital-abbottabad",
+      "https://oladoc.com/pakistan/abbottabad/hospital"
+    ]
+  },
+  {
+    "facilityId": "al-mehmood-clinic-dr-muhammad-ismail-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Al Mehmood Clinic (Dr. Muhammad Ismail)",
+    "phones": [
+      "0332-8927442"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/7/",
+      "https://pk.worldorgs.com/catalog/havelian/medical-center/al-mehmood-clinic"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280391/images_4.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280391/images_4.jpg"
+  },
+  {
+    "facilityId": "al-rasheed-hospital-and-kidney-center-abbottabad",
+    "category": "hospital",
+    "city": "Abbottabad",
+    "emails": [
+      "alrasheedhospital24.7@gmail.com"
+    ],
+    "latitude": 34.218149,
+    "locationSourceUrl": "https://yandex.com/maps/org/al_rasheed_hospital/118093979527/",
+    "longitude": 73.244666,
+    "name": "Al Rasheed Hospital & Kidney Center",
+    "phones": [
+      "0992-406982",
+      "0992-406983",
+      "+923177338830"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/9/",
+      "https://www.marham.pk/hospitals/abbottabad/al-rasheed-hospital/manshera-road-abbottabad",
+      "https://www.arh.com.pk/",
+      "https://yandex.com/maps/org/al_rasheed_hospital/118093979527/"
+    ]
+  },
+  {
+    "facilityId": "al-rehman-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Al Rehman Clinic",
+    "phones": [
+      "0992-337748"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/25/",
+      "https://www.lookup.pk/26457/alrehman-clinic"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280405/images_5.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280405/images_5.jpg"
+  },
+  {
+    "facilityId": "al-shifa-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Al Shifa Clinic",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/25/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280425/images_6.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280425/images_6.jpg"
+  },
+  {
+    "facilityId": "al-shifa-maternity-home-dr-touseef-ur-rehman-gp-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.05401249999999,
+    "locationSourceUrl": "https://faqet-e-verdha.cybo.com/PK/haveli%C4%81n/gjinekolog%C3%AB-dhe-mjek%C3%AB-obstet%C3%ABr",
+    "longitude": 73.149703125,
+    "name": "Al Shifa Maternity Home (Dr. Touseef Ur Rehman GP Clinic)",
+    "phones": [
+      "0310-5830423"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/17/",
+      "https://faqet-e-verdha.cybo.com/PK/haveli%C4%81n/gjinekolog%C3%AB-dhe-mjek%C3%AB-obstet%C3%ABr"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_al_shifa_maternity.jpg"
+  },
+  {
+    "facilityId": "ali-medical-center-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Ali Medical Center",
+    "phones": [
+      "0302-5087497"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/18/",
+      "https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Ali-Medical-Store-and-Clinic-Abbottabad"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_ali_medical.jpg"
+  },
+  {
+    "facilityId": "allied-specialist-clinic-and-ncs-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.2084785454407,
+    "locationSourceUrl": "https://oladoc.com/pakistan/abbottabad/h/allied-specialist-clinics/5493",
+    "longitude": 73.24064318465571,
+    "name": "Allied Specialist Clinic & NCS",
+    "phones": [
+      "0992-382256"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/10/",
+      "https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Allied-Specialist-Clinics-Abbottabad",
+      "https://oladoc.com/pakistan/abbottabad/h/allied-specialist-clinics/5493"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_allied_specialist.jpg"
+  },
+  {
+    "facilityId": "asia-dental-clinic-dr-syed-aaqib-shah-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Asia Dental Clinic (Dr. Syed Aaqib Shah)",
+    "phones": [
+      "0300-5641664"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/",
+      "https://branches.pk/branches/hospitals-and-local-clinics%26page%3D4%26id%3Dhospitals-and-local-clinics%26location%3DMuzaffargarh%26location%3DAbbottabad"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_asia_dental.jpg"
+  },
+  {
+    "facilityId": "ayub-dental-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.14485,
+    "locationSourceUrl": "https://rentechdigital.com/smartscraper/business-report-details/pakistan/khyber-pakhtunkhwa/list-of-dental-clinics-in-abbottabad",
+    "longitude": 73.2122367,
+    "name": "Ayub Dental Clinic",
+    "phones": [
+      "+92 314 5032533"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/18/",
+      "https://www.b2c.com.pk/company/ayub-dental-clinic",
+      "https://yandex.com/maps/org/ayub_dental_clinic/73489360196/",
+      "https://rentechdigital.com/smartscraper/business-report-details/pakistan/khyber-pakhtunkhwa/list-of-dental-clinics-in-abbottabad"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791279251/images.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791279251/images.jpg"
+  },
+  {
+    "facilityId": "ayub-teaching-hospital-abbottabad",
+    "category": "hospital",
+    "city": "Abbottabad",
+    "emails": [
+      "info@ath.gov.pk"
+    ],
+    "latitude": 34.20396388056491,
+    "locationSourceUrl": "https://ath.gov.pk/",
+    "longitude": 73.23428361478,
+    "name": "Ayub Teaching Hospital Abbottabad",
+    "phones": [
+      "0992-9311155",
+      "0992-9311154"
+    ],
+    "sourceUrls": [
+      "https://ath.gov.pk/",
+      "https://ath.gov.pk/contact-us/",
+      "https://ath.gov.pk/clinical/",
+      "https://ath.gov.pk/radiology/",
+      "https://ath.gov.pk/maintenance-department/",
+      "https://ath.gov.pk/pharmacy-services-department/",
+      "https://ath.gov.pk/it-department/",
+      "https://ath.gov.pk/pr-and-medical-services-department/",
+      "https://ath.gov.pk/emergency-department-general-guidelines/",
+      "http://ath.gov.pk/it-department/",
+      "https://ath.gov.pk/about-us/",
+      "https://ath.gov.pk/admin-dept/",
+      "http://ath.gov.pk/emergency/",
+      "https://ath.gov.pk/wp-content/uploads/2026/01/Ayub-Hospital.pdf",
+      "https://ath.gov.pk/ibp/contact"
+    ],
+    "imageSourceUrl": "https://ath.gov.pk/",
+    "imageUrl": "https://ath.gov.pk/wp-content/uploads/2017/12/ayub.png"
+  },
+  {
+    "facilityId": "bach-christian-hospital-abbottabad",
+    "category": "hospital",
+    "city": "Abbottabad",
+    "emails": [
+      "bachadmin@gmail.com"
+    ],
+    "latitude": 34.263829475,
+    "locationSourceUrl": "https://www.openstreetmap.org/way/1418661097",
+    "longitude": 73.235851,
+    "name": "Bach Christian Hospital",
+    "phones": [
+      "+92 992 370007"
+    ],
+    "sourceUrls": [
+      "https://bachchristianhospital.com/",
+      "https://bachchristianhospital.com/contact-us",
+      "https://bachchristianhospital.com/emergency-room-services-1",
+      "https://bachchristianhospital.com/patient-services",
+      "https://bachchristianhospital.com/about-us",
+      "https://www.openstreetmap.org/way/1418661097",
+      "https://bachchristianhospital.com/patients-%26-visitors-info",
+      "https://stoptb.org/partners/partner_profile2.asp?PID=113207"
+    ],
+    "imageSourceUrl": "https://bachchristianhospital.com/",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/fed3705b-5c42-4706-944b-ca0130be50e0/20250802_121227.jpg"
+  },
+  {
+    "facilityId": "chinar-hospital-and-dialysis-center-abbottabad",
+    "category": "hospital",
+    "name": "Chinar Hospital & Dialysis Center",
+    "city": "Abbottabad",
+    "phones": [
+      "0992-381511"
+    ],
+    "emails": [],
+    "latitude": 34.2150327,
+    "longitude": 73.2435912,
+    "locationSourceUrl": "https://healthwire.pk/hospitals/abbottabad/chinar-hospital-dialysis-center",
+    "sourceUrls": [
+      "https://crescentcare.pk/panel-hospital/",
+      "https://healthwire.pk/hospitals/abbottabad/chinar-hospital-dialysis-center"
+    ]
+  },
+  {
+    "facilityId": "dental-town-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Dental Town Clinic",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/21/"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_dental_town.jpg"
+  },
+  {
+    "facilityId": "dr-habib-ullah-gp-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.053363,
+    "locationSourceUrl": "https://www.top-rated.online/cities/Havelian%2Bvillage/place/p/13431506/Dr.Habib-Ullah%2BClinic",
+    "longitude": 73.1534605,
+    "name": "Dr. Habib Ullah GP Clinic",
+    "phones": [
+      "0300-5625920"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/19/",
+      "https://www.top-rated.online/cities/Havelian%2Bvillage/place/p/13431506/Dr.Habib-Ullah%2BClinic"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280474/images_11.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280474/images_11.jpg"
+  },
+  {
+    "facilityId": "dr-rohi-gul-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.14614,
+    "locationSourceUrl": "https://mapcarta.com/N4149877204",
+    "longitude": 73.21555,
+    "name": "Dr. Rohi Gul Clinic",
+    "phones": [
+      "0992-333412"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/",
+      "https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Dr-Rohi-Gul-Clinic-and-Laboratory-Abbottabad",
+      "https://mapcarta.com/N4149877204"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280480/images_12.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280480/images_12.jpg"
+  },
+  {
+    "facilityId": "dr-sher-afzal-clinic-dr-sher-afzal-khan-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Dr. Sher Afzal Clinic (Dr. Sher Afzal Khan)",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_sher_afzal.jpg"
+  },
+  {
+    "facilityId": "dr-syed-ghulam-murtaza-specialist-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [
+      "gmshah2525@hotmail.com"
+    ],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Dr. Syed Ghulam Murtaza Specialist Clinic",
+    "phones": [
+      "0336-9888038",
+      "0310-5036837"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/19/",
+      "https://healthwire.pk/doctors/abbottabad/general-physician/dr-syed-ghulam-murtaza",
+      "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280498/images_14.jpg"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280498/images_14.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280498/images_14.jpg"
+  },
+  {
+    "facilityId": "ehsun-general-hospital-abbottabad",
+    "category": "hospital",
+    "name": "Ehsun General Hospital",
+    "city": "Abbottabad",
+    "phones": [],
+    "emails": [],
+    "latitude": null,
+    "longitude": null,
+    "locationSourceUrl": null,
+    "sourceUrls": []
+  },
+  {
+    "facilityId": "family-dental-clinic-dr-kaiynat-niaz-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Family Dental Clinic (Dr. Kaiynat Niaz)",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/5/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280506/images_15.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280506/images_15.jpg"
+  },
+  {
+    "facilityId": "frontier-clinic-dr-jehanzeb-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Frontier Clinic (Dr. Jehanzeb)",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/2/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280514/images_16.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280514/images_16.jpg"
+  },
+  {
+    "facilityId": "hamdan-family-clinic-dr-mehwish-nawaz-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Hamdan Family Clinic (Dr. Mehwish Nawaz)",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/2/"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_hamdan.jpg"
+  },
+  {
+    "facilityId": "hazara-gp-clinic-dr-javeria-qayyum-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.14612,
+    "locationSourceUrl": "https://mapcarta.com/N4149876618",
+    "longitude": 73.21572,
+    "name": "Hazara GP Clinic (Dr. Javeria Qayyum)",
+    "phones": [
+      "0311-8487771"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/2/",
+      "https://www.bizsouthasia.com/PK/infertility-clinic-dr-javeria-qayyum-0311-8487771",
+      "https://mapcarta.com/N4149876618"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280546/images_17.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280546/images_17.jpg"
+  },
+  {
+    "facilityId": "jinnah-international-hospital-abbottabad",
+    "category": "hospital",
+    "city": "Abbottabad",
+    "emails": [
+      "info@jinnahhosp.com",
+      "hr@jinnahhosp.com"
+    ],
+    "latitude": 34.1638718,
+    "locationSourceUrl": "https://jinnahhosp.com/our-location/",
+    "longitude": 73.2582646,
+    "name": "Jinnah International Hospital",
+    "phones": [
+      "992 390101",
+      "(0992) 390101"
+    ],
+    "sourceUrls": [
+      "https://jinnahhosp.com/",
+      "https://jinnahhosp.com/contacts-v2/",
+      "https://jinnahhosp.com/departments/",
+      "https://jinnahhosp.com/departments/emergency/",
+      "https://jinnahhosp.com/departments/general-surgery/",
+      "https://jinnahhosp.com/departments/medicine/",
+      "https://jinnahhosp.com/departments/pediatric/",
+      "https://jinnahhosp.com/departments/gyne-obstertrics/",
+      "https://jinnahhosp.com/departments/orthopedics/",
+      "http://jinnahhosp.com/departments/",
+      "https://jinnahhosp.com/services/",
+      "https://jinnahhosp.com/about-us-2/",
+      "https://jinnahhosp.com/gallery-2/"
+    ],
+    "imageSourceUrl": "https://jinnahhosp.com/gallery-2/",
+    "imageUrl": "https://jinnahhosp.com/wp-content/uploads/2024/10/WhatsApp-Image-2024-10-16-at-6.22.14-PM.jpeg"
+  },
+  {
+    "facilityId": "nighat-medical-center-abbottabad",
+    "category": "hospital",
+    "name": "Nighat Medical Center",
+    "city": "Abbottabad",
+    "phones": [],
+    "emails": [],
+    "latitude": null,
+    "longitude": null,
+    "locationSourceUrl": null,
+    "sourceUrls": []
+  },
+  {
+    "facilityId": "noor-dental-clinic-dr-sher-zada-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Noor Dental Clinic (Dr. Sher Zada)",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/13/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280548/images_20.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280548/images_20.jpg"
+  },
+  {
+    "facilityId": "pakistan-kidney-center-a-project-of-pakistan-welfare-society-islamabad-abbottabad",
+    "category": "hospital",
+    "name": "Pakistan Kidney Center-A Project of Pakistan Welfare Society Islamabad",
+    "city": "Abbottabad",
+    "phones": [
+      "0992-402220",
+      "0348-5945110"
+    ],
+    "emails": [
+      "info@www.pkc.org.pk"
+    ],
+    "latitude": 34.0971618,
+    "longitude": 73.1689004,
+    "locationSourceUrl": "https://healthwire.pk/hospitals/abbottabad/pakistan-kidney-center",
+    "sourceUrls": [
+      "https://www.siu-urology.org/society/pakistan-kidney-center",
+      "https://www.pkc.com.pk/",
+      "https://www.pkc.org.pk/contact/",
+      "https://healthwire.pk/hospitals/abbottabad/pakistan-kidney-center"
+    ],
+    "imageSourceUrl": "https://www.pkc.com.pk/",
+    "imageUrl": "https://www.pkc.org.pk/wp-content/uploads/2024/01/01UploaD.jpg"
+  },
+  {
+    "facilityId": "qureshi-dental-clinic-dr-asma-farid-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Qureshi Dental Clinic (Dr. Asma Farid)",
+    "phones": [
+      "0992-344842",
+      "0300-5627944"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/15/",
+      "https://branches.pk/branch-detail/Dental-Clinics-in-Abbottabad-Qureshi-Dental-Clinic-Abbottabad"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_asma_farid.jpg"
+  },
+  {
+    "facilityId": "qureshi-dental-clinic-dr-yasir-fareed-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Qureshi Dental Clinic (Dr. Yasir Fareed)",
+    "phones": [
+      "0992-863000",
+      "0300-9111965"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/12/",
+      "https://pk.worldorgs.com/catalog/abbottabad/health-food-store/qureshi-dental-clinic",
+      "https://www.abbottabad.ebizpk.com/dentists-abbottabad.htm"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280547/images_19.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280547/images_19.jpg"
+  },
+  {
+    "facilityId": "riaz-clinic-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Riaz Clinic",
+    "phones": [],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/19/"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280549/images_21.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280549/images_21.jpg"
+  },
+  {
+    "facilityId": "shahina-jamil-teaching-hospital-abbottabad",
+    "category": "hospital",
+    "name": "Shahina Jamil Teaching Hospital",
+    "city": "Abbottabad",
+    "phones": [
+      "0992-380535"
+    ],
+    "emails": [
+      "info@sjh.org.pk"
+    ],
+    "latitude": 34.226639225542215,
+    "longitude": 73.23873795631569,
+    "locationSourceUrl": "https://sjh.org.pk/",
+    "sourceUrls": [
+      "https://sjh.org.pk/",
+      "https://www.lookup.pk/company/128325-Shahina-Jamil-Hospital"
+    ],
+    "imageSourceUrl": "https://sjh.org.pk/",
+    "imageUrl": "https://www.sjh.org.pk/wp-content/uploads/2019/01/slider-2.jpg"
+  },
+  {
+    "facilityId": "smile-dental-clinic-dr-mustafa-ahmad-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": 34.1493229,
+    "locationSourceUrl": "https://pk.near-place.com/smile-dental-clinic-allama-iqbal-road-abbottabad",
+    "longitude": 73.2123742,
+    "name": "Smile Dental Clinic (Dr. Mustafa Ahmad)",
+    "phones": [
+      "0992-334690",
+      "0300-5648925"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/15/",
+      "https://b2c.com.pk/company/smile-dental-clinic",
+      "https://pk.near-place.com/smile-dental-clinic-allama-iqbal-road-abbottabad"
+    ],
+    "imageSourceUrl": null,
+    "imageUrl": "assets/images/health_clinic_mustafa_ahmad.jpg"
+  },
+  {
+    "facilityId": "valley-medical-complex-abbottabad",
+    "category": "hospital",
+    "name": "Valley Medical Complex",
+    "city": "Abbottabad",
+    "phones": [
+      "0992-414518",
+      "0992-414519"
+    ],
+    "emails": [
+      "hosp.valley@gmail.com"
+    ],
+    "latitude": 34.2110447,
+    "longitude": 73.2421991,
+    "locationSourceUrl": "https://healthwire.pk/hospitals/abbottabad/valley-medical-complex-hospital-19618",
+    "sourceUrls": [
+      "https://hills.com.pk/valley-medical-complex/",
+      "https://healthwire.pk/hospitals/abbottabad/valley-medical-complex-hospital-19618",
+      "https://tawasultpa.com/panel-hospitals-2/"
+    ]
+  },
+  {
+    "facilityId": "zaib-dental-clinic-dr-zainab-farooq-abbottabad",
+    "category": "clinic",
+    "city": "Abbottabad",
+    "emails": [],
+    "latitude": null,
+    "locationSourceUrl": null,
+    "longitude": null,
+    "name": "Zaib Dental Clinic (Dr. Zainab Farooq)",
+    "phones": [
+      "0317-5182086"
+    ],
+    "sourceUrls": [
+      "https://hcc.kp.gov.pk/licensed-hces/page/13/",
+      "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280550/images_23.jpg"
+    ],
+    "imageSourceUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280550/images_23.jpg",
+    "imageUrl": "https://res.cloudinary.com/jfm6afrh/image/upload/v1791280550/images_23.jpg"
+  }
+]

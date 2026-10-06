@@ -12,6 +12,7 @@
 *.jks
 *.keystore
 *.log
+*.zip
 .codex/
 .codex-work/
 backend/services/*-service.env
