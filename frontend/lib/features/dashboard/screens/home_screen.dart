@@ -133,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onNavTap(int index) {
-    if (index == 2) {
+    if (index == 1) {
       Navigator.pushNamed(context, RouteNames.profile);
       return;
     }
@@ -194,11 +194,6 @@ class _HomeScreenState extends State<HomeScreen> {
           );
           await _loadPersonalization();
         },
-      ),
-      _HomeServiceItem(
-        icon: Icons.directions_bus,
-        label: 'Transport Services',
-        onTap: () => _openPlaceholder(context, 'Transport Services'),
       ),
       _HomeServiceItem(
         icon: Icons.school,
@@ -465,7 +460,6 @@ class _HomeScreenState extends State<HomeScreen> {
         unselectedItemColor: secondaryText,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),

@@ -217,6 +217,25 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
     await _load();
   }
 
+  Future<void> _save(ServiceShortcut item) async {
+    try {
+      await PersonalizationService.instance.save(item);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${item.title} saved to your profile.')),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.toString().replaceFirst('Exception: ', '')),
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _openAddServices() async {
     await Navigator.push<void>(
       context,
@@ -259,6 +278,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
                 'Open a service or use Add services to create a shortcut.',
             onOpen: (item) => ServiceShortcutNavigation.open(context, item),
             onRemove: _remove,
+            onSave: _save,
           ),
   );
 }
@@ -270,6 +290,7 @@ class _ShortcutList extends StatelessWidget {
   final String emptyMessage;
   final ValueChanged<ServiceShortcut> onOpen;
   final Future<void> Function(ServiceShortcut) onRemove;
+  final Future<void> Function(ServiceShortcut) onSave;
 
   const _ShortcutList({
     required this.items,
@@ -278,6 +299,7 @@ class _ShortcutList extends StatelessWidget {
     required this.emptyMessage,
     required this.onOpen,
     required this.onRemove,
+    required this.onSave,
   });
 
   @override
@@ -319,10 +341,19 @@ class _ShortcutList extends StatelessWidget {
             onTap: () => onOpen(item),
             trailing: PopupMenuButton<String>(
               tooltip: 'Manage service',
-              onSelected: (value) {
-                if (value == 'remove') onRemove(item);
+              onSelected: (value) async {
+                if (value == 'save') await onSave(item);
+                if (value == 'remove') await onRemove(item);
               },
               itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'save',
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.bookmark_add_outlined),
+                    title: Text('Save service'),
+                  ),
+                ),
                 PopupMenuItem(
                   value: 'remove',
                   child: ListTile(
