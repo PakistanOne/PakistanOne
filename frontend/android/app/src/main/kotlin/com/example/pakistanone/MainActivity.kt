@@ -45,10 +45,11 @@ class MainActivity : FlutterActivity() {
                     else { permissionResult = result; advancePermissions() }
                 }
                 "status" -> result.success(JamaatReminderManager.status(this, call.argument<String>("mosqueId") ?: ""))
-                "enable", "disable", "refresh", "clear" -> executor.execute {
+                "enable", "disable", "refresh", "clear", "setAutomatic" -> executor.execute {
                     try {
                         val value: Any? = when (call.method) {
-                            "enable" -> JamaatReminderManager.enable(this, call.argument<String>("mosqueId")!!, call.argument<String>("name")!!, call.argument<String>("base")!!)
+                            "enable" -> JamaatReminderManager.enable(this, call.argument<String>("mosqueId")!!, call.argument<String>("name")!!, call.argument<String>("base")!!, call.argument<Boolean>("automatic") ?: false)
+                            "setAutomatic" -> { JamaatReminderManager.setAutomatic(this, call.argument<String>("mosqueId")!!, call.argument<Boolean>("automatic")!!); null }
                             "disable" -> { JamaatReminderManager.disable(this, call.argument<String>("mosqueId")!!); null }
                             "clear" -> { JamaatReminderManager.clear(this); null }
                             else -> JamaatReminderManager.refresh(this)

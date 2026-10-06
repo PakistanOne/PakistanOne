@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import '../services/jamaat_time_rules.dart';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -54,16 +55,16 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
     _loadExistingTimes();
   }
 
-  bool _hasPassed(TimeOfDay time, DateTime now) =>
-      time.hour * 60 + time.minute <= now.hour * 60 + now.minute;
-
   bool _isLocked(String prayer) {
     final now = _pakistanNow();
     if (_date.isBefore(DateUtils.dateOnly(now))) return true;
     final existing = _existingTimes[prayer];
     return DateUtils.isSameDay(_date, now) &&
-        existing != null &&
-        _hasPassed(existing, now);
+        JamaatTimeRules.lockedToday(
+          prayer,
+          existing == null ? null : existing.hour * 60 + existing.minute,
+          now.hour * 60 + now.minute,
+        );
   }
 
   // Use the same documented display endpoint as details and the map.
@@ -168,7 +169,21 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
     if (_loadingTimes || _isLocked(prayer)) return;
     final selected = await showTimePicker(
       context: context,
-      initialTime: _times[prayer] ?? TimeOfDay.fromDateTime(_pakistanNow()),
+      initialTime:
+          _times[prayer] ??
+          (JamaatTimeRules.correctingInvalidPeriod(
+                prayer,
+                _existingTimes[prayer] == null
+                    ? null
+                    : _existingTimes[prayer]!.hour * 60 +
+                          _existingTimes[prayer]!.minute,
+              )
+              ? null
+              : _existingTimes[prayer]) ??
+          TimeOfDay(
+            hour: JamaatTimeRules.defaultMinutes[prayer]! ~/ 60,
+            minute: JamaatTimeRules.defaultMinutes[prayer]! % 60,
+          ),
       builder: _pickerTheme,
     );
     if (!mounted || selected == null) return;
@@ -238,17 +253,42 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
       final editableTimes = <String, String>{};
       for (final entry in _times.entries) {
         final existing = _existingTimes[entry.key];
-        if (savingToday && existing != null && _hasPassed(existing, saveNow))
-          continue;
-        if (savingToday && _hasPassed(entry.value, saveNow)) {
+        final minutes = entry.value.hour * 60 + entry.value.minute;
+        final existingMinutes = existing == null
+            ? null
+            : existing.hour * 60 + existing.minute;
+        if (!JamaatTimeRules.validPeriod(entry.key, minutes)) {
           throw Exception(
-            'Please choose a future time for ${prayers[entry.key]}.',
+            entry.key == 'fajr'
+                ? 'Fajr Jamaat must be in AM. Choose the mosque’s morning time.'
+                : 'Dhuhr Jamaat must be in PM. Check AM/PM in the time picker.',
+          );
+        }
+        if (savingToday &&
+            JamaatTimeRules.lockedToday(
+              entry.key,
+              existingMinutes,
+              saveNow.hour * 60 + saveNow.minute,
+            )) {
+          continue;
+        }
+        if (savingToday &&
+            !JamaatTimeRules.canSaveToday(
+              entry.key,
+              minutes,
+              existingMinutes,
+              saveNow.hour * 60 + saveNow.minute,
+            )) {
+          throw Exception(
+            '${prayers[entry.key]} has passed today. Keep its saved time, or select a future date to change it.',
           );
         }
         editableTimes[entry.key] = _apiTime(entry.value);
       }
       if (editableTimes.isEmpty) {
-        throw Exception('Please select at least one future Jamaat time.');
+        throw Exception(
+          'Select an upcoming Jamaat time or correct an invalid AM/PM value.',
+        );
       }
       final base = widget.apiGatewayUrl.replaceFirst(RegExp(r'/+$'), '');
       final uri = Uri.parse(
@@ -458,7 +498,8 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                         Text(
                           (_isLocked(entry.key)
                                       ? _existingTimes[entry.key]
-                                      : _times[entry.key])
+                                      : _times[entry.key] ??
+                                            _existingTimes[entry.key])
                                   ?.format(context) ??
                               'Select time',
                           style: const TextStyle(

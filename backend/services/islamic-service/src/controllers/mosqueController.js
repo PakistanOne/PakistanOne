@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const Mosque = require('../models/Mosque');
 const MosqueManager = require('../models/MosqueManager');
-const { PRAYERS, validateSubmissionDate } = require('../services/jamaatTimingService');
+const { PRAYERS, validateSubmissionDate, validateTime } = require('../services/jamaatTimingService');
 
 // ======================================================
 // REGISTER A NEW MOSQUE
@@ -88,6 +88,7 @@ const registerMosque = async (req, res) => {
           !/^([01]\d|2[0-3]):[0-5]\d$/.test(times[p]))) {
           throw new Error('Provide all five Jamaat timings in HH:MM format.');
         }
+        for (const prayer of PRAYERS) validateTime(times[prayer], prayer);
         // A new mosque needs its entire schedule, including today's passed prayers.
         initialJamaatTimings = { date, ...Object.fromEntries(PRAYERS.map(p => [p, times[p]])) };
       } catch (error) {

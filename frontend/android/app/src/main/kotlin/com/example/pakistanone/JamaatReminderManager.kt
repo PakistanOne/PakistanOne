@@ -52,14 +52,14 @@ object JamaatReminderManager {
     @Synchronized fun status(c: Context, mosque: String): Map<String, Any> {
         val enabled = configs(c).has(mosque)
         return mapOf("enabled" to enabled, "ready" to (enabled && ready(c)),
-            "scheduled" to events(c).length())
+            "scheduled" to events(c).length(), "automatic" to (configs(c).optJSONObject(mosque)?.optBoolean("automatic", false) ?: false))
     }
 
-    fun enable(c: Context, mosque: String, name: String, base: String): Int {
+    fun enable(c: Context, mosque: String, name: String, base: String, automatic: Boolean = false): Int {
         check(ready(c)) { "Allow notifications, Do Not Disturb access and Alarms & reminders first." }
         val all = configs(c)
         val previous = all.optJSONObject(mosque)
-        all.put(mosque, JSONObject().put("name", name).put("base", base.trimEnd('/')))
+        all.put(mosque, JSONObject().put("name", name).put("base", base.trimEnd('/')).put("automatic", automatic))
         prefs(c).edit().putString("mosques", all.toString()).commit()
         try {
             val count = refresh(c, mosque, requireNetwork = true)
@@ -73,6 +73,15 @@ object JamaatReminderManager {
             }
             throw e
         }
+    }
+
+    @Synchronized fun setAutomatic(c: Context, mosque: String, automatic: Boolean) {
+        check(ready(c)) { "Allow notifications, Do Not Disturb access and Alarms & reminders first." }
+        val all = configs(c)
+        val config = all.optJSONObject(mosque) ?: error("Enable reminders on this phone first.")
+        config.put("automatic", automatic)
+        prefs(c).edit().putString("mosques", all.toString()).commit()
+        // Alarms read the current choice at delivery; timing schedules need no changes.
     }
 
     @Synchronized fun disable(c: Context, mosque: String) {
@@ -208,6 +217,19 @@ object JamaatReminderManager {
     @Synchronized fun remind(c: Context, key: String) {
         val event = events(c).optJSONObject(key) ?: return
         if (!configs(c).has(event.getString("mosque")) || !notificationsAllowed(c) || event.getLong("prayerAt") <= System.currentTimeMillis()) return
+        val automatic = configs(c).getJSONObject(event.getString("mosque")).optBoolean("automatic", false)
+        if (automatic) {
+            if (JamaatReminderPlan.shouldAutoSilence(automatic, System.currentTimeMillis(),
+                    event.getLong("prayerAt"), event.optBoolean("autoTriggered", false))) {
+                if (silence(c, key)) {
+                    val allEvents = events(c)
+                    event.put("autoTriggered", true)
+                    allEvents.put(key, event)
+                    prefs(c).edit().putString("events", allEvents.toString()).commit()
+                }
+            }
+            return
+        }
         val prayer = event.getString("prayer").replaceFirstChar { it.uppercase() }
         val action = Notification.Action.Builder(null, "Turn on silent", pending(c, SILENCE, key)).build()
         val notification = builder(c).setContentTitle("$prayer Jamaat in 5 minutes")
@@ -217,14 +239,14 @@ object JamaatReminderManager {
         notifications(c).notify(key, 1, notification.build())
     }
 
-    @Synchronized fun silence(c: Context, key: String) {
-        val event = events(c).optJSONObject(key) ?: return
-        if (!configs(c).has(event.getString("mosque")) || event.getLong("prayerAt") <= System.currentTimeMillis()) return
+    @Synchronized fun silence(c: Context, key: String): Boolean {
+        val event = events(c).optJSONObject(key) ?: return false
+        if (!configs(c).has(event.getString("mosque")) || event.getLong("prayerAt") <= System.currentTimeMillis()) return false
         if (!ready(c)) {
             if (notificationsAllowed(c)) notifications(c).notify(key, 1, builder(c)
                 .setContentTitle("Silent mode needs permission")
                 .setContentText("Open PakistanOne and enable the reminder again to restore permissions.").build())
-            return
+            return false
         }
         val audio = c.getSystemService(AudioManager::class.java)
         val state = prefs(c)
@@ -237,13 +259,19 @@ object JamaatReminderManager {
         try {
             setRestoreAlarm(c)
             audio.ringerMode = AudioManager.RINGER_MODE_SILENT
+            check(audio.ringerMode == AudioManager.RINGER_MODE_SILENT) { "This phone did not allow silent mode." }
             notifications(c).cancel(key, 1)
             notifications(c).notify(ACTIVE_NOTIFICATION, builder(c).setContentTitle("Silent mode is on")
                 .setContentText("Your previous sound setting will return in 10 minutes.")
                 .addAction(Notification.Action.Builder(null, "Restore sound now", pending(c, RESTORE, "manual")).build()).build())
+            return true
         } catch (e: Exception) {
             restore(c, manual = true)
             android.util.Log.e("JamaatReminders", "Unable to activate silent mode", e)
+            if (notificationsAllowed(c)) notifications(c).notify(key, 1, builder(c)
+                .setContentTitle("Unable to turn on silent mode")
+                .setContentText("Check sound permissions in PakistanOne or use your phone’s sound controls.").build())
+            return false
         }
     }
 

@@ -186,3 +186,33 @@ test('registration schedule does not leak into another date',async()=>{
   const {controller:c,call}=fixture({date:new Date('2020-01-01'),fajr:'05:00'});
   assert.equal((await call(c.getDisplayedJamaatTiming,{},future)).code,404);
 });
+
+test('Fajr PM and Dhuhr AM are rejected, but legacy period mistakes can be corrected today', () => {
+  const {service} = fixture();
+  const original = Date.now;
+  Date.now = () => Date.parse('2026-10-06T04:18:00Z');
+  try {
+    const date = service.validateSubmissionDate('2026-10-06');
+    assert.throws(() => service.validatePrayerTimes(date, {fajr:'17:08'}), /AM/);
+    assert.throws(() => service.validatePrayerTimes(date, {dhuhr:'09:15'}), /PM/);
+    assert.doesNotThrow(() => service.validatePrayerTimes(date, {fajr:'04:18'}, {existingTimes:{fajr:'17:08'}}));
+    assert.doesNotThrow(() => service.validatePrayerTimes(date, {dhuhr:'13:15'}, {existingTimes:{dhuhr:'09:15'}}));
+    assert.throws(() => service.validatePrayerTimes(date, {fajr:'04:18'}, {existingTimes:{fajr:'05:30'}}), /already passed/);
+    assert.throws(() => service.validatePrayerTimes(date, {fajr:'04:18'}), /already passed/);
+  } finally {Date.now = original;}
+});
+test('corrected legacy Fajr is immediately displayed and other prayers stay unchanged', async () => {
+  const {service,controller:c,call,Timing} = fixture();
+  const original = Date.now;
+  Date.now = () => Date.parse('2026-10-06T04:18:00Z');
+  try {
+    const date = service.parseDateOnly('2026-10-06');
+    await Timing.create({mosque:'mosque',manager:'a',date,isActive:true,fajr:'17:08',dhuhr:'13:15',asr:'16:00',maghrib:'18:00',isha:'20:00'});
+    const response=await call(c.submitJamaatTimings,{managerId:'b',date:'2026-10-06',fajr:'04:18'});
+    assert.equal(response.code,201);
+    const display=await call(c.getDisplayedJamaatTiming,{},'2026-10-06');
+    assert.equal(display.body.data.fajr,'04:18');
+    assert.equal(display.body.data.dhuhr,'13:15');
+    assert.equal(display.body.data.asr,'16:00');
+  } finally {Date.now=original;}
+});

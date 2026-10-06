@@ -39,6 +39,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
   bool _enabled = false, _saving = false;
   bool _managerRegistered = false;
   bool _remindersReady = false;
+  bool _automatic = true;
   String _date = '';
   int _timingRequest = 0;
 
@@ -169,6 +170,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
       _readSubscription(_decode(response));
       if (_enabled) {
         _remindersReady = await JamaatReminderService.ready(widget.mosqueId);
+        _automatic = await JamaatReminderService.automatic(widget.mosqueId);
       } else {
         await JamaatReminderService.disable(widget.mosqueId);
         _remindersReady = false;
@@ -177,6 +179,29 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
       if (mounted) _subscriptionError = _message(error);
     } finally {
       if (mounted) setState(() => _subscriptionLoading = false);
+    }
+  }
+
+  Future<void> _chooseSilentMode(bool automatic) async {
+    if (_saving || _subscriptionLoading || _automatic == automatic) return;
+    if (!_enabled || !_remindersReady) {
+      setState(() => _automatic = automatic);
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await JamaatReminderService.setAutomatic(widget.mosqueId, automatic);
+      if (!mounted) return;
+      setState(() => _automatic = automatic);
+      _showMessage(
+        automatic
+            ? 'Automatic silent mode enabled for this mosque.'
+            : 'Manual mode enabled. Tap the notification to turn on silent.',
+      );
+    } catch (error) {
+      if (mounted) _showMessage(_message(error));
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -205,8 +230,10 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Enable Jamaat reminders'),
-            content: const Text(
-              'Allow notifications, Do Not Disturb access, and Alarms & reminders on the next screens. You will get a reminder 5 minutes before Jamaat. Tap Turn on silent in the notification; your previous sound setting returns 10 minutes later.',
+            content: Text(
+              _automatic
+                  ? 'Allow notifications, Do Not Disturb access, and Alarms & reminders. Your phone will automatically become silent 5 minutes before Jamaat and return to its previous sound setting 10 minutes later. You can restore sound early from the notification.'
+                  : 'Allow notifications, Do Not Disturb access, and Alarms & reminders. You will get a reminder 5 minutes before Jamaat. Tap Turn on silent in the notification; your previous sound setting returns 10 minutes later.',
             ),
             actions: [
               TextButton(
@@ -238,6 +265,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
           widget.mosqueId,
           widget.name,
           widget.apiGatewayUrl,
+          automatic: _automatic,
         );
         if (!mounted) return;
         _remindersReady = await JamaatReminderService.ready(widget.mosqueId);
@@ -247,6 +275,8 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
       _showMessage(
         turnOff
             ? 'Jamaat notifications disabled.'
+            : _automatic
+            ? 'Your phone will now become silent automatically before this mosque’s Jamaat.'
             : 'You will now receive Jamaat notifications for this mosque.',
       );
     } catch (error) {
@@ -459,10 +489,33 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
               ], tinted: true),
             _card([
               _text('Prayer Silent Mode', title: true),
-              _text('Get a reminder 5 minutes before this mosque’s Jamaat.'),
+              _text(
+                'Choose how your phone becomes silent for this mosque’s Jamaat.',
+              ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Automatic'),
+                    selected: _automatic,
+                    onSelected: _saving || _subscriptionLoading
+                        ? null
+                        : (_) => _chooseSilentMode(true),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Manual'),
+                    selected: !_automatic,
+                    onSelected: _saving || _subscriptionLoading
+                        ? null
+                        : (_) => _chooseSilentMode(false),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               _text(
-                'Tap Turn on silent in the notification without opening the app. Your previous sound setting returns automatically 10 minutes after you tap.',
+                _automatic
+                    ? 'Your phone becomes silent automatically 5 minutes before Jamaat. Its previous sound setting returns 10 minutes later (5 minutes after Jamaat starts). The notification lets you restore sound early.'
+                    : 'Get a reminder 5 minutes before Jamaat. Tap Turn on silent without opening the app. Your previous sound setting returns 10 minutes after you tap.',
               ),
 
               if (_subscriptionLoading)
@@ -476,7 +529,9 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
               ] else if (!_subscriptionLoading) ...[
                 _text(
                   _enabled && _remindersReady
-                      ? 'Enabled — you will receive Jamaat notifications.'
+                      ? (_automatic
+                            ? 'Enabled — your phone will become silent automatically.'
+                            : 'Enabled — tap your Jamaat notification to turn on silent.')
                       : _enabled
                       ? 'Preference saved — enable notifications on this phone.'
                       : 'Jamaat notifications disabled.',
@@ -492,10 +547,10 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                     _saving
                         ? 'Saving…'
                         : _enabled && _remindersReady
-                        ? 'Disable Notifications'
+                        ? 'Disable Prayer Silent Mode'
                         : _enabled
                         ? 'Enable on This Phone'
-                        : 'Enable Notifications',
+                        : 'Enable Prayer Silent Mode',
                   ),
                 ),
                 if (_enabled && !_remindersReady)

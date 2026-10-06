@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:async';
+import '../services/jamaat_time_rules.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import '../widgets/switchable_mosque_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
@@ -49,7 +52,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     defaultValue: 'http://127.0.0.1:3000',
   );
 
-  final MapController _mapController = MapController();
+  final MosqueMapController _mapController = MosqueMapController();
 
   Position? _currentPosition;
   bool _mapReady = false;
@@ -57,9 +60,37 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
   bool _locationRequestRunning = false;
   final Map<String, NextJamaat?> _cardTimings = {};
   String? _cardTimingDate;
+  final Map<String, Map<String, dynamic>> _cachedSchedules = {};
+  Timer? _nextJamaatTimer;
+
+  void _advanceNextJamaat() {
+    if (!mounted || _cachedSchedules.isEmpty) return;
+    final date = _formatApiDate(_pakistanNow());
+    if (_cardTimingDate != date) {
+      setState(() {
+        _cardTimings.clear();
+        _cachedSchedules.clear();
+        _selectedNextJamaat = null;
+      });
+      final selected = _selectedMosque;
+      if (selected != null) {
+        _selectMosque(selected);
+      }
+      return;
+    }
+    setState(() {
+      for (final entry in _cachedSchedules.entries) {
+        _cardTimings[entry.key] = _findNextJamaat(entry.value);
+      }
+      if (_selectedMosque != null) {
+        _selectedNextJamaat = _cardTimings[_selectedMosque!.id];
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _nextJamaatTimer?.cancel();
     _mapController.dispose();
     super.dispose();
   }
@@ -80,6 +111,10 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
   void initState() {
     super.initState();
     _prepareMap();
+    _nextJamaatTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _advanceNextJamaat(),
+    );
   }
 
   // ============================================================
@@ -196,6 +231,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
       setState(() {
         _mosques = mosques;
         _cardTimings.clear();
+        _cachedSchedules.clear();
         _cardTimingDate = _formatApiDate(_pakistanNow());
         _isLoadingMosques = false;
       });
@@ -223,31 +259,27 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     final todayDate = _formatApiDate(_pakistanNow());
     if (_cardTimingDate != todayDate) {
       _cardTimings.clear();
+      _cachedSchedules.clear();
       _cardTimingDate = todayDate;
     }
     setState(() {
       _selectedMosque = mosque;
+      _cachedSchedules.remove(mosque.id);
+      _cardTimings.remove(mosque.id);
       _selectedNextJamaat = null;
       _isLoadingTiming = true;
     });
 
     // Keep the selected marker above the popup within the map card.
     if (recenter && _mapReady) {
-      final mapHeight = _mapController.camera.nonRotatedSize.height;
-      _mapController.fitCamera(
-        CameraFit.bounds(
-          bounds: LatLngBounds(
-            LatLng(mosque.latitude - 0.00001, mosque.longitude - 0.00001),
-            LatLng(mosque.latitude + 0.00001, mosque.longitude + 0.00001),
-          ),
-          padding: EdgeInsets.fromLTRB(
-            32,
-            mapHeight * 0.20,
-            64,
-            mapHeight * 0.60,
-          ),
-          maxZoom: 16,
+      final mapHeight = _mapController.size.height;
+      _mapController.fitBounds(
+        LatLngBounds(
+          LatLng(mosque.latitude - 0.00001, mosque.longitude - 0.00001),
+          LatLng(mosque.latitude + 0.00001, mosque.longitude + 0.00001),
         ),
+        EdgeInsets.fromLTRB(32, mapHeight * 0.20, 64, mapHeight * 0.60),
+        16,
       );
     }
 
@@ -315,6 +347,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
       setState(() {
         _selectedNextJamaat = nextJamaat;
         _cardTimings[mosque.id] = nextJamaat;
+        _cachedSchedules[mosque.id] = timingData;
         _isLoadingTiming = false;
       });
     } catch (_) {
@@ -349,37 +382,15 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
   NextJamaat? _findNextJamaat(Map<String, dynamic> timings) {
     final now = _pakistanNow();
 
-    final prayers = <String, String?>{
-      'Fajr': timings['fajr']?.toString(),
-      'Dhuhr': timings['dhuhr']?.toString(),
-      'Asr': timings['asr']?.toString(),
-      'Maghrib': timings['maghrib']?.toString(),
-      'Isha': timings['isha']?.toString(),
-    };
-
-    for (final entry in prayers.entries) {
-      final rawTime = entry.value;
-
-      if (rawTime == null || rawTime.trim().isEmpty) {
-        continue;
-      }
-
-      final prayerDateTime = _parsePrayerTime(rawTime.trim(), now);
-
-      if (prayerDateTime == null) {
-        continue;
-      }
-
-      if (prayerDateTime.isAfter(now)) {
-        return NextJamaat(
-          prayerName: entry.key,
-          rawTime: rawTime,
-          formattedTime: _formatDisplayTime(prayerDateTime),
-        );
-      }
-    }
-
-    return null;
+    final prayer = JamaatTimeRules.nextPrayer(timings, now);
+    if (prayer == null) return null;
+    final raw = timings[prayer].toString();
+    final at = _parsePrayerTime(raw, now)!;
+    return NextJamaat(
+      prayerName: prayer[0].toUpperCase() + prayer.substring(1),
+      rawTime: raw,
+      formattedTime: _formatDisplayTime(at),
+    );
   }
 
   DateTime? _parsePrayerTime(String value, DateTime referenceDate) {
@@ -549,12 +560,10 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
         _mapController.move(points.first, 16);
         return;
       }
-      _mapController.fitCamera(
-        CameraFit.bounds(
-          bounds: LatLngBounds.fromPoints(points),
-          padding: const EdgeInsets.fromLTRB(40, 74, 64, 68),
-          maxZoom: 16,
-        ),
+      _mapController.fitBounds(
+        LatLngBounds.fromPoints(points),
+        const EdgeInsets.fromLTRB(40, 74, 64, 68),
+        16,
       );
     });
   }
@@ -733,63 +742,40 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     return LayoutBuilder(
       builder: (context, constraints) => Stack(
         children: [
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: userLocation,
-              initialZoom: 16,
-              onMapReady: () {
+          SwitchableMosqueMap(
+            controller: _mapController,
+            initialCenter: userLocation,
+            userLocation: userLocation,
+            reservedBottom: _selectedMosque == null
+                ? 0
+                : constraints.maxHeight * 0.55,
+            onReady: () {
+              if (!_mapReady) {
                 _mapReady = true;
                 _scheduleMapFit();
-              },
-              minZoom: 3,
-              maxZoom: 19,
-              onTap: (_, __) {
-                if (_selectedMosque != null) {
-                  _clearSelection();
-                }
-              },
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.pakistanone',
-                maxNativeZoom: 19,
-              ),
-
-              MarkerLayer(
-                markers: [
-                  // User location
-                  Marker(
-                    point: userLocation,
-                    width: 46,
-                    height: 46,
-                    child: _buildUserMarker(),
+              }
+            },
+            onTap: (_) {
+              if (_selectedMosque != null) _clearSelection();
+            },
+            pins: [
+              for (final mosque in _mosques)
+                MosqueMapPin(
+                  id: mosque.id,
+                  name: mosque.name,
+                  point: LatLng(mosque.latitude, mosque.longitude),
+                  child: _buildMosqueMarker(
+                    selected: _selectedMosque?.id == mosque.id,
                   ),
-
-                  // Mosque locations
-                  ..._mosques.map(
-                    (mosque) => Marker(
-                      point: LatLng(mosque.latitude, mosque.longitude),
-                      width: 48,
-                      height: 48,
-                      child: GestureDetector(
-                        onTap: () => _selectMosque(mosque),
-                        child: _buildMosqueMarker(
-                          selected: _selectedMosque?.id == mosque.id,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                  onTap: () => _selectMosque(mosque),
+                ),
             ],
           ),
 
           // Top map information
           Positioned(
             left: 12,
-            top: 12,
+            top: 64,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
               decoration: BoxDecoration(
@@ -831,7 +817,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
           // Refresh
           Positioned(
             right: 12,
-            top: 12,
+            top: 64,
             child: _mapActionButton(
               icon: Icons.refresh_rounded,
               onTap: _refreshMosques,
@@ -840,22 +826,22 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
 
           Positioned(
             left: 12,
-            top: 60,
+            top: 112,
             child: Column(
               children: [
                 _mapActionButton(
                   icon: Icons.add,
                   onTap: () => _mapController.move(
-                    _mapController.camera.center,
-                    (_mapController.camera.zoom + 1).clamp(3, 19),
+                    _mapController.center,
+                    (_mapController.zoom + 1).clamp(3, 19),
                   ),
                 ),
                 const SizedBox(height: 8),
                 _mapActionButton(
                   icon: Icons.remove,
                   onTap: () => _mapController.move(
-                    _mapController.camera.center,
-                    (_mapController.camera.zoom - 1).clamp(3, 19),
+                    _mapController.center,
+                    (_mapController.zoom - 1).clamp(3, 19),
                   ),
                 ),
               ],
@@ -866,7 +852,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
           Positioned(
             right: 12,
             bottom: _selectedMosque == null ? 14 : null,
-            top: _selectedMosque == null ? null : 64,
+            top: _selectedMosque == null ? null : 116,
             child: _mapActionButton(
               icon: Icons.my_location_rounded,
               onTap: _moveToMyLocation,
@@ -885,31 +871,6 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               ),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildUserMarker() {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: const Color(0xFF2E7BEF).withValues(alpha: 0.16),
-      ),
-      alignment: Alignment.center,
-      child: Container(
-        width: 19,
-        height: 19,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFF2E7BEF),
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 7,
-            ),
-          ],
-        ),
       ),
     );
   }

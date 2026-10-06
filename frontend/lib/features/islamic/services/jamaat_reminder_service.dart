@@ -25,11 +25,37 @@ class JamaatReminderService {
     return status?['ready'] == true;
   }
 
-  static Future<int> enable(String mosqueId, String name, String base) async {
+  static Future<bool> automatic(String mosqueId) async {
+    if (!supported) return false;
+    final status = await _channel.invokeMapMethod<String, dynamic>('status', {
+      'mosqueId': mosqueId,
+    });
+    return status?['automatic'] == true;
+  }
+
+  static Future<void> setAutomatic(String mosqueId, bool automatic) async {
+    if (!supported) {
+      throw UnsupportedError(
+        'Phone silent reminders are available on Android.',
+      );
+    }
+    await _channel.invokeMethod<void>('setAutomatic', {
+      'mosqueId': mosqueId,
+      'automatic': automatic,
+    });
+  }
+
+  static Future<int> enable(
+    String mosqueId,
+    String name,
+    String base, {
+    bool automatic = false,
+  }) async {
     return await _channel.invokeMethod<int>('enable', {
           'mosqueId': mosqueId,
           'name': name,
           'base': base,
+          'automatic': automatic,
         }) ??
         0;
   }

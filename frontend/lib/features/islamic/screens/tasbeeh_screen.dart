@@ -173,6 +173,139 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     }
   }
 
+  Future<void> _deleteRecords({String? id}) async {
+    final resetsCounter = id == null || id == _state.sessionId;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          id == null ? 'Delete all records?' : 'Delete this record?',
+          style: const TextStyle(fontSize: 17),
+        ),
+        content: Text(
+          'This cannot be undone.${resetsCounter ? ' Your current counter will also reset.' : ''}',
+          style: const TextStyle(fontSize: 12),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() {
+      if (id == null) {
+        _state.clearRecords();
+      } else {
+        _state.deleteRecord(id);
+      }
+    });
+    _save();
+  }
+
+  Future<void> _showWeeklyAzkar() async {
+    final records = _state.weeklyRecords();
+    final totals = <String, int>{};
+    for (final record in records) {
+      final name = record['name'].toString();
+      totals[name] =
+          (totals[name] ?? 0) + ((record['count'] as num?)?.toInt() ?? 0);
+    }
+    final today = DateTime.now();
+    final start = DateTime(today.year, today.month, today.day - 6);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.75,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            children: [
+              const Text(
+                "This week's Azkar",
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: _green,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${start.day}/${start.month}/${start.year} – ${today.day}/${today.month}/${today.year} · Last 7 days',
+                style: const TextStyle(fontSize: 11),
+              ),
+              const SizedBox(height: 16),
+              if (records.isEmpty)
+                const Text(
+                  'No Azkar recorded in the last 7 days.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              for (final entry in totals.entries)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    Icons.auto_awesome,
+                    color: _green,
+                    size: 20,
+                  ),
+                  title: Text(
+                    entry.key,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Text(
+                    '${entry.value}',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: _green,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              if (records.isNotEmpty) ...[
+                const Divider(),
+                Text(
+                  '${records.length} sessions · ${records.where((r) => r['complete'] == true).length} completed',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final record in records)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      record['name'].toString(),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    subtitle: Text(
+                      _recordDate(record),
+                      style: const TextStyle(fontSize: 10),
+                    ),
+                    trailing: Text(
+                      '${record['count']}${record['complete'] == true ? ' ✓' : ''}',
+                      style: const TextStyle(fontSize: 13, color: _green),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = _state.preset;
@@ -447,6 +580,26 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                       ),
                     ),
                   const SizedBox(height: 24),
+                  OutlinedButton.icon(
+                    onPressed: _showWeeklyAzkar,
+                    icon: const Icon(Icons.date_range, size: 18),
+                    label: const Text(
+                      "This week's Azkar",
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  if (_state.records.isNotEmpty)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => _deleteRecords(),
+                        icon: const Icon(Icons.delete_outline, size: 17),
+                        label: const Text(
+                          'Delete all records',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    ),
                   const Text(
                     'Your records',
                     style: TextStyle(
@@ -490,13 +643,24 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                           _recordDate(record),
                           style: const TextStyle(fontSize: 10),
                         ),
-                        trailing: Text(
-                          '${record['count']}${record['target'] == null ? '' : '/${record['target']}'}${record['complete'] == true ? ' ✓' : ''}',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: _green,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${record['count']}${record['target'] == null ? '' : '/${record['target']}'}${record['complete'] == true ? ' ✓' : ''}',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: _green,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete record',
+                              icon: const Icon(Icons.delete_outline, size: 19),
+                              onPressed: () =>
+                                  _deleteRecords(id: record['id'].toString()),
+                            ),
+                          ],
                         ),
                       ),
                     ),

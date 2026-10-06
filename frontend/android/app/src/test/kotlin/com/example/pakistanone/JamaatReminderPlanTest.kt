@@ -18,6 +18,16 @@ class JamaatReminderPlanTest {
         val tapped = prayer - 120_000
         assertEquals(tapped + 600_000, JamaatReminderPlan.restoreAt(tapped))
     }
+    @Test fun automaticOnlyRunsOnceWithinTheReminderWindow() {
+        val prayer = JamaatReminderPlan.prayerAt("2026-10-06", "13:30")!!
+        val reminder = JamaatReminderPlan.reminderAt(prayer)
+        assertTrue(JamaatReminderPlan.shouldAutoSilence(true, reminder, prayer, false))
+        assertFalse(JamaatReminderPlan.shouldAutoSilence(false, reminder, prayer, false))
+        assertFalse(JamaatReminderPlan.shouldAutoSilence(true, reminder, prayer, true))
+        assertFalse(JamaatReminderPlan.shouldAutoSilence(true, reminder - 1, prayer, false))
+        assertFalse(JamaatReminderPlan.shouldAutoSilence(true, prayer, prayer, false))
+        assertEquals(prayer + 300_000, JamaatReminderPlan.restoreAt(reminder))
+    }
     @Test fun invalidAndMissingTimesAreNotScheduled() {
         assertNull(JamaatReminderPlan.prayerAt("2026-02-31", "05:30"))
         assertNull(JamaatReminderPlan.prayerAt("2026-10-05", "25:00"))

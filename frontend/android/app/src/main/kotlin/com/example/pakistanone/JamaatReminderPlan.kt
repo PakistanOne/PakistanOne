@@ -17,6 +17,9 @@ object JamaatReminderPlan {
             }.parse("$date $time")?.time
         } catch (_: Exception) { null }
     }
+    // Existing configurations remain manual until the user explicitly opts in.
+    fun shouldAutoSilence(automatic: Boolean, now: Long, prayerAt: Long, triggered: Boolean) =
+        automatic && !triggered && now >= reminderAt(prayerAt) && now < prayerAt
     fun reminderAt(prayerAt: Long) = prayerAt - BEFORE_MS
     fun restoreAt(tappedAt: Long) = tappedAt + SILENT_MS
     fun originalMode(currentMode: Int, existingDeadline: Long, existingMode: Int) =

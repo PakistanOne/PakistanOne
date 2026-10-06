@@ -1,9 +1,9 @@
 import 'dart:convert';
+import '../services/jamaat_time_rules.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
+import '../widgets/switchable_mosque_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:pakistanone/core/utils/secure_storage_util.dart';
 import 'package:pakistanone/features/islamic/services/jamaat_location_service.dart';
 
@@ -125,6 +125,19 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
         _error = 'Choose the mosque location and all five Jamaat timings.';
       });
       return;
+    }
+    for (final entry in _times.entries) {
+      if (!JamaatTimeRules.validPeriod(
+        entry.key,
+        entry.value.hour * 60 + entry.value.minute,
+      )) {
+        setState(
+          () => _error = entry.key == 'fajr'
+              ? 'Fajr Jamaat must be in AM. Check AM/PM in the time picker.'
+              : 'Dhuhr Jamaat must be in PM. Check AM/PM in the time picker.',
+        );
+        return;
+      }
     }
     if (_isManager == null) {
       await _checkManager();
@@ -292,7 +305,14 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
                           context: context,
                           initialTime:
                               _times[prayer] ??
-                              const TimeOfDay(hour: 12, minute: 0),
+                              TimeOfDay(
+                                hour:
+                                    JamaatTimeRules.defaultMinutes[prayer]! ~/
+                                    60,
+                                minute:
+                                    JamaatTimeRules.defaultMinutes[prayer]! %
+                                    60,
+                              ),
                         );
                         if (t != null && mounted) {
                           setState(() {
@@ -345,9 +365,10 @@ class MosquePinScreen extends StatefulWidget {
 }
 
 class _MosquePinScreenState extends State<MosquePinScreen> {
-  final _map = MapController();
+  final _map = MosqueMapController();
   late LatLng _center;
   LatLng? _user;
+  late double _zoom;
   bool _chosen = false;
   bool _locating = false;
   String? _error;
@@ -356,6 +377,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
     super.initState();
     _center = widget.initial ?? const LatLng(30.3753, 69.3451);
     _user = widget.userLocation;
+    _zoom = widget.initial == null ? 5 : 18;
     _chosen = widget.initial != null;
   }
 
@@ -412,79 +434,45 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
         Expanded(
           child: Stack(
             children: [
-              FlutterMap(
-                mapController: _map,
-                options: MapOptions(
-                  initialCenter: _center,
-                  initialZoom: widget.initial == null ? 5 : 18,
-                  minZoom: 3,
-                  maxZoom: 19,
-                  onTap: (_, point) {
-                    _map.move(point, _map.camera.zoom);
+              SwitchableMosqueMap(
+                controller: _map,
+                initialCenter: _center,
+                initialZoom: _zoom,
+                userLocation: _user,
+                onTap: (point) {
+                  _map.move(point, _map.zoom);
+                  setState(() {
+                    _chosen = true;
+                    _center = point;
+                  });
+                },
+                onPositionChanged: (point, gesture) {
+                  _center = point;
+                  if (gesture && !_chosen) {
                     setState(() {
                       _chosen = true;
                     });
-                  },
-                  onPositionChanged: (camera, gesture) {
-                    _center = camera.center;
-                    if (gesture && !_chosen) {
-                      setState(() {
-                        _chosen = true;
-                      });
-                    }
-                  },
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate:
-                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.pakistanone',
-                    maxNativeZoom: 19,
-                  ),
-                  if (_user != null)
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: _user!,
-                          width: 24,
-                          height: 24,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.blue,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 3),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  RichAttributionWidget(
-                    attributions: [
-                      TextSourceAttribution(
-                        'OpenStreetMap contributors',
-                        onTap: () => launchUrl(
-                          Uri.parse('https://www.openstreetmap.org/copyright'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  }
+                },
               ),
               IgnorePointer(
-                child: Center(
-                  child: Transform.translate(
-                    offset: Offset(0, -22),
-                    child: Icon(
-                      Icons.location_pin,
-                      color: Color(0xFF006B3C),
-                      size: 48,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 52),
+                  child: Center(
+                    child: Transform.translate(
+                      offset: Offset(0, -22),
+                      child: Icon(
+                        Icons.location_pin,
+                        color: Color(0xFF006B3C),
+                        size: 48,
+                      ),
                     ),
                   ),
                 ),
               ),
               Positioned(
                 right: 12,
-                top: 12,
+                top: 64,
                 child: Column(
                   children: [
                     FloatingActionButton.small(
@@ -497,19 +485,15 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
                     const SizedBox(height: 12),
                     FloatingActionButton.small(
                       heroTag: 'zoomIn',
-                      onPressed: () => _map.move(
-                        _map.camera.center,
-                        (_map.camera.zoom + 1).clamp(3, 19),
-                      ),
+                      onPressed: () =>
+                          _map.move(_map.center, (_map.zoom + 1).clamp(3, 19)),
                       child: const Icon(Icons.add),
                     ),
                     const SizedBox(height: 12),
                     FloatingActionButton.small(
                       heroTag: 'zoomOut',
-                      onPressed: () => _map.move(
-                        _map.camera.center,
-                        (_map.camera.zoom - 1).clamp(3, 19),
-                      ),
+                      onPressed: () =>
+                          _map.move(_map.center, (_map.zoom - 1).clamp(3, 19)),
                       child: const Icon(Icons.remove),
                     ),
                   ],
@@ -528,7 +512,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _chosen
-                    ? () => Navigator.pop(context, _map.camera.center)
+                    ? () => Navigator.pop(context, _center)
                     : null,
                 child: const Text('Use this mosque location'),
               ),

@@ -59,12 +59,35 @@ class TasbeehState {
     };
     records.removeWhere((r) => r['id'] == sessionId);
     if (count > 0) records.insert(0, record);
-    if (records.length > 100) records.removeRange(100, records.length);
+  }
+
+  List<Map<String, dynamic>> weeklyRecords({DateTime? now}) {
+    final today = (now ?? DateTime.now()).toLocal();
+    final end = DateTime(today.year, today.month, today.day + 1);
+    final start = DateTime(today.year, today.month, today.day - 6);
+    return records.where((record) {
+      final date = DateTime.tryParse(
+        record['date']?.toString() ?? '',
+      )?.toLocal();
+      return date != null && !date.isBefore(start) && date.isBefore(end);
+    }).toList();
+  }
+
+  void deleteRecord(String id) {
+    records.removeWhere((record) => record['id'] == id);
+    if (id == sessionId) reset();
+  }
+
+  void clearRecords() {
+    records.clear();
+    reset();
   }
 
   void reset() {
     count = 0;
-    sessionId = DateTime.now().microsecondsSinceEpoch.toString();
+    final previous = int.tryParse(sessionId) ?? 0;
+    final timestamp = DateTime.now().microsecondsSinceEpoch;
+    sessionId = (timestamp > previous ? timestamp : previous + 1).toString();
   }
 
   void select(String id) {
@@ -93,7 +116,6 @@ class TasbeehState {
     );
     s.sessionId = j['sessionId'] as String? ?? s.sessionId;
     s.records = ((j['records'] as List?) ?? [])
-        .take(100)
         .map((r) => Map<String, dynamic>.from(r as Map))
         .toList();
     return s;

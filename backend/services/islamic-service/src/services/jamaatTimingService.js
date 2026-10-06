@@ -129,6 +129,12 @@ function validateSubmissionDate(dateString) {
 // VALIDATE TIME FORMAT
 // ======================================================
 
+function isPrayerPeriodValid(prayer, time) {
+  if (!time || !TIME_REGEX.test(time)) return false;
+  const hour = Number(time.split(':')[0]);
+  return (prayer !== 'fajr' || hour < 12) && (prayer !== 'dhuhr' || hour >= 12);
+}
+
 function validateTime(time, prayerName) {
   // null means the manager is not submitting
   // that prayer in this request.
@@ -145,6 +151,9 @@ function validateTime(time, prayerName) {
     );
   }
 
+  if (!isPrayerPeriodValid(prayerName, time)) {
+    throw new Error(`${prayerName} Jamaat must be in ${prayerName === 'fajr' ? 'AM' : 'PM'}. Check the selected AM/PM.`);
+  }
   return time;
 }
 
@@ -260,6 +269,10 @@ function validatePrayerTimes(
       ) {
         continue;
       }
+
+      // A legacy AM/PM mistake may be corrected even after the correct time passed.
+      // Correctly stored passed prayer values remain protected.
+      if (existingTime && !isPrayerPeriodValid(prayer, existingTime)) continue;
 
       if (existingTime && combineDateAndTime(date, existingTime) <= now) {
         throw new Error(
@@ -397,6 +410,8 @@ module.exports = {
   parseDateOnly,
   validateSubmissionDate,
   validatePrayerTimes,
+  validateTime,
+  isPrayerPeriodValid,
   verifyApprovedManager,
   buildTimingUpdate,
   findDisplayedTiming
