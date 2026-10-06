@@ -1,10 +1,11 @@
+import '../../../core/network/api_config.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
 class BestUniversityService {
   static const String _baseUrl =
-      'http://127.0.0.1:3000';
+      ApiConfig.gatewayUrl;
 
   static Future<Map<String, dynamic>>
       findBestUniversities({

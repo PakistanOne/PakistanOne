@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const Institute = require('../models/Institute');
 const {
   updateComsatsAdmissionData
-} = require('../services/comsatsUpdater');
+} = require('../services/comsatsscrapper/comsatsUpdater');
 
 // Escape special characters used in search text.
 const escapeSearchRegex = (value) => {

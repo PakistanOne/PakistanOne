@@ -1,5 +1,118 @@
 package com.example.pakistanone
 
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private lateinit var qiblaCompass: QiblaCompass
+    private lateinit var foregroundLocation: ForegroundLocation
+    private var permissionResult: MethodChannel.Result? = null
+    private var waitingFor = ""
+    private var waitingRuntimeNotification = false
+    private val executor = JamaatReminderManager.executor
+
+    override fun configureFlutterEngine(engine: FlutterEngine) {
+        super.configureFlutterEngine(engine)
+        qiblaCompass = QiblaCompass(this)
+        EventChannel(engine.dartExecutor.binaryMessenger, "pakistanone/qibla_compass").setStreamHandler(qiblaCompass)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/qibla").setMethodCallHandler { call, result ->
+            if (call.method == "location") {
+                val lat = call.argument<Number>("latitude")?.toDouble()
+                val lon = call.argument<Number>("longitude")?.toDouble()
+                if (lat == null || lon == null || !lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) result.error("location", "Invalid location.", null)
+                else { qiblaCompass.location(lat, lon); result.success(null) }
+            } else result.notImplemented()
+        }
+        foregroundLocation = ForegroundLocation(this)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/location").setMethodCallHandler { call, result ->
+            if (call.method == "current") foregroundLocation.current(result) else result.notImplemented()
+        }
+        JamaatReminderManager.createChannel(this)
+        executor.execute { JamaatReminderManager.rearm(this) }
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/jamaat_reminders").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "permissions" -> {
+                    if (permissionResult != null) result.error("busy", "A permission request is already open.", null)
+                    else { permissionResult = result; advancePermissions() }
+                }
+                "status" -> result.success(JamaatReminderManager.status(this, call.argument<String>("mosqueId") ?: ""))
+                "enable", "disable", "refresh", "clear", "setAutomatic" -> executor.execute {
+                    try {
+                        val value: Any? = when (call.method) {
+                            "enable" -> JamaatReminderManager.enable(this, call.argument<String>("mosqueId")!!, call.argument<String>("name")!!, call.argument<String>("base")!!, call.argument<Boolean>("automatic") ?: false)
+                            "setAutomatic" -> { JamaatReminderManager.setAutomatic(this, call.argument<String>("mosqueId")!!, call.argument<Boolean>("automatic")!!); null }
+                            "disable" -> { JamaatReminderManager.disable(this, call.argument<String>("mosqueId")!!); null }
+                            "clear" -> { JamaatReminderManager.clear(this); null }
+                            else -> JamaatReminderManager.refresh(this)
+                        }
+                        runOnUiThread { result.success(value) }
+                    } catch (e: Exception) { runOnUiThread { result.error("reminder_error", e.message, null) } }
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        if (::qiblaCompass.isInitialized) qiblaCompass.close()
+        if (::foregroundLocation.isInitialized) foregroundLocation.close()
+        super.onDestroy()
+    }
+
+    private fun advancePermissions() {
+        try {
+            if (!JamaatReminderManager.notificationsAllowed(this)) {
+                waitingFor = "notifications"
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    waitingRuntimeNotification = true
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7403)
+                } else {
+                    val notificationManager = getSystemService(NotificationManager::class.java)
+                    val settings = if (Build.VERSION.SDK_INT >= 26 && notificationManager.getNotificationChannel(JamaatReminderManager.CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE)
+                        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_CHANNEL_ID, JamaatReminderManager.CHANNEL)
+                    else Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    startActivityForResult(settings.putExtra(Settings.EXTRA_APP_PACKAGE, packageName), 7404)
+                }
+            } else if (!JamaatReminderManager.soundAllowed(this)) {
+                waitingFor = "sound"
+                startActivityForResult(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), 7404)
+            } else if (!JamaatReminderManager.exactAllowed(this) && Build.VERSION.SDK_INT >= 31) {
+                waitingFor = "alarms"
+                startActivityForResult(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")), 7404)
+            } else {
+                waitingFor = ""; permissionResult?.success(true); permissionResult = null
+            }
+        } catch (e: Exception) { finishPermissionError(e.message ?: "Unable to open permission settings.") }
+    }
+
+    private fun finishPermissionError(message: String) {
+        waitingFor = ""; permissionResult?.error("permission_required", message, null); permissionResult = null
+    }
+    private fun returnedFromSettings() {
+        if (permissionResult == null || waitingFor.isEmpty()) return
+        val allowed = when (waitingFor) {
+            "notifications" -> JamaatReminderManager.notificationsAllowed(this)
+            "sound" -> JamaatReminderManager.soundAllowed(this)
+            else -> JamaatReminderManager.exactAllowed(this)
+        }
+        if (!allowed) finishPermissionError("Allow $waitingFor access to enable Jamaat silent reminders.")
+        else { waitingFor = ""; advancePermissions() }
+    }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7404) returnedFromSettings()
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7403) { waitingRuntimeNotification = false; returnedFromSettings() }
+    }
+}

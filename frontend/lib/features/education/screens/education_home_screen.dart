@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:pakistanone/features/education/screens/best_university_screen.dart';
 import 'package:pakistanone/features/education/screens/institutes_list_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
-
+import 'package:pakistanone/features/education/screens/education_chat_screen.dart';
 class EducationHomeScreen extends StatelessWidget {
   const EducationHomeScreen({super.key});
 
@@ -23,11 +23,30 @@ class EducationHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? const Color(0xFF0F1F1A)
-          : const Color(0xFFF7FAF8),
-      body: SafeArea(
+ return Scaffold(
+  backgroundColor: Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF0F1F1A)
+      : const Color(0xFFF7FAF8),
+
+  floatingActionButton: FloatingActionButton(
+    heroTag: 'education_ai_button',
+    backgroundColor: const Color(0xFF006B3C),
+    foregroundColor: Colors.white,
+    tooltip: 'Education AI Assistant',
+    onPressed: () {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => const EducationChatScreen(),
+        ),
+      );
+    },
+    child: const Icon(
+      Icons.smart_toy_rounded,
+      size: 28,
+    ),
+  ),
+
+  body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 30),
           child: Column(
