@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:pakistanone/features/auth/services/auth_service.dart';
 import 'package:pakistanone/features/auth/models/login_request_model.dart';
 import 'package:pakistanone/features/auth/models/register_request_model.dart';
@@ -241,6 +242,7 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await AlertsPush.unregister();
       await SecureStorageUtil.deleteToken();
     } catch (e) {
       debugPrint('Error deleting token during logout: $e');

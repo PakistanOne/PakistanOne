@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:pakistanone/features/auth/screens/login_screen.dart';
+import 'package:pakistanone/features/alerts/screens/alerts_browse_screen.dart';
+import 'package:pakistanone/features/alerts/screens/alert_details_screen.dart';
+import 'package:pakistanone/features/alerts/screens/emergency_contacts_screen.dart';
+import 'package:pakistanone/features/alerts/screens/emergency_sos_screen.dart';
+import 'package:pakistanone/features/alerts/screens/sos_history_screen.dart';
+import 'package:pakistanone/features/alerts/screens/alerts_admin_screen.dart';
+import 'package:pakistanone/features/alerts/screens/alerts_preferences_screen.dart';
+import 'package:pakistanone/features/alerts/screens/alerts_profile_screen.dart';
+import 'package:pakistanone/features/alerts/screens/alerts_support_screen.dart';
+import 'package:pakistanone/features/alerts/models/community_alert.dart';
 import 'package:pakistanone/features/auth/screens/register_screen.dart';
 import 'package:pakistanone/features/auth/screens/forgot_password_screen.dart';
 import 'package:pakistanone/features/auth/screens/otp_verification_screen.dart';
@@ -29,6 +39,57 @@ import 'package:pakistanone/core/routing/route_names.dart';
 class AppRoutes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case RouteNames.alertsProfile:
+        return MaterialPageRoute(
+          builder: (_) => const AlertsProfileScreen(),
+          settings: settings,
+        );
+      case RouteNames.alertsSettings:
+      case RouteNames.alertsSavedPlaces:
+        return MaterialPageRoute(
+          builder: (_) => AlertsPreferencesScreen(
+            placesOnly: settings.name == RouteNames.alertsSavedPlaces,
+          ),
+          settings: settings,
+        );
+      case RouteNames.alertsSupport:
+        return MaterialPageRoute(
+          builder: (_) => const AlertsSupportScreen(),
+          settings: settings,
+        );
+      case RouteNames.alertsAdmin:
+        return MaterialPageRoute(
+          builder: (_) => const AlertsAdminScreen(),
+          settings: settings,
+        );
+      case RouteNames.emergencyContacts:
+        return MaterialPageRoute(
+          builder: (_) => const EmergencyContactsScreen(),
+          settings: settings,
+        );
+      case RouteNames.emergencySos:
+        return MaterialPageRoute(
+          builder: (_) => const EmergencySosScreen(),
+          settings: settings,
+        );
+      case RouteNames.sosHistory:
+        return MaterialPageRoute(
+          builder: (_) => const SosHistoryScreen(),
+          settings: settings,
+        );
+      case RouteNames.alerts:
+        return MaterialPageRoute(
+          builder: (_) => const AlertsBrowseScreen(),
+          settings: settings,
+        );
+      case RouteNames.alertDetails:
+        final arguments = settings.arguments;
+        return MaterialPageRoute(
+          builder: (_) => arguments is AlertDetailsArguments
+              ? AlertDetailsScreen(arguments: arguments)
+              : const AlertsBrowseScreen(),
+          settings: settings,
+        );
       // Authentication
       case RouteNames.splash:
         return MaterialPageRoute(

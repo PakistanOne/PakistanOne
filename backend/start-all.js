@@ -9,6 +9,7 @@ const services = [
   ['Government', 'services/government-service'],
   ['Health', 'services/health-service'],
   ['Islamic', 'services/islamic-service'],
+  ['Alerts', 'services/alerts-service'],
 ];
 
 const children = services.map(([name, folder]) => {

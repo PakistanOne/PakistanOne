@@ -2,7 +2,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-    <!-- Used only when a user opens the Health medicine barcode scanner. -->
+    <!-- Used by the Health barcode scanner and Alerts evidence capture. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
@@ -26,6 +26,9 @@
             </intent-filter>
         </receiver>
         <service android:name=".JamaatRefreshJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+        <service android:name=".AlertsFirebaseService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
+        </service>
         <activity
             android:name=".MainActivity"
             android:exported="true"

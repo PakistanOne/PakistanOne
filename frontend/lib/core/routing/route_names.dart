@@ -9,6 +9,16 @@ class RouteNames {
 
   // Dashboard
   static const String dashboard = '/dashboard';
+  static const String alerts = '/alerts';
+  static const String alertDetails = '/alerts/details';
+  static const String emergencyContacts = '/alerts/emergency-contacts';
+  static const String emergencySos = '/alerts/sos';
+  static const String sosHistory = '/alerts/sos/history';
+  static const String alertsProfile = '/alerts/profile';
+  static const String alertsSettings = '/alerts/settings';
+  static const String alertsSavedPlaces = '/alerts/places';
+  static const String alertsSupport = '/alerts/support';
+  static const String alertsAdmin = '/alerts/admin';
 
   // Future Modules
   static const String education = '/education';

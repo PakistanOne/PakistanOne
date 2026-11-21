@@ -92,14 +92,14 @@ test('lower-rated manager partial PUT is immediately public; omitted prayers sur
   assert.equal(service.buildTimingUpdate({ fajr: null, dhuhr: '14:00' }).fajr, undefined);
 });
 
-test('Pakistan today locks passed stored prayers even if replacement is in the future', () => {
+test('Pakistan today allows valid timings even after the prayer has passed', () => {
   const { service } = fixture();
   const original = Date.now;
   Date.now = () => Date.parse('2026-10-05T04:00:00Z'); // 09:00 Pakistan
   try {
     const date = service.validateSubmissionDate('2026-10-05');
-    assert.throws(() => service.validatePrayerTimes(date, { fajr: '10:00' },
-      { existingTimes: { fajr: '05:30' } }), /already passed/);
+    assert.doesNotThrow(() => service.validatePrayerTimes(date, { fajr: '10:00' },
+      { existingTimes: { fajr: '05:30' } }));
     assert.doesNotThrow(() => service.validatePrayerTimes(date, { dhuhr: '14:00' },
       { existingTimes: { fajr: '05:30' } }));
     assert.doesNotThrow(() => service.validatePrayerTimes(date, { fajr: '05:30' },
@@ -118,7 +118,7 @@ test('Pakistan calendar boundary is independent of server timezone', () => {
   } finally { Date.now = original; }
 });
 
-test('today partial PUT from another manager retains passed public Fajr', async () => {
+test('today partial PUT from another manager can update passed public Fajr', async () => {
   const { service, controller: c, call, Timing } = fixture();
   const original = Date.now;
   Date.now = () => Date.parse('2026-10-05T04:00:00Z');
@@ -132,10 +132,10 @@ test('today partial PUT from another manager retains passed public Fajr', async 
     const display = await call(c.getDisplayedJamaatTiming, {}, '2026-10-05');
     assert.equal(display.body.data.fajr, '05:30');
     assert.equal(display.body.data.dhuhr, '14:00');
-    const rejected = await call(c.submitJamaatTimings,
+    const updated = await call(c.submitJamaatTimings,
       { managerId: 'b', date: '2026-10-05', fajr: '10:00' });
-    assert.equal(rejected.code, 400);
-    assert.equal((await call(c.getDisplayedJamaatTiming, {}, '2026-10-05')).body.data.fajr, '05:30');
+    assert.equal(updated.code, 200);
+    assert.equal((await call(c.getDisplayedJamaatTiming, {}, '2026-10-05')).body.data.fajr, '10:00');
   } finally { Date.now = original; }
 });
 
@@ -197,8 +197,8 @@ test('Fajr PM and Dhuhr AM are rejected, but legacy period mistakes can be corre
     assert.throws(() => service.validatePrayerTimes(date, {dhuhr:'09:15'}), /PM/);
     assert.doesNotThrow(() => service.validatePrayerTimes(date, {fajr:'04:18'}, {existingTimes:{fajr:'17:08'}}));
     assert.doesNotThrow(() => service.validatePrayerTimes(date, {dhuhr:'13:15'}, {existingTimes:{dhuhr:'09:15'}}));
-    assert.throws(() => service.validatePrayerTimes(date, {fajr:'04:18'}, {existingTimes:{fajr:'05:30'}}), /already passed/);
-    assert.throws(() => service.validatePrayerTimes(date, {fajr:'04:18'}), /already passed/);
+    assert.doesNotThrow(() => service.validatePrayerTimes(date, {fajr:'04:18'}, {existingTimes:{fajr:'05:30'}}));
+    assert.doesNotThrow(() => service.validatePrayerTimes(date, {fajr:'04:18'}));
   } finally {Date.now = original;}
 });
 test('corrected legacy Fajr is immediately displayed and other prayers stay unchanged', async () => {

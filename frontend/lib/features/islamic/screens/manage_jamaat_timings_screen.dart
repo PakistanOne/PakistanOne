@@ -55,18 +55,6 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
     _loadExistingTimes();
   }
 
-  bool _isLocked(String prayer) {
-    final now = _pakistanNow();
-    if (_date.isBefore(DateUtils.dateOnly(now))) return true;
-    final existing = _existingTimes[prayer];
-    return DateUtils.isSameDay(_date, now) &&
-        JamaatTimeRules.lockedToday(
-          prayer,
-          existing == null ? null : existing.hour * 60 + existing.minute,
-          now.hour * 60 + now.minute,
-        );
-  }
-
   // Use the same documented display endpoint as details and the map.
   // Never copy the trusted manager's past values into this manager's PUT.
   Future<void> _loadExistingTimes() async {
@@ -166,7 +154,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
   }
 
   Future<void> _chooseTime(String prayer) async {
-    if (_loadingTimes || _isLocked(prayer)) return;
+    if (_loadingTimes) return;
     final selected = await showTimePicker(
       context: context,
       initialTime:
@@ -237,26 +225,15 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
         throw Exception('Please sign in to save Jamaat timings.');
       }
       if (!mounted) return;
-      // Recheck just before PUT: a prayer may have passed while editing.
-      if (isToday) {
-        await _loadExistingTimes();
-        if (!mounted) return;
-        if (_error != null) return;
-      }
       final saveNow = _pakistanNow();
       if (_date.isBefore(DateUtils.dateOnly(saveNow))) {
         throw Exception(
           'The selected date has passed. Please select today again.',
         );
       }
-      final savingToday = DateUtils.isSameDay(_date, saveNow);
       final editableTimes = <String, String>{};
       for (final entry in _times.entries) {
-        final existing = _existingTimes[entry.key];
         final minutes = entry.value.hour * 60 + entry.value.minute;
-        final existingMinutes = existing == null
-            ? null
-            : existing.hour * 60 + existing.minute;
         if (!JamaatTimeRules.validPeriod(entry.key, minutes)) {
           throw Exception(
             entry.key == 'fajr'
@@ -264,31 +241,10 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                 : 'Dhuhr Jamaat must be in PM. Check AM/PM in the time picker.',
           );
         }
-        if (savingToday &&
-            JamaatTimeRules.lockedToday(
-              entry.key,
-              existingMinutes,
-              saveNow.hour * 60 + saveNow.minute,
-            )) {
-          continue;
-        }
-        if (savingToday &&
-            !JamaatTimeRules.canSaveToday(
-              entry.key,
-              minutes,
-              existingMinutes,
-              saveNow.hour * 60 + saveNow.minute,
-            )) {
-          throw Exception(
-            '${prayers[entry.key]} has passed today. Keep its saved time, or select a future date to change it.',
-          );
-        }
         editableTimes[entry.key] = _apiTime(entry.value);
       }
       if (editableTimes.isEmpty) {
-        throw Exception(
-          'Select an upcoming Jamaat time or correct an invalid AM/PM value.',
-        );
+        throw Exception('Select at least one Jamaat time.');
       }
       final base = widget.apiGatewayUrl.replaceFirst(RegExp(r'/+$'), '');
       final uri = Uri.parse(
@@ -474,9 +430,8 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                 const Divider(height: 1, indent: 16, endIndent: 16),
                 for (final entry in prayers.entries)
                   ListTile(
-                    enabled:
-                        !_saving && !_loadingTimes && !_isLocked(entry.key),
-                    onTap: _saving || _loadingTimes || _isLocked(entry.key)
+                    enabled: !_saving && !_loadingTimes,
+                    onTap: _saving || _loadingTimes
                         ? null
                         : () => _chooseTime(entry.key),
                     leading: const Icon(
@@ -496,10 +451,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          (_isLocked(entry.key)
-                                      ? _existingTimes[entry.key]
-                                      : _times[entry.key] ??
-                                            _existingTimes[entry.key])
+                          (_times[entry.key] ?? _existingTimes[entry.key])
                                   ?.format(context) ??
                               'Select time',
                           style: const TextStyle(

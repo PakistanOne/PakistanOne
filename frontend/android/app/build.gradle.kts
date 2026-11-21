@@ -10,6 +10,12 @@ plugins {
 
 val mapSecrets = Properties()
 val mapSecretsFile = rootProject.file("maps.properties")
+val firebaseConfig = Properties()
+val firebaseConfigFile = rootProject.file("firebase-alerts.properties")
+if (firebaseConfigFile.exists()) firebaseConfigFile.inputStream().use { firebaseConfig.load(it) }
+val firebaseEnabled = listOf("APP_ID", "SENDER_ID", "API_KEY", "PROJECT_ID").all {
+    !firebaseConfig.getProperty(it).isNullOrBlank()
+}
 if (mapSecretsFile.exists()) {
     mapSecretsFile.inputStream().use { mapSecrets.load(it) }
 }
@@ -31,6 +37,12 @@ android {
         applicationId = "com.example.pakistanone"
         manifestPlaceholders["GOOGLE_MAPS_API_KEY"] =
             mapSecrets.getProperty("GOOGLE_MAPS_API_KEY", "")
+        if (firebaseEnabled) {
+            resValue("string", "google_app_id", firebaseConfig.getProperty("APP_ID"))
+            resValue("string", "gcm_defaultSenderId", firebaseConfig.getProperty("SENDER_ID"))
+            resValue("string", "google_api_key", firebaseConfig.getProperty("API_KEY"))
+            resValue("string", "project_id", firebaseConfig.getProperty("PROJECT_ID"))
+        }
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -58,4 +70,5 @@ flutter {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    implementation("com.google.firebase:firebase-messaging:24.1.2")
 }

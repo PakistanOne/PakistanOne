@@ -237,63 +237,6 @@ function validatePrayerTimes(
     );
   }
 
-  // --------------------------------------------------
-  // TODAY:
-  // Prevent a NEW timing for an already-passed prayer.
-  //
-  // options.existingTimes allows an already-existing
-  // value to remain unchanged when editing the record.
-  // --------------------------------------------------
-  if (isToday(date)) {
-    const now = pakistanNow();
-
-    const existingTimes =
-      options.existingTimes || {};
-
-    for (const prayer of PRAYERS) {
-      const submittedTime =
-        validatedTimes[prayer];
-
-      if (submittedTime === null) {
-        continue;
-      }
-
-      const existingTime =
-        existingTimes[prayer] || null;
-
-      // If the exact same timing was already stored,
-      // keeping it is allowed.
-      if (
-        existingTime &&
-        existingTime === submittedTime
-      ) {
-        continue;
-      }
-
-      // A legacy AM/PM mistake may be corrected even after the correct time passed.
-      // Correctly stored passed prayer values remain protected.
-      if (existingTime && !isPrayerPeriodValid(prayer, existingTime)) continue;
-
-      if (existingTime && combineDateAndTime(date, existingTime) <= now) {
-        throw new Error(
-          `${prayer} Jamaat time has already passed for today and cannot be changed.`
-        );
-      }
-
-      const prayerDateTime =
-        combineDateAndTime(
-          date,
-          submittedTime
-        );
-
-      if (prayerDateTime <= now) {
-        throw new Error(
-          `${prayer} Jamaat time has already passed for today and cannot be newly submitted or changed.`
-        );
-      }
-    }
-  }
-
   return validatedTimes;
 }
 

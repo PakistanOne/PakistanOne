@@ -29,6 +29,8 @@ const HEALTH_SERVICE_URL =
 // Islamic Service
 const ISLAMIC_SERVICE_URL =
   process.env.ISLAMIC_SERVICE_URL || 'http://localhost:5006';
+const ALERTS_SERVICE_URL =
+  process.env.ALERTS_SERVICE_URL || 'http://localhost:5007';
 
 
 // ======================================================
@@ -150,9 +152,28 @@ app.get('/api/gateway/status', (req, res) => {
   });
 });
 
+app.use('/api/alerts', createProxyMiddleware({
+  target: ALERTS_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (_path, req) => req.originalUrl,
+  on: {
+    error: (_error, _req, res) => {
+      if (res.headersSent) return;
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: false,
+        code: 'ALERTS_UNAVAILABLE',
+        message: 'Alerts & Safety is temporarily unavailable.',
+      }));
+    },
+  },
+}));
+
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`API Gateway running on port ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`API Gateway running on port ${PORT}`));
+}
+
+module.exports = app;

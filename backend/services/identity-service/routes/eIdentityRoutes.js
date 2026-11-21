@@ -7,9 +7,15 @@ const {
   getInternalProfile,
 } = require('../controllers/eIdentityController');
 const vault = require('../controllers/documentVaultController');
+const cnicReview = require('../controllers/cnicReviewController');
 
 const identityRouter = express.Router();
 const internalRouter = express.Router();
+
+identityRouter.get('/cnic-review', cnicReview.status);
+identityRouter.post('/cnic-review', cnicReview.submit);
+identityRouter.get('/cnic-review/pending', cnicReview.pending);
+identityRouter.patch('/cnic-review/:id', cnicReview.decide);
 
 // User-facing routes (mounted at /identity)
 identityRouter.post('/profile', protect, createProfile);

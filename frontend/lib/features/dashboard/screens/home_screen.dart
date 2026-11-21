@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/dashboard/widgets/placeholder_screen.dart';
@@ -37,6 +38,15 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _loadWeather();
     _loadPersonalization();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AlertsPush.attach(context);
+    });
+  }
+
+  @override
+  void dispose() {
+    AlertsPush.detach();
+    super.dispose();
   }
 
   Future<void> _loadPersonalization() async {
@@ -227,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _HomeServiceItem(
         icon: Icons.security,
         label: 'Alerts & Safety',
-        onTap: () => _openPlaceholder(context, 'Alerts & Safety'),
+        onTap: () => Navigator.pushNamed(context, RouteNames.alerts),
       ),
       _HomeServiceItem(
         icon: Icons.apps,

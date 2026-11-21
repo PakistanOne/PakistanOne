@@ -1,8 +1,12 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const protect = async (req, res, next) => {
+const protectRequest = (reportDependencyFailures = false) => async (req, res, next) => {
   let token;
+
+  if (reportDependencyFailures && !process.env.JWT_SECRET) {
+    return res.status(503).json({ success: false, message: 'Auth is temporarily unavailable.' });
+  }
 
   // 1. Read the Authorization header. Expected format: Bearer <JWT_TOKEN>
   if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
@@ -25,6 +29,11 @@ const protect = async (req, res, next) => {
 
       next();
     } catch (error) {
+      if (reportDependencyFailures && !(
+        error instanceof jwt.JsonWebTokenError || error.name === 'CastError'
+      )) {
+        return res.status(503).json({ success: false, message: 'Auth is temporarily unavailable.' });
+      }
       console.error('Error in auth middleware:', error);
       // 4. Invalid or expired token
       return res.status(401).json({
@@ -43,4 +52,7 @@ const protect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect };
+module.exports = {
+  protect: protectRequest(),
+  protectSession: protectRequest(true),
+};

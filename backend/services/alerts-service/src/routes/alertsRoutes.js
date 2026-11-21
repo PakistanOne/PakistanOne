@@ -1,0 +1,54 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const action = require('../middleware/accountAction');
+const announcements = require('../controllers/announcementController');
+const discovery = require('../controllers/announcementDiscoveryController');
+const interactions = require('../controllers/alertInteractionsController');
+const safetyRoutes = require('./safetyRoutes');
+
+const router = express.Router();
+
+router.get('/health', (_req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
+});
+
+router.get('/access', action(() => ({ status: 'allowed' })));
+
+router.post('/announcements', announcements.create);
+router.get('/announcements/mine', announcements.history);
+router.get('/map', discovery.list('map'));
+router.get('/nearby', discovery.list('nearby'));
+router.get('/announcements', discovery.list('feed'));
+router.get('/announcements/:id', discovery.detail);
+router.get('/announcements/:id/media/:index', discovery.media);
+router.get('/announcements/:id/share', discovery.share);
+router.patch('/announcements/:id/status', announcements.transition);
+router.get('/announcements/:id/evidence', announcements.evidence);
+router.get('/admin/announcements/pending', announcements.pending);
+router.patch('/admin/announcements/:id/review', announcements.review);
+router.get('/admin/announcements/:id/evidence', announcements.adminEvidence);
+
+router.get('/activity/mine', interactions.history);
+router.post('/feedback', interactions.create('feedback'));
+router.get('/announcements/:id/comments', interactions.comments);
+router.get('/announcements/:id/responses', interactions.responses(false));
+for (const [path, kind, method] of [
+  ['acknowledgment', 'acknowledgment', 'put'],
+  ['tips', 'tip', 'post'],
+  ['sightings', 'sighting', 'post'],
+  ['helpful', 'helpful', 'put'],
+  ['comments', 'comment', 'post'],
+  ['reports', 'report', 'post'],
+  ['feedback', 'feedback', 'post'],
+]) {
+  router[method](`/announcements/:id/${path}`, interactions.create(kind));
+}
+router.get('/admin/announcements/:id/responses', interactions.responses(true));
+router.get('/admin/reports', interactions.reports);
+router.patch('/admin/reports/:id', interactions.decide);
+router.get('/admin/activity', interactions.systemActivity);
+router.use(safetyRoutes);
+router.use(require('./preferencesRoutes'));
+
+module.exports = router;

@@ -2,17 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pakistanone/features/islamic/services/jamaat_time_rules.dart';
 
 void main() {
-  test(
-    'legacy Fajr PM and Dhuhr AM are correctable, valid passed times stay locked',
-    () {
-      expect(JamaatTimeRules.canSaveToday('fajr', 258, 1028, 558), true);
-      expect(JamaatTimeRules.canSaveToday('fajr', 258, 330, 558), false);
-      expect(JamaatTimeRules.canSaveToday('fajr', 258, null, 558), false);
-      expect(JamaatTimeRules.canSaveToday('fajr', 1028, 1028, 558), false);
-      expect(JamaatTimeRules.lockedToday('dhuhr', 555, 558), false);
-      expect(JamaatTimeRules.canSaveToday('dhuhr', 795, 555, 558), true);
-    },
-  );
+  test('Jamaat timings validate their prayer period, not current time', () {
+    expect(JamaatTimeRules.validPeriod('fajr', 258), true);
+    expect(JamaatTimeRules.validPeriod('fajr', 1028), false);
+    expect(JamaatTimeRules.validPeriod('dhuhr', 795), true);
+  });
   test(
     'next Jamaat chooses earliest valid future time, not the first prayer label',
     () {

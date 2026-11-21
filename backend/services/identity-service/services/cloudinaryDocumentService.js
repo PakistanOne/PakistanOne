@@ -72,4 +72,13 @@ const signedDownloadUrl = file => {
   });
 };
 
-module.exports = { isConfigured, uploadBuffer, destroy, signedDownloadUrl };
+const reviewDownloadUrl = file => {
+  configure();
+  return cloudinary.utils.private_download_url(file.publicId, file.format, {
+    resource_type: file.resourceType || 'image',
+    type: 'authenticated',
+    expires_at: Math.floor(Date.now() / 1000) + 300,
+  });
+};
+
+module.exports = { isConfigured, uploadBuffer, destroy, signedDownloadUrl, reviewDownloadUrl };

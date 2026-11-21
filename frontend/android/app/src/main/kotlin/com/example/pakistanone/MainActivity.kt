@@ -6,6 +6,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.speech.RecognizerIntent
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -16,12 +19,84 @@ class MainActivity : FlutterActivity() {
     private lateinit var qiblaCompass: QiblaCompass
     private lateinit var foregroundLocation: ForegroundLocation
     private var permissionResult: MethodChannel.Result? = null
+    private var speechResult: MethodChannel.Result? = null
+    private var alertsPermission: MethodChannel.Result? = null
+    private var alertsChannel: MethodChannel? = null
     private var waitingFor = ""
     private var waitingRuntimeNotification = false
     private val executor = JamaatReminderManager.executor
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        alertsChannel = MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/alerts_firebase")
+        AlertsFirebaseService.tokenChanged = { runOnUiThread { alertsChannel?.invokeMethod("tokenChanged", null) } }
+        alertsChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "takeAlert" -> {
+                    result.success(intent?.getStringExtra("alertId"))
+                    intent?.removeExtra("alertId")
+                }
+                "token" -> {
+                    if (FirebaseApp.getApps(this).isEmpty()) result.success(null)
+                    else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        if (call.arguments == true && alertsPermission == null) {
+                            alertsPermission = result
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7411)
+                        } else result.success(null)
+                    } else sendAlertsToken(result)
+                }
+                "clear" -> {
+                    intent?.removeExtra("alertId")
+                    if (FirebaseApp.getApps(this).isEmpty()) result.success(null)
+                    else FirebaseMessaging.getInstance().deleteToken().addOnCompleteListener { result.success(null) }
+                }
+                else -> result.notImplemented()
+            }
+        }
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/alerts_speech").setMethodCallHandler { call, result ->
+            if (call.method != "recognize") {
+                result.notImplemented()
+            } else if (speechResult != null) {
+                result.error("busy", "Speech recognition is already open.", null)
+            } else {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                }
+                speechResult = result
+                try {
+                    startActivityForResult(intent, 7410)
+                } catch (error: android.content.ActivityNotFoundException) {
+                    speechResult = null
+                    result.error("speech_unavailable", "No speech recognition app is available.", null)
+                } catch (error: SecurityException) {
+                    speechResult = null
+                    result.error("speech_unavailable", "Speech recognition could not be opened.", null)
+                }
+            }
+        }
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/alerts_share").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "shareText" -> {
+                    val text = call.arguments as? String
+                    if (text.isNullOrBlank()) {
+                        result.error("invalid_text", "No announcement to share.", null)
+                    } else {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        try {
+                            startActivity(Intent.createChooser(intent, null))
+                            result.success(null)
+                        } catch (error: android.content.ActivityNotFoundException) {
+                            result.error("share_unavailable", "No sharing app is available.", null)
+                        }
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         qiblaCompass = QiblaCompass(this)
         EventChannel(engine.dartExecutor.binaryMessenger, "pakistanone/qibla_compass").setStreamHandler(qiblaCompass)
         MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/qibla").setMethodCallHandler { call, result ->
@@ -63,6 +138,12 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        AlertsFirebaseService.tokenChanged = null
+        alertsChannel?.setMethodCallHandler(null)
+        alertsPermission?.success(null)
+        alertsPermission = null
+        speechResult?.success(null)
+        speechResult = null
         if (::qiblaCompass.isInitialized) qiblaCompass.close()
         if (::foregroundLocation.isInitialized) foregroundLocation.close()
         super.onDestroy()
@@ -110,9 +191,48 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 7404) returnedFromSettings()
+        if (requestCode == 7410) {
+            val pending = speechResult
+            speechResult = null
+            val text = if (resultCode == RESULT_OK) {
+                data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+            } else null
+            pending?.success(text)
+        }
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 7403) { waitingRuntimeNotification = false; returnedFromSettings() }
+        if (requestCode == 7411) {
+            val pending = alertsPermission
+            alertsPermission = null
+            if (pending != null) {
+                if (grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) sendAlertsToken(pending)
+                else pending.success(null)
+            }
+        }
+    }
+
+    private fun sendAlertsToken(result: MethodChannel.Result) {
+        if (!getSystemService(NotificationManager::class.java).areNotificationsEnabled()) {
+            result.success(null)
+            return
+        }
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) result.success(task.result)
+            else result.error("firebase_unavailable", "Could not register this device.", null)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra("alertId")?.let { id ->
+            alertsChannel?.invokeMethod("openAlert", id, object : MethodChannel.Result {
+                override fun success(result: Any?) { intent.removeExtra("alertId") }
+                override fun error(code: String, message: String?, details: Any?) = Unit
+                override fun notImplemented() = Unit
+            })
+        }
     }
 }

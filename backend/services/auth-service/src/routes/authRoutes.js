@@ -9,7 +9,8 @@ const {
   verifyOtp,
   resetPassword
 } = require('../controllers/authController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, protectSession } = require('../middleware/authMiddleware');
+const { listUsers } = require('../controllers/adminUserController');
 const {
   getPersonalization,
   addRecentService,
@@ -34,6 +35,11 @@ router.post('/google', googleLogin);
 // @desc    Get user profile
 // @access  Private
 router.get('/profile', protect, getUserProfile);
+router.get('/admin/users', protectSession, listUsers);
+router.get('/internal/session', protectSession, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ id: String(req.user._id), role: req.user.role });
+});
 
 router.get('/personalization', protect, getPersonalization);
 router.post('/personalization/recent', protect, addRecentService);

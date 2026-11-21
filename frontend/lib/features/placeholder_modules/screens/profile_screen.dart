@@ -76,6 +76,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Navigator.pushNamed(context, RouteNames.eIdentity),
                     ),
                     _MenuTile(
+                      icon: Icons.contacts_outlined,
+                      title: 'Emergency Contacts',
+                      subtitle: 'Official helplines and your Safety Network',
+                      onTap: () =>
+                          Navigator.pushNamed(context, RouteNames.emergencyContacts),
+                    ),
+                    if (user?.role == 'admin')
+                      _MenuTile(
+                        icon: Icons.admin_panel_settings_outlined,
+                        title: 'Alerts Admin',
+                        subtitle: 'Review users, announcements and reports',
+                        onTap: () => Navigator.pushNamed(context, RouteNames.alertsAdmin),
+                      ),
+                    _MenuTile(
                       icon: Icons.bookmark_border_rounded,
                       title: 'Saved services',
                       subtitle: 'Your bookmarked services and institutes',
@@ -941,6 +955,13 @@ class _SecurityScreen extends StatelessWidget {
     return _SettingsScaffold(
       title: 'Security',
       children: [
+        ListTile(
+          leading: const Icon(Icons.contacts_outlined),
+          title: const Text('Emergency Contacts'),
+          subtitle: const Text('Official helplines and your Safety Network'),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => Navigator.pushNamed(context, RouteNames.emergencyContacts),
+        ),
         SwitchListTile(
           value: s.biometricLock,
           onChanged: s.setBiometricLock,

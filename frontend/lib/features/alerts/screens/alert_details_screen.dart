@@ -1,0 +1,540 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pakistanone/features/alerts/screens/alerts_support_screen.dart';
+import 'package:pakistanone/core/routing/route_names.dart';
+import 'package:pakistanone/core/theme/app_colors.dart';
+import 'package:pakistanone/features/alerts/models/community_alert.dart';
+import 'package:pakistanone/features/alerts/services/alerts_api.dart';
+import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class AlertDetailsScreen extends StatefulWidget {
+  const AlertDetailsScreen({super.key, required this.arguments});
+  final AlertDetailsArguments arguments;
+
+  @override
+  State<AlertDetailsScreen> createState() => _AlertDetailsScreenState();
+}
+
+class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
+  static const _shareChannel = MethodChannel('pakistanone/alerts_share');
+  final _api = const AlertsApi();
+  AlertDetailsArguments get _args => widget.arguments;
+  late Future<CommunityAlert> _alert = _api.detail(_args);
+  late Future<Map<String, dynamic>> _engagement = _api.alertRequest(
+    _args,
+    suffix: _args.ownSubmission ? '/responses' : '/comments',
+  );
+  final _images = <int, Future<String>>{};
+  Future<AlertsPage>? _related;
+  bool _saving = false;
+
+  void _notify(String text) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    }
+  }
+
+  Future<void> _action(Future<void> Function() run) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await run();
+    } catch (error) {
+      _notify(alertsError(error));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _send(
+    String suffix, {
+    String method = 'POST',
+    Map<String, dynamic>? body,
+  }) => _action(() async {
+    await _api.alertRequest(_args, suffix: suffix, method: method, body: body);
+    if (!mounted) return;
+    setState(() => _engagement = _api.alertRequest(_args, suffix: '/comments'));
+    _notify('Submitted');
+  });
+
+  Future<void> _archive() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Archive this submission?'),
+        content: const Text(
+          'It will remain in your history and be removed from public discovery.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep submission'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Archive'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    await _action(() async {
+      await _api.alertRequest(
+        _args,
+        suffix: '/status',
+        method: 'PATCH',
+        body: {'status': 'archived'},
+      );
+      if (mounted) setState(() => _alert = _api.detail(_args));
+    });
+  }
+
+  Future<void> _compose(String title, String suffix) async {
+    var text = '';
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: TextField(
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 1000,
+          onChanged: (value) => text = value,
+          decoration: const InputDecoration(hintText: 'Add details'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (text.trim().isNotEmpty) Navigator.pop(context, text.trim());
+            },
+            child: const Text('Submit'),
+          ),
+        ],
+      ),
+    );
+    if (mounted && result != null) await _send(suffix, body: {'text': result});
+  }
+
+  Future<void> _report() async {
+    final reason = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(title: Text('Why are you reporting this alert?')),
+            for (final entry in const {
+              'fake': 'False or misleading',
+              'inappropriate': 'Inappropriate',
+              'spam': 'Spam',
+              'privacy': 'Privacy concern',
+              'other': 'Other',
+            }.entries)
+              ListTile(
+                title: Text(entry.value),
+                onTap: () => Navigator.pop(context, entry.key),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && reason != null) {
+      await _send('/reports', body: {'reason': reason});
+    }
+  }
+
+  Future<void> _share() => _action(() async {
+    final response = await _api.alertRequest(_args, suffix: '/share');
+    final data = response['data'] as Map<String, dynamic>;
+    final text = data['text'] as String;
+    try {
+      await _shareChannel.invokeMethod<void>('shareText', text);
+    } on MissingPluginException {
+      await Clipboard.setData(ClipboardData(text: text));
+      _notify('Announcement copied for sharing.');
+    }
+  });
+
+  Future<String> _mediaUrl(int index) => _images.putIfAbsent(index, () async {
+    final response = await _api.alertRequest(_args, suffix: '/media/$index');
+    return (response['data'] as Map<String, dynamic>)['url'] as String;
+  });
+
+  Future<void> _launch(Uri uri) => _action(() async {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw const AlertsApiException('Could not open the link.');
+    }
+  });
+
+  Widget _media(CommunityAlert alert) => SizedBox(
+    height: 136,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      children: [
+        for (final entry in alert.media.asMap().entries)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: FutureBuilder<String>(
+              future: _mediaUrl(entry.key),
+              builder: (context, snapshot) {
+                final url = snapshot.data;
+                final video = entry.value['type'] == 'video';
+                return SizedBox(
+                  width: 145,
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: url != null
+                          ? () async {
+                              // Refresh the signed link before opening it externally.
+                              _images.remove(entry.key);
+                              try {
+                                final refreshed = await _mediaUrl(entry.key);
+                                if (mounted) {
+                                  await _launch(Uri.parse(refreshed));
+                                }
+                              } catch (error) {
+                                _notify(alertsError(error));
+                              }
+                            }
+                          : snapshot.hasError
+                          ? () => setState(() => _images.remove(entry.key))
+                          : null,
+                      child: url != null && !video
+                          ? Image.network(
+                              url,
+                              fit: BoxFit.cover,
+                              semanticLabel: 'Alert photo',
+                              errorBuilder: (_, _, _) => const Center(
+                                child: Icon(Icons.image_outlined),
+                              ),
+                            )
+                          : Center(
+                              child:
+                                  snapshot.connectionState !=
+                                      ConnectionState.done
+                                  ? const CircularProgressIndicator()
+                                  : Icon(
+                                      snapshot.hasError
+                                          ? Icons.refresh
+                                          : Icons.play_circle_outline,
+                                      size: 34,
+                                    ),
+                            ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    ),
+  );
+
+  Widget _discussion(CommunityAlert alert) {
+    if (_args.ownSubmission && alert.kind != 'response') {
+      return const SizedBox.shrink();
+    }
+    return FutureBuilder<Map<String, dynamic>>(
+      future: _engagement,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const LinearProgressIndicator();
+        }
+        if (snapshot.hasError) {
+          return TextButton(
+            onPressed: () => setState(
+              () => _engagement = _api.alertRequest(
+                _args,
+                suffix: _args.ownSubmission ? '/responses' : '/comments',
+              ),
+            ),
+            child: Text(alertsError(snapshot.error)),
+          );
+        }
+        final data = snapshot.data!;
+        final rows = (data['data'] as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!_args.ownSubmission)
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _saving || data['helpfulByMe'] == true
+                        ? null
+                        : () => _send('/helpful', method: 'PUT'),
+                    icon: const Icon(Icons.thumb_up_outlined),
+                    label: Text('Helpful ${data['helpfulCount'] ?? 0}'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () => _compose('Add a comment', '/comments'),
+                    icon: const Icon(Icons.chat_bubble_outline),
+                    label: Text('Comment ${data['commentCount'] ?? 0}'),
+                  ),
+                  if (alert.kind == 'response') ...[
+                    OutlinedButton(
+                      onPressed: _saving || data['acknowledgedByMe'] == true
+                          ? null
+                          : () => _send('/acknowledgment', method: 'PUT'),
+                      child: Text(
+                        data['acknowledgedByMe'] == true
+                            ? 'Acknowledged'
+                            : 'Acknowledge',
+                      ),
+                    ),
+                    OutlinedButton(
+                      onPressed: _saving
+                          ? null
+                          : () => _compose('Send a private tip', '/tips'),
+                      child: const Text('Send tip'),
+                    ),
+                    OutlinedButton(
+                      onPressed: _saving
+                          ? null
+                          : () => _compose(
+                              'Report a sighting privately',
+                              '/sightings',
+                            ),
+                      child: const Text('Report sighting'),
+                    ),
+                  ],
+                ],
+              ),
+            const SizedBox(height: 12),
+            Text(
+              _args.ownSubmission ? 'Private responses' : 'Recent Comments',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (rows.isEmpty)
+              ListTile(
+                title: Text(
+                  _args.ownSubmission
+                      ? 'No responses yet.'
+                      : 'No comments yet.',
+                ),
+              ),
+            for (final row in rows)
+              ListTile(
+                leading: Icon(
+                  _args.ownSubmission
+                      ? Icons.lock_outline
+                      : Icons.chat_bubble_outline,
+                ),
+                title: Text((row['text'] ?? row['kind']) as String),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _relatedAlerts(CommunityAlert alert) {
+    if (_args.ownSubmission || alert.point == null) {
+      return const SizedBox.shrink();
+    }
+    return FutureBuilder<AlertsPage>(
+      future: _related ??= _api.nearby(
+        viewer: _args.viewer,
+        center: alert.point,
+      ),
+      builder: (context, snapshot) {
+        final related = snapshot.data?.alerts
+            .where((item) => item.id != alert.id)
+            .take(4)
+            .toList();
+        if (related == null || related.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Related Alerts Nearby',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            for (final item in related)
+              ListTile(
+                title: Text(item.title),
+                subtitle: Text(alertCategoryLabel(item.category)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  RouteNames.alertDetails,
+                  arguments: AlertDetailsArguments(
+                    item.id,
+                    viewer: _args.viewer,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Alert Details'),
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+    ),
+    body: FutureBuilder<CommunityAlert>(
+      future: _alert,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final alert = snapshot.data;
+        if (alert == null) {
+          return Center(
+            child: TextButton(
+              onPressed: () => setState(() => _alert = _api.detail(_args)),
+              child: Text(alertsError(snapshot.error)),
+            ),
+          );
+        }
+        final point = alert.point;
+        final localTime = alert.publishedAt?.toLocal();
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(
+                avatar: Icon(
+                  alertCategoryIcon(alert.category),
+                  color: alertCategoryColor(alert.category),
+                ),
+                label: Text(alertCategoryLabel(alert.category)),
+              ),
+            ),
+            Text(
+              alert.title,
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            if (localTime != null)
+              Text(
+                MaterialLocalizations.of(context).formatMediumDate(localTime),
+              ),
+            if (alert.anonymous) const Text('Posted anonymously'),
+            if (_args.ownSubmission) ...[
+              Text(switch (alert.status) {
+                'pending' => 'Ready to publish',
+                'published' => 'Published for the selected audience',
+                'rejected' => 'Rejected by an admin',
+                _ => 'Status: ${alert.status}',
+              }),
+              if (alert.rejectionReason != null) Text(alert.rejectionReason!),
+            ],
+            if (alert.media.isNotEmpty) _media(alert),
+            const SizedBox(height: 16),
+            Text('Description', style: Theme.of(context).textTheme.titleMedium),
+            Text(alert.description),
+            if (point != null)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.location_on_outlined),
+                  title: Text(
+                    alert.locationLabel?.isNotEmpty == true
+                        ? alert.locationLabel!
+                        : 'Alert location',
+                  ),
+                  subtitle: alert.distanceKm == null
+                      ? null
+                      : Text('${alert.distanceKm!.toStringAsFixed(1)} km away'),
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => _launch(
+                    Uri.https('www.openstreetmap.org', '/', {
+                      'mlat': '${point.latitude}',
+                      'mlon': '${point.longitude}',
+                    }),
+                  ),
+                ),
+              ),
+            Wrap(
+              spacing: 8,
+              children: [
+                if (alert.canShare)
+                  TextButton.icon(
+                    onPressed: _saving ? null : _share,
+                    icon: const Icon(Icons.share_outlined),
+                    label: const Text('Share'),
+                  ),
+                if (!_args.ownSubmission)
+                  TextButton.icon(
+                    onPressed: _saving ? null : _report,
+                    icon: const Icon(Icons.flag_outlined),
+                    label: const Text('Report'),
+                  ),
+                if (!_args.ownSubmission)
+                  TextButton.icon(
+                    icon: const Icon(Icons.rate_review_outlined),
+                    label: const Text('Feedback'),
+                    onPressed: () => Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => AlertsSupportScreen(
+                          alertId: alert.id,
+                          sendFeedback: (rating, text) async {
+                            await _api.alertRequest(
+                              _args,
+                              suffix: '/feedback',
+                              method: 'POST',
+                              body: {
+                                'rating': rating,
+                                if (text.isNotEmpty) 'text': text,
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                if (_args.ownSubmission && alert.status == 'pending')
+                  TextButton.icon(
+                    onPressed: _saving
+                        ? null
+                        : () => _action(() async {
+                            await _api.alertRequest(
+                              _args,
+                              suffix: '/status',
+                              method: 'PATCH',
+                              body: {'status': 'published'},
+                            );
+                            if (mounted) {
+                              setState(() => _alert = _api.detail(_args));
+                            }
+                          }),
+                    icon: const Icon(Icons.publish_outlined),
+                    label: const Text('Publish alert'),
+                  ),
+                if (_args.ownSubmission && alert.status != 'archived')
+                  TextButton.icon(
+                    onPressed: _saving ? null : _archive,
+                    icon: const Icon(Icons.archive_outlined),
+                    label: const Text('Archive'),
+                  ),
+              ],
+            ),
+            _discussion(alert),
+            const SizedBox(height: 16),
+            _relatedAlerts(alert),
+          ],
+        );
+      },
+    ),
+  );
+}

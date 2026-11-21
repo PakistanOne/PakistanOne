@@ -4,6 +4,7 @@ gradle-wrapper.jar
 /gradlew
 /gradlew.bat
 /local.properties
+/firebase-alerts.properties
 GeneratedPluginRegistrant.java
 .cxx/
 

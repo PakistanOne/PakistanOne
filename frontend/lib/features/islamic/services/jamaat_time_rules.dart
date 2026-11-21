@@ -16,19 +16,6 @@ class JamaatTimeRules {
   static bool correctingInvalidPeriod(String prayer, int? existing) =>
       existing != null && !validPeriod(prayer, existing);
 
-  static bool lockedToday(String prayer, int? existing, int now) =>
-      existing != null && validPeriod(prayer, existing) && existing <= now;
-
-  static bool canSaveToday(
-    String prayer,
-    int minutes,
-    int? existing,
-    int now,
-  ) =>
-      validPeriod(prayer, minutes) &&
-      !lockedToday(prayer, existing, now) &&
-      (minutes > now || correctingInvalidPeriod(prayer, existing));
-
   static int? parseMinutes(String value) {
     final match = RegExp(
       r'^(\d{1,2}):(\d{2})\s*(AM|PM)?$',

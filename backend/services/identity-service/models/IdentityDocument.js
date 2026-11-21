@@ -21,6 +21,12 @@ const identityDocumentSchema = new mongoose.Schema({
     default: 'user-confirmed',
   },
   lastUsedAt: Date,
+  cnicReview: {
+    status: { type: String, enum: ['pending', 'approved', 'rejected'] },
+    submittedAt: Date,
+    reviewedAt: Date,
+    reviewerId: String,
+  },
   retentionExpiresAt: Date,
   retentionExtensionCount: { type: Number, default: 0 },
   inUseUntil: Date,
