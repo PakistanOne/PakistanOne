@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
@@ -194,35 +194,30 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           content: SizedBox(
             width: 440,
             height: 280,
-            child: FlutterMap(
-              options: MapOptions(
-                initialCenter:
-                    _point ?? widget.viewer ?? const LatLng(34.1688, 73.2215),
-                initialZoom: 13,
-                onTap: (_, point) => update(() => chosen = point),
+            child: maps.GoogleMap(
+              initialCameraPosition: maps.CameraPosition(
+                target: maps.LatLng(
+                  (_point ?? widget.viewer ?? const LatLng(34.1688, 73.2215))
+                      .latitude,
+                  (_point ?? widget.viewer ?? const LatLng(34.1688, 73.2215))
+                      .longitude,
+                ),
+                zoom: 13,
               ),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.example.pakistanone',
-                ),
-                MarkerLayer(
-                  markers: [
-                    if (chosen case final point?)
-                      Marker(
-                        point: point,
-                        child: const Icon(
-                          Icons.location_on,
-                          color: AppColors.primary,
-                          size: 35,
-                        ),
-                      ),
-                  ],
-                ),
-                const SimpleAttributionWidget(
-                  source: Text('© OpenStreetMap contributors'),
-                ),
-              ],
+              onTap: (point) => update(
+                () => chosen = LatLng(point.latitude, point.longitude),
+              ),
+              zoomControlsEnabled: false,
+              markers: {
+                if (chosen case final point?)
+                  maps.Marker(
+                    markerId: const maps.MarkerId('selected-location'),
+                    position: maps.LatLng(point.latitude, point.longitude),
+                    icon: maps.BitmapDescriptor.defaultMarkerWithHue(
+                      maps.BitmapDescriptor.hueGreen,
+                    ),
+                  ),
+              },
             ),
           ),
           actions: [
@@ -316,6 +311,8 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
   }
 
   Widget _section(String title, List<Widget> children) => Card(
+    color: AppColors.lightGreenBackground,
+    shadowColor: AppColors.shadowColor,
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -415,6 +412,14 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                     label: Text(entry.value),
                     avatar: Icon(alertCategoryIcon(entry.key), size: 18),
                     selected: _category == entry.key,
+                    backgroundColor: AppColors.lightGreenBackground,
+                    selectedColor: AppColors.primary,
+                    labelStyle: TextStyle(
+                      color: _category == entry.key
+                          ? Colors.white
+                          : AppColors.primaryDark,
+                    ),
+                    side: const BorderSide(color: AppColors.borderColor),
                     onSelected: (_) => setState(() => _category = entry.key),
                   ),
               ],

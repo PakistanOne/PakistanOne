@@ -38,7 +38,7 @@ IconData alertCategoryIcon(String category) => switch (category) {
   'fire' => Icons.local_fire_department_outlined,
   'medical' => Icons.medical_services_outlined,
   'lost-item' || 'found-item' || 'lost-item,found-item' => Icons.work_outline,
-  _ => Icons.warning_amber_rounded,
+  _ => Icons.shield_outlined,
 };
 
 Color alertCategoryColor(String category) => switch (category) {
@@ -47,6 +47,6 @@ Color alertCategoryColor(String category) => switch (category) {
   'safety' ||
   'suspicious-activity' ||
   'harassment' ||
-  'theft' => const Color(0xFF9B5800),
+  'theft' => const Color(0xFF7B4C9D),
   _ => AppColors.primary,
 };

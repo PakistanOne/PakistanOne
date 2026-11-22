@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
-import 'package:pakistanone/features/dashboard/widgets/placeholder_screen.dart';
 import 'package:pakistanone/features/education/screens/education_location_gate.dart';
 import 'package:pakistanone/features/government/screens/government_home_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/bills_screen.dart';
@@ -64,7 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openShortcut(ServiceShortcut shortcut) async {
-    await PersonalizationService.instance.addToQuickAccess(shortcut);
+    try {
+      await PersonalizationService.instance.addToQuickAccess(shortcut);
+    } catch (_) {
+      // The saved shortcut remains usable during a connection interruption.
+    }
     if (!mounted) return;
     await ServiceShortcutNavigation.open(context, shortcut);
     await _loadPersonalization();
@@ -153,13 +156,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _openPlaceholder(BuildContext context, String title) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => PlaceholderScreen(title: title)),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -171,6 +167,17 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.account_balance,
         label: 'Government Services',
         onTap: () async {
+          ServiceActivityTracker.record(
+            const ServiceShortcut(
+              key: 'government:home',
+              module: 'Government',
+              title: 'Government Services',
+              subtitle: 'Browse government services',
+              kind: 'namedRoute',
+              targetId: RouteNames.governmentServices,
+              iconKey: 'government',
+            ),
+          );
           await Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const GovernmentHomeScreen()),
@@ -182,6 +189,17 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.receipt_long,
         label: 'Bills Payment',
         onTap: () async {
+          ServiceActivityTracker.record(
+            const ServiceShortcut(
+              key: 'bills:home',
+              module: 'Bills & Payments',
+              title: 'Bills Payment',
+              subtitle: 'View and pay bills',
+              kind: 'namedRoute',
+              targetId: RouteNames.bills,
+              iconKey: 'bill',
+            ),
+          );
           await Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const BillsScreen()),
@@ -209,6 +227,17 @@ class _HomeScreenState extends State<HomeScreen> {
         icon: Icons.school,
         label: 'Education Services',
         onTap: () async {
+          ServiceActivityTracker.record(
+            const ServiceShortcut(
+              key: 'education:home',
+              module: 'Education',
+              title: 'Education Services',
+              subtitle: 'Explore education services',
+              kind: 'namedRoute',
+              targetId: RouteNames.education,
+              iconKey: 'education',
+            ),
+          );
           await Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => EducationLocationGate()),
@@ -225,19 +254,17 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       ),
       _HomeServiceItem(
-        icon: Icons.shopping_bag,
-        label: 'Daily Life Services',
-        onTap: () => _openPlaceholder(context, 'Daily Life Services'),
-      ),
-      _HomeServiceItem(
-        icon: Icons.home_work,
-        label: 'Real Estate Services',
-        onTap: () => _openPlaceholder(context, 'Real Estate Services'),
-      ),
-      _HomeServiceItem(
         icon: Icons.security,
         label: 'Alerts & Safety',
-        onTap: () => Navigator.pushNamed(context, RouteNames.alerts),
+        onTap: () => ServiceActivityTracker.openNamed(
+          context,
+          key: 'alerts:home',
+          module: 'Alerts & Safety',
+          title: 'Alerts & Safety',
+          subtitle: 'Reports, announcements and safety map',
+          routeName: RouteNames.alerts,
+          iconKey: 'alerts',
+        ),
       ),
       _HomeServiceItem(
         icon: Icons.apps,

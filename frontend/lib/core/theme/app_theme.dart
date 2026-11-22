@@ -8,7 +8,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: const ColorScheme.light(
         primary: AppColors.primary,
-        secondary: AppColors.secondary,
+        secondary: AppColors.primaryLight,
         surface: AppColors.surfaceLight,
         error: AppColors.error,
         onPrimary: Colors.white,
@@ -36,7 +36,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primaryLight,
-        secondary: AppColors.secondaryDark,
+        secondary: AppColors.primaryLight,
         surface: AppColors.surfaceDark,
         error: AppColors.error,
         onPrimary: Colors.white,

@@ -3,6 +3,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
+import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
+import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 import 'package:pakistanone/features/government/screens/government_application_screen.dart';
 import 'package:pakistanone/features/government/screens/assistant_chat_screen.dart';
 import 'package:pakistanone/features/government/screens/nearby_offices_screen.dart';
@@ -28,6 +30,21 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
   @override
   void initState() {
     super.initState();
+    ServiceActivityTracker.record(
+      ServiceShortcut(
+        key: 'government-service:${widget.service.id}',
+        module: 'Government',
+        title: widget.service.title,
+        subtitle: widget.service.department.isEmpty
+            ? widget.service.category
+            : widget.service.department,
+        kind: 'governmentService',
+        targetId: widget.service.id,
+        iconKey: widget.service.category.toLowerCase().contains('certificate')
+            ? 'certificate'
+            : 'government',
+      ),
+    );
     if (widget.service.isTransactional) {
       _loadNearbyOffices();
     } else {

@@ -14,6 +14,7 @@ class ModuleServiceNav extends StatelessWidget {
 
   static const _items = <(String, String, IconData)>[
     ('Education', RouteNames.education, Icons.school_outlined),
+    ('Alerts & Safety', RouteNames.alerts, Icons.shield_outlined),
     (
       'Government',
       RouteNames.governmentServices,

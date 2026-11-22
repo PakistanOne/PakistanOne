@@ -100,6 +100,7 @@ class GovernmentOfficeItem {
   final double distanceKm;
   final bool isOpen;
   final bool hoursKnown;
+  final String locationStatus;
   final int? estimatedWaitTime;
   final String insiderTip;
 
@@ -115,6 +116,7 @@ class GovernmentOfficeItem {
     required this.distanceKm,
     required this.isOpen,
     this.hoursKnown = false,
+    this.locationStatus = '',
     required this.estimatedWaitTime,
     required this.insiderTip,
   });
@@ -136,6 +138,7 @@ class GovernmentOfficeItem {
       distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0,
       isOpen: json['isOpen'] == true,
       hoursKnown: (json['openingHours'] as List?)?.isNotEmpty == true,
+      locationStatus: json['locationStatus']?.toString() ?? '',
       estimatedWaitTime: (json['estimatedWaitTime'] as num?)?.toInt(),
       insiderTip: _cleanOfficeTip(json['insiderTip']?.toString() ?? ''),
     );

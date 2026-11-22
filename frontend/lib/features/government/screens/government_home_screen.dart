@@ -4,6 +4,7 @@ import 'package:pakistanone/features/government/models/government_models.dart';
 import 'package:pakistanone/features/government/screens/application_tracking_screen.dart';
 import 'package:pakistanone/features/government/screens/assistant_chat_screen.dart';
 import 'package:pakistanone/features/government/screens/category_browse_screen.dart';
+import 'package:pakistanone/features/government/screens/government_service_map_screen.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
 import 'package:pakistanone/features/government/widgets/government_widgets.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
@@ -104,11 +105,17 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverToBoxAdapter(child: _header()),
-              const SliverToBoxAdapter(child: SizedBox(height: 16)),
               const SliverToBoxAdapter(
                 child: ModuleServiceNav(
                   selected: 'Government',
                   accent: AppColors.primary,
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 14)),
+              SliverToBoxAdapter(
+                child: GovernmentViewSwitch(
+                  onSwitch: () =>
+                      _open(GovernmentServiceMapScreen(services: _services)),
                 ),
               ),
               SliverPadding(

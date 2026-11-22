@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:pakistanone/features/alerts/screens/alert_create_screen.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -11,6 +12,7 @@ import 'package:pakistanone/features/alerts/models/community_alert.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
 import 'package:pakistanone/features/alerts/screens/alerts_activity.dart';
+import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 
 enum _View { home, map, list, feed, activity }
 
@@ -25,14 +27,15 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
   static const _abbottabad = LatLng(34.1688, 73.2215);
   final _api = const AlertsApi();
   final _search = TextEditingController();
-  final _map = MapController();
-  _View _view = _View.map;
+  maps.GoogleMapController? _map;
+  final _pinIcons = <String, maps.BitmapDescriptor>{};
+  _View _view = _View.home;
   LatLng _center = _abbottabad;
   LatLng? _viewer;
   LatLng? _searchCenter = _abbottabad;
   double _zoom = 12;
   String? _bounds, _category, _cursor, _error;
-  bool _loading = true, _locating = false, _tileError = false;
+  bool _loading = true, _locating = false;
   List<CommunityAlert> _alerts = [];
   CommunityAlert? _selected;
   Timer? _debounce;
@@ -42,6 +45,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
   @override
   void initState() {
     super.initState();
+    _preparePins();
     _load();
   }
 
@@ -49,7 +53,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
   void dispose() {
     _debounce?.cancel();
     _search.dispose();
-    _map.dispose();
+    _map?.dispose();
     super.dispose();
   }
 
@@ -106,16 +110,20 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     _debounce = Timer(const Duration(milliseconds: 350), _load);
   }
 
-  void _positionChanged(MapCamera camera, bool gesture) {
-    _center = camera.center;
+  void _positionChanged(maps.CameraPosition camera) {
+    _center = LatLng(camera.target.latitude, camera.target.longitude);
     _zoom = camera.zoom;
-    if (!gesture) return;
-    final bounds = camera.visibleBounds;
+  }
+
+  void _mapIdle() async {
+    if (_view != _View.map || _map == null) return;
+    final bounds = await _map!.getVisibleRegion();
+    if (!mounted) return;
     final value = [
-      bounds.south,
-      bounds.west,
-      bounds.north,
-      bounds.east,
+      bounds.southwest.latitude,
+      bounds.southwest.longitude,
+      bounds.northeast.latitude,
+      bounds.northeast.longitude,
     ].map((value) => value.toStringAsFixed(5)).join(',');
     if (_bounds == value) return;
     _bounds = value;
@@ -161,9 +169,15 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
         _searchCenter = point;
         _bounds = null;
         _center = point;
-        _tileError = false;
       });
-      if (_view == _View.map) _map.move(point, 13);
+      if (_view == _View.map) {
+        _map?.animateCamera(
+          maps.CameraUpdate.newLatLngZoom(
+            maps.LatLng(point.latitude, point.longitude),
+            13,
+          ),
+        );
+      }
       _load();
     } catch (error) {
       if (!mounted) return;
@@ -313,14 +327,44 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 2),
-        child: TextField(
-          controller: _search,
-          onChanged: (_) => _scheduleLoad(),
-          maxLength: 100,
-          decoration: const InputDecoration(
-            counterText: '',
-            prefixIcon: Icon(Icons.search),
-            hintText: 'Search alerts, locations or keywords',
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.borderColor),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.search, color: AppColors.textSecondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _search,
+                  onChanged: (_) {
+                    _scheduleLoad();
+                    setState(() {});
+                  },
+                  maxLength: 100,
+                  decoration: const InputDecoration(
+                    counterText: '',
+                    hintText: 'Search alerts, locations or keywords',
+                    border: InputBorder.none,
+                    filled: false,
+                  ),
+                ),
+              ),
+              if (_search.text.isNotEmpty)
+                IconButton(
+                  tooltip: 'Clear search',
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: () {
+                    _search.clear();
+                    _scheduleLoad();
+                    setState(() {});
+                  },
+                ),
+            ],
           ),
         ),
       ),
@@ -339,6 +383,17 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
                 child: ChoiceChip(
                   label: Text(category.value),
                   selected: _category == category.key,
+                  backgroundColor: AppColors.lightGreenBackground,
+                  selectedColor: AppColors.primary,
+                  labelStyle: TextStyle(
+                    color: _category == category.key
+                        ? Colors.white
+                        : AppColors.primaryDark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  side: const BorderSide(color: AppColors.borderColor),
+                  elevation: 2,
+                  shadowColor: AppColors.shadowColor,
                   onSelected: (_) {
                     _debounce?.cancel();
                     setState(() => _category = category.key);
@@ -352,51 +407,79 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     ],
   );
 
+  Future<void> _preparePins() async {
+    for (final category
+        in alertCategories.keys.expand((key) => key.split(',')).toSet()) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final paint = Paint()..color = alertCategoryColor(category);
+      canvas.drawCircle(const Offset(28, 28), 25, paint);
+      canvas.drawCircle(
+        const Offset(28, 28),
+        25,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
+      );
+      final icon = alertCategoryIcon(category);
+      final painter = TextPainter(
+        text: TextSpan(
+          text: String.fromCharCode(icon.codePoint),
+          style: TextStyle(
+            fontFamily: icon.fontFamily,
+            package: icon.fontPackage,
+            fontSize: 27,
+            color: Colors.white,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      painter.paint(
+        canvas,
+        Offset(28 - painter.width / 2, 28 - painter.height / 2),
+      );
+      final image = await recorder.endRecording().toImage(56, 56);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      if (!mounted || bytes == null) return;
+      _pinIcons[category] = maps.BitmapDescriptor.bytes(
+        bytes.buffer.asUint8List(),
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
   Widget _mapPane() => Stack(
     children: [
-      FlutterMap(
-        mapController: _map,
-        options: MapOptions(
-          initialCenter: _center,
-          initialZoom: _zoom,
-          minZoom: 4,
-          maxZoom: 18,
-          onPositionChanged: _positionChanged,
-          onTap: (_, _) => setState(() => _selected = null),
+      maps.GoogleMap(
+        initialCameraPosition: maps.CameraPosition(
+          target: maps.LatLng(_center.latitude, _center.longitude),
+          zoom: _zoom,
         ),
-        children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.example.pakistanone',
-            errorTileCallback: (_, _, _) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && !_tileError) setState(() => _tileError = true);
-              });
-            },
-          ),
-          MarkerLayer(
-            markers: [
-              for (final alert in _alerts)
-                if (alert.point case final point?)
-                  Marker(
-                    point: point,
-                    width: 49,
-                    height: 49,
-                    child: IconButton.filled(
-                      tooltip: alert.title,
-                      style: IconButton.styleFrom(
-                        backgroundColor: alertCategoryColor(alert.category),
-                      ),
-                      onPressed: () => setState(() => _selected = alert),
-                      icon: Icon(alertCategoryIcon(alert.category)),
+        onMapCreated: (controller) => _map = controller,
+        onCameraMove: _positionChanged,
+        onCameraIdle: _mapIdle,
+        onTap: (_) => setState(() => _selected = null),
+        zoomControlsEnabled: false,
+        mapToolbarEnabled: false,
+        padding: const EdgeInsets.only(bottom: 90),
+        markers: {
+          for (final alert in _alerts)
+            if (alert.point case final point?)
+              maps.Marker(
+                markerId: maps.MarkerId(alert.id),
+                position: maps.LatLng(point.latitude, point.longitude),
+                icon:
+                    _pinIcons[alert.category] ??
+                    maps.BitmapDescriptor.defaultMarkerWithHue(
+                      HSVColor.fromColor(
+                        alertCategoryColor(alert.category),
+                      ).hue,
                     ),
-                  ),
-            ],
-          ),
-          const SimpleAttributionWidget(
-            source: Text('© OpenStreetMap contributors'),
-          ),
-        ],
+                onTap: () => setState(() => _selected = alert),
+              ),
+        },
       ),
       Positioned(
         right: 12,
@@ -413,29 +496,66 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
               : const Icon(Icons.my_location),
         ),
       ),
-      if (_tileError)
-        Positioned(
-          top: 4,
-          left: 8,
-          right: 8,
-          child: Card(
-            child: ListTile(
-              title: const Text('Map tiles are unavailable'),
-              trailing: TextButton(
-                onPressed: () => _switch(_View.list),
-                child: const Text('View list'),
+    ],
+  );
+
+  Widget _viewSwitch() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+    child: Row(
+      children: [
+        for (final entry in [
+          (_View.home, 'Dashboard', Icons.dashboard_outlined),
+          (_View.map, 'Map', Icons.map_outlined),
+        ])
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Material(
+                color: _view == entry.$1
+                    ? AppColors.lightGreenBackground
+                    : Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => _switch(entry.$1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: _view == entry.$1
+                            ? AppColors.primaryLight
+                            : AppColors.borderColor,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: AppColors.shadowColor,
+                          blurRadius: 12,
+                          offset: Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(entry.$3, color: AppColors.primary, size: 19),
+                        const SizedBox(width: 7),
+                        Text(
+                          entry.$2,
+                          style: const TextStyle(
+                            color: AppColors.primaryDark,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      if (_selected case final alert?)
-        Positioned(
-          left: 8,
-          right: 68,
-          bottom: 20,
-          child: Card(child: _row(alert)),
-        ),
-    ],
+      ],
+    ),
   );
 
   Widget _overview() => ListView(
@@ -551,48 +671,142 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
             ),
         ],
       ),
-      body: switch (_view) {
-        _View.home => _overview(),
-        _View.activity => AlertsActivity(
-          key: ValueKey(_activityVersion),
-          viewer: _viewer,
-        ),
-        _ => Column(
-          children: [
-            _filters(),
-            if (_view == _View.map) ...[
-              Expanded(flex: 3, child: _mapPane()),
-              ListTile(
-                title: Semantics(
-                  header: true,
-                  child: const Text(
-                    'Nearby Alerts',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                trailing: TextButton(
-                  onPressed: () => _switch(_View.list),
-                  child: const Text(
-                    'View All',
-                    semanticsLabel: 'View all nearby alerts',
-                  ),
-                ),
+      body: Column(
+        children: [
+          const SizedBox(height: 10),
+          const ModuleServiceNav(
+            selected: 'Alerts & Safety',
+            accent: AppColors.primary,
+          ),
+          if (_view == _View.home || _view == _View.map) _viewSwitch(),
+          Expanded(
+            child: switch (_view) {
+              _View.home => _overview(),
+              _View.activity => AlertsActivity(
+                key: ValueKey(_activityVersion),
+                viewer: _viewer,
               ),
-              Expanded(flex: 2, child: _results(preview: true)),
-            ] else ...[
-              if (_viewer == null)
-                const ListTile(
-                  dense: true,
-                  title: Text(
-                    'Public alerts. Use your location to include nearby-only posts.',
-                  ),
-                ),
-              Expanded(child: _results()),
-            ],
-          ],
-        ),
-      },
+              _ => Column(
+                children: [
+                  _filters(),
+                  if (_view == _View.map) ...[
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          _mapPane(),
+                          DraggableScrollableSheet(
+                            initialChildSize: .27,
+                            minChildSize: .13,
+                            maxChildSize: .8,
+                            builder: (context, controller) => Material(
+                              color: Theme.of(context).colorScheme.surface,
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(20),
+                              ),
+                              elevation: 8,
+                              clipBehavior: Clip.antiAlias,
+                              child: ListView(
+                                controller: controller,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  8,
+                                  16,
+                                  16,
+                                ),
+                                children: [
+                                  Center(
+                                    child: Container(
+                                      width: 38,
+                                      height: 4,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.borderColor,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  if (_selected case final alert?)
+                                    Card(
+                                      color: AppColors.lightGreenBackground,
+                                      child: Column(
+                                        children: [
+                                          _row(alert),
+                                          Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                              16,
+                                              0,
+                                              16,
+                                              10,
+                                            ),
+                                            child: Text(
+                                              alert.description,
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  Text(
+                                    'Nearby Alerts',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  if (_loading) const LinearProgressIndicator(),
+                                  if (_error != null)
+                                    TextButton(
+                                      onPressed: _load,
+                                      child: Text(_error!),
+                                    ),
+                                  if (!_loading &&
+                                      _error == null &&
+                                      _alerts.isEmpty)
+                                    const ListTile(
+                                      title: Text(
+                                        'No alerts in this area yet.',
+                                      ),
+                                    ),
+                                  for (final alert in _alerts)
+                                    Card(
+                                      color: AppColors.lightGreenBackground,
+                                      margin: const EdgeInsets.only(top: 8),
+                                      child: _row(alert),
+                                    ),
+                                  if (_cursor != null)
+                                    TextButton(
+                                      onPressed: _loading
+                                          ? null
+                                          : () => _load(more: true),
+                                      child: const Text('Load more'),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
+                    if (_viewer == null)
+                      const ListTile(
+                        dense: true,
+                        title: Text(
+                          'Public alerts. Use your location to include nearby-only posts.',
+                        ),
+                      ),
+                    Expanded(child: _results()),
+                  ],
+                ],
+              ),
+            },
+          ),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        indicatorColor: AppColors.lightGreenBackground,
         selectedIndex: switch (_view) {
           _View.home => 0,
           _View.feed => 3,
