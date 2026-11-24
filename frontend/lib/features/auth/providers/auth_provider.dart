@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:pakistanone/features/auth/services/auth_service.dart';
 import 'package:pakistanone/features/auth/models/login_request_model.dart';
@@ -242,6 +243,15 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      try {
+        await const MethodChannel(
+          'pakistanone/bill_reminders',
+        ).invokeMethod<void>('clear');
+      } on MissingPluginException {
+        // Bill reminders are available on Android.
+      } on PlatformException {
+        // Sign-out must still finish when device notifications are unavailable.
+      }
       await AlertsPush.unregister();
       await SecureStorageUtil.deleteToken();
     } catch (e) {
@@ -258,3 +268,4 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
+

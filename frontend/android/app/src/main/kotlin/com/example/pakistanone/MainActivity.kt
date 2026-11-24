@@ -21,6 +21,9 @@ class MainActivity : FlutterActivity() {
     private var permissionResult: MethodChannel.Result? = null
     private var speechResult: MethodChannel.Result? = null
     private var alertsPermission: MethodChannel.Result? = null
+    private var billsPermission: MethodChannel.Result? = null
+    private var pendingBills: List<Map<String, Any>>? = null
+    private var billsPermissionAsked = false
     private var alertsChannel: MethodChannel? = null
     private var waitingFor = ""
     private var waitingRuntimeNotification = false
@@ -28,6 +31,37 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/bill_reminders").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "sync" -> {
+                    val items = (call.arguments as? List<*>)?.mapNotNull { value ->
+                        (value as? Map<*, *>)?.entries?.associate { it.key.toString() to (it.value as Any) }
+                    } ?: emptyList()
+                    if (!BillReminderManager.permitted(this) && billsPermission == null && !billsPermissionAsked) {
+                        billsPermissionAsked = true
+                        billsPermission = result
+                        pendingBills = items
+                        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7420)
+                    } else {
+                        BillReminderManager.sync(this, items)
+                        result.success(BillReminderManager.permitted(this))
+                    }
+                }
+                "budget" -> {
+                    val details = call.arguments as? Map<*, *>
+                    if (details != null) BillReminderManager.notifyBudget(this, details["id"].toString(), details["title"].toString(), details["body"].toString())
+                    result.success(null)
+                }
+                "clear" -> {
+                    pendingBills = null
+                    billsPermission?.success(false)
+                    billsPermission = null
+                    BillReminderManager.clear(this)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
         alertsChannel = MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/alerts_firebase")
         AlertsFirebaseService.tokenChanged = { runOnUiThread { alertsChannel?.invokeMethod("tokenChanged", null) } }
         alertsChannel?.setMethodCallHandler { call, result ->
@@ -202,6 +236,13 @@ class MainActivity : FlutterActivity() {
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7420) {
+            val items = pendingBills
+            pendingBills = null
+            if (items != null) BillReminderManager.sync(this, items)
+            billsPermission?.success(BillReminderManager.permitted(this))
+            billsPermission = null
+        }
         if (requestCode == 7403) { waitingRuntimeNotification = false; returnedFromSettings() }
         if (requestCode == 7411) {
             val pending = alertsPermission
@@ -236,3 +277,4 @@ class MainActivity : FlutterActivity() {
         }
     }
 }
+

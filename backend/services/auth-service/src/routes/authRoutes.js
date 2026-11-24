@@ -1,5 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const financeRoutes = require('./financeRoutes');
+const paymentPlacesRoutes = require('./paymentPlacesRoutes');
 const { 
   registerUser,
   googleLogin,
@@ -47,6 +49,8 @@ router.delete('/personalization/recent/:key', protect, removeRecentService);
 router.post('/personalization/saved', protect, saveService);
 router.delete('/personalization/saved/:key', protect, removeSavedService);
 router.post('/service-requests', protect, submitServiceRequest);
+router.use('/finance/payment-places', paymentPlacesRoutes);
+router.use('/finance', financeRoutes);
 
 // @route   POST /api/auth/forgot-password
 // @desc    Forgot Password (Generate OTP)
@@ -64,3 +68,4 @@ router.post('/verify-otp', verifyOtp);
 router.post('/reset-password', resetPassword);
 
 module.exports = router;
+

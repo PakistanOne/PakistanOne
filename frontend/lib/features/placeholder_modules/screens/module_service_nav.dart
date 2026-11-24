@@ -27,65 +27,72 @@ class ModuleServiceNav extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 50,
-    child: ListView.separated(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-      itemCount: _items.length,
-      separatorBuilder: (_, __) => const SizedBox(width: 9),
-      itemBuilder: (context, index) {
-        final item = _items[index];
-        final active = item.$1 == selected;
-        return Material(
-          color: active ? accent : Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          child: InkWell(
+  Widget build(BuildContext context) {
+    final items = [
+      ..._items.where((item) => item.$1 == selected),
+      ..._items.where((item) => item.$1 != selected),
+    ];
+    return SizedBox(
+      height: 50,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 9),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          final active = item.$1 == selected;
+          return Material(
+            color: active ? accent : Colors.white,
             borderRadius: BorderRadius.circular(14),
-            onTap: active
-                ? null
-                : () => Navigator.pushReplacementNamed(context, item.$2),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: active ? accent : const Color(0xFFE0E7E3),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: active
-                        ? accent.withValues(alpha: .18)
-                        : Colors.black.withValues(alpha: .025),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: active
+                  ? null
+                  : () => Navigator.pushReplacementNamed(context, item.$2),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: active ? accent : const Color(0xFFE0E7E3),
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    item.$3,
-                    size: 16,
-                    color: active ? Colors.white : const Color(0xFF6B7770),
-                  ),
-                  const SizedBox(width: 7),
-                  Text(
-                    item.$1,
-                    style: TextStyle(
-                      color: active ? Colors.white : const Color(0xFF66716B),
-                      fontSize: 12.5,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  boxShadow: [
+                    BoxShadow(
+                      color: active
+                          ? accent.withValues(alpha: .18)
+                          : Colors.black.withValues(alpha: .025),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      item.$3,
+                      size: 16,
+                      color: active ? Colors.white : const Color(0xFF6B7770),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      item.$1,
+                      style: TextStyle(
+                        color: active ? Colors.white : const Color(0xFF66716B),
+                        fontSize: 12.5,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
-    ),
-  );
+          );
+        },
+      ),
+    );
+  }
 }
+
