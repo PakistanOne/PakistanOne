@@ -10,6 +10,7 @@ import 'package:pakistanone/features/placeholder_modules/screens/bills_screen.da
 import 'package:pakistanone/features/dashboard/services/weather_service.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/screens/news_screen.dart';
+import 'package:pakistanone/features/dashboard/services/nearby_news.dart';
 import 'package:pakistanone/features/dashboard/screens/dashboard_search_screen.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/screens/service_request_screen.dart';
@@ -518,196 +519,140 @@ class _HomeServiceItem {
 
 class _NewsCarousel extends StatefulWidget {
   const _NewsCarousel();
+
   @override
   State<_NewsCarousel> createState() => _NewsCarouselState();
 }
 
 class _NewsCarouselState extends State<_NewsCarousel> {
-  final PageController _pageController = PageController();
+  final NearbyNews _news = NearbyNews();
+  final PageController _pageController = PageController(keepPage: false);
+  List<PakistanNewsItem> _items = const [];
   Timer? _timer;
   int _current = 0;
 
   @override
   void initState() {
     super.initState();
+    _news.addListener(_updateItems);
+    unawaited(_news.initialize());
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || !_pageController.hasClients) return;
-      final next = (_current + 1) % pakistanNewsItems.length;
+      if (!mounted ||
+          !_pageController.hasClients ||
+          _items.length < 2 ||
+          ModalRoute.of(context)?.isCurrent == false ||
+          _pageController.position.isScrollingNotifier.value) {
+        return;
+      }
       _pageController.animateToPage(
-        next,
+        (_current + 1) % _items.length,
         duration: const Duration(milliseconds: 650),
         curve: Curves.easeInOutCubic,
       );
     });
   }
 
+  void _updateItems() {
+    final articles = _news.visibleArticles;
+    final items = (articles.isNotEmpty ? articles : _news.updates)
+        .take(5)
+        .toList();
+    final resetPage =
+        items.length != _items.length ||
+        (items.isNotEmpty && items.first.headline != _items.first.headline);
+    setState(() {
+      _items = items;
+      if (resetPage) _current = 0;
+    });
+    if (resetPage && items.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pageController.hasClients) {
+          _pageController.jumpToPage(0);
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
+    _news.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              'News & updates',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Theme.of(context).colorScheme.onSurface,
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'PakistanOne updates',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const NewsListScreen()),
+            TextButton(
+              onPressed: () {
+                if (_news.ready && !_news.loading) unawaited(_news.refresh());
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => NewsListScreen(news: _news),
+                  ),
+                );
+              },
+              child: const Text('View all'),
             ),
-            child: const Text('View all'),
+          ],
+        ),
+        if (_items.isEmpty)
+          Text(
+            _news.loading || !_news.ready
+                ? 'Loading nearby news.'
+                : _news.categories.isEmpty
+                ? 'Choose news categories in View all.'
+                : _news.failure ??
+                      'No recent stories in your selected categories.',
+          )
+        else
+          SizedBox(
+            height: 142,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: _items.length,
+              onPageChanged: (page) => setState(() => _current = page),
+              itemBuilder: (context, index) =>
+                  NewsListCard.carousel(item: _items[index]),
+            ),
           ),
-        ],
-      ),
-      SizedBox(
-        height: 142,
-        child: PageView.builder(
-          controller: _pageController,
-          itemCount: pakistanNewsItems.length,
-          onPageChanged: (value) => setState(() => _current = value),
-          itemBuilder: (context, index) {
-            final item = pakistanNewsItems[index];
-            return Padding(
-              padding: const EdgeInsets.only(right: 2),
-              child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => NewsDetailScreen(item: item),
-                    ),
-                  ),
-                  child: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Theme.of(context).brightness == Brightness.dark
-                            ? const Color(0xFF355047)
-                            : const Color(0xFFE0E7E3),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: .04),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            item.image,
-                            width: 112,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(width: 13),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                item.category,
-                                style: const TextStyle(
-                                  fontSize: 9,
-                                  color: AppColors.primaryGreen,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: .5,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                item.headline,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  height: 1.22,
-                                  fontWeight: FontWeight.w700,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      item.time,
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color:
-                                            Theme.of(context).brightness ==
-                                                Brightness.dark
-                                            ? const Color(0xFF9FB0A8)
-                                            : AppColors.textGrey,
-                                      ),
-                                    ),
-                                  ),
-                                  const Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 17,
-                                    color: AppColors.primaryGreen,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+        if (_items.length > 1) ...[
+          const SizedBox(height: 9),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              _items.length,
+              (index) => AnimatedContainer(
+                duration: const Duration(milliseconds: 260),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: index == _current ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: index == _current
+                      ? colors.primary
+                      : colors.onSurface.withValues(alpha: .22),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
-            );
-          },
-        ),
-      ),
-      const SizedBox(height: 9),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(
-          pakistanNewsItems.length,
-          (index) => AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: index == _current ? 18 : 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: index == _current
-                  ? AppColors.primaryGreen
-                  : Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF355047)
-                  : const Color(0xFFD3DDD8),
-              borderRadius: BorderRadius.circular(8),
             ),
           ),
-        ),
-      ),
-    ],
-  );
+        ],
+      ],
+    );
+  }
 }
 
 class _QuickAccessSection extends StatelessWidget {

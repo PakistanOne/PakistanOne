@@ -1026,4 +1026,3 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     ),
   );
 }
-

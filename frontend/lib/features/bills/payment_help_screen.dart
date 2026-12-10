@@ -24,6 +24,33 @@ class PaymentHelpScreen extends StatefulWidget {
 class _PaymentHelpScreenState extends State<PaymentHelpScreen>
     with SingleTickerProviderStateMixin {
   static const _abbottabad = maps.LatLng(34.1688, 73.2215);
+  // OpenStreetMap building locations. Bill acceptance is confirmed at the counter.
+  static const _listedPlaces = <Map<String, dynamic>>[
+    {
+      'id': 'way/304394525',
+      'name': 'Abbottabad GPO',
+      'address': 'Cantt area, Abbottabad',
+      'latitude': 34.149,
+      'longitude': 73.21266,
+      'kind': 'post',
+    },
+    {
+      'id': 'way/305907202',
+      'name': 'National Bank of Pakistan, City Branch',
+      'address': 'Cantonment Plaza Road, Abbottabad',
+      'latitude': 34.14927,
+      'longitude': 73.21232,
+      'kind': 'bank',
+    },
+    {
+      'id': 'way/307610568',
+      'name': 'Bank Alfalah, Main Branch',
+      'address': 'Karakoram Highway, Jhangi, Abbottabad',
+      'latitude': 34.18381,
+      'longitude': 73.23158,
+      'kind': 'bank',
+    },
+  ];
   static const _kinds = <String, (String, Color, double)>{
     'center': (
       'Bill centers',
@@ -31,7 +58,11 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
       maps.BitmapDescriptor.hueRose,
     ),
     'bank': ('Banks', Color(0xFF4669A6), maps.BitmapDescriptor.hueAzure),
-    'post': ('Post offices', Color(0xFF7255A3), maps.BitmapDescriptor.hueViolet),
+    'post': (
+      'Post offices',
+      Color(0xFF7255A3),
+      maps.BitmapDescriptor.hueViolet,
+    ),
     'wallet': (
       'Wallet agents',
       Color(0xFF087A60),
@@ -44,7 +75,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
   maps.GoogleMapController? _map;
   maps.LatLng _center = _abbottabad;
   maps.LatLng? _location;
-  List<Map<String, dynamic>> _places = [];
+  List<Map<String, dynamic>> _places = _listedPlaces;
   Map<String, dynamic>? _selected;
   String _billCategory = 'All';
   String _placeKind = 'all';
@@ -54,6 +85,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
   bool _showSearch = false;
   DateTime? _placesFetchedAt;
   bool _savedPlaces = false;
+  bool _usingListedPlaces = true;
 
   @override
   void initState() {
@@ -80,31 +112,68 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
     super.dispose();
   }
 
-  Future<void> _refreshPlaces() async {
+  List<Map<String, dynamic>> _placesNear(
+    List<Map<String, dynamic>> places,
+    maps.LatLng center,
+  ) => places.where((place) {
+    final latitude = place['latitude'];
+    final longitude = place['longitude'];
+    return latitude is num &&
+        longitude is num &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        Geolocator.distanceBetween(
+              center.latitude,
+              center.longitude,
+              latitude.toDouble(),
+              longitude.toDouble(),
+            ) <=
+            7000;
+  }).toList();
+
+  Future<void> _refreshPlaces({maps.LatLng? target}) async {
     if (_loading) return;
+    final center = target ?? _center;
+    final listed = _placesNear(_listedPlaces, center);
+    final previous = _placesNear(_places, center);
     _requested = true;
     setState(() {
       _loading = true;
       _error = null;
       _selected = null;
+      _places = previous.isNotEmpty && !_usingListedPlaces ? previous : listed;
+      if (previous.isEmpty || _usingListedPlaces) {
+        _placesFetchedAt = null;
+        _savedPlaces = false;
+        _usingListedPlaces = listed.isNotEmpty;
+      }
     });
     try {
       final result = await _api.paymentPlaces(
-        _center.latitude,
-        _center.longitude,
+        center.latitude,
+        center.longitude,
       );
       if (mounted) {
+        final live = _placesNear(
+          (result['places'] as List).whereType<Map<String, dynamic>>().toList(),
+          center,
+        );
         setState(() {
-          _places = (result['places'] as List).whereType<Map<String, dynamic>>().toList();
-          _placesFetchedAt = DateTime.tryParse(result['fetchedAt']?.toString() ?? '')?.toLocal();
-          _savedPlaces = result['cached'] == true;
+          _places = live.isNotEmpty ? live : listed;
+          _usingListedPlaces = live.isEmpty && listed.isNotEmpty;
+          _placesFetchedAt = live.isEmpty
+              ? null
+              : DateTime.tryParse(
+                  result['fetchedAt']?.toString() ?? '',
+                )?.toLocal();
+          _savedPlaces = live.isNotEmpty && result['cached'] == true;
         });
       }
     } catch (error) {
       if (mounted) {
         setState(() {
-          _places = [];
           _error = error.toString().replaceFirst('Exception: ', '');
+          _savedPlaces = _places.isNotEmpty && !_usingListedPlaces;
         });
       }
     } finally {
@@ -127,10 +196,11 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
       }
       final position = await Geolocator.getCurrentPosition();
       if (!mounted) return;
-      _center = maps.LatLng(position.latitude, position.longitude);
-      setState(() => _location = _center);
-      await _map?.animateCamera(maps.CameraUpdate.newLatLngZoom(_center, 13));
-      await _refreshPlaces();
+      final target = maps.LatLng(position.latitude, position.longitude);
+      _center = target;
+      setState(() => _location = target);
+      await _map?.animateCamera(maps.CameraUpdate.newLatLngZoom(target, 13));
+      if (mounted) await _refreshPlaces(target: target);
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -177,13 +247,22 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(place['name'].toString(), style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                place['name'].toString(),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
-              Text((place['address'] as String).isEmpty ? 'Address not listed' : place['address'].toString()),
+              Text(
+                (place['address'] as String).isEmpty
+                    ? 'Address not listed'
+                    : place['address'].toString(),
+              ),
               const SizedBox(height: 8),
               Text(_kinds[place['kind']]?.$1 ?? 'Payment location'),
               const SizedBox(height: 8),
-              const Text('Confirm the location accepts your bill before visiting.'),
+              const Text(
+                'Confirm the location accepts your bill before visiting.',
+              ),
             ],
           ),
         ),
@@ -379,12 +458,22 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                   : 'Checking $_billCategory? These places may accept it; confirm before visiting.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-            if (_placesFetchedAt != null && _error == null)
-              Text('${_savedPlaces ? 'Saved results' : 'Last checked'}: ${MaterialLocalizations.of(context).formatShortDate(_placesFetchedAt!)} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(_placesFetchedAt!))}',
-                style: Theme.of(context).textTheme.bodySmall),
+            if (_usingListedPlaces)
+              Text(
+                'Listed Abbottabad locations',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (_placesFetchedAt != null)
+              Text(
+                '${_savedPlaces ? 'Saved results' : 'Last checked'}: ${MaterialLocalizations.of(context).formatShortDate(_placesFetchedAt!)} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(_placesFetchedAt!))}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             TextButton(
-              onPressed: () => _openGuide('https://www.openstreetmap.org/copyright'),
-              child: const Text('Place data © OpenStreetMap contributors · ODbL'),
+              onPressed: () =>
+                  _openGuide('https://www.openstreetmap.org/copyright'),
+              child: const Text(
+                'Place data © OpenStreetMap contributors · ODbL',
+              ),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -406,18 +495,26 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
             if (_loading) const LinearProgressIndicator(),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(_error!),
+              Text(
+                _places.isEmpty
+                    ? _error!
+                    : 'Live lookup is unavailable. The pins shown are still available to browse.',
+              ),
               TextButton(
                 onPressed: _refreshPlaces,
                 child: const Text('Try again'),
               ),
             ],
-            if (!_loading && _error == null && visible.isEmpty)
+            if (!_loading &&
+                visible.isEmpty &&
+                (_error == null || _places.isNotEmpty))
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(_placeKind == 'center'
-                    ? 'No bill centers are listed in this area. Try Banks, Post offices, or search another area.'
-                    : 'No locations are listed for this selection. Try another area or type.'),
+                child: Text(
+                  _placeKind == 'center'
+                      ? 'No bill centers are listed in this area. Try Banks, Post offices, or search another area.'
+                      : 'No locations are listed for this selection. Try another area or type.',
+                ),
               ),
             if (_selected != null)
               Card(
@@ -431,9 +528,11 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                         _selected!['name'].toString(),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      Text((_selected!['address'] as String).isEmpty
-                          ? 'Address not listed'
-                          : _selected!['address'].toString()),
+                      Text(
+                        (_selected!['address'] as String).isEmpty
+                            ? 'Address not listed'
+                            : _selected!['address'].toString(),
+                      ),
                       Text(
                         _kinds[_selected!['kind']]?.$1 ?? 'Payment location',
                       ),
@@ -484,15 +583,21 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
               mapToolbarEnabled: false,
               padding: const EdgeInsets.only(bottom: 150),
             ),
-            if (_error != null)
+            if (_error != null && !_showSearch)
               Positioned(
                 top: 12,
                 left: 12,
                 right: 72,
                 child: Card(
                   child: ListTile(
-                    title: const Text('Could not load payment locations'),
-                    subtitle: Text(_error!),
+                    title: const Text('Live payment lookup unavailable'),
+                    subtitle: Text(
+                      _usingListedPlaces
+                          ? 'Showing listed Abbottabad pins.'
+                          : _places.isNotEmpty
+                          ? 'Showing the last results near here.'
+                          : _error!,
+                    ),
                     trailing: IconButton(
                       tooltip: 'Try again',
                       onPressed: _refreshPlaces,
@@ -561,7 +666,12 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                 child: const Icon(Icons.my_location),
               ),
             ),
-            Positioned.fill(child: Align(alignment: Alignment.bottomCenter, child: _placeSheet())),
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: _placeSheet(),
+              ),
+            ),
           ],
         ),
       ),
@@ -616,4 +726,3 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
     ),
   );
 }
-

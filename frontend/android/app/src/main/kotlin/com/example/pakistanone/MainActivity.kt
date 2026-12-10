@@ -277,4 +277,3 @@ class MainActivity : FlutterActivity() {
         }
     }
 }
-

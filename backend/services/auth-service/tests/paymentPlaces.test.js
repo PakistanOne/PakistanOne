@@ -48,3 +48,18 @@ test('location search uses a second server when the first returns 502', async ()
   assert.equal(urls[1], 'https://overpass.private.coffee/api/interpreter');
 });
 
+test('location search retries rate limits and incomplete Overpass results', async () => {
+  for (const firstResult of [
+    { ok: false, status: 429 },
+    { ok: true, json: async () => ({ elements: [], remark: 'Query timed out' }) },
+  ]) {
+    let calls = 0;
+    const places = await searchPaymentPlaces({ latitude: 34.16, longitude: 73.23,
+      fetchImpl: async () => ++calls === 1
+        ? firstResult
+        : { ok: true, json: async () => ({ elements: [] }) },
+    });
+    assert.equal(calls, 2);
+    assert.deepEqual(places, []);
+  }
+});

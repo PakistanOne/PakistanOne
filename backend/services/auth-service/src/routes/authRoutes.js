@@ -68,4 +68,3 @@ router.post('/verify-otp', verifyOtp);
 router.post('/reset-password', resetPassword);
 
 module.exports = router;
-

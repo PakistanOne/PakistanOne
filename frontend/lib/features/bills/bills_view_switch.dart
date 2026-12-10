@@ -75,4 +75,3 @@ class BillsViewSwitch extends StatelessWidget {
     ),
   );
 }
-

@@ -54,4 +54,3 @@ void main() {
     expect(find.text('Track a bill'), findsNothing);
   });
 }
-

@@ -269,12 +269,11 @@ class _GovernmentServiceMapScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(office.name, style: Theme.of(context).textTheme.titleMedium),
-            if (office.locationStatus != 'approximate' &&
-                office.address.isNotEmpty)
-              Text(office.address),
-            if (office.locationStatus == 'approximate' &&
-                office.city.isNotEmpty)
+            if (office.address.isNotEmpty) Text(office.address),
+            if (office.address.isEmpty && office.city.isNotEmpty)
               Text(office.city),
+            if (office.hasApproximateLocation) const Text('Approximate map pin'),
+            if (office.insiderTip.isNotEmpty) Text(office.insiderTip),
             if (pin.service.shortDescription.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
@@ -562,4 +561,3 @@ class _GovernmentServiceMapScreenState
     ),
   );
 }
-

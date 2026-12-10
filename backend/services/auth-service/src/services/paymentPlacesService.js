@@ -40,24 +40,27 @@ async function searchPaymentPlaces({ latitude, longitude, fetchImpl = fetch }) {
     },
     body: new URLSearchParams({ data: buildQuery(latitude, longitude) }).toString(),
   };
-  let response;
+  async function load(url) {
+    const response = await fetchImpl(url, { ...options, signal: AbortSignal.timeout(20000) });
+    if (!response.ok) {
+      const error = new Error(`Place search unavailable (HTTP ${response.status})`);
+      error.status = response.status;
+      throw error;
+    }
+    const body = await response.json();
+    if (!Array.isArray(body.elements) || body.remark) throw new Error('Incomplete place search response');
+    return body.elements;
+  }
+
+  let elements;
   try {
-    response = await fetchImpl(OVERPASS_URL, { ...options, signal: AbortSignal.timeout(20000) });
-  } catch (_) {
-    response = null;
+    elements = await load(OVERPASS_URL);
+  } catch (error) {
+    if (error.status >= 400 && error.status < 500 && error.status !== 429) throw error;
+    elements = await load(FALLBACK_URL);
   }
-  if (!response || [502, 503, 504].includes(response.status)) {
-    response = await fetchImpl(FALLBACK_URL, { ...options, signal: AbortSignal.timeout(20000) });
-  }
-  if (!response.ok) {
-    const error = new Error(`Place search unavailable (HTTP ${response.status})`);
-    error.status = response.status;
-    throw error;
-  }
-  const body = await response.json();
-  if (!Array.isArray(body.elements)) throw new Error('Invalid place search response');
   const seen = new Set();
-  return body.elements.map(element => {
+  return elements.map(element => {
     const tags = element.tags || {};
     const kind = kindFor(tags);
     const lat = element.lat ?? element.center?.lat;
@@ -79,4 +82,3 @@ async function searchPaymentPlaces({ latitude, longitude, fetchImpl = fetch }) {
 }
 
 module.exports = { searchPaymentPlaces, buildQuery };
-

@@ -21,6 +21,7 @@ class _DirectoryApi extends GovernmentApiService {
       GovernmentOfficeItem.fromJson({
         '_id': council ? 'council' : 'nadra',
         'name': council ? 'Local council' : 'NADRA office',
+        'address': council ? 'Council office for the place of birth' : '',
         'locationStatus': council ? 'approximate' : 'user-supplied',
         'location': {'lat': council ? 34.162 : 34.172, 'lng': 73.235},
       }),
@@ -84,6 +85,8 @@ void main() {
       pins().single.onTap!();
       await tester.pumpAndSettle();
       expect(find.text('birth'), findsWidgets);
+      expect(find.text('Council office for the place of birth'), findsOneWidget);
+      expect(find.text('Approximate map pin'), findsOneWidget);
       await tester.tap(find.text('View details'));
       await tester.pumpAndSettle();
       expect(

@@ -62,9 +62,9 @@ router.get('/', async (req, res) => {
     } catch (_) {
       // Report the same temporary failure if the database is unavailable.
     }
+    console.warn('Payment place lookup failed:', error.cause?.code || error.message);
     res.status(502).json({ success: false, message: 'Payment locations are temporarily unavailable.' });
   }
 });
 
 module.exports = router;
-

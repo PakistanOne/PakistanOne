@@ -96,4 +96,3 @@ class BillReminderReceiver : BroadcastReceiver() {
         }
     }
 }
-

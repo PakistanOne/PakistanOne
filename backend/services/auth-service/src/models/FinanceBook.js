@@ -37,4 +37,3 @@ const financeBook = new mongoose.Schema({
   goals: { type: [goal], default: [] },
 }, { timestamps: true });
 module.exports = mongoose.model('FinanceBook', financeBook);
-

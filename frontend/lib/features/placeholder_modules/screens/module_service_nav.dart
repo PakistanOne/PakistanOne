@@ -95,4 +95,3 @@ class ModuleServiceNav extends StatelessWidget {
     );
   }
 }
-
