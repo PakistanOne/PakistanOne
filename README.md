@@ -30,6 +30,7 @@ The recent Android debug build launched on a physical device, Google sign-in was
 
 Commit source, assets, package manifests, lockfiles, and placeholder-only .env.example files. Keep local .env files, node_modules, caches, builds, and machine-specific settings out of new commits.
 
-Some dependencies and generated files remain tracked from earlier commits; ignore rules alone do not untrack them. Review staged files before committing. Previously tracked environment files were removed from the latest branch contents, but remain in older Git history; rotate those credentials.
+Review staged files before committing. Previously tracked environment files remain in older Git history; rotate those credentials.
 
 The production URL in ApiConfig is a configuration value, not evidence of a deployed service.
+
