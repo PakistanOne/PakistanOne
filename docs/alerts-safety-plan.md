@@ -162,25 +162,3 @@ Live verification still requires an isolated MongoDB configuration for Alerts, t
 
 Source comparison against the supplied mockups confirmed the map-first entry, category chips, preview and Nearby sheet, Create review and receipt, shared detail, contacts, SOS countdown and history, and profile routes. The layout uses shared Flutter components, a fixed-height Nearby results section, and simplified artwork. Visual fidelity and text scaling require a device pass.
 
-## Original mockups
-
-The 18 files are indexed below in the order recorded. They are the visual references for this plan.
-
-1. [Reference 1](https://chatgpt.com/library?file_id=libfile_8d9aeaf5a38c8191a7fd7a7987d0b5bf&account_id=personal)
-2. [Reference 2](https://chatgpt.com/library?file_id=libfile_661810c522008191b5656c543541cea1&account_id=personal)
-3. [Reference 3](https://chatgpt.com/library?file_id=libfile_2dac913d6e2c819195741331736540ec&account_id=personal)
-4. [Reference 4](https://chatgpt.com/library?file_id=libfile_f4070b390b608191b31db06e71a806a5&account_id=personal)
-5. [Reference 5](https://chatgpt.com/library?file_id=libfile_6912e2c2ceec819198d216d3b8abd94e&account_id=personal)
-6. [Reference 6](https://chatgpt.com/library?file_id=libfile_7bf62a15fca88191a6c573fa771d722c&account_id=personal)
-7. [Reference 7](https://chatgpt.com/library?file_id=libfile_d1a5c06d99048191b269bea42d9d66cd&account_id=personal)
-8. [Reference 8](https://chatgpt.com/library?file_id=libfile_932c41a9dacc819197ecbce5e0df675a&account_id=personal)
-9. [Reference 9](https://chatgpt.com/library?file_id=libfile_b8a57865e98c819188cbddb256e59286&account_id=personal)
-10. [Reference 10](https://chatgpt.com/library?file_id=libfile_b55c558360ec819185a43520c77047a4&account_id=personal)
-11. [Reference 11](https://chatgpt.com/library?file_id=libfile_a3f2c2852d3c8191a979a6c80358cf55&account_id=personal)
-12. [Reference 12](https://chatgpt.com/library?file_id=libfile_ebf99580fd9481918ab5e5b425aca9ff&account_id=personal)
-13. [Reference 13](https://chatgpt.com/library?file_id=libfile_1b3429864bd48191a439c35bfeaab9af&account_id=personal)
-14. [Reference 14](https://chatgpt.com/library?file_id=libfile_07624e37a2688191aa17593701444a2e&account_id=personal)
-15. [Reference 15](https://chatgpt.com/library?file_id=libfile_ecc83ac1510481919979a2d59122f16b&account_id=personal)
-16. [Reference 16](https://chatgpt.com/library?file_id=libfile_524b6a58d5108191a4b7f917f67bf4f6&account_id=personal)
-17. [Reference 17](https://chatgpt.com/library?file_id=libfile_a64c5a5116588191968806870b606dd4&account_id=personal)
-18. [Reference 18](https://chatgpt.com/library?file_id=libfile_050ffbe1621081918c91ca8f9735b467&account_id=personal)
