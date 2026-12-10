@@ -12,6 +12,7 @@ class RouteNames {
   static const String alerts = '/alerts';
   static const String alertDetails = '/alerts/details';
   static const String emergencyContacts = '/alerts/emergency-contacts';
+  static const String safetyNetwork = '/alerts/safety-network';
   static const String emergencySos = '/alerts/sos';
   static const String sosHistory = '/alerts/sos/history';
   static const String alertsProfile = '/alerts/profile';

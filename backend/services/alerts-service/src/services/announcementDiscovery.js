@@ -3,6 +3,7 @@ const Announcement = require('../models/Announcement');
 const { categories, invalid } = require('./announcementRules');
 const { evidenceUrl } = require('./announcementMedia');
 const { ServiceError } = require('../../../../shared/authSession');
+const verification = require('./verificationNetwork');
 
 const notFound = () => new ServiceError(404, 'ANNOUNCEMENT_NOT_FOUND', 'Announcement not found.');
 const located = { 'location.coordinates.0': { $exists: true }, 'location.coordinates.1': { $exists: true } };
@@ -60,18 +61,21 @@ function distance(origin) {
   ] };
 }
 
-function visibility(viewer) {
-  if (!viewer) return [{ $match: { ...published, audience: 'everyone' } }];
+function visibility(viewer, own) {
+  const everyone = { audience: 'everyone' };
+  const publicOrOwn = own ? { $or: [everyone, own] } : everyone;
+  if (!viewer) return [{ $match: { ...published, ...publicOrOwn } }];
   return [
-    { $match: { ...published, $or: [{ audience: 'everyone' }, { audience: 'nearby', ...located }] } },
+    { $match: { ...published, $or: [everyone, { audience: 'nearby', ...located }, ...(own ? [own] : [])] } },
     { $set: { viewerDistanceKm: distance(viewer) } },
     { $match: { $or: [
-      { audience: 'everyone' },
+      everyone,
       {
         audience: 'nearby', radiusKm: { $gte: 1, $lte: 100 },
         viewerDistanceKm: { $type: 'number' },
         $expr: { $lte: ['$viewerDistanceKm', '$radiusKm'] },
       },
+      ...(own ? [own] : []),
     ] } },
   ];
 }
@@ -93,16 +97,18 @@ function representation(record) {
   };
 }
 
-async function discover(query, view) {
+async function discover(query, view, ownerId) {
   const viewer = point(query, 'viewerLat', 'viewerLng');
   const center = point(query, 'centerLat', 'centerLng') || viewer;
   const limit = query.limit === undefined ? 20 : number(query.limit, 1, 50, 'limit');
   if (!Number.isInteger(limit)) throw invalid('Limit must be a whole number.');
   const bounds = query.bounds === undefined ? null : viewport(query.bounds);
+  const own = ownerId ? { ownerId } : null;
+  const ownOutsideArea = view === 'map' ? null : own;
   const radius = query.radiusKm === undefined ? null : number(query.radiusKm, 1, 100, 'radius');
   if (radius !== null && !center) throw invalid('Radius requires a search center.');
   const filters = [];
-  if (bounds) filters.push(bounds);
+  if (bounds) filters.push(ownOutsideArea ? { $or: [bounds, ownOutsideArea] } : bounds);
   if (query.cursor !== undefined) filters.push({ _id: { $lt: objectId(query.cursor) } });
   if (query.category !== undefined) {
     if (typeof query.category !== 'string') throw invalid('Invalid category.');
@@ -117,18 +123,24 @@ async function discover(query, view) {
       filters.push({ $or: ['title', 'description', 'location.label'].map(key => ({ [key]: literal })) });
     }
   }
-  if (view === 'map' || (view === 'nearby' && (center || bounds))) filters.push(located);
-  const stages = visibility(viewer);
+  if (view === 'map' || (view === 'nearby' && (center || bounds))) {
+    filters.push(ownOutsideArea ? { $or: [located, ownOutsideArea] } : located);
+  }
+  const stages = visibility(viewer, own);
   if (filters.length) stages.unshift({ $match: { $and: filters } });
   if (center) stages.push({ $set: { areaDistanceKm: distance(center) } });
   const effectiveRadius = radius ?? (center && !bounds && (view !== 'feed' || query.centerLat !== undefined) ? 10 : null);
   if (effectiveRadius !== null) {
-    stages.push({ $match: { areaDistanceKm: { $type: 'number', $lte: effectiveRadius } } });
+    const withinArea = { areaDistanceKm: { $type: 'number', $lte: effectiveRadius } };
+    stages.push({ $match: ownOutsideArea ? { $or: [withinArea, ownOutsideArea] } : withinArea });
   }
   stages.push({ $sort: { _id: -1 } }, { $limit: limit + 1 });
   const records = await Announcement.aggregate(stages);
   return {
-    data: records.slice(0, limit).map(representation),
+    data: records.slice(0, limit).map(record => ({
+      ...representation(record),
+      ...(own && record.ownerId === ownerId && { isOwn: true }),
+    })),
     nextCursor: records.length > limit ? String(records[limit - 1]._id) : null,
     area: center || bounds ? 'selected' : 'public-fallback',
   };
@@ -142,16 +154,24 @@ async function visibleRecord(id, query, ownerId) {
   return record;
 }
 
-async function detail(id, query, ownerId) {
-  const record = await visibleRecord(id, query, ownerId);
+async function detail(id, query, ownerId, reviewerId, viewerAccountId) {
+  const record = reviewerId
+    ? await verification.reviewable(id, reviewerId)
+    : await visibleRecord(id, query, ownerId);
+  const canReview = Boolean(reviewerId) || (record.status === 'published' &&
+    !ownerId && await verification.canReview(record.ownerId, viewerAccountId));
   return {
     ...representation(record),
+    verification: verification.publicVotes(record.verificationVotes),
+    ...(canReview && { canReview: true, myVote: verification.myVote(record, reviewerId || viewerAccountId) }),
     ...(ownerId && record.status === 'rejected' && { rejectionReason: record.rejectionReason }),
   };
 }
 
-async function media(id, index, query, ownerId) {
-  const record = await visibleRecord(id, query, ownerId);
+async function media(id, index, query, ownerId, reviewerId) {
+  const record = reviewerId
+    ? await verification.reviewable(id, reviewerId)
+    : await visibleRecord(id, query, ownerId);
   const attachment = /^\d+$/.test(index) && record.attachments?.[Number(index)];
   if (!attachment) throw notFound();
   return { type: attachment.resourceType, url: evidenceUrl(attachment) };

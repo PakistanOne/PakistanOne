@@ -8,7 +8,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
-import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/alerts/models/community_alert.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
@@ -48,8 +47,13 @@ const _incidentCategories = {
 };
 
 class AlertCreateScreen extends StatefulWidget {
-  const AlertCreateScreen({super.key, this.viewer});
+  const AlertCreateScreen({
+    super.key,
+    this.viewer,
+    this.openAnnouncement = false,
+  });
   final LatLng? viewer;
+  final bool openAnnouncement;
 
   @override
   State<AlertCreateScreen> createState() => _AlertCreateScreenState();
@@ -72,6 +76,12 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
       _submitting = false,
       _usingDevice = false;
   Map<String, dynamic>? _submitted;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openAnnouncement) _kind = 'information';
+  }
 
   Iterable<MapEntry<String, String>> get _options => _categories.entries.where(
     (c) => _kind == 'incident'
@@ -240,6 +250,13 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
 
   void _next() {
     if (!(_form.currentState?.validate() ?? false)) return;
+    if ((_category == 'missing-person' || _category == 'missing-child') &&
+        _point == null) {
+      _say(
+        'Add the last known location so people can find this alert on the map.',
+      );
+      return;
+    }
     if (_category == null ||
         ((_kind == 'incident' || _audience == 'nearby') && _point == null)) {
       _say(
@@ -310,9 +327,8 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
     }
   }
 
-  Widget _section(String title, List<Widget> children) => Card(
-    color: AppColors.lightGreenBackground,
-    shadowColor: AppColors.shadowColor,
+  Widget _section(String title, List<Widget> children) => Container(
+    decoration: _panel(),
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -370,66 +386,375 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
     ],
   );
 
-  Widget _edit() => Form(
-    key: _form,
-    child: ListView(
-      padding: const EdgeInsets.all(12),
+  static const _green = Color(0xFF006B3C);
+  static const _mint = Color(0xFFEAF7F0);
+  static const _pageLight = Color(0xFFF7FAF8);
+  static const _pageDark = Color(0xFF0F1F1A);
+
+  ColorScheme get _colors => Theme.of(context).colorScheme;
+  bool get _dark => Theme.of(context).brightness == Brightness.dark;
+  Color get _tileAccent => _dark ? const Color(0xFFBDE8D1) : _green;
+
+  BoxDecoration _panel({bool selected = false, bool tile = false}) =>
+      BoxDecoration(
+        color: selected || tile
+            ? (_dark
+                  ? _tileAccent.withValues(alpha: selected ? .20 : .10)
+                  : selected
+                  ? const Color(0xFFD9F0E3)
+                  : _mint)
+            : _colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: selected ? _tileAccent : _tileAccent.withValues(alpha: .16),
+        ),
+      );
+
+  Widget _iconBadge(IconData icon) => Container(
+    padding: const EdgeInsets.all(9),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .76),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Icon(icon, color: _green, size: 19),
+  );
+
+  Widget _heading(String title) => Padding(
+    padding: const EdgeInsets.only(top: 20, bottom: 10),
+    child: Text(
+      title,
+      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+    ),
+  );
+
+  Widget _hero() => ClipRRect(
+    borderRadius: BorderRadius.circular(24),
+    child: Stack(
       children: [
-        if (_kind != 'incident')
-          _section('Announcement Type', [
-            RadioGroup<String>(
-              groupValue: _kind,
-              onChanged: (value) {
-                if (value == null || value == _kind) return;
-                setState(() {
-                  _kind = value;
-                  _category = null;
-                });
-              },
-              child: const Column(
-                children: [
-                  RadioListTile(
-                    value: 'information',
-                    title: Text('Information Based'),
-                  ),
-                  RadioListTile(
-                    value: 'response',
-                    title: Text('Response Based'),
-                  ),
+        Positioned.fill(
+          child: Image.asset(
+            'assets/images/dashboard/pakistan_civic.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.centerRight,
+          ),
+        ),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFF003D28),
+                  _green.withValues(alpha: .22),
                 ],
               ),
             ),
-          ]),
-        _section(
-          'Select ${_kind == 'incident' ? 'Incident Type' : 'Category'}',
-          [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final entry in _options)
-                  ChoiceChip(
-                    label: Text(entry.value),
-                    avatar: Icon(alertCategoryIcon(entry.key), size: 18),
-                    selected: _category == entry.key,
-                    backgroundColor: AppColors.lightGreenBackground,
-                    selectedColor: AppColors.primary,
-                    labelStyle: TextStyle(
-                      color: _category == entry.key
-                          ? Colors.white
-                          : AppColors.primaryDark,
-                    ),
-                    side: const BorderSide(color: AppColors.borderColor),
-                    onSelected: (_) => setState(() => _category = entry.key),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 32, 18, 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.campaign_outlined, color: Color(0xFFBDE8D1)),
+              const SizedBox(height: 9),
+              Text(
+                _kind == 'incident'
+                    ? 'Report an incident'
+                    : 'Create an Announcement',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                _kind == 'incident'
+                    ? 'Share what happened and where.'
+                    : 'Share important information or ask your community for help.',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _choice(
+    String title,
+    String subtitle,
+    IconData icon, {
+    required bool selected,
+    required VoidCallback onTap,
+  }) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Semantics(
+        selected: selected,
+        child: Ink(
+          decoration: _panel(selected: selected, tile: true),
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _iconBadge(icon),
+                  Icon(
+                    selected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: selected
+                        ? _tileAccent
+                        : _tileAccent.withValues(alpha: .5),
+                    size: 18,
                   ),
-              ],
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                subtitle,
+                style: TextStyle(fontSize: 12, color: _colors.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _choices(Widget first, Widget second) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: first),
+        const SizedBox(width: 10),
+        Expanded(child: second),
+      ],
+    ),
+  );
+
+  Widget _tiles(List<Widget> tiles, {bool media = false}) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scaledFont = MediaQuery.textScalerOf(context).scale(12);
+      final columns = constraints.maxWidth >= 304 && scaledFont <= 16
+          ? (media ? 4 : 3)
+          : 2;
+      final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+      final height = 37 + scaledFont * 2.4;
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final tile in tiles)
+            SizedBox(width: width, height: height, child: tile),
+        ],
+      );
+    },
+  );
+
+  Widget _tileLabel(String label) => LayoutBuilder(
+    builder: (context, constraints) {
+      final baseStyle = DefaultTextStyle.of(
+        context,
+      ).style.copyWith(fontSize: 12, height: 1.2, fontWeight: FontWeight.w600);
+      final painter = TextPainter(
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 2,
+      );
+      final words = label.split(' ');
+      var fontSize = 12.0;
+      for (; fontSize > 8.5; fontSize -= .5) {
+        final style = baseStyle.copyWith(fontSize: fontSize);
+        final wordsFit = words.every((word) {
+          painter.text = TextSpan(text: word, style: style);
+          painter.layout();
+          return painter.width <= constraints.maxWidth;
+        });
+        painter.text = TextSpan(text: label, style: style);
+        painter.layout(maxWidth: constraints.maxWidth);
+        if (wordsFit && !painter.didExceedMaxLines) break;
+      }
+      painter.dispose();
+      return Text(
+        label,
+        textAlign: TextAlign.center,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: baseStyle.copyWith(fontSize: fontSize),
+      );
+    },
+  );
+
+  Widget _tile(
+    String label,
+    IconData icon,
+    VoidCallback? onTap, {
+    bool selected = false,
+    String? semanticsLabel,
+  }) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Semantics(
+        selected: selected,
+        label: semanticsLabel,
+        child: Ink(
+          decoration: _panel(selected: selected, tile: true),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: onTap == null
+                    ? _tileAccent.withValues(alpha: .45)
+                    : _tileAccent,
+                size: 20,
+              ),
+              const SizedBox(height: 4),
+              ExcludeSemantics(
+                excluding: semanticsLabel != null,
+                child: _tileLabel(label),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  InputDecoration _field(String label, {String? hint}) => InputDecoration(
+    labelText: label,
+    hintText: hint,
+    filled: true,
+    fillColor: _colors.surface,
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: _tileAccent.withValues(alpha: .20)),
+    ),
+  );
+
+  Widget _primaryButton(String label, VoidCallback? action) => FilledButton(
+    style: FilledButton.styleFrom(
+      backgroundColor: _green,
+      foregroundColor: Colors.white,
+      minimumSize: const Size.fromHeight(48),
+      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+    ),
+    onPressed: action,
+    child: Text(label),
+  );
+
+  Future<void> _locationOptions() async {
+    final option = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.my_location),
+              title: const Text('Use current location'),
+              onTap: () => Navigator.pop(context, 'gps'),
             ),
+            ListTile(
+              leading: const Icon(Icons.map_outlined),
+              title: const Text('Choose on map'),
+              onTap: () => Navigator.pop(context, 'map'),
+            ),
+            if (_point != null)
+              ListTile(
+                leading: const Icon(Icons.location_off_outlined),
+                title: const Text('Remove location'),
+                onTap: () => Navigator.pop(context, 'remove'),
+              ),
           ],
         ),
-        _section('Add Details', [
+      ),
+    );
+    if (!mounted) return;
+    switch (option) {
+      case 'gps':
+        await _gps();
+      case 'map':
+        await _pickPoint();
+      case 'remove':
+        setState(() => _point = null);
+    }
+  }
+
+  Widget _edit() {
+    final isIncident = _kind == 'incident';
+    final canAttach = !_usingDevice && _files.length < 4;
+    return Form(
+      key: _form,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+        children: [
+          _hero(),
+          if (!isIncident) ...[
+            _heading('1. Select Announcement Type'),
+            _choices(
+              _choice(
+                'Information Based',
+                'Share warnings, road closures or updates.',
+                Icons.campaign_rounded,
+                selected: _kind == 'information',
+                onTap: () {
+                  if (_kind != 'information') _open('information');
+                },
+              ),
+              _choice(
+                'Response Based',
+                'Ask for help with missing people or lost and found items.',
+                Icons.groups_rounded,
+                selected: _kind == 'response',
+                onTap: () {
+                  if (_kind != 'response') _open('response');
+                },
+              ),
+            ),
+          ],
+          _heading(
+            isIncident ? '1. Select Incident Type' : '2. Select Category',
+          ),
+          _tiles([
+            for (final entry in _options)
+              _tile(
+                entry.key == 'community' ? 'Community Update' : entry.value,
+                alertCategoryIcon(entry.key),
+                () => setState(() => _category = entry.key),
+                selected: _category == entry.key,
+                semanticsLabel: entry.key == 'community' ? entry.value : null,
+              ),
+          ]),
+          _heading(isIncident ? '2. Add Details' : '3. Add Details'),
           TextFormField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Title'),
+            decoration: _field(
+              'Title',
+              hint: 'Road accident near Supply Chowk',
+            ),
             maxLength: 120,
             validator: (value) {
               final length = value?.trim().length ?? 0;
@@ -440,7 +765,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           ),
           TextFormField(
             controller: _description,
-            decoration: const InputDecoration(labelText: 'Description'),
+            decoration: _field('Description', hint: 'Describe what happened'),
             minLines: 3,
             maxLines: 5,
             maxLength: 500,
@@ -451,44 +776,74 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                   : 'Enter a description up to 500 characters.';
             },
           ),
-          TextButton.icon(
-            onPressed: _usingDevice ? null : _dictate,
-            icon: const Icon(Icons.mic_none),
-            label: const Text('Dictate description'),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _usingDevice ? null : _dictate,
+              icon: Icon(Icons.mic_none, color: _tileAccent, size: 20),
+              label: Text(
+                'Dictate description',
+                style: TextStyle(color: _usingDevice ? null : _tileAccent),
+              ),
+            ),
           ),
-        ]),
-        _section('Add Location', [
-          Text(_point == null ? 'No location selected' : _coordinates(_point!)),
-          Wrap(
-            spacing: 8,
-            children: [
-              TextButton.icon(
-                onPressed: _usingDevice ? null : _gps,
-                icon: const Icon(Icons.my_location),
-                label: const Text('Current location'),
-              ),
-              TextButton.icon(
-                onPressed: _usingDevice ? null : _pickPoint,
-                icon: const Icon(Icons.map_outlined),
-                label: const Text('Choose on map'),
-              ),
-              if (_point != null)
-                TextButton(
-                  onPressed: () => setState(() => _point = null),
-                  child: const Text('Remove location'),
+          _heading(isIncident ? '3. Add Location' : '4. Add Location'),
+          Container(
+            decoration: _panel(),
+            child: ListTile(
+              leading: _iconBadge(Icons.location_on_rounded),
+              title: Text(
+                _point == null ? 'No location selected' : 'Selected location',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
                 ),
-            ],
+              ),
+              subtitle: _point == null
+                  ? null
+                  : Text(
+                      _coordinates(_point!),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+              trailing: TextButton(
+                onPressed: _usingDevice ? null : _locationOptions,
+                child: Text(_point == null ? 'Add' : 'Change'),
+              ),
+            ),
           ),
-          if (_point != null)
+          if (_point != null) ...[
+            const SizedBox(height: 8),
             TextFormField(
               controller: _place,
               maxLength: 160,
-              decoration: const InputDecoration(
-                labelText: 'Location label (optional)',
-              ),
+              decoration: _field('Location label (optional)'),
             ),
-        ]),
-        _section('Add Photos / Videos (Optional)', [
+          ],
+          _heading(
+            isIncident ? '4. Add Media (Optional)' : '5. Add Media (Optional)',
+          ),
+          _tiles([
+            _tile(
+              'Add Photo',
+              Icons.photo_library_outlined,
+              canAttach ? () => _pick(ImageSource.gallery) : null,
+            ),
+            _tile(
+              'Take Photo',
+              Icons.photo_camera_outlined,
+              canAttach ? () => _pick(ImageSource.camera) : null,
+            ),
+            _tile(
+              'Add Video',
+              Icons.video_library_outlined,
+              canAttach ? () => _pick(ImageSource.gallery, video: true) : null,
+            ),
+            _tile(
+              'Take Video',
+              Icons.videocam_outlined,
+              canAttach ? () => _pick(ImageSource.camera, video: true) : null,
+            ),
+          ], media: true),
           for (final file in _files)
             ListTile(
               dense: true,
@@ -506,58 +861,38 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                 icon: const Icon(Icons.close),
               ),
             ),
-          if (_files.length < 4)
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton.icon(
-                  onPressed: _usingDevice
-                      ? null
-                      : () => _pick(ImageSource.camera),
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: const Text('Take photo'),
-                ),
-                TextButton.icon(
-                  onPressed: _usingDevice
-                      ? null
-                      : () => _pick(ImageSource.gallery),
-                  icon: const Icon(Icons.image_outlined),
-                  label: const Text('Choose photo'),
-                ),
-                TextButton.icon(
-                  onPressed: _usingDevice
-                      ? null
-                      : () => _pick(ImageSource.camera, video: true),
-                  icon: const Icon(Icons.videocam_outlined),
-                  label: const Text('Record video'),
-                ),
-                TextButton.icon(
-                  onPressed: _usingDevice
-                      ? null
-                      : () => _pick(ImageSource.gallery, video: true),
-                  icon: const Icon(Icons.video_library_outlined),
-                  label: const Text('Choose video'),
-                ),
-              ],
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              '${_files.length}/4 attachments · 20 MiB each',
+              style: TextStyle(color: _colors.onSurfaceVariant, fontSize: 12),
             ),
-          Text('${_files.length}/4 attachments · 20 MiB each'),
-        ]),
-        _section('Set Audience', [
-          RadioGroup<String>(
-            groupValue: _audience,
-            onChanged: (value) {
-              if (value != null) setState(() => _audience = value);
-            },
-            child: const Column(
-              children: [
-                RadioListTile(value: 'nearby', title: Text('Nearby Users')),
-                RadioListTile(value: 'everyone', title: Text('Everyone')),
-              ],
+          ),
+          _heading(isIncident ? '5. Set Audience' : '6. Set Audience'),
+          _choices(
+            _choice(
+              'Nearby Users',
+              'People within the selected area',
+              Icons.my_location,
+              selected: _audience == 'nearby',
+              onTap: () => setState(() => _audience = 'nearby'),
+            ),
+            _choice(
+              'All Users',
+              'Share with everyone',
+              Icons.groups_rounded,
+              selected: _audience == 'everyone',
+              onTap: () => setState(() => _audience = 'everyone'),
             ),
           ),
           if (_audience == 'nearby') ...[
-            Text('Within ${_radius.round()} km of the selected point'),
+            const SizedBox(height: 8),
+            Text(
+              'Within ${_radius.round()} km of the selected point',
+              style: const TextStyle(fontSize: 12),
+            ),
             Slider(
+              activeColor: _green,
               value: _radius,
               min: 1,
               max: 100,
@@ -567,18 +902,20 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             ),
           ],
           SwitchListTile(
+            contentPadding: EdgeInsets.zero,
             value: _anonymous,
             onChanged: (value) => setState(() => _anonymous = value),
-            title: const Text('Share anonymously'),
+            title: const Text(
+              'Share anonymously',
+              style: TextStyle(fontSize: 13),
+            ),
           ),
-        ]),
-        FilledButton(
-          onPressed: _usingDevice ? null : _next,
-          child: const Text('Next: review'),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: 8),
+          _primaryButton('Next: review', _usingDevice ? null : _next),
+        ],
+      ),
+    );
+  }
 
   Widget _reviewPage() => ListView(
     padding: const EdgeInsets.all(16),
@@ -614,9 +951,9 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           subtitle: const Text('Your draft is available to edit or retry.'),
         ),
       if (_submitting) const LinearProgressIndicator(),
-      FilledButton(
-        onPressed: _submitting ? null : _submit,
-        child: Text(_error == null ? 'Publish alert' : 'Retry publishing'),
+      _primaryButton(
+        _error == null ? 'Publish alert' : 'Retry publishing',
+        _submitting ? null : _submit,
       ),
       TextButton(
         onPressed: _submitting ? null : () => setState(() => _review = false),
@@ -625,67 +962,186 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
     ],
   );
 
+  void _viewSubmission(Map<String, dynamic> result) => Navigator.pushNamed(
+    context,
+    RouteNames.alertDetails,
+    arguments: AlertDetailsArguments(
+      result['id'] as String,
+      viewer: widget.viewer,
+      ownSubmission: true,
+    ),
+  );
+
+  Widget _detailRow(
+    IconData icon,
+    String label,
+    String value, {
+    VoidCallback? onTap,
+  }) => ListTile(
+    leading: _iconBadge(icon),
+    title: Text(
+      label,
+      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+    ),
+    subtitle: Text(value, style: const TextStyle(fontSize: 12, height: 1.4)),
+    trailing: onTap == null ? null : const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
+
   Widget _receipt(Map<String, dynamic> result) {
     final status = result['status'] as String;
-    final (title, message) = switch (status) {
-      'pending' => (
-        'Alert not yet published',
-        'Open the submission to publish it.',
-      ),
-      'published' => (
-        'Announcement published',
-        'Your announcement is live for its selected audience.',
-      ),
-      'rejected' => (
-        'Submission rejected',
+    final published = status == 'published';
+    final category = result['category'] as String;
+    final created = DateTime.tryParse(
+      result['createdAt'] as String? ?? '',
+    )?.toLocal();
+    final localizations = MaterialLocalizations.of(context);
+    final point = _point;
+    final location = _place.text.trim();
+    final count = result['attachmentCount'] as int? ?? _files.length;
+    final message = switch (status) {
+      'published' =>
+        result['audience'] == 'nearby'
+            ? 'People within the selected area can see it.'
+            : 'Everyone can see it in Alerts & Safety.',
+      'pending' => 'Open the submission to publish it.',
+      'rejected' =>
         result['rejectionReason'] as String? ??
             'Open the submission for its review details.',
-      ),
-      _ => ('Submission recorded', 'Current status: $status.'),
+      _ => 'Current status: $status.',
     };
     return ListView(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(18, 24, 18, 24),
       children: [
-        Icon(
-          status == 'rejected'
-              ? Icons.info_outline
-              : Icons.check_circle_outline,
-          color: AppColors.primary,
-          size: 70,
-        ),
-        const SizedBox(height: 12),
-        _section(title, [
-          Text(message),
-          const SizedBox(height: 8),
-          Text(result['title'] as String),
-        ]),
-        FilledButton(
-          onPressed: () => Navigator.pushNamed(
-            context,
-            RouteNames.alertDetails,
-            arguments: AlertDetailsArguments(
-              result['id'] as String,
-              viewer: widget.viewer,
-              ownSubmission: true,
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: const BoxDecoration(
+              color: _mint,
+              shape: BoxShape.circle,
+            ),
+            child: CircleAvatar(
+              radius: 37,
+              backgroundColor: _green,
+              foregroundColor: Colors.white,
+              child: Icon(
+                published ? Icons.check_rounded : Icons.info_outline,
+                size: 44,
+              ),
             ),
           ),
-          child: const Text('View submission'),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Done'),
+        const SizedBox(height: 14),
+        Text(
+          published ? 'Thank You!' : 'Submission Status',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          published
+              ? 'Your announcement has been submitted successfully.'
+              : 'Your submission is recorded.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+        _heading('Announcement Details'),
+        Container(
+          decoration: _panel(),
+          child: Column(
+            children: [
+              _detailRow(
+                alertCategoryIcon(category),
+                'Type',
+                _categories[category] ?? category,
+              ),
+              const Divider(height: 1),
+              _detailRow(
+                Icons.title_rounded,
+                'Title',
+                result['title'] as String,
+              ),
+              const Divider(height: 1),
+              _detailRow(
+                Icons.location_on_rounded,
+                'Location',
+                point == null
+                    ? 'No location shared'
+                    : location.isEmpty
+                    ? _coordinates(point)
+                    : location,
+              ),
+              if (created != null) ...[
+                const Divider(height: 1),
+                _detailRow(
+                  Icons.event_outlined,
+                  'Date & Time',
+                  '${localizations.formatMediumDate(created)}, ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(created))}',
+                ),
+              ],
+              const Divider(height: 1),
+              _detailRow(
+                Icons.description_outlined,
+                'Description',
+                result['description'] as String,
+              ),
+              const Divider(height: 1),
+              _detailRow(
+                Icons.photo_library_outlined,
+                'Media',
+                count == 0
+                    ? 'No attachments'
+                    : '$count ${count == 1 ? 'attachment' : 'attachments'}',
+                onTap: count > 0 ? () => _viewSubmission(result) : null,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          decoration: _panel(selected: published),
+          child: _detailRow(
+            published ? Icons.campaign_outlined : Icons.info_outline,
+            published ? 'Your announcement is now live' : 'Publication status',
+            message,
+          ),
+        ),
+        const SizedBox(height: 14),
+        _primaryButton('Back to Home', () => Navigator.pop(context, true)),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFFBDE8D1)
+                : _green,
+            side: const BorderSide(color: _green),
+            minimumSize: const Size.fromHeight(48),
+            textStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          onPressed: () => _viewSubmission(result),
+          child: const Text('View Announcement'),
         ),
       ],
     );
   }
 
-  bool get _canPop => !_submitting && (_kind == null || _submitted != null);
+  bool get _canPop =>
+      !_submitting &&
+      _submitted == null &&
+      !_review &&
+      (_kind == null || widget.openAnnouncement);
 
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: _canPop,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && !_submitting && _submitted == null) {
+      if (didPop || _submitting) return;
+      if (_submitted != null) {
+        Navigator.of(context).pop(true);
+      } else {
         setState(() {
           if (_review) {
             _review = false;
@@ -696,12 +1152,21 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
       }
     },
     child: Scaffold(
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? _pageDark
+          : _pageLight,
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: _green,
         foregroundColor: Colors.white,
+        centerTitle: true,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+        ),
         title: Text(
           _submitted != null
-              ? 'Submission Status'
+              ? 'Announcement Submitted'
               : _review
               ? 'Review Details'
               : _kind == 'incident'

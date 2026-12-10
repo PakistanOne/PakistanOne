@@ -22,7 +22,10 @@ const googleLogin = async (req, res) => {
     if (!payload?.sub || !payload.email || !payload.email_verified) {
       return res.status(401).json({ message: 'Google email is not verified.' });
     }
-  } catch {
+  } catch (error) {
+    // Keep the token private, but leave the verifier reason in the Auth log so
+    // audience, expiry, and Google key/network failures can be distinguished.
+    console.warn('Google ID token verification failed:', error.message);
     return res.status(401).json({ message: 'Google sign-in could not be verified. Please try again.' });
   }
   try {

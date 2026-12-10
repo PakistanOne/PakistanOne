@@ -5,6 +5,7 @@
     <!-- Used by the Health barcode scanner and Alerts evidence capture. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
@@ -36,6 +37,7 @@
         <service android:name=".AlertsFirebaseService" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
         </service>
+        <receiver android:name=".SosSmsResultReceiver" android:exported="false"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -14,8 +14,22 @@ function fixture(seed) {
   let clock = 1;
   const matches = (row, query) => Object.entries(query).every(([key, value]) =>
     value && value.$in ? value.$in.includes(row[key]) :
+      value && value.$lt ? row[key] < value.$lt && (!value.$gte || row[key] >= value.$gte) :
       value instanceof Date ? +row[key] === +value : row[key] === value);
   const Timing = {
+    find(query) {
+      return {
+        sort() { return this; },
+        lean: async () => records.filter(row => matches(row, query))
+          .sort((a, b) => b.updatedAt - a.updatedAt),
+      };
+    },
+    async aggregate(stages) {
+      const dates = records.filter(row => matches(row, stages[0].$match))
+        .map(row => new Date(+row.date + 5 * 3600000).toISOString().slice(0, 10));
+      return [...new Set(dates)].sort().reverse().slice(0, stages[3].$limit)
+        .map(_id => ({ _id }));
+    },
     findOne(query) {
       let sort;
       const result = () => {
@@ -64,11 +78,11 @@ function fixture(seed) {
     '../models/Mosque': Mosque, '../models/MosqueManager': Manager,
     '../models/JamaatTiming': Timing, '../services/jamaatTimingService': service
   });
-  async function call(fn, body, date) {
+  async function call(fn, body, date, query = { date }) {
     const res = { headers: {}, set(k, v) { this.headers[k] = v; },
       status(code) { this.code = code; return this; }, json(data) { this.body = data; return this; } };
     await fn({ params: { mosqueId: 'mosque' }, user: { id: 'user' },
-      body, query: { date } }, res);
+      body, query }, res);
     return res;
   }
   return { service, controller, call, records, Timing };
@@ -185,6 +199,42 @@ test('registration schedule does not leak into another date',async()=>{
   const future = new Date(Date.now() + 86400000 + 5 * 3600000).toISOString().slice(0, 10);
   const {controller:c,call}=fixture({date:new Date('2020-01-01'),fajr:'05:00'});
   assert.equal((await call(c.getDisplayedJamaatTiming,{},future)).code,404);
+});
+
+test('history retains a registration schedule and published past edits when today is empty', async () => {
+  const original = Date.now;
+  Date.now = () => Date.parse('2026-10-07T02:00:00Z');
+  try {
+    const seed = { date: new Date('2026-10-04T19:00:00Z'), fajr: '05:00', dhuhr: '13:00' };
+    const {controller: c, call, Timing} = fixture(seed);
+    await Timing.create({
+      mosque: 'mosque', manager: 'a', date: new Date('2026-10-05T00:00:00Z'),
+      isActive: true, dhuhr: '13:30',
+    });
+    await Timing.create({
+      mosque: 'mosque', manager: 'former-manager', date: new Date('2026-10-06T00:00:00Z'),
+      isActive: true, fajr: '05:05',
+    });
+    await Timing.create({
+      mosque: 'other-mosque', manager: 'a', date: new Date('2026-10-04T00:00:00Z'),
+      isActive: true, fajr: '05:30',
+    });
+    assert.equal((await call(c.getDisplayedJamaatTiming, {}, '2026-10-07')).code, 404);
+    const history = await call(c.getJamaatTimingHistory, {}, undefined);
+    assert.equal(history.code, 200);
+    assert.equal(history.body.mosque.name, 'Test Mosque');
+    assert.deepEqual(Array.from(history.body.data, row => row.date), ['2026-10-06', '2026-10-05']);
+    assert.equal(history.body.data[0].timings.fajr, '05:05');
+    assert.equal(history.body.data[1].timings.fajr, '05:00');
+    assert.equal(history.body.data[1].timings.dhuhr, '13:30');
+    assert.equal((await call(c.getDisplayedJamaatTiming, {}, '2026-10-05')).body.data.dhuhr, '13:30');
+    const earlier = await call(c.getJamaatTimingHistory, {}, undefined, {before: '2026-10-06'});
+    assert.deepEqual(Array.from(earlier.body.data, row => row.date), ['2026-10-05']);
+    assert.equal((await call(c.getJamaatTimingHistory, {}, undefined, {before:'2026-02-31'})).code, 400);
+    assert.equal((await call(c.submitJamaatTimings, {
+      managerId: 'a', date: '2026-10-05', fajr: '05:30',
+    })).code, 400);
+  } finally { Date.now = original; }
 });
 
 test('Fajr PM and Dhuhr AM are rejected, but legacy period mistakes can be corrected today', () => {

@@ -6,6 +6,9 @@ const Announcement = require('./src/models/Announcement');
 const AlertInteraction = require('./src/models/AlertInteraction');
 const SafetyNetwork = require('./src/models/SafetyNetwork');
 const SosSession = require('./src/models/SosSession');
+const AlertDevice = require('./src/models/AlertDevice');
+const VerificationNetwork = require('./src/models/VerificationNetwork');
+const { startAnnouncementPush } = require('./src/services/announcementPush');
 const mongoose = require('mongoose');
 
 const app = express();
@@ -22,9 +25,10 @@ app.use((error, _req, res, next) => {
 
 async function start() {
   await connectDB();
-  await Promise.all([Announcement.init(), AlertInteraction.init(), SafetyNetwork.init(), SosSession.init()]);
+  await Promise.all([Announcement.init(), AlertInteraction.init(), SafetyNetwork.init(), SosSession.init(), AlertDevice.init(), VerificationNetwork.init()]);
   const port = process.env.PORT || 5007;
   app.listen(port, () => console.log(`Alerts Service running on port ${port}`));
+  startAnnouncementPush();
 }
 
 if (require.main === module) {

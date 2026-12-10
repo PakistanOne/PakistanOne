@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
     private var permissionResult: MethodChannel.Result? = null
     private var speechResult: MethodChannel.Result? = null
     private var alertsPermission: MethodChannel.Result? = null
+    private var sosSmsPermission: MethodChannel.Result? = null
     private var billsPermission: MethodChannel.Result? = null
     private var pendingBills: List<Map<String, Any>>? = null
     private var billsPermissionAsked = false
@@ -31,6 +32,26 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/sos_sms").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "permission" -> {
+                    if (SosSms.canSend(this)) result.success(true)
+                    else if (sosSmsPermission != null || !SosSms.hasMessaging(this)) result.success(false)
+                    else {
+                        sosSmsPermission = result
+                        requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 7412)
+                    }
+                }
+                "send" -> {
+                    val key = call.argument<String>("key").orEmpty()
+                    val phone = call.argument<String>("phone").orEmpty()
+                    val body = call.argument<String>("body").orEmpty()
+                    result.success(SosSms.send(this, key, phone, body))
+                }
+                "status" -> result.success(SosSms.status(this, call.argument<String>("key").orEmpty()))
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/bill_reminders").setMethodCallHandler { call, result ->
             when (call.method) {
                 "sync" -> {
@@ -236,6 +257,11 @@ class MainActivity : FlutterActivity() {
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7412) {
+            val pending = sosSmsPermission
+            sosSmsPermission = null
+            pending?.success(SosSms.canSend(this))
+        }
         if (requestCode == 7420) {
             val items = pendingBills
             pendingBills = null

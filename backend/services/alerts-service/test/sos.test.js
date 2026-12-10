@@ -11,8 +11,10 @@ const owner = String(new Types.ObjectId());
 const recipient = String(new Types.ObjectId());
 const phone = { name: 'Trusted contact', phone: '+92 300 1234567' };
 
-test('network requires two to five distinct phone numbers and account IDs', () => {
-  assert.throws(() => normalizeContacts([phone], owner), { status: 400 });
+test('network accepts zero or one contact and requires distinct phone numbers and account IDs', () => {
+  assert.deepEqual(normalizeContacts([], owner), []);
+  assert.equal(normalizeContacts([phone], owner)[0].phone, '+923001234567');
+  assert.throws(() => normalizeContacts(Array(6).fill(phone), owner), { status: 400 });
   assert.throws(() => normalizeContacts([phone, { ...phone, phone: '+923001234567' }], owner), { status: 400 });
   assert.throws(() => normalizeContacts([{ ...phone, accountId: owner }, { ...phone, phone: '+923001234568' }], owner), { status: 400 });
   assert.equal(normalizeContacts([phone, { ...phone, phone: '+923001234568' }], owner)[0].phone, '+923001234567');
@@ -22,7 +24,7 @@ test('SOS start replays by owner and key and snapshots only accepted app contact
   let session;
   const acceptedAt = new Date();
   t.mock.method(Session, 'findOne', async () => session);
-  t.mock.method(Session, 'updateOne', async () => ({}));
+  const expire = t.mock.method(Session, 'updateOne', async () => ({}));
   t.mock.method(Network, 'findOne', async () => ({ contacts: [
     { ...phone, _id: new Types.ObjectId(), accountId: recipient, acceptedAt },
     { ...phone, _id: new Types.ObjectId(), accountId: 'pending-account' },
@@ -35,6 +37,7 @@ test('SOS start replays by owner and key and snapshots only accepted app contact
   const second = await sos.start(owner, 'retry-key', { shareLocation: true });
   assert.equal(create.mock.callCount(), 1);
   assert.equal(first.created, true);
+  assert.deepEqual(expire.mock.calls[0].arguments[2], { updatePipeline: true });
   assert.equal(second.created, false);
   assert.equal(first.data.recipients[0].deliveryStatus, 'in-app-eligible-at-start');
   assert.equal(first.data.recipients[1].deliveryStatus, 'manual-only');

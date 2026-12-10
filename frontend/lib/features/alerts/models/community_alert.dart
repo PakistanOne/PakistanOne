@@ -1,5 +1,11 @@
 import 'package:latlong2/latlong.dart';
 
+const verificationLabels = {
+  'confirmed': 'Confirmed',
+  'unsure': 'Unsure',
+  'rejected': 'Rejected',
+};
+
 class CommunityAlert {
   CommunityAlert.fromJson(Map<String, dynamic> json)
     : id = json['id'] as String,
@@ -9,6 +15,11 @@ class CommunityAlert {
       status = json['status'] as String,
       rejectionReason = json['rejectionReason'] as String?,
       kind = json['kind'] as String? ?? '',
+      isOwn = json['isOwn'] == true,
+      canReview = json['canReview'] == true,
+      myVote = json['myVote'] as String?,
+      verification = (json['verification'] as Map<String, dynamic>? ?? const {})
+          .cast<String, int>(),
       canShare = json['canShare'] == true,
       media = (json['media'] as List<dynamic>? ?? const [])
           .cast<Map<String, dynamic>>(),
@@ -18,8 +29,10 @@ class CommunityAlert {
       publishedAt = DateTime.tryParse(json['publishedAt'] as String? ?? '');
 
   final String id, title, description, category, status, kind;
-  final bool anonymous, canShare;
+  final bool anonymous, canShare, isOwn, canReview;
   final String? rejectionReason;
+  final String? myVote;
+  final Map<String, int> verification;
   final List<Map<String, dynamic>> media;
   final Map<String, dynamic>? location;
   final double? distanceKm;
@@ -40,9 +53,11 @@ class AlertDetailsArguments {
     this.id, {
     this.viewer,
     this.ownSubmission = false,
+    this.review = false,
   });
 
   final String id;
   final LatLng? viewer;
   final bool ownSubmission;
+  final bool review;
 }
