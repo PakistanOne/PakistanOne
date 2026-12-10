@@ -19,4 +19,3 @@ test('finance record rejects invalid amounts', async () => {
   });
   await assert.rejects(() => record.validate());
 });
-

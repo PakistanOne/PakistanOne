@@ -88,4 +88,3 @@ class FinanceApi {
       request('POST', '/goals/$id/contribute', {'amount': amount});
   Future<void> removeGoal(String id) async => request('DELETE', '/goals/$id');
 }
-

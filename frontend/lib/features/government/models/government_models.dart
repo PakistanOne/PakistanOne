@@ -121,6 +121,17 @@ class GovernmentOfficeItem {
     required this.insiderTip,
   });
 
+  bool get hasApproximateLocation => locationStatus == 'approximate';
+
+  String get displayAddress {
+    final normalized = address.toLowerCase();
+    return [
+      address,
+      for (final region in [city, province])
+        if (!normalized.contains(region.toLowerCase())) region,
+    ].where((part) => part.isNotEmpty).join(', ');
+  }
+
   factory GovernmentOfficeItem.fromJson(Map<String, dynamic> json) {
     final location = json['location'] as Map<String, dynamic>? ?? const {};
     return GovernmentOfficeItem(
@@ -149,14 +160,15 @@ String _cleanOfficeTip(String raw) {
   final value = raw
       .replaceFirst(RegExp(r'^Demo listing:\s*', caseSensitive: false), '')
       .trim();
-  if (value.isEmpty) return '';
-  if (RegExp(
-    r'approximate|not (?:yet )?confirmed|unconfirmed|awaiting confirmation',
-    caseSensitive: false,
-  ).hasMatch(value)) {
-    return 'Confirm the service and opening hours before visiting. Share feedback after your visit.';
+  if (value.startsWith(
+        'Confirm the service and opening hours before visiting.',
+      ) ||
+      value.startsWith(
+        'confirm location, capability, accessibility and opening hours',
+      )) {
+    return '';
   }
-  return value.replaceFirst(RegExp(r'^confirm\b'), 'Confirm');
+  return value;
 }
 
 class GovernmentApplicationItem {

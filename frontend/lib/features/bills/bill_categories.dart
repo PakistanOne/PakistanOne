@@ -19,4 +19,3 @@ String billCategoryForProvider(String provider) {
   }
   return 'Other';
 }
-

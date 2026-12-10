@@ -222,4 +222,3 @@ router.delete('/goals/:id', async (req, res, next) => {
 });
 module.exports = router;
 module.exports.nextDue = nextDue;
-

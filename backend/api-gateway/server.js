@@ -7,9 +7,9 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 const app = express();
 
 app.use(cors());
+app.use('/api/news/nearby', express.json({ limit: '2kb' }), require('./nearbyNews').createNewsRouter());
 
-// The gateway only routes requests, it doesn't parse body
-// so the proxy can pass it as-is.
+// Proxied routes leave request bodies intact for the downstream services.
 
 const AUTH_SERVICE_URL =
   process.env.AUTH_SERVICE_URL || 'http://localhost:5000';

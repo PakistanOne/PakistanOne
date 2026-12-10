@@ -7,4 +7,3 @@ const schema = new mongoose.Schema({
 });
 schema.index({ fetchedAt: 1 }, { expireAfterSeconds: 86400 });
 module.exports = mongoose.model('PaymentPlaceCache', schema);
-

@@ -160,16 +160,12 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      [
-                        office.address,
-                        office.city,
-                        office.province,
-                      ].where((value) => value.isNotEmpty).join(', '),
-                    ),
+                    child: Text(office.displayAddress),
                   ),
                 ],
               ),
+              if (office.hasApproximateLocation)
+                const Text('Approximate map pin'),
               const SizedBox(height: 12),
               _OfficeFact(
                 icon: Icons.near_me_outlined,
@@ -290,16 +286,14 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    [
-                      office.address,
-                      office.city,
-                      office.province,
-                    ].where((value) => value.isNotEmpty).join(', '),
+                    office.displayAddress,
                     style: TextStyle(
                       color: governmentMutedText(context),
                       height: 1.4,
                     ),
                   ),
+                  if (office.hasApproximateLocation)
+                    const Text('Approximate map pin'),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 12,

@@ -25,3 +25,14 @@ test('office seed stays focused on Abbottabad and nearby KP locations', () => {
   assert.ok(nadra.some(office => office.servicesSupported.includes('frc')));
   assert.ok(nadra.some(office => office.servicesSupported.includes('nicop')));
 });
+
+test('office guidance uses landmark addresses and labels approximate pins', () => {
+  assert.ok(offices.every(office => office.address && !/confirm/i.test(office.address)));
+  const passport = offices.find(office => office.listingKey === 'passport-abbottabad');
+  assert.match(passport.address, /House No\. 878, near PC Hotel/);
+  assert.equal(passport.locationStatus, 'approximate');
+  assert.match(passport.insiderTip, /pin marks PC Hotel/);
+  const police = offices.find(office => office.listingKey === 'police-abbottabad-approx');
+  assert.match(police.address, /Police Lines/);
+  assert.equal(police.locationStatus, 'approximate');
+});
