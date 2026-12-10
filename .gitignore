@@ -20,5 +20,5 @@ replay_pid*
 docs/diagrams/
 
 node_modules/
-.* /
+**/.*/
 
