@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/shared/widgets/module_assistant_button.dart';
 
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -225,7 +226,13 @@ class _BillsScreenState extends State<BillsScreen>
             ),
           ),
         ),
-        const SizedBox(width: 48),
+        const ModuleAssistantButton(
+          module: 'auth/finance',
+          title: 'Bills AI Assistant',
+          greeting:
+              'Ask about saved bill amounts, due dates, or general topics. Your question and limited bill details are used to generate replies.',
+          hint: 'Ask about bills or payments…',
+        ),
       ],
     ),
   );

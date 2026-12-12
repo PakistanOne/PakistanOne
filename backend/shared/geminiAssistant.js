@@ -6,7 +6,7 @@ function searchTerms(question) {
     .filter(word => word.length >= 3 && !ignored.has(word)).slice(0, 8);
 }
 
-function createAssistant({ instruction, retrieve }) {
+function createAssistant({ instruction, retrieve, authenticate = req => readSession(req.get('Authorization')) }) {
   let active = 0;
   return async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -14,8 +14,9 @@ function createAssistant({ instruction, retrieve }) {
     if (!question || question.length > 1500) {
       return res.status(400).json({ success: false, message: 'Enter a question between 1 and 1500 characters.' });
     }
+    let account;
     try {
-      await readSession(req.get('Authorization'));
+      account = await authenticate(req);
     } catch (error) {
       return sendAccessError(res, error);
     }
@@ -30,7 +31,7 @@ function createAssistant({ instruction, retrieve }) {
 
     active += 1;
     try {
-      const records = await retrieve(question, searchTerms(question));
+      const records = await retrieve(question, searchTerms(question), account);
       const response = await fetch(
         'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent',
         {

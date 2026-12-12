@@ -1,6 +1,7 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const FinanceBook = require('../models/FinanceBook');
+const { createAssistant } = require('../../../../shared/geminiAssistant');
 const { protect } = require('../middleware/authMiddleware');
 const router = express.Router();
 router.use(protect);
@@ -39,6 +40,25 @@ function nextDue(bill) {
   } while (next <= paid);
   return next;
 }
+
+router.post('/assistant', createAssistant({
+  authenticate: req => ({ id: owner(req) }),
+  instruction: 'You are the PakistanOne Bills and Payments Assistant. Answer general questions and explain saved bills when asked. The records are user-entered reminders, not balances verified by a utility provider. Use only supplied records for providers, saved amounts, due dates and paid status. Do not claim to check live balances, verify payments, or make payments. Do not offer personalized investment or credit advice. Saved amounts are in PKR. If the list is truncated, say that totals may be incomplete.',
+  async retrieve(_question, _terms, account) {
+    const book = await FinanceBook.findOne({ userId: account.id })
+      .select('bills.category bills.provider bills.amount bills.dueDate bills.repeatMonthly bills.paidAt -_id')
+      .maxTimeMS(5000).lean();
+    const bills = (book?.bills || []).map(bill => ({
+      category: bill.category,
+      provider: bill.provider,
+      amount: bill.amount,
+      dueDate: nextDue(bill).toISOString(),
+      lastMarkedPaid: bill.paidAt || null,
+      repeatMonthly: bill.repeatMonthly,
+    })).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    return { currency: 'PKR', bills: bills.slice(0, 30), truncated: bills.length > 30 };
+  },
+}));
 
 router.get('/', async (req, res, next) => {
   try {
