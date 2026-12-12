@@ -1,277 +1,137 @@
 const mongoose = require('mongoose');
-
 const Mosque = require('../models/Mosque');
 const MosqueManager = require('../models/MosqueManager');
 
-// ======================================================
-// REGISTER / APPLY AS A MOSQUE MANAGER
-//
-// POST /api/islamic/mosques/:mosqueId/managers
-// ======================================================
-const registerAsManager = async (req, res) => {
-  try {
-    const { mosqueId } = req.params;
+const approved = { status: 'approved', isActive: true };
+const ranking = { averageRating: -1, ratingCount: -1, createdAt: 1, _id: 1 };
+const publicFields = 'name affiliation reason livesNearby averageRating ratingCount mosque';
+const userId = req => req.user.id || req.user._id;
 
-    // Logged-in user should later come from
-    // the project's authentication middleware.
-    const userId = req.user?.id || req.user?._id;
-
-    // --------------------------------------
-    // Authentication check
-    // --------------------------------------
-    if (!userId) {
-      return res.status(401).json({
-        success: false,
-        message:
-          'Authentication is required to register as a mosque manager.'
-      });
+function route(handler) {
+  return async (req, res) => {
+    try {
+      for (const id of Object.values(req.params)) {
+        if (!mongoose.isValidObjectId(id)) {
+          return res.status(400).json({ success: false, message: 'Invalid mosque or manager ID.' });
+        }
+      }
+      await handler(req, res);
+    } catch (error) {
+      if (error instanceof RangeError) {
+        return res.status(400).json({ success: false, message: error.message });
+      }
+      if (error.code === 11000) {
+        return res.status(409).json({ success: false, message: 'You are already registered as a manager for this mosque.' });
+      }
+      console.error('Mosque manager request failed:', error.name);
+      res.status(500).json({ success: false, message: 'Unable to complete the manager request.' });
     }
+  };
+}
 
-    if (!mongoose.Types.ObjectId.isValid(userId)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid user ID.'
-      });
+function send(res, data, status = 200) {
+  res.set('Cache-Control', 'no-store');
+  return res.status(status).json({ success: true, data });
+}
+
+function missing(res) {
+  return res.status(404).json({ success: false, message: 'Mosque or manager application not found.' });
+}
+
+function managerProfile(body) {
+  const profile = {};
+  for (const [field, limit] of Object.entries({ name: 80, affiliation: 150, reason: 500 })) {
+    const value = body[field];
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > limit) {
+      throw new RangeError(`Enter a valid ${field} (up to ${limit} characters).`);
     }
-
-    // --------------------------------------
-    // Validate mosque ID
-    // --------------------------------------
-    if (!mongoose.Types.ObjectId.isValid(mosqueId)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid mosque ID.'
-      });
-    }
-
-    // --------------------------------------
-    // Make sure mosque exists
-    // --------------------------------------
-    const mosque = await Mosque.findOne({
-      _id: mosqueId,
-      isActive: true
-    });
-
-    if (!mosque) {
-      return res.status(404).json({
-        success: false,
-        message: 'Mosque not found.'
-      });
-    }
-
-    // --------------------------------------
-    // Check whether this user is already
-    // registered for this mosque
-    // --------------------------------------
-    const existingManager =
-      await MosqueManager.findOne({
-        mosque: mosqueId,
-        user: userId
-      });
-
-    if (existingManager) {
-      return res.status(409).json({
-        success: false,
-        message:
-          'You are already registered as a manager for this mosque.',
-        data: existingManager
-      });
-    }
-
-    // --------------------------------------
-    // Create manager registration
-    // --------------------------------------
-    const manager = await MosqueManager.create({
-      mosque: mosqueId,
-      user: userId,
-      status: 'approved',
-      averageRating: 0,
-      ratingCount: 0,
-      isActive: true
-    });
-
-    return res.status(201).json({
-      success: true,
-      message:
-        'Mosque manager registration submitted successfully.',
-      data: manager
-    });
-  } catch (error) {
-    // Handle duplicate index safely as well.
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message:
-          'You are already registered as a manager for this mosque.'
-      });
-    }
-
-    console.error(
-      'Register mosque manager error:',
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        'Failed to register as mosque manager.'
-    });
+    profile[field] = value.trim();
   }
-};
-
-// ======================================================
-// GET MANAGERS OF ONE MOSQUE
-//
-// GET /api/islamic/mosques/:mosqueId/managers
-// ======================================================
-const getMosqueManagers = async (req, res) => {
-  try {
-    const { mosqueId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(mosqueId)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid mosque ID.'
-      });
-    }
-
-    const mosque = await Mosque.findOne({
-      _id: mosqueId,
-      isActive: true
-    }).lean();
-
-    if (!mosque) {
-      return res.status(404).json({
-        success: false,
-        message: 'Mosque not found.'
-      });
-    }
-
-    const managers = await MosqueManager.find({
-      mosque: mosqueId,
-      isActive: true
-    })
-      .sort({
-        averageRating: -1,
-        ratingCount: -1,
-        createdAt: 1
-      })
-      .lean();
-
-    return res.status(200).json({
-      success: true,
-      mosque: {
-        id: mosque._id,
-        name: mosque.name
-      },
-      count: managers.length,
-      data: managers
-    });
-  } catch (error) {
-    console.error(
-      'Get mosque managers error:',
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        'Failed to retrieve mosque managers.'
-    });
+  if (typeof body.livesNearby !== 'boolean') {
+    throw new RangeError('Indicate whether you live near the mosque.');
   }
-};
+  profile.livesNearby = body.livesNearby;
+  return profile;
+}
 
-// ======================================================
-// GET ONE MANAGER
-//
-// GET /api/islamic/managers/:managerId
-// ======================================================
-const getManagerById = async (req, res) => {
+const registerAsManager = route(async (req, res) => {
+  const { mosqueId } = req.params;
+  const profile = managerProfile(req.body);
+  if (!await Mosque.exists({ _id: mosqueId, isActive: true })) return missing(res);
+  const identity = { mosque: mosqueId, user: userId(req) };
+  const application = await MosqueManager.findOneAndUpdate({
+    ...identity,
+    $or: [{ isActive: false }, { status: { $ne: 'approved' } }, { name: { $exists: false } }]
+  }, {
+    $set: { ...profile, status: 'approved', isActive: true },
+    $unset: { withdrawnAt: 1 }
+  }, { new: true });
+  if (application) return send(res, application);
+  const existing = await MosqueManager.findOne({ ...identity, ...approved }).lean();
+  if (existing) return send(res, existing);
   try {
-    const { managerId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(managerId)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid manager ID.'
-      });
-    }
-
-    const manager = await MosqueManager.findOne({
-      _id: managerId,
-      isActive: true
-    })
-      .populate('mosque', 'name address location')
-      .lean();
-
-    if (!manager) {
-      return res.status(404).json({
-        success: false,
-        message: 'Mosque manager not found.'
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      data: manager
-    });
+    return send(res, await MosqueManager.create({ ...identity, ...profile, status: 'approved' }), 201);
   } catch (error) {
-    console.error(
-      'Get mosque manager error:',
-      error
-    );
-
-    return res.status(500).json({
-      success: false,
-      message:
-        'Failed to retrieve mosque manager.'
-    });
+    if (error.code !== 11000) throw error;
+    const registered = await MosqueManager.findOne({ ...identity, ...approved }).lean();
+    if (!registered) throw error;
+    return send(res, registered);
   }
-};
+});
 
-// Authenticated lookup of the current user's persisted registration.
-const getMyMosqueManager = async (req, res) => {
-  try {
-    const { mosqueId } = req.params;
-    const userId = req.user?.id || req.user?._id;
-    if (!userId) {
-      return res.status(401).json({ success: false, message: 'Authentication is required.' });
-    }
-    if (!mongoose.Types.ObjectId.isValid(mosqueId) ||
-        !mongoose.Types.ObjectId.isValid(userId)) {
-      return res.status(400).json({ success: false, message: 'Invalid mosque or user ID.' });
-    }
-    const mosque = await Mosque.findOne({ _id: mosqueId, isActive: true }).lean();
-    if (!mosque) {
-      return res.status(404).json({ success: false, message: 'Mosque not found.' });
-    }
-    // Include inactive registrations: they are still registered, but must
-    // not be granted timing-management access by the frontend.
-    const manager = await MosqueManager.findOne({ mosque: mosqueId, user: userId }).lean();
-    res.set('Cache-Control', 'no-store');
-    return res.status(200).json({ success: true, data: manager });
-  } catch (error) {
-    console.error('Get own mosque manager error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to check manager registration.' });
-  }
-};
+const getMosqueManagers = route(async (req, res) => {
+  const mosque = await Mosque.findOne({ _id: req.params.mosqueId, isActive: true }).select('name').lean();
+  if (!mosque) return missing(res);
+  const managers = await MosqueManager.find({ mosque: mosque._id, ...approved })
+    .select(`${publicFields}${req.user ? ' user' : ''}`).sort(ranking).lean();
+  const directory = managers.map(({ user, ...manager }) => ({
+    ...manager, isMe: Boolean(req.user && String(user) === String(userId(req)))
+  }));
+  return send(res, [
+    ...directory.filter(manager => manager.isMe),
+    ...directory.filter(manager => !manager.isMe),
+  ]);
+});
 
-const getMyManagerStatus = async (req, res) => {
-  try {
-    const isManager = Boolean(await MosqueManager.exists({
-      user: req.user.id || req.user._id, status: 'approved', isActive: true
-    }));
-    res.set('Cache-Control', 'no-store');
-    return res.status(200).json({ success: true, data: { isManager } });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to check manager registration.' });
-  }
-};
+const getManagerById = route(async (req, res) => {
+  const manager = await MosqueManager.findOne({ _id: req.params.managerId, ...approved })
+    .select(publicFields).populate('mosque', 'name').lean();
+  return manager ? send(res, manager) : missing(res);
+});
+
+const getMyMosqueManager = route(async (req, res) => {
+  if (!await Mosque.exists({ _id: req.params.mosqueId, isActive: true })) return missing(res);
+  const manager = await MosqueManager.findOne({
+    mosque: req.params.mosqueId, user: userId(req), isActive: true
+  }).lean();
+  return send(res, manager);
+});
+
+const updateMyMosqueManager = route(async (req, res) => {
+  const profile = managerProfile(req.body);
+  const manager = await MosqueManager.findOneAndUpdate({
+    mosque: req.params.mosqueId, user: userId(req), ...approved
+  }, { $set: profile }, { new: true, runValidators: true });
+  return manager ? send(res, manager) : missing(res);
+});
+
+const getMyManagerStatus = route(async (req, res) => {
+  const registrations = await MosqueManager.find({ user: userId(req), isActive: true })
+    .populate('mosque', 'name').sort({ updatedAt: -1 }).lean();
+  return send(res, {
+    registrations,
+    isManager: registrations.some(item => item.status === 'approved')
+  });
+});
+
+const withdraw = route(async (req, res) => {
+  const manager = await MosqueManager.findOneAndUpdate({
+    _id: req.params.managerId, user: userId(req), isActive: true
+  }, { isActive: false, withdrawnAt: new Date() }, { new: true });
+  return manager ? send(res, manager) : missing(res);
+});
 
 module.exports = {
-  getMyManagerStatus,
-  registerAsManager,
-  getMyMosqueManager,
-  getMosqueManagers,
-  getManagerById
+  getMyManagerStatus, registerAsManager, getMyMosqueManager, getMosqueManagers,
+  getManagerById, updateMyMosqueManager, withdraw, approved, ranking
 };

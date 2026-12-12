@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../screens/blood_requests_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -38,7 +39,9 @@ class AlertsPush {
           .timeout(const Duration(seconds: 25));
       if (token == null || generation != _generation) return false;
       final settings = (await _api.request('/preferences', {}))['data'];
-      if (settings['pushEnabled'] != true) return false;
+      if (settings['pushEnabled'] != true && !await _bloodOptIn()) {
+        return false;
+      }
       final point = settings['locationEnabled'] == true
           ? location ?? await _currentLocation()
           : null;
@@ -73,8 +76,9 @@ class AlertsPush {
     try {
       final permission = await Geolocator.checkPermission();
       if (permission != LocationPermission.always &&
-          permission != LocationPermission.whileInUse)
+          permission != LocationPermission.whileInUse) {
         return null;
+      }
       final point = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           timeLimit: Duration(seconds: 5),
@@ -123,11 +127,18 @@ class AlertsPush {
 
   static void detach() => _channel.setMethodCallHandler(null);
 
+  static Future<bool> _bloodOptIn() async {
+    final result = await _api.request('/blood/profile', {});
+    final profile = result['data'];
+    return profile['donorAlerts'] == true || profile['shareAlerts'] == true;
+  }
+
   static Future<void> refresh({LatLng? location}) async {
     try {
       final response = await _api.request('/preferences', {});
-      if (response['data']['pushEnabled'] == true)
+      if (response['data']['pushEnabled'] == true || await _bloodOptIn()) {
         await register(location: location);
+      }
     } catch (_) {
       // The dashboard can load before the user has CNIC approval.
     }
@@ -143,6 +154,15 @@ class AlertsPush {
   }
 
   static Future<void> _open(BuildContext context, Object? id) async {
+    if (id is String && RegExp(r'^blood:[a-fA-F0-9]{24}$').hasMatch(id)) {
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => BloodRequestDetailsScreen(id: id.substring(6)),
+        ),
+      );
+      return;
+    }
     if (id is! String || !RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(id)) return;
     final generation = _generation;
     LatLng? viewer;

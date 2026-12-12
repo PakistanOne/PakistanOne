@@ -60,7 +60,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
   bool _locationRequestRunning = false;
   final Map<String, NextJamaat?> _cardTimings = {};
   String? _cardTimingDate;
-  final Map<String, Map<String, dynamic>> _cachedSchedules = {};
+  final Map<String, List<Map<String, dynamic>>> _cachedSchedules = {};
   Timer? _nextJamaatTimer;
 
   void _advanceNextJamaat() {
@@ -284,64 +284,17 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     }
 
     try {
-      final today = _formatApiDate(_pakistanNow());
-
       final uri = Uri.parse(
         '$_apiGatewayUrl/api/islamic/mosques/'
-        '${Uri.encodeComponent(mosque.id)}/jamaat-timings/display',
-      ).replace(queryParameters: {'date': today});
-
+        '${Uri.encodeComponent(mosque.id)}/jamaat-timings/history',
+      ).replace(queryParameters: {'upcoming': 'true'});
       final response = await http.get(uri).timeout(const Duration(seconds: 15));
-
       if (!mounted || request != _selectionRequest) return;
-
-      // 404 is expected when no trusted timing exists for today.
-      if (response.statusCode == 404) {
-        setState(() {
-          _selectedNextJamaat = null;
-          _cardTimings[mosque.id] = null;
-          _isLoadingTiming = false;
-        });
-
-        return;
-      }
-
-      final dynamic decoded = jsonDecode(response.body);
-
       if (response.statusCode != 200) {
-        setState(() {
-          _selectedNextJamaat = null;
-          _cardTimings[mosque.id] = null;
-          _isLoadingTiming = false;
-        });
-
-        return;
+        throw const FormatException('Could not load Jamaat schedules.');
       }
-
-      if (decoded is! Map<String, dynamic>) {
-        setState(() {
-          _selectedNextJamaat = null;
-          _cardTimings[mosque.id] = null;
-          _isLoadingTiming = false;
-        });
-
-        return;
-      }
-
-      final dynamic rawTimingData = decoded['data'];
-
-      if (rawTimingData is! Map) {
-        setState(() {
-          _selectedNextJamaat = null;
-          _cardTimings[mosque.id] = null;
-          _isLoadingTiming = false;
-        });
-
-        return;
-      }
-
-      final timingData = Map<String, dynamic>.from(rawTimingData);
-
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final timingData = (body['data'] as List).cast<Map<String, dynamic>>();
       final nextJamaat = _findNextJamaat(timingData);
 
       setState(() {
@@ -379,86 +332,44 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     );
   }
 
-  NextJamaat? _findNextJamaat(Map<String, dynamic> timings) {
+  NextJamaat? _findNextJamaat(List<Map<String, dynamic>> schedules) {
     final now = _pakistanNow();
-
-    final prayer = JamaatTimeRules.nextPrayer(timings, now);
-    if (prayer == null) return null;
-    final raw = timings[prayer].toString();
-    final at = _parsePrayerTime(raw, now)!;
+    DateTime? earliest;
+    String? prayer;
+    String? raw;
+    for (final row in schedules) {
+      final day = DateTime.tryParse(row['date'] as String);
+      if (day == null) continue;
+      final timings = row['timings'] as Map<String, dynamic>;
+      for (final entry in timings.entries) {
+        final time = entry.value.toString();
+        final minutes = JamaatTimeRules.parseMinutes(time);
+        if (minutes == null) continue;
+        final at = DateTime(
+          day.year,
+          day.month,
+          day.day,
+          minutes ~/ 60,
+          minutes % 60,
+        );
+        if (at.isAfter(now) && (earliest == null || at.isBefore(earliest))) {
+          earliest = at;
+          prayer = entry.key;
+          raw = time;
+        }
+      }
+    }
+    if (earliest == null || prayer == null || raw == null) return null;
+    final time = _formatDisplayTime(earliest);
+    final date = DateUtils.isSameDay(now, earliest)
+        ? ''
+        : ' · ${MaterialLocalizations.of(context).formatMediumDate(earliest)}';
     return NextJamaat(
       prayerName: prayer[0].toUpperCase() + prayer.substring(1),
       rawTime: raw,
-      formattedTime: _formatDisplayTime(at),
+      formattedTime: '$time$date',
     );
   }
-
-  DateTime? _parsePrayerTime(String value, DateTime referenceDate) {
-    final normalized = value.trim().toUpperCase();
-
-    // Supports 24-hour values such as 16:45.
-    final twentyFourHour = RegExp(
-      r'^(\d{1,2}):(\d{2})$',
-    ).firstMatch(normalized);
-
-    if (twentyFourHour != null) {
-      final hour = int.tryParse(twentyFourHour.group(1)!);
-      final minute = int.tryParse(twentyFourHour.group(2)!);
-
-      if (hour == null || minute == null || hour > 23 || minute > 59) {
-        return null;
-      }
-
-      return DateTime(
-        referenceDate.year,
-        referenceDate.month,
-        referenceDate.day,
-        hour,
-        minute,
-      );
-    }
-
-    // Also supports values such as 4:45 PM.
-    final twelveHour = RegExp(
-      r'^(\d{1,2}):(\d{2})\s*(AM|PM)$',
-    ).firstMatch(normalized);
-
-    if (twelveHour != null) {
-      int? hour = int.tryParse(twelveHour.group(1)!);
-      final minute = int.tryParse(twelveHour.group(2)!);
-      final period = twelveHour.group(3);
-
-      if (hour == null ||
-          minute == null ||
-          hour < 1 ||
-          hour > 12 ||
-          minute > 59) {
-        return null;
-      }
-
-      if (period == 'PM' && hour != 12) {
-        hour += 12;
-      }
-
-      if (period == 'AM' && hour == 12) {
-        hour = 0;
-      }
-
-      return DateTime(
-        referenceDate.year,
-        referenceDate.month,
-        referenceDate.day,
-        hour,
-        minute,
-      );
-    }
-
-    return null;
-  }
-
-  // ============================================================
-  // DIRECTIONS
-  // ============================================================
 
   Future<void> _openDirections(MosqueMapItem mosque) async {
     final uri = Uri.parse(
@@ -867,7 +778,21 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                 constraints: BoxConstraints(
                   maxHeight: constraints.maxHeight * 0.55,
                 ),
-                child: SingleChildScrollView(child: _buildSelectedMosqueCard()),
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  heightFactor: 1,
+                  child: FractionallySizedBox(
+                    widthFactor: constraints.maxWidth > 404
+                        ? 320 / (constraints.maxWidth - 24)
+                        : .84,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: SingleChildScrollView(
+                        child: _buildSelectedMosqueCard(),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],
@@ -923,7 +848,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     return Material(
       color: Colors.transparent,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(15, 13, 13, 13),
+        padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(19),
@@ -943,8 +868,8 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
             Row(
               children: [
                 Container(
-                  width: 35,
-                  height: 35,
+                  width: 29,
+                  height: 29,
                   decoration: BoxDecoration(
                     color: lightGreen,
                     borderRadius: BorderRadius.circular(11),
@@ -1000,11 +925,11 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               ],
             ),
 
-            const SizedBox(height: 11),
+            const SizedBox(height: 5),
 
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
                 color: lightGreen,
                 borderRadius: BorderRadius.circular(13),
@@ -1012,7 +937,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               child: _buildNextJamaatContent(),
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 5),
 
             Row(
               children: [
@@ -1043,29 +968,23 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
 
   Widget _buildNextJamaatContent() {
     if (_isLoadingTiming) {
-      return const SizedBox(
-        height: 29,
-        child: Row(
-          children: [
-            SizedBox(
-              width: 15,
-              height: 15,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: primaryGreen,
-              ),
+      return const Row(
+        children: [
+          SizedBox.square(
+            dimension: 15,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: primaryGreen,
             ),
-            SizedBox(width: 9),
-            Text(
+          ),
+          SizedBox(width: 6),
+          Expanded(
+            child: Text(
               'Checking next Jamaat...',
-              style: TextStyle(
-                color: textMuted,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w500,
-              ),
+              style: TextStyle(color: textMuted, fontSize: 11),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -1093,32 +1012,26 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
 
     return Row(
       children: [
-        const Icon(Icons.schedule_rounded, color: primaryGreen, size: 18),
-        const SizedBox(width: 8),
-        const Text(
-          'Next Jamaat',
-          style: TextStyle(
-            color: textMuted,
-            fontSize: 10.5,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const Spacer(),
-        Text(
-          next.prayerName,
-          style: const TextStyle(
-            color: primaryGreen,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(width: 7),
-        Text(
-          next.formattedTime,
-          style: const TextStyle(
-            color: textDark,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+        const Icon(Icons.schedule_rounded, color: primaryGreen, size: 17),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                const TextSpan(
+                  text: 'Next Jamaat: ',
+                  style: TextStyle(color: textMuted),
+                ),
+                TextSpan(
+                  text: '${next.prayerName} ${next.formattedTime}',
+                  style: const TextStyle(
+                    color: textDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            style: const TextStyle(fontSize: 11, height: 1.3),
           ),
         ),
       ],
@@ -1138,21 +1051,21 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Container(
-          height: 39,
+          constraints: const BoxConstraints(minHeight: 36),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: filled ? null : Border.all(color: const Color(0xFFCFE1D7)),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 16, color: filled ? Colors.white : primaryGreen),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Flexible(
                 child: Text(
                   label,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     color: filled ? Colors.white : primaryGreen,
                     fontSize: 10.5,

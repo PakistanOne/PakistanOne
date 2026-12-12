@@ -5,7 +5,7 @@ const {
   registerAsManager,
   getMyMosqueManager,
   getMosqueManagers,
-  getManagerById
+  getManagerById, updateMyMosqueManager, withdraw
 } = require('../controllers/mosqueManagerController');
 
 const { protect } = require('../middleware/authMiddleware');
@@ -13,8 +13,10 @@ const { protect } = require('../middleware/authMiddleware');
 const router = express.Router();
 
 router.get('/managers/me', protect, getMyManagerStatus);
+router.delete('/managers/:managerId/me', protect, withdraw);
 
 router.get('/mosques/:mosqueId/managers/me', protect, getMyMosqueManager);
+router.put('/mosques/:mosqueId/managers/me', protect, updateMyMosqueManager);
 
 
 // ======================================================
@@ -47,6 +49,7 @@ router.post(
 // ======================================================
 router.get(
   '/mosques/:mosqueId/managers',
+  (req, res, next) => req.headers.authorization ? protect(req, res, next) : next(),
   getMosqueManagers
 );
 

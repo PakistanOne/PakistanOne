@@ -48,6 +48,8 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
   bool _saving = false;
   String? _error;
   String? _success;
+  List<Map<String, dynamic>> _log = [];
+  bool _changed = false;
 
   @override
   void initState() {
@@ -66,13 +68,16 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
       _error = null;
     });
     try {
+      final token = await SecureStorageUtil.getToken();
+      if (token == null) throw Exception('Please sign in again.');
       final base = widget.apiGatewayUrl.replaceFirst(RegExp(r'/+$'), '');
       final response = await _client
           .get(
             Uri.parse(
               '$base/api/islamic/mosques/'
-              '${Uri.encodeComponent(widget.mosqueId)}/jamaat-timings/display',
-            ).replace(queryParameters: {'date': date}),
+              '${Uri.encodeComponent(widget.mosqueId)}/jamaat-timings',
+            ).replace(queryParameters: {'managerId': widget.managerId}),
+            headers: {'Authorization': 'Bearer $token'},
           )
           .timeout(const Duration(seconds: 15));
       if (!mounted || request != _loadRequest) return;
@@ -83,12 +88,15 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
         );
       }
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map ||
-          decoded['success'] == false ||
-          decoded['data'] is! Map) {
-        throw Exception('Existing Jamaat timings were not returned correctly.');
+      if (decoded is! Map || decoded['data'] is! List) {
+        throw Exception('Could not load your schedule log.');
       }
-      final data = decoded['data'] as Map;
+      _log = (decoded['data'] as List).cast<Map<String, dynamic>>()
+        ..sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
+      final data =
+          _log.where((row) => row['date'] == date).firstOrNull?['timings']
+              as Map? ??
+          {};
       for (final prayer in prayers.keys) {
         final value = data[prayer];
         if (value is! String) continue;
@@ -122,11 +130,38 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
   }
 
   String _two(int value) => value.toString().padLeft(2, '0');
+  String get _todayKey => _pakistanNow().toIso8601String().substring(0, 10);
   String get _apiDate =>
       '${_date.year.toString().padLeft(4, '0')}-'
       '${_two(_date.month)}-${_two(_date.day)}';
   String _apiTime(TimeOfDay value) =>
       '${_two(value.hour)}:${_two(value.minute)}';
+
+  String _formatScheduleLogDate(String dateKey) {
+    final date = DateTime.parse(dateKey);
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final day = date.day;
+    final suffix = switch (day) {
+      1 || 21 || 31 => 'st',
+      2 || 22 => 'nd',
+      3 || 23 => 'rd',
+      _ => 'th',
+    };
+    return '$day$suffix ${months[date.month - 1]} ${date.year}';
+  }
 
   Widget _pickerTheme(BuildContext context, Widget? child) => Theme(
     data: Theme.of(
@@ -138,9 +173,13 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
   Future<void> _chooseDate() async {
     final selected = await showDatePicker(
       context: context,
-      initialDate: _date,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100, 12, 31),
+      initialDate: _date.isBefore(DateUtils.dateOnly(_pakistanNow()))
+          ? DateUtils.dateOnly(_pakistanNow())
+          : _date,
+      firstDate: DateUtils.dateOnly(_pakistanNow()),
+      lastDate: DateUtils.dateOnly(
+        _pakistanNow(),
+      ).add(const Duration(days: 10)),
       builder: _pickerTheme,
     );
     if (!mounted || selected == null) return;
@@ -159,15 +198,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
       context: context,
       initialTime:
           _times[prayer] ??
-          (JamaatTimeRules.correctingInvalidPeriod(
-                prayer,
-                _existingTimes[prayer] == null
-                    ? null
-                    : _existingTimes[prayer]!.hour * 60 +
-                          _existingTimes[prayer]!.minute,
-              )
-              ? null
-              : _existingTimes[prayer]) ??
+          _existingTimes[prayer] ??
           TimeOfDay(
             hour: JamaatTimeRules.defaultMinutes[prayer]! ~/ 60,
             minute: JamaatTimeRules.defaultMinutes[prayer]! % 60,
@@ -189,22 +220,6 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
 
   Future<void> _save() async {
     if (_saving || _loadingTimes) return;
-    final now = _pakistanNow();
-    final today = DateUtils.dateOnly(now);
-    if (_date.isBefore(today)) {
-      setState(() => _error = 'Past dates cannot be edited.');
-      return;
-    }
-    final isToday = DateUtils.isSameDay(_date, now);
-    final missing = prayers.keys.where((key) => !_times.containsKey(key));
-    if (!isToday && missing.isNotEmpty) {
-      setState(() {
-        _error =
-            'Please select a time for ${missing.map((key) => prayers[key]).join(', ')}.';
-        _success = null;
-      });
-      return;
-    }
     if (widget.managerId.trim().isEmpty || widget.mosqueId.trim().isEmpty) {
       setState(() {
         _error =
@@ -225,22 +240,8 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
         throw Exception('Please sign in to save Jamaat timings.');
       }
       if (!mounted) return;
-      final saveNow = _pakistanNow();
-      if (_date.isBefore(DateUtils.dateOnly(saveNow))) {
-        throw Exception(
-          'The selected date has passed. Please select today again.',
-        );
-      }
       final editableTimes = <String, String>{};
       for (final entry in _times.entries) {
-        final minutes = entry.value.hour * 60 + entry.value.minute;
-        if (!JamaatTimeRules.validPeriod(entry.key, minutes)) {
-          throw Exception(
-            entry.key == 'fajr'
-                ? 'Fajr Jamaat must be in AM. Choose the mosque’s morning time.'
-                : 'Dhuhr Jamaat must be in PM. Check AM/PM in the time picker.',
-          );
-        }
         editableTimes[entry.key] = _apiTime(entry.value);
       }
       if (editableTimes.isEmpty) {
@@ -297,7 +298,9 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
         _success =
             _backendMessage(body) ?? 'Jamaat timings saved successfully.';
       });
-      Navigator.of(context).pop(true);
+      _changed = true;
+      _times.clear();
+      await _loadExistingTimes();
     } on TimeoutException {
       if (!mounted) return;
       setState(() {
@@ -355,6 +358,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
       centerTitle: true,
       elevation: 0,
       toolbarHeight: 58,
+      leading: BackButton(onPressed: () => Navigator.pop(context, _changed)),
       title: const Text(
         'Manage Jamaat Timings',
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
@@ -386,7 +390,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                 ),
                 const SizedBox(height: 5),
                 const Text(
-                  'Choose the date and the five Jamaat timings.',
+                  'Save one or more prayer times. Add schedules up to ten days ahead or edit a saved date in your log.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: dark, fontSize: 11.5, height: 1.4),
                 ),
@@ -508,6 +512,48 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 24),
+          Text(
+            'My schedule log',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          if (_log.isEmpty && !_loadingTimes)
+            const Text('No schedules saved yet.'),
+          for (final row in _log)
+            Card(
+              child: ListTile(
+                title: Text(_formatScheduleLogDate(row['date'] as String)),
+                subtitle: Text(
+                  [
+                    for (final entry in (row['timings'] as Map).entries)
+                      '${prayers[entry.key]} ${entry.value}',
+                  ].join(' · '),
+                ),
+                trailing: Text(
+                  row['date'].toString().compareTo(_todayKey) < 0
+                      ? 'Past'
+                      : row['date'] == _todayKey
+                      ? 'Today'
+                      : 'Upcoming',
+                ),
+                onTap:
+                    _saving ||
+                        DateTime.parse(row['date'] as String).isAfter(
+                          DateUtils.dateOnly(
+                            _pakistanNow(),
+                          ).add(const Duration(days: 10)),
+                        )
+                    ? null
+                    : () {
+                        setState(() {
+                          _date = DateTime.parse(row['date'] as String);
+                          _times.clear();
+                          _success = null;
+                        });
+                        _loadExistingTimes();
+                      },
+              ),
+            ),
         ],
       ),
     ),

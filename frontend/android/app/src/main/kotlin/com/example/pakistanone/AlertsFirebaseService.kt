@@ -22,20 +22,38 @@ class AlertsFirebaseService : FirebaseMessagingService() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val manager = getSystemService(NotificationManager::class.java)
         if (!manager.areNotificationsEnabled()) return
-        val urgent = message.data["category"] in setOf("accident", "fire", "medical", "safety", "missing-child")
-        val channel = if (urgent) "pakistanone_urgent_alerts" else "pakistanone_alerts"
+        val blood = message.data["category"] in setOf("blood-donor", "blood-share")
+        val deadline = message.data["deadline"]?.let {
+            runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull()
+        }
+        if (blood && (deadline == null || deadline <= System.currentTimeMillis())) return
+        val donor = message.data["category"] == "blood-donor"
+        val urgent = donor || message.data["category"] in setOf("accident", "fire", "medical", "safety", "missing-child")
+        val channel = when {
+            donor -> "pakistanone_blood_donors"
+            blood -> "pakistanone_blood_share"
+            urgent -> "pakistanone_urgent_alerts"
+            else -> "pakistanone_alerts"
+        }
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(
                 channel,
-                if (urgent) "PakistanOne Urgent Alerts" else "PakistanOne Alerts",
+                when {
+                    donor -> "Blood donor requests"
+                    blood -> "Blood request sharing"
+                    urgent -> "PakistanOne Urgent Alerts"
+                    else -> "PakistanOne Alerts"
+                },
                 if (urgent) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT,
             ))
         }
-        val intent = Intent(this, MainActivity::class.java).putExtra("alertId", id)
-            .setData(Uri.parse("pakistanone://alerts/$id"))
+        val route = if (blood) "blood:$id" else id
+        val intent = Intent(this, MainActivity::class.java).putExtra("alertId", route)
+            .setData(Uri.parse(if (blood) "pakistanone://blood/$id" else "pakistanone://alerts/$id"))
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val smallIcon = when (message.data["category"]) {
+            "blood-donor", "blood-share" -> R.drawable.ic_blood_notification
             "accident", "fire", "medical", "safety", "weather", "harassment", "theft" -> android.R.drawable.ic_dialog_alert
             "missing-person", "missing-child", "lost-item", "found-item" -> android.R.drawable.ic_menu_search
             else -> android.R.drawable.ic_dialog_info
@@ -54,8 +72,12 @@ class AlertsFirebaseService : FirebaseMessagingService() {
             .setContentIntent(pending)
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
+            .apply {
+                if (blood && deadline != null) setTimeoutAfter((deadline - System.currentTimeMillis()).coerceAtLeast(1))
+                if (blood) setColor(if (donor) 0xFFAD2532.toInt() else 0xFF9A6500.toInt())
+            }
             .build()
-        manager.notify(id, 0, notification)
+        manager.notify(route, 0, notification)
     }
 
     companion object {

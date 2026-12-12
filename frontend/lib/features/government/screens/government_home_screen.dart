@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/shared/widgets/floating_assistant_button.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
 import 'package:pakistanone/features/government/screens/application_tracking_screen.dart';
@@ -201,7 +202,10 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
         ),
-        const SizedBox(width: 48),
+        FloatingAssistantButton(
+          label: 'Government AI Assistant',
+          onPressed: () => _open(const AssistantChatScreen()),
+        ),
       ],
     ),
   );
@@ -305,24 +309,10 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
     ),
   );
 
-  Widget _governmentTools() => Row(
-    children: [
-      Expanded(
-        child: _QuickAction(
-          icon: Icons.auto_awesome_outlined,
-          label: 'Ask assistant',
-          onTap: () => _open(const AssistantChatScreen()),
-        ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: _QuickAction(
-          icon: Icons.timeline_rounded,
-          label: 'Track applications',
-          onTap: () => _open(const ApplicationTrackingScreen()),
-        ),
-      ),
-    ],
+  Widget _governmentTools() => _QuickAction(
+    icon: Icons.timeline_rounded,
+    label: 'Track applications',
+    onTap: () => _open(const ApplicationTrackingScreen()),
   );
 }
 

@@ -21,10 +21,29 @@ Future<Position> healthPosition() async {
   }
 
   return Geolocator.getCurrentPosition(
-    locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.medium,
-    ),
+    locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
   ).timeout(const Duration(seconds: 15));
+}
+
+class HospitalOwnershipLabel extends StatelessWidget {
+  const HospitalOwnershipLabel({super.key, required this.ownership});
+  final String ownership;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (ownership) {
+      'government' => 'Government hospital',
+      'private' => 'Private hospital',
+      _ => 'Hospital ownership unverified',
+    };
+    return Text(
+      label,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        color: Theme.of(context).colorScheme.error,
+        fontWeight: FontWeight.w700,
+      ),
+    );
+  }
 }
 
 class HealthBanner extends StatelessWidget {
@@ -51,10 +70,7 @@ class HealthBanner extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [
-            AppColors.primaryLight,
-            AppColors.primaryDark,
-          ],
+          colors: [AppColors.primaryLight, AppColors.primaryDark],
         ),
       ),
       child: Column(
@@ -90,9 +106,7 @@ class HealthBanner extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: text.bodyMedium?.copyWith(
-              color: AppColors.buttonText,
-            ),
+            style: text.bodyMedium?.copyWith(color: AppColors.buttonText),
           ),
         ],
       ),
@@ -147,10 +161,9 @@ class HealthPanel extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
             ],

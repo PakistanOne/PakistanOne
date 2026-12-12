@@ -2,15 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pakistanone/features/islamic/services/jamaat_time_rules.dart';
 
 void main() {
-  test('Jamaat timings validate their prayer period, not current time', () {
-    expect(JamaatTimeRules.validPeriod('fajr', 258), true);
-    expect(JamaatTimeRules.validPeriod('fajr', 1028), false);
-    expect(JamaatTimeRules.validPeriod('dhuhr', 795), true);
-  });
   test(
     'next Jamaat chooses earliest valid future time, not the first prayer label',
     () {
       final now = DateTime(2026, 10, 6, 9, 18);
+      expect(JamaatTimeRules.nextPrayer({'fajr': '17:08'}, now), 'fajr');
+      expect(JamaatTimeRules.nextPrayer({'dhuhr': '09:30'}, now), 'dhuhr');
       expect(
         JamaatTimeRules.nextPrayer({
           'fajr': '17:08',

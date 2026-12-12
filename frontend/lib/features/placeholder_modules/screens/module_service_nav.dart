@@ -22,7 +22,6 @@ class ModuleServiceNav extends StatelessWidget {
     ),
     ('Bills', RouteNames.bills, Icons.receipt_long_outlined),
     ('Health', RouteNames.health, Icons.favorite_outline_rounded),
-    ('Transport', RouteNames.transport, Icons.directions_bus_outlined),
     ('Islamic', RouteNames.islamicServices, Icons.mosque_outlined),
   ];
 

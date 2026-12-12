@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 
 import 'package:pakistanone/features/education/services/institutes_service.dart';
 import 'package:pakistanone/features/education/screens/institute_detail_screen.dart';
+import 'institute_directory_map_screen.dart';
 
 class InstitutesListScreen extends StatefulWidget {
   final String category;
@@ -31,6 +32,7 @@ class _InstitutesListScreenState
 
   late final AnimationController _headerAnimationController;
 
+  Position? _position;
   List<Institute> _allInstitutes = [];
   List<Institute> _visibleInstitutes = [];
 
@@ -159,6 +161,7 @@ class _InstitutesListScreenState
       }
 
       setState(() {
+        _position = position;
         _allInstitutes = institutes;
         _visibleInstitutes = _filterList(
           institutes,
@@ -814,41 +817,23 @@ class _InstitutesListScreenState
           ),
         ),
 
-        if (!_isLoading &&
-            _visibleInstitutes.isNotEmpty)
-          Container(
-            padding:
-                const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 6,
+        if (!_isLoading && _allInstitutes.isNotEmpty)
+          FilledButton.tonalIcon(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFE8F5ED),
+              foregroundColor: const Color(0xFF006B3C),
+              visualDensity: VisualDensity.compact,
             ),
-            decoration: BoxDecoration(
-              color:
-                  const Color(0xFFE8F5ED),
-              borderRadius:
-                  BorderRadius.circular(30),
-            ),
-            child: const Row(
-              children: [
-                Icon(
-                  Icons.sort_rounded,
-                  size: 14,
-                  color:
-                      Color(0xFF006B3C),
-                ),
-                SizedBox(width: 5),
-                Text(
-                  'Distance',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight:
-                        FontWeight.w700,
-                    color:
-                        Color(0xFF006B3C),
-                  ),
-                ),
-              ],
-            ),
+            icon: const Icon(Icons.map_outlined, size: 16),
+            label: const Text('Map View'),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => InstituteDirectoryMapScreen(
+                title: widget.title,
+                studyIcon: _categoryIcon,
+                institutes: _allInstitutes,
+                position: _position,
+              ),
+            )),
           ),
       ],
     );
