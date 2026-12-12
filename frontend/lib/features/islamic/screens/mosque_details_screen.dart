@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:pakistanone/core/utils/secure_storage_util.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:pakistanone/features/islamic/screens/mosque_manager_registration_screen.dart';
+import 'package:pakistanone/features/islamic/screens/jamaat_history_screen.dart';
 
 class MosqueDetailsScreen extends StatefulWidget {
   const MosqueDetailsScreen({
@@ -123,7 +124,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
       if (response.statusCode == 404) {
         setState(
           () => _timingError =
-              'Trusted Jamaat timings are not available for this date.',
+              'No Jamaat timings have been entered for today. You can still view earlier schedules in Timing History.',
         );
       } else {
         final body = _decode(response);
@@ -440,6 +441,20 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
             _card([
               _text('Jamaat Timings', title: true),
               _text('$_date · Pakistan time'),
+              TextButton.icon(
+                onPressed: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => JamaatHistoryScreen(
+                      mosqueName: widget.name,
+                      endpoint: _uri('jamaat-timings/history'),
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.history_rounded, size: 18),
+                label: const Text('View timing history'),
+                style: TextButton.styleFrom(foregroundColor: green),
+              ),
               if (_loading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),

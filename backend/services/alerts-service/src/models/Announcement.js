@@ -31,6 +31,9 @@ const schema = new mongoose.Schema({
   reviewedBy: String,
   reviewedAt: Date,
   publishedAt: Date,
+  pushAfter: Date,
+  pushAttempts: Number,
+  verificationVotes: { type: Map, of: String },
   rejectionReason: String,
   audit: [{
     _id: false,
@@ -43,6 +46,7 @@ const schema = new mongoose.Schema({
 schema.index({ ownerId: 1, submissionKey: 1 }, { unique: true });
 schema.index({ ownerId: 1, _id: -1 });
 schema.index({ status: 1, _id: 1 });
+schema.index({ status: 1, pushAfter: 1 });
 schema.index({ location: '2dsphere' });
 
 module.exports = mongoose.model('Announcement', schema);

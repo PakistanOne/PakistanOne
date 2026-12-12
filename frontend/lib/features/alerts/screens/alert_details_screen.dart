@@ -172,6 +172,71 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
     }
   });
 
+  Future<void> _review(String vote) => _action(() async {
+    await _api.alertRequest(
+      _args,
+      suffix: '/verification',
+      method: 'PUT',
+      body: {'vote': vote},
+    );
+    if (!mounted) return;
+    setState(() => _alert = _api.detail(_args));
+    _notify('Your review was saved.');
+  });
+
+  Widget _verification(CommunityAlert alert) => Card(
+    elevation: 0,
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Safety Network reviews',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            verificationLabels.entries
+                .map(
+                  (entry) =>
+                      '${alert.verification[entry.key] ?? 0} ${entry.value.toLowerCase()}',
+                )
+                .join(' · '),
+          ),
+          if (alert.canReview) ...[
+            const SizedBox(height: 10),
+            Text(
+              alert.myVote == null
+                  ? 'Choose what you can verify from what you know.'
+                  : 'Your review: ${verificationLabels[alert.myVote]}',
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (value, label, icon) in const [
+                  ('confirmed', 'Confirm', Icons.check_circle_outline),
+                  ('unsure', 'Unsure', Icons.help_outline),
+                  ('rejected', 'Reject', Icons.cancel_outlined),
+                ])
+                  ChoiceChip(
+                    avatar: Icon(icon, size: 18),
+                    label: Text(label),
+                    selected: alert.myVote == value,
+                    onSelected: _saving || alert.myVote == value
+                        ? null
+                        : (_) => _review(value),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   Widget _media(CommunityAlert alert) => SizedBox(
     height: 136,
     child: ListView(
@@ -385,7 +450,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Alert Details'),
+      title: Text(_args.review ? 'Review announcement' : 'Alert Details'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
     ),
@@ -464,74 +529,83 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                   ),
                 ),
               ),
-            Wrap(
-              spacing: 8,
-              children: [
-                if (alert.canShare)
-                  TextButton.icon(
-                    onPressed: _saving ? null : _share,
-                    icon: const Icon(Icons.share_outlined),
-                    label: const Text('Share'),
-                  ),
-                if (!_args.ownSubmission)
-                  TextButton.icon(
-                    onPressed: _saving ? null : _report,
-                    icon: const Icon(Icons.flag_outlined),
-                    label: const Text('Report'),
-                  ),
-                if (!_args.ownSubmission)
-                  TextButton.icon(
-                    icon: const Icon(Icons.rate_review_outlined),
-                    label: const Text('Feedback'),
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AlertsSupportScreen(
-                          alertId: alert.id,
-                          sendFeedback: (rating, text) async {
-                            await _api.alertRequest(
-                              _args,
-                              suffix: '/feedback',
-                              method: 'POST',
-                              body: {
-                                'rating': rating,
-                                if (text.isNotEmpty) 'text': text,
-                              },
-                            );
-                          },
+            if (alert.canReview ||
+                _args.ownSubmission ||
+                alert.verification.values.any((count) => count > 0)) ...[
+              const SizedBox(height: 12),
+              _verification(alert),
+            ],
+            if (!_args.review)
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (alert.canShare)
+                    TextButton.icon(
+                      onPressed: _saving ? null : _share,
+                      icon: const Icon(Icons.share_outlined),
+                      label: const Text('Share'),
+                    ),
+                  if (!_args.ownSubmission)
+                    TextButton.icon(
+                      onPressed: _saving ? null : _report,
+                      icon: const Icon(Icons.flag_outlined),
+                      label: const Text('Report'),
+                    ),
+                  if (!_args.ownSubmission)
+                    TextButton.icon(
+                      icon: const Icon(Icons.rate_review_outlined),
+                      label: const Text('Feedback'),
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AlertsSupportScreen(
+                            alertId: alert.id,
+                            sendFeedback: (rating, text) async {
+                              await _api.alertRequest(
+                                _args,
+                                suffix: '/feedback',
+                                method: 'POST',
+                                body: {
+                                  'rating': rating,
+                                  if (text.isNotEmpty) 'text': text,
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                if (_args.ownSubmission && alert.status == 'pending')
-                  TextButton.icon(
-                    onPressed: _saving
-                        ? null
-                        : () => _action(() async {
-                            await _api.alertRequest(
-                              _args,
-                              suffix: '/status',
-                              method: 'PATCH',
-                              body: {'status': 'published'},
-                            );
-                            if (mounted) {
-                              setState(() => _alert = _api.detail(_args));
-                            }
-                          }),
-                    icon: const Icon(Icons.publish_outlined),
-                    label: const Text('Publish alert'),
-                  ),
-                if (_args.ownSubmission && alert.status != 'archived')
-                  TextButton.icon(
-                    onPressed: _saving ? null : _archive,
-                    icon: const Icon(Icons.archive_outlined),
-                    label: const Text('Archive'),
-                  ),
-              ],
-            ),
-            _discussion(alert),
-            const SizedBox(height: 16),
-            _relatedAlerts(alert),
+                  if (_args.ownSubmission && alert.status == 'pending')
+                    TextButton.icon(
+                      onPressed: _saving
+                          ? null
+                          : () => _action(() async {
+                              await _api.alertRequest(
+                                _args,
+                                suffix: '/status',
+                                method: 'PATCH',
+                                body: {'status': 'published'},
+                              );
+                              if (mounted) {
+                                setState(() => _alert = _api.detail(_args));
+                              }
+                            }),
+                      icon: const Icon(Icons.publish_outlined),
+                      label: const Text('Publish alert'),
+                    ),
+                  if (_args.ownSubmission && alert.status != 'archived')
+                    TextButton.icon(
+                      onPressed: _saving ? null : _archive,
+                      icon: const Icon(Icons.archive_outlined),
+                      label: const Text('Archive'),
+                    ),
+                ],
+              ),
+            if (!_args.review) ...[
+              _discussion(alert),
+              const SizedBox(height: 16),
+              _relatedAlerts(alert),
+            ],
           ],
         );
       },

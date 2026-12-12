@@ -9,7 +9,11 @@ const {
   validatePrayerTimes,
   verifyApprovedManager,
   buildTimingUpdate,
-  findDisplayedTiming
+  findDisplayedTiming,
+  parseDateOnly,
+  pakistanDateKey,
+  findHistoricalTiming,
+  listHistoricalTimings
 } = require('../services/jamaatTimingService');
 
 
@@ -478,11 +482,11 @@ const getDisplayedJamaatTiming =
         });
       }
 
-      const timingDate =
-        validateSubmissionDate(date);
-
+      parseDateOnly(date);
       const { timing: selectedTiming, manager: selectedManager } =
-        await findDisplayedTiming(mosqueId, timingDate);
+        date < pakistanDateKey()
+          ? { timing: await findHistoricalTiming(mosque, date), manager: null }
+          : await findDisplayedTiming(mosqueId, validateSubmissionDate(date));
 
       // Public timings must be revalidated after every successful save.
       res.set('Cache-Control', 'no-store');
@@ -554,9 +558,36 @@ const getDisplayedJamaatTiming =
     }
   };
 
+async function getJamaatTimingHistory(req, res) {
+  const { mosqueId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(mosqueId)) {
+    return res.status(400).json({ success: false, message: 'Invalid mosque ID.' });
+  }
+  try {
+    if (req.query.before !== undefined) parseDateOnly(req.query.before);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+  try {
+    const mosque = await Mosque.findOne({ _id: mosqueId, isActive: true }).lean();
+    if (!mosque) {
+      return res.status(404).json({ success: false, message: 'Mosque not found.' });
+    }
+    const history = await listHistoricalTimings(mosque, req.query.before);
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json({
+      success: true, mosque: { id: mosque._id, name: mosque.name }, ...history,
+    });
+  } catch (error) {
+    console.error('Get Jamaat timing history error:', error.name);
+    return res.status(500).json({ success: false, message: 'Could not load Jamaat timing history.' });
+  }
+}
+
 
 module.exports = {
   submitJamaatTimings,
   getMosqueTimingSubmissions,
-  getDisplayedJamaatTiming
+  getDisplayedJamaatTiming,
+  getJamaatTimingHistory
 };

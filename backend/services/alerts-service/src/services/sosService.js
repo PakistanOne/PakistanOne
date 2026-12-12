@@ -43,7 +43,8 @@ async function start(ownerId, key, body) {
   if (!network || network.contacts.length < 2) throw conflict('Configure two to five trusted contacts first.');
   const now = new Date();
   await SosSession.updateOne({ ownerId, status: 'active', expiresAt: { $lte: now } },
-    [{ $set: { status: 'expired', endedAt: '$expiresAt' } }, { $unset: 'location' }]);
+    [{ $set: { status: 'expired', endedAt: '$expiresAt' } }, { $unset: 'location' }],
+    { updatePipeline: true });
   try {
     const session = await SosSession.create({
       ownerId, key, shareLocation, expiresAt: new Date(now.getTime() + sessionLifetimeMs),

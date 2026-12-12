@@ -5,6 +5,7 @@ import 'package:pakistanone/features/alerts/screens/alerts_browse_screen.dart';
 import 'package:pakistanone/features/alerts/screens/alert_details_screen.dart';
 import 'package:pakistanone/features/alerts/screens/emergency_contacts_screen.dart';
 import 'package:pakistanone/features/alerts/screens/emergency_sos_screen.dart';
+import 'package:pakistanone/features/alerts/screens/safety_network_screen.dart';
 import 'package:pakistanone/features/alerts/screens/sos_history_screen.dart';
 import 'package:pakistanone/features/alerts/screens/alerts_admin_screen.dart';
 import 'package:pakistanone/features/alerts/screens/alerts_preferences_screen.dart';
@@ -70,6 +71,12 @@ class AppRoutes {
       case RouteNames.emergencySos:
         return MaterialPageRoute(
           builder: (_) => const EmergencySosScreen(),
+          settings: settings,
+        );
+      case RouteNames.safetyNetwork:
+        return MaterialPageRoute(
+          builder: (_) =>
+              SafetyNetworkScreen(openReviews: settings.arguments == true),
           settings: settings,
         );
       case RouteNames.sosHistory:

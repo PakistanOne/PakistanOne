@@ -22,6 +22,15 @@ const MAX_DAYS_AHEAD = 10;
 // 13:15
 // 18:45
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const pakistanOffsetMs = 5 * 60 * 60 * 1000;
+
+function pakistanDateKey(date = new Date(Date.now())) {
+  return new Date(+date + pakistanOffsetMs).toISOString().slice(0, 10);
+}
+
+function pakistanDayStart(dateKey) {
+  return new Date(`${dateKey}T00:00:00+05:00`);
+}
 
 
 // ======================================================
@@ -29,7 +38,7 @@ const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 // ======================================================
 
 function pakistanNow() {
-  const shifted = new Date(Date.now() + 5 * 60 * 60 * 1000);
+  const shifted = new Date(Date.now() + pakistanOffsetMs);
   return new Date(shifted.getUTCFullYear(), shifted.getUTCMonth(),
     shifted.getUTCDate(), shifted.getUTCHours(), shifted.getUTCMinutes(),
     shifted.getUTCSeconds(), shifted.getUTCMilliseconds());
@@ -293,6 +302,70 @@ function buildTimingUpdate(validatedTimes) {
   return update;
 }
 
+function recordedTimes(records, seed) {
+  const times = buildTimingUpdate(records[0] || {});
+  for (const source of [seed, ...records.slice(1)]) {
+    if (!source) continue;
+    for (const prayer of PRAYERS) {
+      if (!times[prayer] && source[prayer]) times[prayer] = source[prayer];
+    }
+  }
+  return Object.keys(times).length ? times : null;
+}
+
+function recordedRows(mosqueId, start, end) {
+  return JamaatTiming.find({
+    mosque: mosqueId, isActive: true, date: { $gte: start, $lt: end },
+  }).sort({ updatedAt: -1, createdAt: -1, _id: -1 }).lean();
+}
+
+async function findHistoricalTiming(mosque, dateKey) {
+  const start = pakistanDayStart(dateKey);
+  const end = new Date(+start + 24 * 60 * 60 * 1000);
+  const rows = await recordedRows(mosque._id, start, end);
+  const seed = mosque.initialJamaatTimings;
+  return recordedTimes(rows, seed?.date && pakistanDateKey(seed.date) === dateKey ? seed : null);
+}
+
+async function listHistoricalTimings(mosque, before) {
+  const today = pakistanDateKey();
+  if (before !== undefined) parseDateOnly(before);
+  const boundary = before && before < today ? before : today;
+  const pageSize = 15;
+  const results = await JamaatTiming.aggregate([
+    { $match: { mosque: mosque._id, isActive: true, date: { $lt: pakistanDayStart(boundary) } } },
+    { $group: { _id: { $dateToString: { date: '$date', format: '%Y-%m-%d', timezone: '+05:00' } } } },
+    { $sort: { _id: -1 } },
+    { $limit: pageSize + 1 },
+  ]);
+  const dates = new Set(results.map(row => row._id));
+  const seed = mosque.initialJamaatTimings;
+  if (seed?.date) {
+    const key = pakistanDateKey(seed.date);
+    if (key < boundary) dates.add(key);
+  }
+  const sorted = [...dates].sort().reverse();
+  const selected = sorted.slice(0, pageSize);
+  if (!selected.length) return { data: [], nextBefore: null };
+  const rows = await recordedRows(
+    mosque._id, pakistanDayStart(selected.at(-1)), pakistanDayStart(boundary)
+  );
+  const byDate = new Map();
+  for (const row of rows) {
+    const key = pakistanDateKey(row.date);
+    if (!byDate.has(key)) byDate.set(key, []);
+    byDate.get(key).push(row);
+  }
+  const seedDate = seed?.date ? pakistanDateKey(seed.date) : null;
+  const data = selected.map(date => ({
+    date, timings: recordedTimes(byDate.get(date) || [], seedDate === date ? seed : null),
+  }));
+  return {
+    data: data.filter(row => row.timings),
+    nextBefore: sorted.length > pageSize ? selected.at(-1) : null,
+  };
+}
+
 
 // Ratings remain metadata; direct manager saves take effect immediately.
 // Use the same selection for the PUT baseline and public GET.
@@ -351,11 +424,14 @@ module.exports = {
   MAX_DAYS_AHEAD,
 
   parseDateOnly,
+  pakistanDateKey,
   validateSubmissionDate,
   validatePrayerTimes,
   validateTime,
   isPrayerPeriodValid,
   verifyApprovedManager,
   buildTimingUpdate,
-  findDisplayedTiming
+  findDisplayedTiming,
+  findHistoricalTiming,
+  listHistoricalTimings
 };

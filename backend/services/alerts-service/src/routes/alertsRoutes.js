@@ -49,6 +49,7 @@ router.get('/admin/reports', interactions.reports);
 router.patch('/admin/reports/:id', interactions.decide);
 router.get('/admin/activity', interactions.systemActivity);
 router.use(safetyRoutes);
+router.use(require('./verificationRoutes'));
 router.use(require('./preferencesRoutes'));
 
 module.exports = router;
