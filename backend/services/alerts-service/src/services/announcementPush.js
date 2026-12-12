@@ -35,6 +35,7 @@ function recipientQuery(alert, now) {
       pushEnabled: true,
       ...(nearby && { locationEnabled: true }),
     } } } },
+    { $match: { ownerId: { $ne: alert.ownerId } } },
     { $project: { _id: 1, ownerId: 1 } },
   ];
 }

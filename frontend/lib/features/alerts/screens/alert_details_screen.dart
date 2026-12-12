@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pakistanone/features/alerts/screens/alerts_support_screen.dart';
@@ -23,8 +24,35 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   late Future<CommunityAlert> _alert = _api.detail(_args);
   late Future<Map<String, dynamic>> _engagement = _api.alertRequest(
     _args,
-    suffix: _args.ownSubmission ? '/responses' : '/comments',
+    suffix: '/comments',
   );
+  Future<Map<String, dynamic>>? _privateResponses;
+  Timer? _discussionTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _discussionTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true || _saving) {
+        return;
+      }
+      _refreshDiscussion();
+    });
+  }
+
+  @override
+  void dispose() {
+    _discussionTimer?.cancel();
+    super.dispose();
+  }
+
+  void _refreshDiscussion() => setState(() {
+    _engagement = _api.alertRequest(_args, suffix: '/comments');
+    if (_privateResponses != null) {
+      _privateResponses = _api.alertRequest(_args, suffix: '/responses');
+    }
+  });
+
   final _images = <int, Future<String>>{};
   Future<AlertsPage>? _related;
   bool _saving = false;
@@ -303,22 +331,17 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   );
 
   Widget _discussion(CommunityAlert alert) {
-    if (_args.ownSubmission && alert.kind != 'response') {
-      return const SizedBox.shrink();
-    }
     return FutureBuilder<Map<String, dynamic>>(
       future: _engagement,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        if (snapshot.connectionState != ConnectionState.done &&
+            !snapshot.hasData) {
           return const LinearProgressIndicator();
         }
         if (snapshot.hasError) {
           return TextButton(
             onPressed: () => setState(
-              () => _engagement = _api.alertRequest(
-                _args,
-                suffix: _args.ownSubmission ? '/responses' : '/comments',
-              ),
+              () => _engagement = _api.alertRequest(_args, suffix: '/comments'),
             ),
             child: Text(alertsError(snapshot.error)),
           );
@@ -378,27 +401,62 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                 ],
               ),
             const SizedBox(height: 12),
-            Text(
-              _args.ownSubmission ? 'Private responses' : 'Recent Comments',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (rows.isEmpty)
-              ListTile(
-                title: Text(
-                  _args.ownSubmission
-                      ? 'No responses yet.'
-                      : 'No comments yet.',
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Recent Comments',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-              ),
+                IconButton(
+                  onPressed: _refreshDiscussion,
+                  tooltip: 'Refresh comments',
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            if (rows.isEmpty) const ListTile(title: Text('No comments yet.')),
             for (final row in rows)
               ListTile(
-                leading: Icon(
-                  _args.ownSubmission
-                      ? Icons.lock_outline
-                      : Icons.chat_bubble_outline,
-                ),
+                leading: const Icon(Icons.chat_bubble_outline),
                 title: Text((row['text'] ?? row['kind']) as String),
               ),
+            if (_args.ownSubmission && alert.kind == 'response') ...[
+              Text(
+                'Private responses',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              FutureBuilder<Map<String, dynamic>>(
+                future: _privateResponses ??= _api.alertRequest(
+                  _args,
+                  suffix: '/responses',
+                ),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return TextButton(
+                      onPressed: _refreshDiscussion,
+                      child: Text(alertsError(snapshot.error)),
+                    );
+                  }
+                  if (!snapshot.hasData) return const LinearProgressIndicator();
+                  final responses = snapshot.data!['data'] as List<dynamic>;
+                  return Column(
+                    children: [
+                      if (responses.isEmpty)
+                        const ListTile(
+                          title: Text('No private responses yet.'),
+                        ),
+                      for (final row in responses)
+                        ListTile(
+                          leading: const Icon(Icons.lock_outline),
+                          title: Text((row['text'] ?? row['kind']) as String),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
           ],
         );
       },

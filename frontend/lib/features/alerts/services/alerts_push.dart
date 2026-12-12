@@ -39,10 +39,8 @@ class AlertsPush {
           .timeout(const Duration(seconds: 25));
       if (token == null || generation != _generation) return false;
       final settings = (await _api.request('/preferences', {}))['data'];
-      if (settings['pushEnabled'] != true && !await _bloodOptIn()) {
-        return false;
-      }
-      final point = settings['locationEnabled'] == true
+      final point =
+          settings['pushEnabled'] == true && settings['locationEnabled'] == true
           ? location ?? await _currentLocation()
           : null;
       if (generation != _generation) return false;
@@ -127,21 +125,8 @@ class AlertsPush {
 
   static void detach() => _channel.setMethodCallHandler(null);
 
-  static Future<bool> _bloodOptIn() async {
-    final result = await _api.request('/blood/profile', {});
-    final profile = result['data'];
-    return profile['donorAlerts'] == true || profile['shareAlerts'] == true;
-  }
-
   static Future<void> refresh({LatLng? location}) async {
-    try {
-      final response = await _api.request('/preferences', {});
-      if (response['data']['pushEnabled'] == true || await _bloodOptIn()) {
-        await register(location: location);
-      }
-    } catch (_) {
-      // The dashboard can load before the user has CNIC approval.
-    }
+    await register(location: location);
   }
 
   static Future<void> _consume(BuildContext context) async {

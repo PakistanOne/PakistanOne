@@ -780,7 +780,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: _usingDevice ? null : _dictate,
-              icon: Icon(Icons.mic_none, color: _tileAccent, size: 20),
+              icon: Icon(Icons.mic_none_rounded, color: _tileAccent, size: 20),
               label: Text(
                 'Dictate description',
                 style: TextStyle(color: _usingDevice ? null : _tileAccent),

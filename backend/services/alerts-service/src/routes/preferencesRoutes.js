@@ -1,4 +1,3 @@
-const { Profile: BloodProfile } = require('../models/BloodRequest');
 const express = require('express');
 const { Types } = require('mongoose');
 const Preferences = require('../models/AlertPreferences');
@@ -37,8 +36,7 @@ router.patch('/preferences', action(async (req, account) => {
     ...(locationEnabled !== undefined && { locationEnabled }),
   };
   const row = await Preferences.findByIdAndUpdate(account.id, { $set: updates }, { upsert: true, returnDocument: 'after' });
-  if (pushEnabled === false && !await wantsBloodPush(account.id)) await Device.deleteMany({ ownerId: account.id });
-  else if (locationEnabled === false) {
+  if (pushEnabled === false || locationEnabled === false) {
     await Device.updateMany({ ownerId: account.id }, { $unset: clearNearby });
   }
   return { data: preferenceView(row) };
@@ -67,21 +65,16 @@ router.delete('/preferences/places/:id', action(async (req, account) => {
     { $pull: { places: { _id: new Types.ObjectId(req.params.id) } } }, { returnDocument: 'after' });
   return { data: preferenceView(row) };
 }));
-const wantsBloodPush = ownerId => BloodProfile.exists({
-  _id: ownerId, $or: [{ donorAlerts: true }, { shareAlerts: true }],
-});
-
 router.put('/devices', action(async (req, account) => {
   const token = tokenFrom(req);
   const opts = await Preferences.findById(account.id);
-  if (!opts?.pushEnabled && !await wantsBloodPush(account.id)) throw new ServiceError(409, 'PUSH_DISABLED', 'Enable push notifications first.');
   const location = req.body?.location;
   const { latitude, longitude } = location ?? {};
   if (location != null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
       !Number.isFinite(longitude) || Math.abs(longitude) > 180)) {
     throw invalid('Provide valid coordinates for nearby notifications.');
   }
-  const useLocation = location != null && opts?.locationEnabled;
+  const useLocation = location != null && opts?.pushEnabled && opts.locationEnabled;
   const update = { $set: { ownerId: account.id } };
   if (useLocation) {
     Object.assign(update.$set, {
@@ -92,10 +85,6 @@ router.put('/devices', action(async (req, account) => {
     update.$unset = clearNearby;
   }
   await Device.updateOne({ _id: token }, update, { upsert: true });
-  if (!await Preferences.exists({ _id: account.id, pushEnabled: true }) && !await wantsBloodPush(account.id)) {
-    await Device.deleteOne({ _id: token, ownerId: account.id });
-    throw new ServiceError(409, 'PUSH_DISABLED', 'Enable push notifications first.');
-  }
   if (useLocation && !await Preferences.exists({ _id: account.id, locationEnabled: true })) {
     await Device.updateOne({ _id: token, ownerId: account.id }, { $unset: clearNearby });
   }

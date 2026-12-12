@@ -3,12 +3,14 @@ const Device = require('../models/AlertDevice');
 const { sendBatch } = require('./announcementPush');
 
 const stages = [
-  ['donorAfter', 'donorAttempts', 'city'],
-  ['widerAfter', 'widerAttempts', 'wider'],
+  ['donorAfter', 'donorAttempts', 'broadcast'],
   ['shareAfter', 'shareAttempts', 'share'],
 ];
 
 function recipientQuery(request, stage) {
+  if (stage === 'broadcast') {
+    return [{ $project: { _id: 1, ownerId: 1 } }];
+  }
   const share = stage === 'share';
   return [
     { $match: { ownerId: { $ne: request.owner } } },
@@ -39,7 +41,7 @@ async function deliver(auth, [after, attempts, stage]) {
   const data = {
     alertId: String(request._id),
     category: share ? 'blood-share' : 'blood-donor',
-    categoryLabel: share ? 'Help find a donor' : 'Potential donor needed',
+    categoryLabel: share ? 'Help find a donor' : 'Blood requested',
     title: request.group,
     body: request.hospital + ' needs ' + request.units + ' unit(s). Open the request for details.',
     location: request.city, deadline: request.deadline.toISOString(),

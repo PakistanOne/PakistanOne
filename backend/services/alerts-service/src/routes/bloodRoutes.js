@@ -97,7 +97,7 @@ router.post('/blood/requests', action(async (req, user) => {
     throw issue(429, 'You can publish up to three requests per hour.');
   }
   const values = { group, component, units, hospital, city, cityKey: cityKey(city), contact, note, deadline,
-    donorAfter: new Date(), widerAfter: new Date(Date.now() + 30 * 60000) };
+    donorAfter: new Date() };
   const row = await BloodRequest.findOneAndUpdate({ owner: user.id, clientId },
     { $setOnInsert: values }, { upsert: true, returnDocument: 'after' });
   return { created: true, data: view(row, user.id) };

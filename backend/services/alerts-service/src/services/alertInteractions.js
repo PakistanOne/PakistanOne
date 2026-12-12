@@ -57,7 +57,7 @@ async function list(filter, query) {
 }
 
 async function comments(id, query, actorId) {
-  const { _id } = await visibleRecord(id, query);
+  const { _id } = await visibleRecord(id, query, query.scope === 'mine' ? actorId : undefined);
   const [{ data, nextCursor }, helpfulCount, commentCount, helpfulByMe, acknowledgedByMe] = await Promise.all([
     list({ announcementId: _id, kind: 'comment' }, query),
     Interaction.countDocuments({ announcementId: _id, kind: 'helpful' }),

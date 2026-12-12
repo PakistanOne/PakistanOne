@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pakistanone/features/health/services/health_service.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import '../services/alerts_api.dart';
 import '../services/alerts_push.dart';
@@ -70,6 +71,14 @@ class _BloodRequestsScreenState extends State<BloodRequestsScreen> {
       builder: (_) => const _ReferenceDialog(),
     );
     if (mounted && id != null) await _open(BloodRequestDetailsScreen(id: id));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AlertsPush.register(requestPermission: true);
+    });
   }
 
   final _list = GlobalKey<_BloodListState>();
@@ -489,9 +498,135 @@ class _BloodFormState extends State<_BloodForm> {
   final _key = GlobalKey<FormState>();
   final _hospital = TextEditingController();
   final _city = TextEditingController();
+  final _hospitalFocus = FocusNode();
+  final _cityFocus = FocusNode();
+  List<HealthFacility>? _hospitals;
+
+  static const _cities = [
+    'Abbottabad',
+    'Bahawalpur',
+    'Bannu',
+    'Chakwal',
+    'Chiniot',
+    'Dera Ghazi Khan',
+    'Dera Ismail Khan',
+    'Faisalabad',
+    'Gilgit',
+    'Gujranwala',
+    'Gujrat',
+    'Haripur',
+    'Hyderabad',
+    'Islamabad',
+    'Jhelum',
+    'Karachi',
+    'Kasur',
+    'Khuzdar',
+    'Kohat',
+    'Lahore',
+    'Larkana',
+    'Mansehra',
+    'Mardan',
+    'Mingora',
+    'Mirpur',
+    'Mirpur Khas',
+    'Multan',
+    'Muzaffarabad',
+    'Nawabshah',
+    'Nowshera',
+    'Okara',
+    'Peshawar',
+    'Quetta',
+    'Rahim Yar Khan',
+    'Rawalpindi',
+    'Sahiwal',
+    'Sargodha',
+    'Sheikhupura',
+    'Sialkot',
+    'Skardu',
+    'Sukkur',
+    'Swabi',
+    'Taxila',
+    'Turbat',
+    'Vehari',
+  ];
+
+  Future<List<HealthFacility>> _hospitalOptions(TextEditingValue value) async {
+    try {
+      final hospitals = _hospitals ??= await HealthService.fetchHospitals();
+      return _matchingOptions(
+        hospitals,
+        value.text,
+        (hospital) => hospital.name,
+      );
+    } catch (_) {
+      return [];
+    }
+  }
+
+  List<T> _matchingOptions<T>(
+    Iterable<T> values,
+    String input,
+    String Function(T) label,
+  ) {
+    final query = input.trim().toLowerCase();
+    final matches = values
+        .where((value) => label(value).toLowerCase().contains(query))
+        .toList();
+    matches.sort((a, b) {
+      final left = label(a).toLowerCase();
+      final right = label(b).toLowerCase();
+      final priority = (left.startsWith(query) ? 0 : 1).compareTo(
+        right.startsWith(query) ? 0 : 1,
+      );
+      return priority == 0 ? left.compareTo(right) : priority;
+    });
+    return matches;
+  }
+
   final _units = TextEditingController(text: '1');
   final _contact = TextEditingController();
   final _note = TextEditingController();
+  bool _dictatingNote = false;
+
+  Future<void> _dictateNote() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _dictatingNote = true);
+    try {
+      final spoken = await const MethodChannel(
+        'pakistanone/alerts_speech',
+      ).invokeMethod<String>('recognize');
+      if (!mounted || spoken == null || spoken.trim().isEmpty) return;
+      final text = [
+        _note.text.trim(),
+        spoken.trim(),
+      ].where((part) => part.isNotEmpty).join(' ');
+      if (text.length > 250) {
+        _message(context, 'Shorten the note before adding more dictation.');
+        return;
+      }
+      _note.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    } on PlatformException {
+      if (mounted) {
+        _message(
+          context,
+          'Speech recognition is unavailable. You can type the note.',
+        );
+      }
+    } on MissingPluginException {
+      if (mounted) {
+        _message(
+          context,
+          'Speech recognition is unavailable. You can type the note.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _dictatingNote = false);
+    }
+  }
+
   final _id = DateTime.now().microsecondsSinceEpoch.toString();
   String? _group;
   String _component = 'Unknown';
@@ -499,6 +634,8 @@ class _BloodFormState extends State<_BloodForm> {
 
   @override
   void dispose() {
+    _hospitalFocus.dispose();
+    _cityFocus.dispose();
     for (final controller in [_hospital, _city, _units, _contact, _note]) {
       controller.dispose();
     }
@@ -595,12 +732,35 @@ class _BloodFormState extends State<_BloodForm> {
                   : null;
             },
           ),
-          _field('Hospital or blood bank', _hospital, limit: 150),
-          _field(
-            'Hospital city',
-            _city,
+          _typeAhead<HealthFacility>(
+            label: 'Hospital or blood bank',
+            hint: 'Start typing a hospital name',
+            helper:
+                'Choose a hospital from the Health directory or enter a name.',
+            controller: _hospital,
+            focus: _hospitalFocus,
+            limit: 150,
+            options: _hospitalOptions,
+            name: (hospital) => hospital.name,
+            subtitle: (hospital) => hospital.city,
+            onSelected: (hospital) {
+              if (hospital.city.trim().isNotEmpty) {
+                _city.text = hospital.city.trim();
+              }
+              _hospitalFocus.unfocus();
+            },
+          ),
+          _typeAhead<String>(
+            label: 'Hospital city',
+            hint: 'Start typing a city, e.g. Abbottabad',
+            helper: 'Choose a city or type it if it’s missing.',
+            controller: _city,
+            focus: _cityFocus,
             limit: 80,
-            helper: 'Used to find local donors and filter requests.',
+            options: (value) =>
+                _matchingOptions(_cities, value.text, (city) => city),
+            name: (city) => city,
+            onSelected: (_) => _cityFocus.unfocus(),
           ),
           const Text(
             'Needed by',
@@ -652,6 +812,13 @@ class _BloodFormState extends State<_BloodForm> {
             limit: 250,
             optional: true,
             helper: 'Leave out patient names and private medical information.',
+            suffixIcon: IconButton(
+              tooltip: _dictatingNote
+                  ? 'Listening'
+                  : 'Dictate coordination note',
+              onPressed: _dictatingNote ? null : _dictateNote,
+              icon: const Icon(Icons.mic_none_rounded),
+            ),
           ),
           FilledButton(
             onPressed: _preview,
@@ -663,6 +830,84 @@ class _BloodFormState extends State<_BloodForm> {
   );
 }
 
+Widget _typeAhead<T extends Object>({
+  required String label,
+  required String hint,
+  required String helper,
+  required TextEditingController controller,
+  required FocusNode focus,
+  required int limit,
+  required AutocompleteOptionsBuilder<T> options,
+  required String Function(T) name,
+  required ValueChanged<T> onSelected,
+  String Function(T)? subtitle,
+}) => Padding(
+  padding: const EdgeInsets.only(bottom: 10),
+  child: LayoutBuilder(
+    builder: (context, constraints) => RawAutocomplete<T>(
+      textEditingController: controller,
+      focusNode: focus,
+      displayStringForOption: name,
+      optionsBuilder: options,
+      onSelected: onSelected,
+      optionsViewOpenDirection: OptionsViewOpenDirection.up,
+      fieldViewBuilder: (context, text, node, submit) => TextFormField(
+        controller: text,
+        focusNode: node,
+        maxLength: limit,
+        onFieldSubmitted: (_) => submit(),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          helperText: helper,
+          helperMaxLines: 2,
+          border: const OutlineInputBorder(),
+          suffixIcon: const Icon(Icons.search),
+          counterText: '',
+        ),
+        validator: (value) =>
+            value == null || value.trim().isEmpty ? 'Required' : null,
+      ),
+      optionsViewBuilder: (context, select, values) {
+        final entries = values.toList();
+        return Align(
+          alignment: Alignment.bottomLeft,
+          child: SizedBox(
+            width: constraints.maxWidth,
+            child: Material(
+              elevation: 5,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 225),
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: entries.length,
+                  itemBuilder: (context, index) {
+                    final entry = entries[index];
+                    final detail = subtitle?.call(entry);
+                    return ListTile(
+                      dense: true,
+                      selected:
+                          AutocompleteHighlightedOption.of(context) == index,
+                      title: Text(name(entry)),
+                      subtitle: detail == null || detail.isEmpty
+                          ? null
+                          : Text(detail),
+                      onTap: () => select(entry),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  ),
+);
+
 Widget _field(
   String label,
   TextEditingController controller, {
@@ -670,6 +915,7 @@ Widget _field(
   bool optional = false,
   String? helper,
   TextInputType? keyboard,
+  Widget? suffixIcon,
   String? Function(String?)? validate,
 }) => Padding(
   padding: const EdgeInsets.only(bottom: 10),
@@ -679,6 +925,8 @@ Widget _field(
     keyboardType: keyboard,
     decoration: InputDecoration(
       labelText: label,
+      counterText: '',
+      suffixIcon: suffixIcon,
       helperText: helper,
       helperMaxLines: 2,
       border: const OutlineInputBorder(),
@@ -762,7 +1010,7 @@ class _PreviewRequestState extends State<_PreviewRequest> {
         const Padding(
           padding: EdgeInsets.only(bottom: 12),
           child: Text(
-            'People can see your request after you publish it. Donors who opted in may receive a notification. The blood bank confirms donor suitability.',
+            'People can see your request after you publish it. Users with app notifications enabled may receive an alert. The blood bank confirms donor suitability.',
           ),
         ),
         FilledButton(

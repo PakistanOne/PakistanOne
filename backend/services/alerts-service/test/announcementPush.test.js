@@ -5,8 +5,9 @@ const { recipientQuery, notificationData, sendBatch } = require('../src/services
 
 test('public pushes require opt-in and nearby pushes also require a fresh location inside the radius', () => {
   const now = new Date();
-  const publicStages = recipientQuery({ audience: 'everyone' }, now);
+  const publicStages = recipientQuery({ audience: 'everyone', ownerId: 'publisher' }, now);
   assert.deepEqual(publicStages[1].$match.preferences.$elemMatch, { pushEnabled: true });
+  assert.deepEqual(publicStages[2].$match, { ownerId: { $ne: 'publisher' } });
   const nearbyStages = recipientQuery({
     audience: 'nearby', location: { coordinates: [73, 34] }, radiusKm: 5,
   }, now);
