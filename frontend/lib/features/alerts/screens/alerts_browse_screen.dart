@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'blood_requests_screen.dart';
+import 'package:pakistanone/shared/widgets/module_assistant_button.dart';
 import 'package:pakistanone/features/alerts/screens/alert_create_screen.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import 'package:geolocator/geolocator.dart';
@@ -996,8 +998,9 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
   );
 
   Future<String?> _recentMediaUrl(CommunityAlert alert) async {
-    if (alert.media.isEmpty || alert.media.first['type'] == 'video')
+    if (alert.media.isEmpty || alert.media.first['type'] == 'video') {
       return null;
+    }
     try {
       final response = await _api.alertRequest(
         AlertDetailsArguments(
@@ -1375,6 +1378,18 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
               onTap: () =>
                   Navigator.pushNamed(context, RouteNames.emergencyContacts),
             ),
+            _quickActionCard(
+              icon: Icons.bloodtype_outlined,
+              title: 'Donate Blood',
+              subtitle: 'Find or request donors',
+              iconColor: const Color(0xFFAD2532),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const BloodRequestsScreen(),
+                ),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -1483,7 +1498,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
   @override
   Widget build(BuildContext context) {
     final title = switch (_view) {
-      _View.home => 'Alerts & Security',
+      _View.home => 'Alerts & Safety',
       _View.map => 'Map',
       _View.list => 'Nearby Alerts',
       _View.feed => 'Announcements',
@@ -1492,12 +1507,33 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (_view == _View.home) const SizedBox(width: 8),
+            if (_view == _View.home)
+              const ModuleAssistantButton(
+                module: 'alerts',
+                title: 'Alerts AI Assistant',
+                greeting:
+                    'Ask about public community announcements or general safety information.',
+                hint: 'Ask about alerts or safety...',
+              ),
+          ],
         ),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        backgroundColor: _view == _View.home ? Colors.white : AppColors.primary,
+        foregroundColor: _view == _View.home ? AppColors.primary : Colors.white,
         actions: [
           if (_view == _View.home)
             IconButton(

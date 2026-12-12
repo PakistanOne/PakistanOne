@@ -6,6 +6,7 @@ import 'package:pakistanone/core/theme/app_colors.dart';
 import '../services/health_service.dart';
 import '../widgets/health_ui.dart';
 import 'health_facility_detail_screen.dart';
+import 'health_facility_map_view.dart';
 
 class HealthScreen extends StatefulWidget {
   final String category;
@@ -33,6 +34,9 @@ class _HealthScreenState extends State<HealthScreen> {
   bool _loading = true;
   bool _locating = false;
   bool _sortDistance = true;
+  bool _showMap = false;
+  bool _hasAllFacilities = false;
+  int _loadRequest = 0;
 
   String get _title {
     if (widget.category == 'all') return 'Hospitals & Clinics';
@@ -54,15 +58,16 @@ class _HealthScreenState extends State<HealthScreen> {
   }
 
   Future<void> _load() async {
+    final request = ++_loadRequest;
     setState(() {
       _loading = true;
       _error = null;
     });
 
     try {
-      final categories = widget.category == 'all'
-          ? ['hospital', 'clinic']
-          : [widget.category];
+      final loadBoth =
+          _showMap || _hasAllFacilities || widget.category == 'all';
+      final categories = loadBoth ? ['hospital', 'clinic'] : [widget.category];
 
       final lists = await Future.wait(
         categories.map(
@@ -71,10 +76,11 @@ class _HealthScreenState extends State<HealthScreen> {
         ),
       );
 
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
 
       setState(() {
         _facilities = lists.expand((list) => list).toList();
+        _hasAllFacilities = loadBoth;
         _loading = false;
 
         if (_city != null &&
@@ -83,7 +89,7 @@ class _HealthScreenState extends State<HealthScreen> {
         }
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
 
       setState(() {
         _loading = false;
@@ -132,11 +138,27 @@ class _HealthScreenState extends State<HealthScreen> {
         1000;
   }
 
+  void _openFacility(HealthFacility facility) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => HealthFacilityDetailScreen(
+          facility: facility,
+          userPosition: _position,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = _search.text.trim().toLowerCase();
 
-    final visible = _facilities.where((facility) {
+    final categoryFacilities = _facilities.where(
+      (facility) =>
+          widget.category == 'all' || facility.category == widget.category,
+    );
+    final visible = categoryFacilities.where((facility) {
       final matchesCity = _city == null || facility.city == _city;
 
       final text = [
@@ -166,7 +188,7 @@ class _HealthScreenState extends State<HealthScreen> {
     });
 
     final cities =
-        _facilities
+        categoryFacilities
             .map((facility) => facility.city)
             .where((city) => city.isNotEmpty)
             .toSet()
@@ -175,7 +197,7 @@ class _HealthScreenState extends State<HealthScreen> {
 
     final distanceAvailable =
         _position != null &&
-        _facilities.any((facility) => facility.hasLocation);
+        categoryFacilities.any((facility) => facility.hasLocation);
 
     return Scaffold(
       appBar: AppBar(
@@ -203,129 +225,169 @@ class _HealthScreenState extends State<HealthScreen> {
                 HealthBanner(
                   label: 'HEALTHCARE DIRECTORY',
                   title: 'Explore $_title',
-                  subtitle: distanceAvailable && _sortDistance
+                  subtitle: _showMap
+                      ? 'Find hospitals and clinics on Google Maps'
+                      : distanceAvailable && _sortDistance
                       ? 'Sorted by distance from your location'
                       : 'Explore services and contact details',
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: 'Search by name, city or address',
-                    prefixIcon: const Icon(Icons.search, color: healthGreen),
-                    suffixIcon: _search.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Clear search',
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              _search.clear();
-                              setState(() {});
-                            },
-                          ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      _loading
-                          ? 'Loading facilities...'
-                          : '${visible.length} results found',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    PopupMenuButton<String>(
-                      tooltip: 'Filter city',
-                      onSelected: (city) {
-                        setState(() {
-                          _city = city.isEmpty ? null : city;
-                        });
-                      },
-                      itemBuilder: (_) => [
-                        const PopupMenuItem(
-                          value: '',
-                          child: Text('All cities'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Center(
+                    child: SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment(
+                          value: false,
+                          icon: Icon(Icons.list),
+                          label: Text('List'),
                         ),
-                        ...cities.map(
-                          (city) =>
-                              PopupMenuItem(value: city, child: Text(city)),
+                        ButtonSegment(
+                          value: true,
+                          icon: Icon(Icons.map_outlined),
+                          label: Text('Map'),
                         ),
                       ],
-                      child: Chip(
-                        avatar: const Icon(Icons.location_city, size: 18),
-                        label: Text(_city ?? 'All cities'),
-                      ),
+                      selected: {_showMap},
+                      onSelectionChanged: (selection) {
+                        final showMap = selection.single;
+                        setState(() => _showMap = showMap);
+                        if (showMap && !_hasAllFacilities) _load();
+                      },
                     ),
-                    ActionChip(
-                      backgroundColor: AppColors.lightGreenBackground,
-                      avatar: const Icon(
-                        Icons.sort,
-                        color: healthGreen,
-                        size: 18,
-                      ),
-                      label: Text(
-                        _locating
-                            ? 'Finding location...'
-                            : distanceAvailable && _sortDistance
-                            ? 'Distance'
-                            : 'Name',
-                      ),
-                      onPressed: _locating
-                          ? null
-                          : () {
-                              if (_position == null) {
-                                _locate();
-                              } else {
-                                setState(() {
-                                  _sortDistance = !_sortDistance;
-                                });
-                              }
-                            },
-                    ),
-                  ],
-                ),
-                if (_locationNote != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(_locationNote!),
                   ),
-                const SizedBox(height: 16),
-                if (_loading)
-                  const Padding(
-                    padding: EdgeInsets.all(40),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                else if (_error != null)
-                  HealthPanel(
-                    title: 'Unable to load results',
-                    icon: Icons.wifi_off,
+                ),
+                if (!_showMap) ...[
+                  TextField(
+                    controller: _search,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: 'Search by name, city or address',
+                      prefixIcon: const Icon(Icons.search, color: healthGreen),
+                      suffixIcon: _search.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() {});
+                              },
+                            ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(_error!),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: _load,
-                        child: const Text('Try again'),
+                      Text(
+                        _loading
+                            ? 'Loading facilities...'
+                            : '${visible.length} results found',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: 'Filter city',
+                        onSelected: (city) {
+                          setState(() {
+                            _city = city.isEmpty ? null : city;
+                          });
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: '',
+                            child: Text('All cities'),
+                          ),
+                          ...cities.map(
+                            (city) =>
+                                PopupMenuItem(value: city, child: Text(city)),
+                          ),
+                        ],
+                        child: Chip(
+                          avatar: const Icon(Icons.location_city, size: 18),
+                          label: Text(_city ?? 'All cities'),
+                        ),
+                      ),
+                      ActionChip(
+                        backgroundColor: AppColors.lightGreenBackground,
+                        avatar: const Icon(
+                          Icons.sort,
+                          color: healthGreen,
+                          size: 18,
+                        ),
+                        label: Text(
+                          _locating
+                              ? 'Finding location...'
+                              : distanceAvailable && _sortDistance
+                              ? 'Distance'
+                              : 'Name',
+                        ),
+                        onPressed: _locating
+                            ? null
+                            : () {
+                                if (_position == null) {
+                                  _locate();
+                                } else {
+                                  setState(() {
+                                    _sortDistance = !_sortDistance;
+                                  });
+                                }
+                              },
                       ),
                     ],
-                  )
-                else if (visible.isEmpty)
-                  const HealthPanel(
-                    title: 'No facilities found',
-                    icon: Icons.search_off,
-                    children: [Text('Try another search or city.')],
+                  ),
+                  if (_locationNote != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(_locationNote!),
+                    ),
+                  const SizedBox(height: 16),
+                  if (_loading)
+                    const Padding(
+                      padding: EdgeInsets.all(40),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (_error != null)
+                    HealthPanel(
+                      title: 'Unable to load results',
+                      icon: Icons.wifi_off,
+                      children: [
+                        Text(_error!),
+                        const SizedBox(height: 12),
+                        ElevatedButton(
+                          onPressed: _load,
+                          child: const Text('Try again'),
+                        ),
+                      ],
+                    )
+                  else if (visible.isEmpty)
+                    const HealthPanel(
+                      title: 'No facilities found',
+                      icon: Icons.search_off,
+                      children: [Text('Try another search or city.')],
+                    )
+                  else
+                    ...visible.asMap().entries.map(
+                      (entry) => _card(entry.value, entry.key + 1),
+                    ),
+                ] else if (_loading)
+                  const Center(child: CircularProgressIndicator())
+                else if (_error != null)
+                  TextButton(
+                    onPressed: _load,
+                    child: const Text('Could not load facilities. Retry'),
                   )
                 else
-                  ...visible.asMap().entries.map(
-                    (entry) => _card(entry.value, entry.key + 1),
+                  HealthFacilityMapView(
+                    facilities: _facilities,
+                    position: _position,
+                    onLocate: _locating ? null : _locate,
+                    onDetails: _openFacility,
                   ),
               ],
             ),
@@ -350,17 +412,7 @@ class _HealthScreenState extends State<HealthScreen> {
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => HealthFacilityDetailScreen(
-                  facility: facility,
-                  userPosition: _position,
-                ),
-              ),
-            );
-          },
+          onTap: () => _openFacility(facility),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -420,6 +472,8 @@ class _HealthScreenState extends State<HealthScreen> {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
+                      if (facility.category == 'hospital')
+                        HospitalOwnershipLabel(ownership: facility.ownership),
                       const SizedBox(height: 6),
                       Text(
                         facility.address.isEmpty

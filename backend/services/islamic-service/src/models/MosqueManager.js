@@ -26,6 +26,13 @@ const mosqueManagerSchema = new mongoose.Schema(
       default: 'approved'
     },
 
+    name: String,
+    profession: String,
+    affiliation: String,
+    reason: String,
+    livesNearby: Boolean,
+    withdrawnAt: Date,
+
     // Rating statistics.
     // These will be updated when users rate this manager.
     averageRating: {

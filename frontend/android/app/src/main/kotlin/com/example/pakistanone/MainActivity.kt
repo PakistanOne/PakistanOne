@@ -96,6 +96,9 @@ class MainActivity : FlutterActivity() {
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                    (call.arguments as? String)?.takeIf { it == "ur-PK" || it == "en-PK" }?.let {
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, it)
+                    }
                 }
                 speechResult = result
                 try {

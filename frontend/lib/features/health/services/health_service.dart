@@ -12,6 +12,7 @@ class HealthFacility {
   final String imageUrl;
   final String imageSourceUrl;
   final String facilityId;
+  final String ownership;
   final String category;
   final String name;
   final String city;
@@ -34,6 +35,7 @@ class HealthFacility {
     this.imageUrl = '',
     this.imageSourceUrl = '',
     required this.facilityId,
+    this.ownership = '',
     required this.category,
     required this.name,
     required this.city,
@@ -58,6 +60,7 @@ class HealthFacility {
       imageSourceUrl: json['imageSourceUrl']?.toString() ?? '',
       id: json['_id']?.toString() ?? '',
       facilityId: json['facilityId']?.toString() ?? '',
+      ownership: json['ownership']?.toString() ?? '',
       category: json['category']?.toString() ?? '',
       name: json['name']?.toString() ?? 'Health facility',
       city: json['city']?.toString() ?? '',

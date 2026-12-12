@@ -1,3 +1,5 @@
+import 'package:pakistanone/core/network/api_config.dart';
+import 'package:pakistanone/features/islamic/screens/mosque_manager_registration_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -79,15 +81,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icons.contacts_outlined,
                       title: 'Emergency Contacts',
                       subtitle: 'Official helplines and your Safety Network',
-                      onTap: () =>
-                          Navigator.pushNamed(context, RouteNames.emergencyContacts),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        RouteNames.emergencyContacts,
+                      ),
+                    ),
+                    _MenuTile(
+                      icon: Icons.mosque_outlined,
+                      title: 'Mosque manager roles',
+                      subtitle: 'View registrations and manage Jamaat timings',
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MosqueManagerDirectory(
+                            apiGatewayUrl: ApiConfig.gatewayUrl,
+                          ),
+                        ),
+                      ),
                     ),
                     if (user?.role == 'admin')
                       _MenuTile(
                         icon: Icons.admin_panel_settings_outlined,
                         title: 'Alerts Admin',
                         subtitle: 'Review users, announcements and reports',
-                        onTap: () => Navigator.pushNamed(context, RouteNames.alertsAdmin),
+                        onTap: () => Navigator.pushNamed(
+                          context,
+                          RouteNames.alertsAdmin,
+                        ),
                       ),
                     _MenuTile(
                       icon: Icons.bookmark_border_rounded,
@@ -960,7 +980,8 @@ class _SecurityScreen extends StatelessWidget {
           title: const Text('Emergency Contacts'),
           subtitle: const Text('Official helplines and your Safety Network'),
           trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => Navigator.pushNamed(context, RouteNames.emergencyContacts),
+          onTap: () =>
+              Navigator.pushNamed(context, RouteNames.emergencyContacts),
         ),
         SwitchListTile(
           value: s.biometricLock,

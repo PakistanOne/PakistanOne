@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const Mosque = require('../models/Mosque');
 const MosqueManager = require('../models/MosqueManager');
 const ManagerRating = require('../models/ManagerRating');
+const { approved } = require('./mosqueManagerController');
 
 
 // ======================================================
@@ -146,8 +147,7 @@ const rateManager = async (req, res) => {
     const manager =
       await MosqueManager.findOne({
         _id: managerId,
-        status: 'approved',
-        isActive: true
+        ...approved
       });
 
     if (!manager) {
@@ -296,7 +296,7 @@ const getManagerRating = async (req, res) => {
     const manager =
       await MosqueManager.findOne({
         _id: managerId,
-        isActive: true
+        ...approved
       }).lean();
 
     if (!manager) {

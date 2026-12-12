@@ -1,3 +1,4 @@
+import 'manage_jamaat_timings_screen.dart';
 import 'dart:convert';
 import 'package:pakistanone/features/islamic/services/jamaat_reminder_service.dart';
 
@@ -35,10 +36,12 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
   final _client = http.Client();
   Map<String, dynamic> _timings = {};
   Map<String, dynamic>? _source;
-  String? _timingError, _subscriptionError, _managerResult;
+  String? _timingError, _subscriptionError, _managerError;
   bool _loading = true, _subscriptionLoading = true;
   bool _enabled = false, _saving = false;
-  bool _managerRegistered = false;
+  Map<String, dynamic>? _registration;
+  bool _managerLoading = true;
+  int _managerRequest = 0;
   bool _remindersReady = false;
   bool _automatic = true;
   String _date = '';
@@ -277,7 +280,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
         turnOff
             ? 'Jamaat notifications disabled.'
             : _automatic
-            ? 'Your phone will now become silent automatically before this mosque’s Jamaat.'
+            ? 'Your phone will now become silent automatically before this mosqueâ€™s Jamaat.'
             : 'You will now receive Jamaat notifications for this mosque.',
       );
     } catch (error) {
@@ -287,31 +290,55 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
     }
   }
 
+  String? get _activeManagerId {
+    final registration = _registration;
+    if (registration == null ||
+        registration['isActive'] != true ||
+        registration['status'] != 'approved') {
+      return null;
+    }
+    return registration['_id'] as String?;
+  }
+
   Future<void> _loadManagerRegistration() async {
+    final request = ++_managerRequest;
+    setState(() {
+      _managerLoading = true;
+      _managerError = null;
+    });
     try {
       final token = await SecureStorageUtil.getToken();
-      if (token == null || token.trim().isEmpty || !mounted) return;
-      final response = await _client
-          .get(_uri('managers/me'), headers: {'Authorization': 'Bearer $token'})
-          .timeout(const Duration(seconds: 15));
-      if (!mounted || response.statusCode != 200) return;
-      final body = _decode(response);
-      if (body['success'] != true) return;
-      final registered = body['data'] is Map<String, dynamic>;
-      setState(() {
-        _managerRegistered = registered;
-        _managerResult = registered
-            ? 'You are registered as a manager of this mosque.'
-            : null;
-      });
-    } catch (_) {
-      // The manager screen provides the check error/retry when opened.
+      Map<String, dynamic>? registration;
+      if (token != null && token.trim().isNotEmpty) {
+        final response = await _client
+            .get(
+              _uri('managers/me'),
+              headers: {'Authorization': 'Bearer $token'},
+            )
+            .timeout(const Duration(seconds: 15));
+        final body = _decode(response);
+        if (response.statusCode != 200 || body['success'] != true) {
+          throw Exception(body['message'] ?? 'Could not check manager access.');
+        }
+        registration = body['data'] as Map<String, dynamic>?;
+      }
+      if (mounted && request == _managerRequest) {
+        setState(() => _registration = registration);
+      }
+    } catch (error) {
+      if (mounted && request == _managerRequest) {
+        setState(() => _managerError = 'Could not check manager access.');
+      }
+    } finally {
+      if (mounted && request == _managerRequest) {
+        setState(() => _managerLoading = false);
+      }
     }
   }
 
   Future<void> _openManagerRegistration() async {
-    final registered = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
         builder: (_) => MosqueManagerRegistrationScreen(
           mosqueId: widget.mosqueId,
           mosqueName: widget.name,
@@ -319,22 +346,62 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
         ),
       ),
     );
+    if (mounted) await _loadManagerRegistration();
+  }
 
+  Future<void> _openManagerSchedule(String managerId) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => ManageJamaatTimingsScreen(
+          mosqueId: widget.mosqueId,
+          mosqueName: widget.name,
+          managerId: managerId,
+          apiGatewayUrl: widget.apiGatewayUrl,
+        ),
+      ),
+    );
     if (!mounted) return;
-
-    // Reload even for a null/back result: the nested editor can save
-    // without changing the registration result.
-    await _loadTimings();
-    await _loadManagerRegistration();
-    if (_enabled && _remindersReady) await JamaatReminderService.refresh();
-    if (!mounted) return;
-
-    if (registered == true) {
-      setState(() {
-        _managerRegistered = true;
-        _managerResult = 'You are registered as a manager of this mosque.';
-      });
+    await Future.wait([_loadTimings(), _loadManagerRegistration()]);
+    if (mounted && _enabled && _remindersReady) {
+      await JamaatReminderService.refresh();
     }
+  }
+
+  Widget _managerControls() {
+    final managerId = _activeManagerId;
+    if (_managerLoading) {
+      return _card([const LinearProgressIndicator()]);
+    }
+    if (_managerError != null) {
+      return _card([
+        _text(_managerError!),
+        TextButton(
+          onPressed: _loadManagerRegistration,
+          child: const Text('Retry'),
+        ),
+      ]);
+    }
+    return _card([
+      if (managerId != null) ...[
+        _text('Manager tools', title: true),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () => _openManagerSchedule(managerId),
+            icon: const Icon(Icons.schedule),
+            label: const Text('Manage Jamaat Timings'),
+          ),
+        ),
+      ] else ...[
+        _text('Manage this mosque', title: true),
+        _text('Register to add and edit your Jamaat timings for this mosque.'),
+        FilledButton.icon(
+          onPressed: _openManagerRegistration,
+          icon: const Icon(Icons.admin_panel_settings_outlined),
+          label: const Text('Register as a Manager'),
+        ),
+      ],
+    ]);
   }
 
   Future<void> _directions() async {
@@ -417,6 +484,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
           await Future.wait([
             _loadTimings(),
             if (!_saving) _loadSubscription(),
+            _loadManagerRegistration(),
           ]);
         },
         child: ListView(
@@ -440,7 +508,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
             ]),
             _card([
               _text('Jamaat Timings', title: true),
-              _text('$_date · Pakistan time'),
+              _text('$_date Â· Pakistan time'),
               TextButton.icon(
                 onPressed: () => Navigator.push<void>(
                   context,
@@ -483,7 +551,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                     children: [
                       Expanded(child: _text(prayer.value)),
                       _text(
-                        _loading ? 'Loading…' : _time(_timings[prayer.key]),
+                        _loading ? 'Loadingâ€¦' : _time(_timings[prayer.key]),
                         title: true,
                       ),
                     ],
@@ -493,19 +561,43 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
             if (_source != null)
               _card([
                 _text('Trusted timing source', title: true),
-                _text(
-                  'Selected by the mosque service from approved active managers.',
-                ),
+                _text(_source!['name']?.toString() ?? 'Highest-rated manager'),
                 if (_source!['averageRating'] is num &&
                     _source!['ratingCount'] is num)
                   _text(
-                    '${(_source!['averageRating'] as num).toStringAsFixed(1)} / 5 · ${_source!['ratingCount']} ratings',
+                    '${(_source!['averageRating'] as num).toStringAsFixed(1)} / 5 Â· ${_source!['ratingCount']} ratings',
                   ),
               ], tinted: true),
             _card([
+              _text('Mosque managers', title: true),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => MosqueManagerDirectory(
+                        apiGatewayUrl: widget.apiGatewayUrl,
+                        mosqueId: widget.mosqueId,
+                        mosqueName: widget.name,
+                      ),
+                    ),
+                  );
+                  if (mounted) {
+                    await Future.wait([
+                      _loadTimings(),
+                      _loadManagerRegistration(),
+                    ]);
+                  }
+                },
+                icon: const Icon(Icons.people_outline),
+                label: const Text('View managers and ratings'),
+              ),
+            ], tinted: true),
+            _managerControls(),
+            _card([
               _text('Prayer Silent Mode', title: true),
               _text(
-                'Choose how your phone becomes silent for this mosque’s Jamaat.',
+                'Choose how your phone becomes silent for this mosqueâ€™s Jamaat.',
               ),
               Wrap(
                 spacing: 8,
@@ -545,10 +637,10 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                 _text(
                   _enabled && _remindersReady
                       ? (_automatic
-                            ? 'Enabled — your phone will become silent automatically.'
-                            : 'Enabled — tap your Jamaat notification to turn on silent.')
+                            ? 'Enabled â€” your phone will become silent automatically.'
+                            : 'Enabled â€” tap your Jamaat notification to turn on silent.')
                       : _enabled
-                      ? 'Preference saved — enable notifications on this phone.'
+                      ? 'Preference saved â€” enable notifications on this phone.'
                       : 'Jamaat notifications disabled.',
                 ),
                 ElevatedButton(
@@ -560,7 +652,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                   ),
                   child: Text(
                     _saving
-                        ? 'Saving…'
+                        ? 'Savingâ€¦'
                         : _enabled && _remindersReady
                         ? 'Disable Prayer Silent Mode'
                         : _enabled
@@ -577,41 +669,6 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                   ),
               ],
             ], tinted: true),
-            _card([
-              _text('Mosque Manager', title: true),
-              _text(
-                _managerResult ??
-                    'Register your account as a manager of this mosque.',
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: _openManagerRegistration,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: green,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                  ),
-                  icon: const Icon(
-                    Icons.admin_panel_settings_outlined,
-                    size: 18,
-                  ),
-                  label: Text(
-                    _managerRegistered
-                        ? 'Registered as Manager'
-                        : 'Become a Mosque Manager',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ]),
           ],
         ),
       ),

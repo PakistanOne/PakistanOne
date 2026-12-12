@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:pakistanone/shared/widgets/module_assistant_button.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
@@ -58,7 +59,13 @@ class IslamicHomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 48),
+                    const ModuleAssistantButton(
+                      module: 'islamic',
+                      title: 'Islamic AI Assistant',
+                      greeting:
+                          'Ask about mosque records, Jamaat timings, Azkar, or general Islamic information. For a schedule, include the mosque name and date.',
+                      hint: 'Ask about Islamic services...',
+                    ),
                   ],
                 ),
               ),

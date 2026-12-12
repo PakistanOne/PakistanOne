@@ -148,7 +148,7 @@ class _JamaatHistoryScreenState extends State<JamaatHistoryScreen> {
             widget.mosqueName,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const Text('Past schedules · Pakistan time'),
+          const Text('Past, current and upcoming schedules · Pakistan time'),
           const SizedBox(height: 14),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null)
@@ -161,9 +161,7 @@ class _JamaatHistoryScreenState extends State<JamaatHistoryScreen> {
               ),
             ),
           if (!_loading && _error == null && _rows.isEmpty)
-            const Text(
-              'No past Jamaat timings have been saved for this mosque.',
-            ),
+            const Text('No Jamaat schedules are available for this mosque.'),
           for (final row in _rows) _day(row),
           if (_nextBefore != null && _error == null)
             TextButton(

@@ -277,20 +277,7 @@ class _HealthFacilityDetailScreenState
     );
   }
 
-  void _directions() {
-    final destination = _facility.hasLocation
-        ? '${_facility.latitude},${_facility.longitude}'
-        : '${_facility.name}, '
-              '${_facility.address}, ${_facility.city}';
-
-    _open(
-      Uri.https('www.google.com', '/maps/dir/', {
-        'api': '1',
-        'destination': destination,
-        if (_user != null) 'origin': '${_user!.latitude},${_user!.longitude}',
-      }),
-    );
-  }
+  void _directions() => _open(healthDirectionsUri(_facility, origin: _user));
 
   @override
   Widget build(BuildContext context) {
@@ -361,6 +348,8 @@ class _HealthFacilityDetailScreenState
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              if (facility.category == 'hospital')
+                HospitalOwnershipLabel(ownership: facility.ownership),
               const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

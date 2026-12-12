@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/shared/widgets/floating_assistant_button.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
@@ -138,7 +139,10 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 48),
+                    FloatingAssistantButton(
+                      label: 'AI Health Assistant',
+                      onPressed: _assistant,
+                    ),
                   ],
                 ),
               ),
@@ -296,77 +300,6 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: _MedicineFinder(onTap: _medicines),
-              ),
-              const SizedBox(height: 18),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Material(
-                  color: dark ? const Color(0xFF172E26) : Colors.white,
-                  borderRadius: BorderRadius.circular(18),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: _assistant,
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: _green.withValues(alpha: .12),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEAF7F0),
-                              borderRadius: BorderRadius.circular(13),
-                            ),
-                            child: const Icon(
-                              Icons.chat_bubble_outline_rounded,
-                              color: _green,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'AI Health Assistant',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: foreground,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Ask about our records or general health information',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    height: 1.4,
-                                    color: dark
-                                        ? Colors.white70
-                                        : const Color(0xFF66716B),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.arrow_forward_rounded,
-                            color: _green,
-                            size: 22,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),

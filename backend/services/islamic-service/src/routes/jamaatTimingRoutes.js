@@ -73,6 +73,7 @@ router.get(
 // ======================================================
 router.get(
   '/mosques/:mosqueId/jamaat-timings',
+  protect,
   getMosqueTimingSubmissions
 );
 

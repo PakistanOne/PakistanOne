@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 
 const Mosque = require('../models/Mosque');
-const MosqueManager = require('../models/MosqueManager');
 const JamaatTiming = require('../models/JamaatTiming');
 
 const {
@@ -12,7 +11,6 @@ const {
   findDisplayedTiming,
   parseDateOnly,
   pakistanDateKey,
-  findHistoricalTiming,
   listHistoricalTimings
 } = require('../services/jamaatTimingService');
 
@@ -114,117 +112,43 @@ const submitJamaatTimings = async (req, res) => {
     // Verify that THIS logged-in user is an approved
     // manager of THIS mosque.
     // --------------------------------------------------
-    await verifyApprovedManager(
-      managerId,
-      mosqueId,
-      userId
-    );
+    try {
+      await verifyApprovedManager(managerId, mosqueId, userId);
+    } catch (error) {
+      if (error.message !== 'You are not an approved active manager of this mosque.') throw error;
+      return res.status(403).json({ success: false, message: error.message });
+    }
 
     // --------------------------------------------------
     // Validate date:
     // - not in past
     // - not outside 10-day window
     // --------------------------------------------------
-    const timingDate =
-      validateSubmissionDate(date);
-
-    // --------------------------------------------------
-    // Find existing record first.
-    //
-    // This allows a manager to update the same date
-    // without creating another timing document.
-    // --------------------------------------------------
-    const existingTiming =
-      await JamaatTiming.findOne({
-        mosque: mosqueId,
-        manager: managerId,
-        date: timingDate,
-        isActive: true
-      });
-
-    // A direct manager edit becomes the public schedule. Start from the
-    // currently displayed schedule so switching managers with a partial PUT
-    // cannot erase omitted prayers or restore that manager's older values.
-    const { timing: displayedTiming } = await findDisplayedTiming(
-      mosqueId, timingDate
-    );
-    const baseline = displayedTiming || existingTiming;
-
-    // --------------------------------------------------
-    // Validate submitted prayer times.
-    //
-    // Existing values are supplied so today's already
-    // stored/passed prayer can remain unchanged.
-    // --------------------------------------------------
-    const validatedTimes =
-      validatePrayerTimes(
-        timingDate,
-        {
-          fajr,
-          dhuhr,
-          asr,
-          maghrib,
-          isha
-        },
-        {
-          existingTimes: baseline
-            ? {
-                fajr: baseline.fajr,
-                dhuhr: baseline.dhuhr,
-                asr: baseline.asr,
-                maghrib: baseline.maghrib,
-                isha: baseline.isha
-              }
-            : {}
-        }
-      );
-
-    const timingUpdate = {
-      ...buildTimingUpdate(baseline || {}),
-      ...buildTimingUpdate(validatedTimes)
-    };
-
-    let savedTiming;
-
-    // --------------------------------------------------
-    // UPDATE EXISTING RECORD
-    // --------------------------------------------------
-    if (existingTiming) {
-      Object.assign(
-        existingTiming,
-        timingUpdate
-      );
-
-      savedTiming =
-        await existingTiming.save();
+    parseDateOnly(date);
+    const past = date < pakistanDateKey();
+    if (!past) validateSubmissionDate(date);
+    const timingDate = new Date(`${date}T00:00:00.000Z`);
+    const start = new Date(`${date}T00:00:00+05:00`);
+    const end = new Date(+start + 86400000);
+    const identity = { mosque: mosqueId, manager: managerId };
+    const existing = await JamaatTiming.findOne({
+      ...identity, date: { $gte: start, $lt: end }
+    }).sort({ updatedAt: -1, _id: -1 }).lean();
+    if (past && !existing) {
+      return res.status(400).json({ success: false, message: 'Only existing past schedules can be edited.' });
     }
 
-    // --------------------------------------------------
-    // CREATE NEW RECORD
-    // --------------------------------------------------
-    else {
-      savedTiming =
-        await JamaatTiming.create({
-          mosque: mosqueId,
-          manager: managerId,
-          date: timingDate,
+    const timingUpdate = buildTimingUpdate(validatePrayerTimes({
+      fajr, dhuhr, asr, maghrib, isha
+    }));
+    const savedTiming = await JamaatTiming.findOneAndUpdate({
+      ...identity, date: existing?.date || timingDate
+    }, {
+      $set: { ...timingUpdate, isActive: true }
+    }, { upsert: true, new: true, runValidators: true });
 
-          ...timingUpdate,
-
-          isActive: true
-        });
-    }
-
-    return res.status(
-      existingTiming ? 200 : 201
-    ).json({
-      success: true,
-
-      message: existingTiming
-        ? 'Jamaat timings updated successfully.'
-        : 'Jamaat timings submitted successfully.',
-
-      data: savedTiming
+    return res.status(200).json({
+      success: true, message: 'Jamaat timings saved successfully.', data: savedTiming
     });
   } catch (error) {
     console.error(
@@ -279,161 +203,30 @@ const submitJamaatTimings = async (req, res) => {
 // It returns the manager submissions so our backend
 // can inspect/compare them.
 // ======================================================
-const getMosqueTimingSubmissions =
-  async (req, res) => {
-    try {
-      const { mosqueId } = req.params;
-      const { date } = req.query;
-
-      if (
-        !mongoose.Types.ObjectId.isValid(mosqueId)
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid mosque ID.'
-        });
-      }
-
-      const mosque = await Mosque.findOne({
-        _id: mosqueId,
-        isActive: true
-      }).lean();
-
-      if (!mosque) {
-        return res.status(404).json({
-          success: false,
-          message: 'Mosque not found.'
-        });
-      }
-
-      if (!date) {
-        return res.status(400).json({
-          success: false,
-          message:
-            'Date is required in YYYY-MM-DD format.'
-        });
-      }
-
-      const timingDate =
-        validateSubmissionDate(date);
-
-      // ------------------------------------------------
-      // Get active approved managers.
-      //
-      // Sort:
-      // 1. Higher average rating
-      // 2. More ratings
-      // 3. Earlier manager registration
-      // ------------------------------------------------
-      const managers =
-        await MosqueManager.find({
-          mosque: mosqueId,
-          status: 'approved',
-          isActive: true
-        })
-          .sort({
-            averageRating: -1,
-            ratingCount: -1,
-            createdAt: 1
-          })
-          .lean();
-
-      const managerIds =
-        managers.map(
-          manager => manager._id
-        );
-
-      const timings =
-        await JamaatTiming.find({
-          mosque: mosqueId,
-          manager: {
-            $in: managerIds
-          },
-          date: timingDate,
-          isActive: true
-        }).lean();
-
-      // ------------------------------------------------
-      // Put manager information beside each timing.
-      // ------------------------------------------------
-      const managerMap = new Map();
-
-      for (const manager of managers) {
-        managerMap.set(
-          manager._id.toString(),
-          manager
-        );
-      }
-
-      const data = timings
-        .map(timing => ({
-          ...timing,
-
-          managerInfo:
-            managerMap.get(
-              timing.manager.toString()
-            ) || null
-        }))
-        .sort((a, b) => {
-          const ratingA =
-            a.managerInfo?.averageRating || 0;
-
-          const ratingB =
-            b.managerInfo?.averageRating || 0;
-
-          if (ratingB !== ratingA) {
-            return ratingB - ratingA;
-          }
-
-          const countA =
-            a.managerInfo?.ratingCount || 0;
-
-          const countB =
-            b.managerInfo?.ratingCount || 0;
-
-          return countB - countA;
-        });
-
-      return res.status(200).json({
-        success: true,
-
-        mosque: {
-          id: mosque._id,
-          name: mosque.name
-        },
-
-        date,
-
-        count: data.length,
-        data
-      });
-    } catch (error) {
-      console.error(
-        'Get Jamaat timing submissions error:',
-        error
-      );
-
-      if (
-        error.message &&
-        (
-          error.message.includes('Date') ||
-          error.message.includes('date') ||
-          error.message.includes('Jamaat')
-        )
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: error.message
-        });
-      }
-
-      return res.status(500).json({
-        success: false,
-        message:
-          'Failed to retrieve Jamaat timings.'
-      });
-    }
-  };
+const getMosqueTimingSubmissions = async (req, res) => {
+  const { mosqueId } = req.params;
+  const { managerId } = req.query;
+  if (![mosqueId, managerId].every(id => mongoose.isValidObjectId(id))) {
+    return res.status(400).json({ success: false, message: 'Invalid mosque or manager ID.' });
+  }
+  try {
+    await verifyApprovedManager(managerId, mosqueId, req.user.id);
+  } catch (error) {
+    return res.status(403).json({ success: false, message: 'Approved manager access is required.' });
+  }
+  try {
+    const rows = await JamaatTiming.find({ mosque: mosqueId, manager: managerId, isActive: true })
+      .sort({ date: -1 }).lean();
+    res.set('Cache-Control', 'no-store');
+    return res.json({ success: true, data: rows.map(row => ({
+      date: pakistanDateKey(row.date),
+      timings: buildTimingUpdate(row),
+      updatedAt: row.updatedAt
+    })) });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Could not load your schedule log.' });
+  }
+};
 
 
 // ======================================================
@@ -484,9 +277,7 @@ const getDisplayedJamaatTiming =
 
       parseDateOnly(date);
       const { timing: selectedTiming, manager: selectedManager } =
-        date < pakistanDateKey()
-          ? { timing: await findHistoricalTiming(mosque, date), manager: null }
-          : await findDisplayedTiming(mosqueId, validateSubmissionDate(date));
+        await findDisplayedTiming(mosqueId, date);
 
       // Public timings must be revalidated after every successful save.
       res.set('Cache-Control', 'no-store');
@@ -514,6 +305,7 @@ const getDisplayedJamaatTiming =
         trustedManager: selectedManager ? {
           managerId:
             selectedManager._id,
+          name: selectedManager.name,
 
           averageRating:
             selectedManager.averageRating,
@@ -573,7 +365,7 @@ async function getJamaatTimingHistory(req, res) {
     if (!mosque) {
       return res.status(404).json({ success: false, message: 'Mosque not found.' });
     }
-    const history = await listHistoricalTimings(mosque, req.query.before);
+    const history = await listHistoricalTimings(mosque, req.query.before, req.query.upcoming === 'true');
     res.set('Cache-Control', 'no-store');
     return res.status(200).json({
       success: true, mosque: { id: mosque._id, name: mosque.name }, ...history,
