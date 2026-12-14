@@ -10,6 +10,8 @@ const MockNadraProvider = require('../providers/MockNadraProvider');
 const identityClient = require('../integrations/identityClient');
 const { ApplicationService, ForbiddenError } = require('../services/applicationService');
 
+class ApplicationTestSuite {
+  register() {
 test('application service and protected routes (no database writes)', async (t) => {
   const originalSecret = process.env.JWT_SECRET;
   process.env.JWT_SECRET = 'government-tests-only-not-a-real-secret';
@@ -132,3 +134,7 @@ test('application service and protected routes (no database writes)', async (t) 
   assert.equal(failure.status, 500);
   assert.ok(!(await failure.text()).includes('private database details'));
 });
+  }
+}
+
+new ApplicationTestSuite().register();

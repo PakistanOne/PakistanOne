@@ -1,20 +1,31 @@
 const GovernmentApplication = require('../models/GovernmentApplication');
 
-const create = (data) => GovernmentApplication.create(data);
+class ApplicationRepository {
+  constructor(model = GovernmentApplication) {
+    this.model = model;
+  }
 
-const findByTrackingId = (trackingId) =>
-  GovernmentApplication.findOne({ trackingId });
+  create(data) { return this.model.create(data); }
 
-const findByUserId = (userId) => GovernmentApplication.find({ userId });
+  findByTrackingId(trackingId) { return this.model.findOne({ trackingId }); }
 
-const updateStatus = (trackingId, status, timestamp) =>
-  GovernmentApplication.findOneAndUpdate(
-    { trackingId },
-    {
-      $set: { status },
-      $push: { statusHistory: { status, timestamp } },
-    },
-    { returnDocument: 'after' }
-  );
+  findByUserId(userId) { return this.model.find({ userId }); }
 
-module.exports = { create, findByTrackingId, findByUserId, updateStatus };
+  updateStatus(trackingId, status, timestamp) {
+    return this.model.findOneAndUpdate(
+      { trackingId },
+      { $set: { status }, $push: { statusHistory: { status, timestamp } } },
+      { returnDocument: 'after' },
+    );
+  }
+}
+
+const repository = new ApplicationRepository();
+module.exports = {
+  ApplicationRepository,
+  repository,
+  create: repository.create.bind(repository),
+  findByTrackingId: repository.findByTrackingId.bind(repository),
+  findByUserId: repository.findByUserId.bind(repository),
+  updateStatus: repository.updateStatus.bind(repository),
+};

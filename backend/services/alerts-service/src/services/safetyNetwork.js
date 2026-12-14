@@ -8,8 +8,8 @@ const notFound = () => new ServiceError(404, 'SAFETY_NOT_FOUND', 'Safety record 
 const validId = value => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 
 function normalizeContacts(contacts, ownerId) {
-  if (!Array.isArray(contacts) || contacts.length < 2 || contacts.length > 5) {
-    throw invalid('Configure between two and five trusted contacts.');
+  if (!Array.isArray(contacts) || contacts.length > 5) {
+    throw invalid('You can save up to five trusted contacts.');
   }
   const phones = new Set();
   const accounts = new Set();

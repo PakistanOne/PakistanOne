@@ -11,11 +11,16 @@ class NotFoundError extends Error {}
 class ForbiddenError extends Error {}
 
 class ApplicationService {
-  constructor(provider) {
+  constructor(provider, dependencies = {}) {
     if (!(provider instanceof IGovernmentProvider)) {
       throw new TypeError('Provider must implement IGovernmentProvider.');
     }
     this.provider = provider;
+    this.applicationRepository = dependencies.applicationRepository || applicationRepository;
+    this.serviceRepository = dependencies.serviceRepository || serviceRepository;
+    this.identityClient = dependencies.identityClient || identityClient;
+    this.getRequirements = dependencies.getRequirements || getRequirements;
+    this.uuid = dependencies.uuid || randomUUID;
   }
 
   async submitApplication(userId, serviceId, officeId, submittedData = {}) {
@@ -33,7 +38,7 @@ class ApplicationService {
       throw new ValidationError('submittedData must not contain citizen identity fields.');
     }
 
-    const service = await serviceRepository.findByServiceId(serviceId);
+    const service = await this.serviceRepository.findByServiceId(serviceId);
     if (!service) throw new NotFoundError('Government service not found.');
     if (service.serviceType !== 'transactional') {
       throw new ValidationError('Applications cannot be submitted for informational services.');
@@ -45,11 +50,11 @@ class ApplicationService {
     const workflowSnapshot = [...service.workflow];
     const department = (service.department || 'GOV').replace(/[^a-z0-9]/gi, '').slice(0, 12).toUpperCase() || 'GOV';
     // UUID suffix avoids restart/concurrency collisions without a shared counter.
-    const trackingId = `PKO-${department}-${new Date().getUTCFullYear()}-${randomUUID()}`;
+    const trackingId = `PKO-${department}-${new Date().getUTCFullYear()}-${this.uuid()}`;
     const { providerReference } = await this.provider.submitApplication(serviceId, submittedData);
     const status = workflowSnapshot[0];
 
-    return applicationRepository.create({
+    return this.applicationRepository.create({
       userId, serviceId, officeId, trackingId, providerReference,
       status, workflowSnapshot, submittedData,
       statusHistory: [{ status, timestamp: new Date() }],
@@ -65,13 +70,13 @@ class ApplicationService {
     if (!submittedData || typeof submittedData !== 'object' || Array.isArray(submittedData) || containsIdentityFields(submittedData)) {
       throw new ValidationError('Application answers must not contain citizen identity fields.');
     }
-    const service = await serviceRepository.findByServiceId(serviceId);
+    const service = await this.serviceRepository.findByServiceId(serviceId);
     if (!service) throw new NotFoundError('Government service not found.');
     if (service.serviceType !== 'transactional') throw new ValidationError('This informational service does not accept applications.');
 
     let documents;
     try {
-      documents = await identityClient.validateDocumentConsent({
+      documents = await this.identityClient.validateDocumentConsent({
         userId, serviceId, consentId: identityConsentId, documentIds, authorization,
       });
     } catch (error) {
@@ -79,14 +84,14 @@ class ApplicationService {
       throw new ValidationError(error.message);
     }
     const availableTypes = new Set(documents.map(document => document.type));
-    const missing = getRequirements(serviceId).documents.filter(required => !availableTypes.has(required.type));
+    const missing = this.getRequirements(serviceId).documents.filter(required => !availableTypes.has(required.type));
     if (missing.length) throw new ValidationError(`Missing required document: ${missing[0].label}.`);
 
     const now = new Date();
     const workflowSnapshot = ['Application Prepared', ...(service.workflow || []).filter(step => step !== 'Application Prepared')];
     const department = (service.department || 'GOV').replace(/[^a-z0-9]/gi, '').slice(0, 12).toUpperCase() || 'GOV';
-    const trackingId = `PKO-${department}-${now.getUTCFullYear()}-${randomUUID()}`;
-    return applicationRepository.create({
+    const trackingId = `PKO-${department}-${now.getUTCFullYear()}-${this.uuid()}`;
+    return this.applicationRepository.create({
       userId, serviceId, officeId, trackingId, status: 'Application Prepared',
       workflowSnapshot, submittedData, preparationStatus: 'prepared', identityConsentId,
       documentReferences: documents, declarationAcceptedAt: now,
@@ -95,7 +100,7 @@ class ApplicationService {
   }
 
   async getApplicationByTrackingId(trackingId, requestingUserId) {
-    const application = await applicationRepository.findByTrackingId(trackingId);
+    const application = await this.applicationRepository.findByTrackingId(trackingId);
     if (!application) throw new NotFoundError('Government application not found.');
     if (!requestingUserId || application.userId !== requestingUserId) {
       throw new ForbiddenError('You cannot view another user\'s application.');
@@ -107,7 +112,7 @@ class ApplicationService {
     if (typeof userId !== 'string' || !userId.trim()) {
       throw new ValidationError('A valid userId is required.');
     }
-    return applicationRepository.findByUserId(userId);
+    return this.applicationRepository.findByUserId(userId);
   }
 }
 

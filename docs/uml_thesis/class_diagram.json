@@ -1,0 +1,2936 @@
+{
+  "project": {
+    "name": "PakistanOne",
+    "stack": [
+      "Flutter/Dart",
+      "Node.js/Express",
+      "MongoDB/Mongoose",
+      "Python/scikit-learn"
+    ],
+    "source_root": "D:/FYP/PakistanOne"
+  },
+  "diagram_title": "PakistanOne implementation-backed UML classes",
+  "architectural_groups": [
+    "Auth & finance",
+    "Government",
+    "Identity",
+    "Health",
+    "Education",
+    "Alerts & safety",
+    "Islamic",
+    "Shared auth"
+  ],
+  "classes": [
+    {
+      "id": "auth_and_finance.FinanceBook",
+      "name": "FinanceBook",
+      "type": "Mongoose-generated model",
+      "module": "Auth & finance",
+      "source_file": "backend/services/auth-service/src/models/FinanceBook.js",
+      "responsibility": "Persists FinanceBook documents",
+      "attributes": [
+        {
+          "name": "userId",
+          "type": "ObjectId",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/FinanceBook.js"
+        },
+        {
+          "name": "bills",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/FinanceBook.js"
+        },
+        {
+          "name": "entries",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/FinanceBook.js"
+        },
+        {
+          "name": "budgets",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/FinanceBook.js"
+        },
+        {
+          "name": "goals",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/FinanceBook.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "auth_and_finance.Otp",
+      "name": "Otp",
+      "type": "Mongoose-generated model",
+      "module": "Auth & finance",
+      "source_file": "backend/services/auth-service/src/models/Otp.js",
+      "responsibility": "Persists Otp documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "auth_and_finance.PaymentPlaceCache",
+      "name": "PaymentPlaceCache",
+      "type": "Mongoose-generated model",
+      "module": "Auth & finance",
+      "source_file": "backend/services/auth-service/src/models/PaymentPlaceCache.js",
+      "responsibility": "Persists PaymentPlaceCache documents",
+      "attributes": [
+        {
+          "name": "area",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/PaymentPlaceCache.js"
+        },
+        {
+          "name": "places",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/PaymentPlaceCache.js"
+        },
+        {
+          "name": "fetchedAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/auth-service/src/models/PaymentPlaceCache.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "auth_and_finance.ServiceRequest",
+      "name": "ServiceRequest",
+      "type": "Mongoose-generated model",
+      "module": "Auth & finance",
+      "source_file": "backend/services/auth-service/src/models/ServiceRequest.js",
+      "responsibility": "Persists ServiceRequest documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "auth_and_finance.User",
+      "name": "User",
+      "type": "Mongoose-generated model",
+      "module": "Auth & finance",
+      "source_file": "backend/services/auth-service/src/models/User.js",
+      "responsibility": "Persists User documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "auth_and_finance.UserPersonalization",
+      "name": "UserPersonalization",
+      "type": "Mongoose-generated model",
+      "module": "Auth & finance",
+      "source_file": "backend/services/auth-service/src/models/UserPersonalization.js",
+      "responsibility": "Persists UserPersonalization documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.CrawlerRun",
+      "name": "CrawlerRun",
+      "type": "Mongoose-generated model",
+      "module": "Government",
+      "source_file": "backend/services/government-service/models/CrawlerRun.js",
+      "responsibility": "Persists CrawlerRun documents",
+      "attributes": [
+        {
+          "name": "sourceKey",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "sourceName",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "startedAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "completedAt",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "pagesVisited",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "pagesFailed",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "serviceUpdates",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "officeUpdates",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        },
+        {
+          "name": "failures",
+          "type": "Array",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/CrawlerRun.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.GovernmentApplication",
+      "name": "GovernmentApplication",
+      "type": "Mongoose-generated model",
+      "module": "Government",
+      "source_file": "backend/services/government-service/models/GovernmentApplication.js",
+      "responsibility": "Persists GovernmentApplication documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.GovernmentOffice",
+      "name": "GovernmentOffice",
+      "type": "Mongoose-generated model",
+      "module": "Government",
+      "source_file": "backend/services/government-service/models/GovernmentOffice.js",
+      "responsibility": "Persists GovernmentOffice documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.GovernmentService",
+      "name": "GovernmentService",
+      "type": "Mongoose-generated model",
+      "module": "Government",
+      "source_file": "backend/services/government-service/models/GovernmentService.js",
+      "responsibility": "Persists GovernmentService documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.GovernmentServiceSnapshot",
+      "name": "GovernmentServiceSnapshot",
+      "type": "Mongoose-generated model",
+      "module": "Government",
+      "source_file": "backend/services/government-service/models/GovernmentServiceSnapshot.js",
+      "responsibility": "Persists GovernmentServiceSnapshot documents",
+      "attributes": [
+        {
+          "name": "serviceId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        },
+        {
+          "name": "sourceKey",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        },
+        {
+          "name": "sourceName",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        },
+        {
+          "name": "priority",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        },
+        {
+          "name": "payload",
+          "type": "Mixed",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        },
+        {
+          "name": "fieldMeta",
+          "type": "Mixed",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        },
+        {
+          "name": "lastSuccessAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.OfficeFeedback",
+      "name": "OfficeFeedback",
+      "type": "Mongoose-generated model",
+      "module": "Government",
+      "source_file": "backend/services/government-service/models/OfficeFeedback.js",
+      "responsibility": "Persists OfficeFeedback documents",
+      "attributes": [
+        {
+          "name": "userId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "officeId",
+          "type": "ObjectId",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "serviceId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "visited",
+          "type": "Boolean",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "serviceAvailable",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "locationCorrect",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "correctionType",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "comment",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "corrections",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        },
+        {
+          "name": "reviewStatus",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/models/OfficeFeedback.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "identity.DocumentConsent",
+      "name": "DocumentConsent",
+      "type": "Mongoose-generated model",
+      "module": "Identity",
+      "source_file": "backend/services/identity-service/models/DocumentConsent.js",
+      "responsibility": "Persists DocumentConsent documents",
+      "attributes": [
+        {
+          "name": "userId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/DocumentConsent.js"
+        },
+        {
+          "name": "serviceId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/DocumentConsent.js"
+        },
+        {
+          "name": "purpose",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/DocumentConsent.js"
+        },
+        {
+          "name": "documentIds",
+          "type": "ObjectId",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/DocumentConsent.js"
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/DocumentConsent.js"
+        },
+        {
+          "name": "usedAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/DocumentConsent.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "identity.EIdentityProfile",
+      "name": "EIdentityProfile",
+      "type": "Mongoose-generated model",
+      "module": "Identity",
+      "source_file": "backend/services/identity-service/models/EIdentityProfile.js",
+      "responsibility": "Persists EIdentityProfile documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "identity.IdentityDocument",
+      "name": "IdentityDocument",
+      "type": "Mongoose-generated model",
+      "module": "Identity",
+      "source_file": "backend/services/identity-service/models/IdentityDocument.js",
+      "responsibility": "Persists IdentityDocument documents",
+      "attributes": [
+        {
+          "name": "userId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "displayName",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "dedupeKey",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "files",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "extractedData",
+          "type": "Mixed",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "verificationStatus",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "lastUsedAt",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "cnicReview",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "retentionExpiresAt",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "retentionExtensionCount",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        },
+        {
+          "name": "inUseUntil",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityDocument.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "identity.IdentityNotification",
+      "name": "IdentityNotification",
+      "type": "Mongoose-generated model",
+      "module": "Identity",
+      "source_file": "backend/services/identity-service/models/IdentityNotification.js",
+      "responsibility": "Persists IdentityNotification documents",
+      "attributes": [
+        {
+          "name": "userId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityNotification.js"
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityNotification.js"
+        },
+        {
+          "name": "message",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityNotification.js"
+        },
+        {
+          "name": "documentId",
+          "type": "ObjectId",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityNotification.js"
+        },
+        {
+          "name": "dedupeKey",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityNotification.js"
+        },
+        {
+          "name": "readAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/identity-service/models/IdentityNotification.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "health.HealthFacility",
+      "name": "HealthFacility",
+      "type": "Mongoose-generated model",
+      "module": "Health",
+      "source_file": "backend/services/health-service/models/HealthFacility.js",
+      "responsibility": "Persists HealthFacility documents",
+      "attributes": [
+        {
+          "name": "enum",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/health-service/models/HealthFacility.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "health.Hospital",
+      "name": "Hospital",
+      "type": "Mongoose-generated model",
+      "module": "Health",
+      "source_file": "backend/services/health-service/models/Hospital.js",
+      "responsibility": "Persists Hospital documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "health.Medicine",
+      "name": "Medicine",
+      "type": "Mongoose-generated model",
+      "module": "Health",
+      "source_file": "backend/services/health-service/models/Medicine.js",
+      "responsibility": "Persists Medicine documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "health.MedicineFeedback",
+      "name": "MedicineFeedback",
+      "type": "Mongoose-generated model",
+      "module": "Health",
+      "source_file": "backend/services/health-service/models/MedicineFeedback.js",
+      "responsibility": "Persists MedicineFeedback documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "education.Institute",
+      "name": "Institute",
+      "type": "Mongoose-generated model",
+      "module": "Education",
+      "source_file": "backend/services/education-service/src/models/Institute.js",
+      "responsibility": "Persists Institute documents",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "category",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "address",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "area",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "city",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "province",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "country",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "contact",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "admissionsContact",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "website",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "imageUrl",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "email",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "latitude",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "longitude",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "programs",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "scholarships",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "admissionInfo",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "feeRange",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "lastDateToApply",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "admissionOpenDate",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "lastDateToApplyDate",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "entryTestDate",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "meritListDate",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "admissionStatus",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "applicationPortalUrl",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "admissionUpdates",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "feeStructure",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "coursesOffered",
+          "type": "[",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "timings",
+          "type": "Object",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "scrapingMetadata",
+          "type": "Object",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        },
+        {
+          "name": "source",
+          "type": "Object",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/education-service/src/models/Institute.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.AlertDevice",
+      "name": "AlertDevice",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/AlertDevice.js",
+      "responsibility": "Persists AlertDevice documents",
+      "attributes": [
+        {
+          "name": "ownerId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertDevice.js"
+        },
+        {
+          "name": "nearbyLocation",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertDevice.js"
+        },
+        {
+          "name": "nearbyExpiresAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertDevice.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.AlertInteraction",
+      "name": "AlertInteraction",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/AlertInteraction.js",
+      "responsibility": "Persists AlertInteraction documents",
+      "attributes": [
+        {
+          "name": "announcementId",
+          "type": "ObjectId",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "actorId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "text",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "reason",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "rating",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "reviewedBy",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "decisionNote",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        },
+        {
+          "name": "dedupeKey",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.AlertPreferences",
+      "name": "AlertPreferences",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/AlertPreferences.js",
+      "responsibility": "Persists AlertPreferences documents",
+      "attributes": [
+        {
+          "name": "pushEnabled",
+          "type": "Boolean",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertPreferences.js"
+        },
+        {
+          "name": "locationEnabled",
+          "type": "Boolean",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertPreferences.js"
+        },
+        {
+          "name": "historyHiddenBefore",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertPreferences.js"
+        },
+        {
+          "name": "places",
+          "type": "Array",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/AlertPreferences.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.Announcement",
+      "name": "Announcement",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/Announcement.js",
+      "responsibility": "Persists Announcement documents",
+      "attributes": [
+        {
+          "name": "ownerId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "submissionKey",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "fingerprint",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "kind",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "category",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "title",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "description",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "audience",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "anonymous",
+          "type": "Boolean",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "radiusKm",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "attachments",
+          "type": "Array",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "reviewedBy",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "reviewedAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "publishedAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "pushAfter",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "pushAttempts",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "verificationVotes",
+          "type": "Object",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "rejectionReason",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        },
+        {
+          "name": "audit",
+          "type": "Array",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/Announcement.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.SafetyNetwork",
+      "name": "SafetyNetwork",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/SafetyNetwork.js",
+      "responsibility": "Persists SafetyNetwork documents",
+      "attributes": [
+        {
+          "name": "ownerId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SafetyNetwork.js"
+        },
+        {
+          "name": "revision",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SafetyNetwork.js"
+        },
+        {
+          "name": "contacts",
+          "type": "Array",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SafetyNetwork.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.SosSession",
+      "name": "SosSession",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/SosSession.js",
+      "responsibility": "Persists SosSession documents",
+      "attributes": [
+        {
+          "name": "ownerId",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "key",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "shareLocation",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "status",
+          "type": "String",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "expiresAt",
+          "type": "Date",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "endedAt",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "recipients",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        },
+        {
+          "name": "locationSequence",
+          "type": "Number",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/SosSession.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "alerts_and_safety.VerificationNetwork",
+      "name": "VerificationNetwork",
+      "type": "Mongoose-generated model",
+      "module": "Alerts & safety",
+      "source_file": "backend/services/alerts-service/src/models/VerificationNetwork.js",
+      "responsibility": "Persists VerificationNetwork documents",
+      "attributes": [
+        {
+          "name": "members",
+          "type": "Array",
+          "visibility": null,
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/alerts-service/src/models/VerificationNetwork.js"
+        }
+      ],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.AsmaUlHusna",
+      "name": "AsmaUlHusna",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/AsmaUlHusna.js",
+      "responsibility": "Persists AsmaUlHusna documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.Azkar",
+      "name": "Azkar",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/Azkar.js",
+      "responsibility": "Persists Azkar documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.JamaatTiming",
+      "name": "JamaatTiming",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/JamaatTiming.js",
+      "responsibility": "Persists JamaatTiming documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.ManagerRating",
+      "name": "ManagerRating",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/ManagerRating.js",
+      "responsibility": "Persists ManagerRating documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.Mosque",
+      "name": "Mosque",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/Mosque.js",
+      "responsibility": "Persists Mosque documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.MosqueManager",
+      "name": "MosqueManager",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/MosqueManager.js",
+      "responsibility": "Persists MosqueManager documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.PrayerTiming",
+      "name": "PrayerTiming",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/PrayerTiming.js",
+      "responsibility": "Persists PrayerTiming documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.ProphetName",
+      "name": "ProphetName",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/ProphetName.js",
+      "responsibility": "Persists ProphetName documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "islamic.SilentModeSubscription",
+      "name": "SilentModeSubscription",
+      "type": "Mongoose-generated model",
+      "module": "Islamic",
+      "source_file": "backend/services/islamic-service/src/models/SilentModeSubscription.js",
+      "responsibility": "Persists SilentModeSubscription documents",
+      "attributes": [],
+      "methods": [],
+      "parent": null,
+      "notes": "No custom schema instance methods declared; standard Mongoose operations are library-provided."
+    },
+    {
+      "id": "government.ValidationError",
+      "name": "ValidationError",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/services/applicationService.js",
+      "responsibility": "Implements ValidationError behavior",
+      "attributes": [],
+      "methods": [],
+      "parent": "Error",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.NotFoundError",
+      "name": "NotFoundError",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/services/applicationService.js",
+      "responsibility": "Implements NotFoundError behavior",
+      "attributes": [],
+      "methods": [],
+      "parent": "Error",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.ForbiddenError",
+      "name": "ForbiddenError",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/services/applicationService.js",
+      "responsibility": "Implements ForbiddenError behavior",
+      "attributes": [],
+      "methods": [],
+      "parent": "Error",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.ApplicationService",
+      "name": "ApplicationService",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/services/applicationService.js",
+      "responsibility": "Implements ApplicationService behavior",
+      "attributes": [
+        {
+          "name": "provider",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/services/applicationService.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "provider",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/services/applicationService.js"
+        },
+        {
+          "name": "submitApplication",
+          "parameters": "userId, serviceId, officeId, submittedData = {}",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/services/applicationService.js"
+        },
+        {
+          "name": "prepareApplication",
+          "parameters": "userId, payload, authorization",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/services/applicationService.js"
+        },
+        {
+          "name": "getApplicationByTrackingId",
+          "parameters": "trackingId, requestingUserId",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/services/applicationService.js"
+        },
+        {
+          "name": "getApplicationsByUser",
+          "parameters": "userId",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/services/applicationService.js"
+        }
+      ],
+      "parent": null,
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.IGovernmentProvider",
+      "name": "IGovernmentProvider",
+      "type": "Base contract class (not JS interface)",
+      "module": "Government",
+      "source_file": "backend/services/government-service/providers/IGovernmentProvider.js",
+      "responsibility": "Implements IGovernmentProvider behavior",
+      "attributes": [],
+      "methods": [
+        {
+          "name": "submitApplication",
+          "parameters": "serviceId, submittedData",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/providers/IGovernmentProvider.js"
+        },
+        {
+          "name": "getStatus",
+          "parameters": "providerReference",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/providers/IGovernmentProvider.js"
+        }
+      ],
+      "parent": null,
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.MockNadraProvider",
+      "name": "MockNadraProvider",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/providers/MockNadraProvider.js",
+      "responsibility": "Implements MockNadraProvider behavior",
+      "attributes": [
+        {
+          "name": "statuses",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/providers/MockNadraProvider.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/providers/MockNadraProvider.js"
+        },
+        {
+          "name": "submitApplication",
+          "parameters": "serviceId, submittedData",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/providers/MockNadraProvider.js"
+        },
+        {
+          "name": "getStatus",
+          "parameters": "providerReference",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/providers/MockNadraProvider.js"
+        }
+      ],
+      "parent": "IGovernmentProvider",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.BaseCrawler",
+      "name": "BaseCrawler",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/crawlers/BaseCrawler.js",
+      "responsibility": "Implements BaseCrawler behavior",
+      "attributes": [
+        {
+          "name": "sourceKey",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "sourceName",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "entryPoints",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "allowlistPattern",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "allowedHost",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "collections",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "maxPages",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "delayMs",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "freshnessDays",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "snapshotRepository",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "currentUrl",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "{ sourceKey, sourceName, entryPoints, allowlistPattern, allowedHost, collections,\n    maxPages = 40, delayMs = 250, freshnessDays = 30, snapshotRepository = crawlerRepository }",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "fetchPage",
+          "parameters": "url",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "discoverLinks",
+          "parameters": "html, baseUrl, allowlistPattern = this.allowlistPattern",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "extract",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "normalize",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "saveToDb",
+          "parameters": "data, targetCollection",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        },
+        {
+          "name": "crawl",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/BaseCrawler.js"
+        }
+      ],
+      "parent": null,
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.DgipPassportCrawler",
+      "name": "DgipPassportCrawler",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/crawlers/DgipPassportCrawler.js",
+      "responsibility": "Implements DgipPassportCrawler behavior",
+      "attributes": [],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "options = {}",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js"
+        },
+        {
+          "name": "extract",
+          "parameters": "html, url",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js"
+        },
+        {
+          "name": "extractOrdinaryPassport",
+          "parameters": "$",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js"
+        },
+        {
+          "name": "extractProcess",
+          "parameters": "$",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js"
+        },
+        {
+          "name": "extractOffices",
+          "parameters": "$",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js"
+        },
+        {
+          "name": "normalize",
+          "parameters": "rawData, url",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js"
+        }
+      ],
+      "parent": "BaseCrawler",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "government.StructuredOfficialCrawler",
+      "name": "StructuredOfficialCrawler",
+      "type": "Concrete JavaScript class",
+      "module": "Government",
+      "source_file": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js",
+      "responsibility": "Implements StructuredOfficialCrawler behavior",
+      "attributes": [
+        {
+          "name": "pages",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "{ sourceKey, sourceName, allowedHost, pages, freshnessDays = 30, ...options }",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js"
+        },
+        {
+          "name": "discoverLinks",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js"
+        },
+        {
+          "name": "extract",
+          "parameters": "html, url",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js"
+        },
+        {
+          "name": "normalize",
+          "parameters": "rawData, url",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js"
+        }
+      ],
+      "parent": "BaseCrawler",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "health.AyubHospitalCrawler",
+      "name": "AyubHospitalCrawler",
+      "type": "Concrete JavaScript class",
+      "module": "Health",
+      "source_file": "backend/services/health-service/crawlers/AyubHospitalCrawler.js",
+      "responsibility": "Implements AyubHospitalCrawler behavior",
+      "attributes": [],
+      "methods": [
+        {
+          "name": "crawl",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/AyubHospitalCrawler.js"
+        }
+      ],
+      "parent": null,
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "health.JinnahHospitalCrawler",
+      "name": "JinnahHospitalCrawler",
+      "type": "Concrete JavaScript class",
+      "module": "Health",
+      "source_file": "backend/services/health-service/crawlers/JinnahHospitalCrawler.js",
+      "responsibility": "Implements JinnahHospitalCrawler behavior",
+      "attributes": [
+        {
+          "name": "url",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/health-service/crawlers/JinnahHospitalCrawler.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/JinnahHospitalCrawler.js"
+        },
+        {
+          "name": "crawl",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/JinnahHospitalCrawler.js"
+        },
+        {
+          "name": "extract",
+          "parameters": "html",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/JinnahHospitalCrawler.js"
+        }
+      ],
+      "parent": null,
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "health.MedicineCrawler",
+      "name": "MedicineCrawler",
+      "type": "Concrete JavaScript class",
+      "module": "Health",
+      "source_file": "backend/services/health-service/crawlers/MedicineCrawler.js",
+      "responsibility": "Implements MedicineCrawler behavior",
+      "attributes": [
+        {
+          "name": "baseUrl",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "targetMedicines",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "maxPerMedicine",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "client",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "cleanText",
+          "parameters": "value = ''",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "parsePrice",
+          "parameters": "value = ''",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "parseMedicines",
+          "parameters": "html, sourceUrl",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "fetchPage",
+          "parameters": "page",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "createResultsObject",
+          "parameters": "",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "allTargetsComplete",
+          "parameters": "results",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "alreadyExists",
+          "parameters": "results, formula, medicine",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "crawlAll",
+          "parameters": "{\n    maxPages = 1078,\n  } = {}",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": true,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        },
+        {
+          "name": "printResults",
+          "parameters": "results",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/services/health-service/crawlers/MedicineCrawler.js"
+        }
+      ],
+      "parent": null,
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    },
+    {
+      "id": "shared_auth.ServiceError",
+      "name": "ServiceError",
+      "type": "Concrete JavaScript class",
+      "module": "Shared auth",
+      "source_file": "backend/shared/authSession.js",
+      "responsibility": "Implements ServiceError behavior",
+      "attributes": [
+        {
+          "name": "status",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/shared/authSession.js"
+        },
+        {
+          "name": "code",
+          "type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "optional": null,
+          "default": null,
+          "inherited": false,
+          "evidence": "backend/shared/authSession.js"
+        }
+      ],
+      "methods": [
+        {
+          "name": "constructor",
+          "parameters": "status, code, message",
+          "return_type": null,
+          "visibility": "public (JS convention)",
+          "static": false,
+          "async": false,
+          "abstract": false,
+          "evidence": "backend/shared/authSession.js"
+        }
+      ],
+      "parent": "Error",
+      "notes": "Parameter/return types unspecified where source has no type annotations."
+    }
+  ],
+  "relationships": [
+    {
+      "source": "government.MockNadraProvider",
+      "target": "government.IGovernmentProvider",
+      "type": "generalization",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "extends",
+      "evidence": "backend/services/government-service/providers/MockNadraProvider.js",
+      "confidence": "high"
+    },
+    {
+      "source": "government.DgipPassportCrawler",
+      "target": "government.BaseCrawler",
+      "type": "generalization",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "extends",
+      "evidence": "backend/services/government-service/crawlers/DgipPassportCrawler.js",
+      "confidence": "high"
+    },
+    {
+      "source": "government.StructuredOfficialCrawler",
+      "target": "government.BaseCrawler",
+      "type": "generalization",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "extends",
+      "evidence": "backend/services/government-service/crawlers/StructuredOfficialCrawler.js",
+      "confidence": "high"
+    },
+    {
+      "source": "government.ApplicationService",
+      "target": "government.IGovernmentProvider",
+      "type": "association",
+      "source_multiplicity": "1",
+      "target_multiplicity": "1",
+      "label": "provider instance",
+      "evidence": "backend/services/government-service/services/applicationService.js",
+      "confidence": "medium"
+    },
+    {
+      "source": "auth_and_finance.Otp",
+      "target": "auth_and_finance.User",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/auth-service/src/models/Otp.js",
+      "confidence": "high"
+    },
+    {
+      "source": "auth_and_finance.FinanceBook",
+      "target": "auth_and_finance.User",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/auth-service/src/models/FinanceBook.js",
+      "confidence": "high"
+    },
+    {
+      "source": "auth_and_finance.UserPersonalization",
+      "target": "auth_and_finance.User",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/auth-service/src/models/UserPersonalization.js",
+      "confidence": "high"
+    },
+    {
+      "source": "health.MedicineFeedback",
+      "target": "health.Medicine",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/health-service/models/MedicineFeedback.js",
+      "confidence": "high"
+    },
+    {
+      "source": "alerts_and_safety.AlertInteraction",
+      "target": "alerts_and_safety.Announcement",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/alerts-service/src/models/AlertInteraction.js",
+      "confidence": "high"
+    },
+    {
+      "source": "identity.DocumentConsent",
+      "target": "identity.IdentityDocument",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId array ref",
+      "evidence": "backend/services/identity-service/models/DocumentConsent.js",
+      "confidence": "high"
+    },
+    {
+      "source": "identity.IdentityNotification",
+      "target": "identity.IdentityDocument",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/identity-service/models/IdentityNotification.js",
+      "confidence": "high"
+    },
+    {
+      "source": "islamic.MosqueManager",
+      "target": "islamic.Mosque",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/islamic-service/src/models/MosqueManager.js",
+      "confidence": "high"
+    },
+    {
+      "source": "islamic.JamaatTiming",
+      "target": "islamic.Mosque",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/islamic-service/src/models/JamaatTiming.js",
+      "confidence": "high"
+    },
+    {
+      "source": "islamic.JamaatTiming",
+      "target": "islamic.MosqueManager",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/islamic-service/src/models/JamaatTiming.js",
+      "confidence": "high"
+    },
+    {
+      "source": "islamic.ManagerRating",
+      "target": "islamic.MosqueManager",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/islamic-service/src/models/ManagerRating.js",
+      "confidence": "high"
+    },
+    {
+      "source": "islamic.ManagerRating",
+      "target": "islamic.Mosque",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/islamic-service/src/models/ManagerRating.js",
+      "confidence": "high"
+    },
+    {
+      "source": "islamic.SilentModeSubscription",
+      "target": "islamic.Mosque",
+      "type": "association",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "ObjectId ref",
+      "evidence": "backend/services/islamic-service/src/models/SilentModeSubscription.js",
+      "confidence": "high"
+    },
+    {
+      "source": "government.GovernmentApplication",
+      "target": "government.GovernmentService",
+      "type": "dependency",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "identifier lookup / snapshot, no database ref",
+      "evidence": "backend/services/government-service/models/GovernmentApplication.js",
+      "confidence": "high"
+    },
+    {
+      "source": "government.GovernmentServiceSnapshot",
+      "target": "government.GovernmentService",
+      "type": "dependency",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "identifier lookup / snapshot, no database ref",
+      "evidence": "backend/services/government-service/models/GovernmentServiceSnapshot.js",
+      "confidence": "high"
+    },
+    {
+      "source": "government.OfficeFeedback",
+      "target": "government.GovernmentOffice",
+      "type": "dependency",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "identifier lookup / snapshot, no database ref",
+      "evidence": "backend/services/government-service/models/OfficeFeedback.js",
+      "confidence": "high"
+    },
+    {
+      "source": "alerts_and_safety.SosSession",
+      "target": "alerts_and_safety.SafetyNetwork",
+      "type": "dependency",
+      "source_multiplicity": null,
+      "target_multiplicity": null,
+      "label": "identifier lookup / snapshot, no database ref",
+      "evidence": "backend/services/alerts-service/src/services/sosService.js",
+      "confidence": "high"
+    }
+  ],
+  "main_diagram_class_ids": [
+    "auth_and_finance.FinanceBook",
+    "auth_and_finance.User",
+    "government.GovernmentApplication",
+    "government.GovernmentService",
+    "identity.DocumentConsent",
+    "identity.IdentityDocument",
+    "health.Medicine",
+    "health.MedicineFeedback",
+    "education.Institute",
+    "alerts_and_safety.Announcement",
+    "alerts_and_safety.SafetyNetwork",
+    "alerts_and_safety.SosSession",
+    "islamic.JamaatTiming",
+    "islamic.Mosque",
+    "islamic.MosqueManager",
+    "government.ValidationError",
+    "government.NotFoundError",
+    "government.ForbiddenError",
+    "government.ApplicationService",
+    "government.IGovernmentProvider",
+    "government.MockNadraProvider",
+    "government.BaseCrawler",
+    "government.DgipPassportCrawler",
+    "government.StructuredOfficialCrawler",
+    "health.AyubHospitalCrawler",
+    "health.JinnahHospitalCrawler",
+    "health.MedicineCrawler",
+    "shared_auth.ServiceError"
+  ],
+  "uncertainties": [
+    "Cross-service string IDs are not Mongoose refs or enforced foreign keys.",
+    "JavaScript has no declared types for many methods.",
+    "Mongoose models declare no custom schema instance methods."
+  ]
+}

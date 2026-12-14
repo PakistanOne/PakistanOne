@@ -1,26 +1,52 @@
 const express = require('express');
-const { listServices, getServiceById, getApplicationRequirements } = require('../controllers/serviceController');
+const serviceController = require('../controllers/serviceController');
 const applicationController = require('../controllers/applicationController');
-const { protect } = require('../middleware/authMiddleware');
+const authMiddleware = require('../middleware/authMiddleware');
 const officeController = require('../controllers/officeController');
 const assistantController = require('../controllers/assistantController');
+const officeFeedbackController = require('../controllers/officeFeedbackController');
 
-const router = express.Router();
-const officeFeedback = require('../controllers/officeFeedbackController');
-router.get('/offices/:officeId/feedback', officeFeedback.summary);
-router.post('/offices/:officeId/feedback', protect, officeFeedback.submit);
+class GovernmentRouter {
+  constructor({
+    expressLibrary = express,
+    services = serviceController,
+    applications = applicationController,
+    auth = authMiddleware,
+    offices = officeController,
+    assistant = assistantController,
+    officeFeedback = officeFeedbackController,
+  } = {}) {
+    this.express = expressLibrary;
+    this.serviceController = services;
+    this.applicationController = applications;
+    this.authMiddleware = auth;
+    this.officeController = offices;
+    this.assistantController = assistant;
+    this.officeFeedbackController = officeFeedback;
+    this.router = this.express.Router();
+    this.registerRoutes();
+  }
 
-router.get('/services', listServices);
-router.get('/services/:serviceId', getServiceById);
-router.get('/services/:serviceId/application-requirements', getApplicationRequirements);
-router.get('/offices/nearby', officeController.getNearbyOffices);
+  registerRoutes() {
+    this.router.get('/offices/:officeId/feedback', this.officeFeedbackController.summary);
+    this.router.post('/offices/:officeId/feedback', this.authMiddleware.protect, this.officeFeedbackController.submit);
 
-// Public: this only recommends data from the already-public service catalog.
-router.post('/assistant/query', assistantController.query);
+    this.router.get('/services', this.serviceController.listServices);
+    this.router.get('/services/:serviceId', this.serviceController.getServiceById);
+    this.router.get('/services/:serviceId/application-requirements', this.serviceController.getApplicationRequirements);
+    this.router.get('/offices/nearby', this.officeController.getNearbyOffices);
 
-router.post('/applications', protect, applicationController.submitApplication);
-router.post('/applications/prepare', protect, applicationController.prepareApplication);
-router.get('/applications/:trackingId', protect, applicationController.getApplicationByTrackingId);
-router.get('/applications', protect, applicationController.getApplicationsByUser);
+    this.router.post('/assistant/query', this.assistantController.query);
 
-module.exports = router;
+    this.router.post('/applications', this.authMiddleware.protect, this.applicationController.submitApplication);
+    this.router.post('/applications/prepare', this.authMiddleware.protect, this.applicationController.prepareApplication);
+    this.router.get('/applications/:trackingId', this.authMiddleware.protect, this.applicationController.getApplicationByTrackingId);
+    this.router.get('/applications', this.authMiddleware.protect, this.applicationController.getApplicationsByUser);
+    return this.router;
+  }
+}
+
+const governmentRouter = new GovernmentRouter();
+module.exports = governmentRouter.router;
+module.exports.GovernmentRouter = GovernmentRouter;
+module.exports.governmentRouter = governmentRouter;

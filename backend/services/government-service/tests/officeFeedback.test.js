@@ -5,6 +5,9 @@ const offices = require('../repositories/officeRepository');
 const services = require('../repositories/serviceRepository');
 const feedback = require('../repositories/officeFeedbackRepository');
 const officeId = '123456789012345678901234';
+
+class OfficeFeedbackTestSuite {
+  register() {
 test('feedback validates visits and service capabilities, excludes unsure from percentage', async t => {
   t.mock.method(offices, 'findById', async () => ({ servicesSupported: ['cnic-renewal'] }));
   t.mock.method(services, 'findByServiceId', async () => ({}));
@@ -27,3 +30,7 @@ test('feedback validates visits and service capabilities, excludes unsure from p
     } });
   await assert.rejects(service.summary('invalid', 'cnic-renewal'), service.FeedbackError);
 });
+  }
+}
+
+new OfficeFeedbackTestSuite().register();

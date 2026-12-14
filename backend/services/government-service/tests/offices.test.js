@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const repository = require('../repositories/officeRepository');
 const { getNearbyOffices, haversineDistance, isCurrentlyOpen, OfficeQueryError } = require('../services/officeService');
 
+class OfficeTestSuite {
+  register() {
 test('capability first, distance primary, wait-time secondary', async t => {
   const office = (name, lat, wait, supported = ['cnic-renewal']) => ({
     name, location: { lat, lng: 0 }, estimatedWaitTime: wait, servicesSupported: supported, openingHours: [],
@@ -29,3 +31,7 @@ test('Pakistan time, boundaries, weekends and overnight hours', () => {
   assert.equal(isCurrentlyOpen([{ day: 'Sunday', open: '22:00', close: '02:00' }], new Date('2026-09-20T20:00:00Z')), true);
   assert.equal(isCurrentlyOpen([], new Date()), false);
 });
+  }
+}
+
+new OfficeTestSuite().register();

@@ -7,6 +7,8 @@ const { invalid } = require('../services/announcementRules');
 const { ServiceError } = require('../../../../shared/authSession');
 
 const router = express.Router();
+const locationLifetimeMs = 24 * 60 * 60 * 1000;
+const clearNearby = { nearbyLocation: 1, nearbyExpiresAt: 1 };
 const preferenceView = row => ({
   pushEnabled: row?.pushEnabled ?? false,
   locationEnabled: row?.locationEnabled ?? true,
@@ -34,7 +36,9 @@ router.patch('/preferences', action(async (req, account) => {
     ...(locationEnabled !== undefined && { locationEnabled }),
   };
   const row = await Preferences.findByIdAndUpdate(account.id, { $set: updates }, { upsert: true, returnDocument: 'after' });
-  if (pushEnabled === false) await Device.deleteMany({ ownerId: account.id });
+  if (pushEnabled === false || locationEnabled === false) {
+    await Device.updateMany({ ownerId: account.id }, { $unset: clearNearby });
+  }
   return { data: preferenceView(row) };
 }));
 router.put('/preferences/history', action(async (req, account) => {
@@ -64,11 +68,25 @@ router.delete('/preferences/places/:id', action(async (req, account) => {
 router.put('/devices', action(async (req, account) => {
   const token = tokenFrom(req);
   const opts = await Preferences.findById(account.id);
-  if (!opts?.pushEnabled) throw new ServiceError(409, 'PUSH_DISABLED', 'Enable push notifications first.');
-  await Device.updateOne({ _id: token }, { $set: { ownerId: account.id } }, { upsert: true });
-  if (!await Preferences.exists({ _id: account.id, pushEnabled: true })) {
-    await Device.deleteOne({ _id: token, ownerId: account.id });
-    throw new ServiceError(409, 'PUSH_DISABLED', 'Enable push notifications first.');
+  const location = req.body?.location;
+  const { latitude, longitude } = location ?? {};
+  if (location != null && (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+      !Number.isFinite(longitude) || Math.abs(longitude) > 180)) {
+    throw invalid('Provide valid coordinates for nearby notifications.');
+  }
+  const useLocation = location != null && opts?.pushEnabled && opts.locationEnabled;
+  const update = { $set: { ownerId: account.id } };
+  if (useLocation) {
+    Object.assign(update.$set, {
+      nearbyLocation: { type: 'Point', coordinates: [longitude, latitude] },
+      nearbyExpiresAt: new Date(Date.now() + locationLifetimeMs),
+    });
+  } else {
+    update.$unset = clearNearby;
+  }
+  await Device.updateOne({ _id: token }, update, { upsert: true });
+  if (useLocation && !await Preferences.exists({ _id: account.id, locationEnabled: true })) {
+    await Device.updateOne({ _id: token, ownerId: account.id }, { $unset: clearNearby });
   }
   return { data: { registered: true } };
 }));

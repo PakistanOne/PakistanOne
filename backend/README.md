@@ -11,6 +11,8 @@
 | Government service | 5003 | /government |
 | AI service (FastAPI) | 5004 | Internal `/classify` only |
 | Alerts service | 5007 | /api/alerts |
+| Finance service | 5008 | /api/finance |
+| News service | 5009 | /api/news |
 
 Environment variables can override these defaults. Agree on an unused port for each new service; do not reuse an existing assignment.
 
@@ -57,8 +59,10 @@ Do not import another service's models, use cross-service populate, or read its 
 
 Copy the .env.example in each service/gateway to a local .env and fill in real values privately. Never commit those values.
 
-- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL, ALERTS_SERVICE_URL.
+- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL, ALERTS_SERVICE_URL, FINANCE_SERVICE_URL, NEWS_SERVICE_URL.
 - Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
+- Finance: PORT, FINANCE_MONGO_URI, AUTH_SERVICE_URL, and optional GEMINI_API_KEY and GEMINI_MODEL.
+- News: PORT and optional APITUBE_API_KEY.
 - Education: PORT, MONGO_URI.
 - Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AUTH_SERVICE_URL, Cloudinary credentials, DOCUMENT_RETENTION_DAYS, and DOCUMENT_EXTENSION_DAYS.
 - Alerts: PORT, MONGO_URI, IDENTITY_SERVICE_URL. See [Alerts API contract](../docs/alerts-safety-plan.md#backend-foundation-api).
@@ -67,6 +71,11 @@ Copy the .env.example in each service/gateway to a local .env and fill in real v
 The AI service has no database or `.env` requirement in v1. Run `setup.ps1` once on a new machine, then use `run.ps1`. It is only called privately by Government through `AI_SERVICE_URL`; do not expose port 5004 through the gateway.
 
 Protected services must use the same development JWT_SECRET as Auth. GOOGLE_CLIENT_ID must match the web/server client ID used by Flutter GoogleAuthService. Do not generate a different JWT secret per service in this current design.
+
+Finance verifies users through Auth's internal session endpoint. During migration,
+the gateway also forwards the old `/api/auth/finance` prefix to Finance, but new
+clients should use `/api/finance`. News fetching runs only in News service; the
+gateway contains no provider or caching implementation.
 
 The service directories are independent npm projects. Run `npm ci` in each one you use and in api-gateway. Do not rely on previously tracked node_modules or a root npm install.
 

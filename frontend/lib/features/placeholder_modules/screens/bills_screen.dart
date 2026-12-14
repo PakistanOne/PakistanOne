@@ -227,7 +227,7 @@ class _BillsScreenState extends State<BillsScreen>
           ),
         ),
         const ModuleAssistantButton(
-          module: 'auth/finance',
+          module: 'finance',
           title: 'Bills AI Assistant',
           greeting:
               'Ask about saved bill amounts, due dates, or general topics. Your question and limited bill details are used to generate replies.',

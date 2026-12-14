@@ -67,3 +67,23 @@ BASE_UTTERANCES = {
         "ur": ["جاوا میں ارے ترتیب دینے کا پروگرام لکھ دیں", "کیا کل ایبٹ آباد میں بارش ہوگی؟", "آج کرکٹ میچ کا اسکور کیا تھا؟", "چکن بریانی کی ترکیب بتائیں", "میرے بجٹ میں کون سا فون اچھا ہے؟"],
     },
 }
+
+
+class IntentPhraseCatalog:
+    def __init__(self, utterances=BASE_UTTERANCES):
+        self.utterances = utterances
+        self.languages = ("en", "roman", "ur")
+
+    def get_all(self):
+        return self.utterances
+
+    def get_service(self, service_id):
+        return self.utterances[service_id]
+
+    def get_language(self, service_id, language):
+        if language not in self.languages:
+            raise KeyError(language)
+        return self.get_service(service_id)[language]
+
+
+intent_phrase_catalog = IntentPhraseCatalog()

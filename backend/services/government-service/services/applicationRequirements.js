@@ -1,4 +1,4 @@
-const definitions = {
+const definitions = Object.freeze({
   'cnic-renewal': { documents: [{ type: 'cnic', label: 'Existing CNIC', permanent: true }], fields: [{ key: 'priority', label: 'Processing priority', options: ['Normal', 'Urgent', 'Executive'] }] },
   'cnic-replacement': { documents: [{ type: 'cnic', label: 'Existing CNIC record', permanent: true }], fields: [{ key: 'replacementReason', label: 'Replacement reason', options: ['Lost', 'Stolen', 'Damaged'] }] },
   frc: { documents: [{ type: 'cnic', label: 'Applicant CNIC', permanent: true }], fields: [{ key: 'familyType', label: 'Family composition', options: ['By Birth', 'By Marriage', 'By Adoption', 'Complete family'] }] },
@@ -10,7 +10,25 @@ const definitions = {
   'birth-certificate': { documents: [{ type: 'cnic', label: 'Parent or guardian CNIC', permanent: true }, { type: 'birth-proof', label: 'Hospital, immunisation or school birth evidence' }], fields: [{ key: 'registrationTiming', label: 'Registration timing', options: ['Within 90 days', '91 days to 7 years', 'More than 7 years'] }] },
   'domicile-certificate': { documents: [{ type: 'cnic', label: 'CNIC or Form-B', permanent: true }, { type: 'education-certificate', label: 'Matric or birth certificate' }, { type: 'affidavit', label: 'Residence affidavit' }, { type: 'passport-photo', label: 'Passport-size photograph' }], fields: [{ key: 'applicationArea', label: 'Domicile area', placeholder: 'District / tehsil' }] },
   'degree-attestation': { documents: [{ type: 'cnic', label: 'CNIC front and back', permanent: true }, { type: 'degree', label: 'Degree or provisional certificate' }, { type: 'transcript', label: 'Transcript / DMC' }], fields: [{ key: 'attestationDocument', label: 'Document to attest', options: ['Degree', 'Transcript', 'Degree + Transcript', 'Provisional certificate'] }] },
-};
+});
 
-const getRequirements = serviceId => definitions[serviceId] || { documents: [{ type: 'cnic', label: 'CNIC', permanent: true }], fields: [] };
-module.exports = { getRequirements };
+class ApplicationRequirements {
+  constructor(requirements = definitions) {
+    this.definitions = requirements;
+    this.defaultRequirements = Object.freeze({
+      documents: [{ type: 'cnic', label: 'CNIC', permanent: true }],
+      fields: [],
+    });
+  }
+
+  getRequirements(serviceId) {
+    return this.definitions[serviceId] || this.defaultRequirements;
+  }
+}
+
+const applicationRequirements = new ApplicationRequirements();
+module.exports = {
+  ApplicationRequirements,
+  applicationRequirements,
+  getRequirements: applicationRequirements.getRequirements.bind(applicationRequirements),
+};

@@ -7,6 +7,7 @@ const interactions = require('../controllers/alertInteractionsController');
 const safetyRoutes = require('./safetyRoutes');
 
 const router = express.Router();
+router.post('/assistant', require('../controllers/assistantController'));
 
 router.get('/health', (_req, res) => {
   const ready = mongoose.connection.readyState === 1;
@@ -48,7 +49,9 @@ router.get('/admin/announcements/:id/responses', interactions.responses(true));
 router.get('/admin/reports', interactions.reports);
 router.patch('/admin/reports/:id', interactions.decide);
 router.get('/admin/activity', interactions.systemActivity);
+router.use(require('./bloodRoutes'));
 router.use(safetyRoutes);
+router.use(require('./verificationRoutes'));
 router.use(require('./preferencesRoutes'));
 
 module.exports = router;

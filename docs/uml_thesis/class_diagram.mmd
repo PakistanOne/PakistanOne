@@ -1,0 +1,158 @@
+classDiagram
+direction TB
+class FinanceBook {
+  +userId: ObjectId
+  +bills: [
+  +entries: [
+  +budgets: [
+  +goals: [
+}
+class User {
+}
+class GovernmentApplication {
+}
+class GovernmentService {
+}
+class DocumentConsent {
+  +userId: String
+  +serviceId: String
+  +purpose: String
+  +documentIds: ObjectId
+  +expiresAt: Date
+}
+class IdentityDocument {
+  +userId: String
+  +displayName: String
+  +dedupeKey: [
+  +files: [
+  +extractedData: Mixed
+}
+class Medicine {
+}
+class MedicineFeedback {
+}
+class Institute {
+  +name: String
+  +category: String
+  +address: String
+  +area: String
+  +city: String
+}
+class Announcement {
+  +ownerId: String
+  +submissionKey: String
+  +fingerprint: String
+  +kind: String
+  +category: String
+}
+class SafetyNetwork {
+  +ownerId: String
+  +revision: Number
+  +contacts: Array
+}
+class SosSession {
+  +ownerId: String
+  +key: String
+  +shareLocation: String
+  +status: String
+  +expiresAt: Date
+}
+class JamaatTiming {
+}
+class Mosque {
+}
+class MosqueManager {
+}
+class ValidationError {
+}
+class NotFoundError {
+}
+class ForbiddenError {
+}
+class ApplicationService {
+  +provider: unspecified
+  +constructor()
+  +submitApplication()
+  +prepareApplication()
+  +getApplicationByTrackingId()
+  +getApplicationsByUser()
+}
+class IGovernmentProvider {
+  +submitApplication()
+  +getStatus()
+}
+class MockNadraProvider {
+  +statuses: unspecified
+  +constructor()
+  +submitApplication()
+  +getStatus()
+}
+class BaseCrawler {
+  +sourceKey: unspecified
+  +sourceName: unspecified
+  +entryPoints: unspecified
+  +allowlistPattern: unspecified
+  +allowedHost: unspecified
+  +constructor()
+  +fetchPage()
+  +discoverLinks()
+  +extract()
+  +normalize()
+  +saveToDb()
+  +crawl()
+}
+class DgipPassportCrawler {
+  +constructor()
+  +extract()
+  +extractOrdinaryPassport()
+  +extractProcess()
+  +extractOffices()
+  +normalize()
+}
+class StructuredOfficialCrawler {
+  +pages: unspecified
+  +constructor()
+  +discoverLinks()
+  +extract()
+  +normalize()
+}
+class AyubHospitalCrawler {
+  +crawl()
+}
+class JinnahHospitalCrawler {
+  +url: unspecified
+  +constructor()
+  +crawl()
+  +extract()
+}
+class MedicineCrawler {
+  +baseUrl: unspecified
+  +targetMedicines: unspecified
+  +maxPerMedicine: unspecified
+  +client: unspecified
+  +constructor()
+  +cleanText()
+  +parsePrice()
+  +parseMedicines()
+  +fetchPage()
+  +createResultsObject()
+  +allTargetsComplete()
+  +alreadyExists()
+}
+class ServiceError {
+  +status: unspecified
+  +code: unspecified
+  +constructor()
+}
+MockNadraProvider --|> IGovernmentProvider : extends
+DgipPassportCrawler --|> BaseCrawler : extends
+StructuredOfficialCrawler --|> BaseCrawler : extends
+ApplicationService --> IGovernmentProvider : provider instance
+FinanceBook --> User : ObjectId ref
+MedicineFeedback --> Medicine : ObjectId ref
+DocumentConsent --> IdentityDocument : ObjectId array ref
+MosqueManager --> Mosque : ObjectId ref
+JamaatTiming --> Mosque : ObjectId ref
+JamaatTiming --> MosqueManager : ObjectId ref
+GovernmentApplication ..> GovernmentService : identifier lookup / snapshot, no database ref
+SosSession ..> SafetyNetwork : identifier lookup / snapshot, no database ref

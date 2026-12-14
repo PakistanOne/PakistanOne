@@ -14,6 +14,7 @@ const identityCloud = require(identityRoot + 'services/cloudinaryDocumentService
 const jwt = require('../../auth-service/node_modules/jsonwebtoken');
 const Announcement = require('../src/models/Announcement');
 const Interaction = require('../src/models/AlertInteraction');
+const VerificationNetwork = require('../src/models/VerificationNetwork');
 
 test('real gateway forwards CNIC review, announcement submission, moderation and sharing over local HTTP', async t => {
   const originalEnv = {};
@@ -140,8 +141,17 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
   assert.equal((await (await check(access, 200, owner)).json()).status, 'allowed');
 
   const records = new Map();
-  t.mock.method(Announcement, 'findOne', async filter =>
-    [...records.values()].find(row => row.ownerId === filter.ownerId && row.submissionKey === filter.submissionKey));
+  let reviewerNominated = true;
+  t.mock.method(VerificationNetwork, 'exists', async filter =>
+    reviewerNominated && filter._id === owner && filter['members.accountId'] === recipient);
+  t.mock.method(Announcement, 'findOne', filter => {
+    if (filter._id) return { lean: async () => {
+      const row = records.get(String(filter._id));
+      return row?.status === filter.status ? row : null;
+    } };
+    return Promise.resolve([...records.values()].find(row =>
+      row.ownerId === filter.ownerId && row.submissionKey === filter.submissionKey));
+  });
   t.mock.method(Announcement, 'create', async fields => {
     const row = { ...fields, id: String(fields._id) };
     records.set(row.id, row);
@@ -152,7 +162,14 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
     if (!row) return null;
     if (typeof filter.ownerId === 'string' && row.ownerId !== filter.ownerId) return null;
     if (row.ownerId === filter.ownerId.$ne || !(filter.status.$in ?? [filter.status]).includes(row.status)) return null;
-    return Object.assign(row, update.$set);
+    const fields = { ...update.$set };
+    for (const key of Object.keys(fields)) {
+      if (!key.startsWith('verificationVotes.')) continue;
+      row.verificationVotes ??= {};
+      row.verificationVotes[key.split('.')[1]] = fields[key];
+      delete fields[key];
+    }
+    return Object.assign(row, fields);
   });
   t.mock.method(Announcement, 'aggregate', async pipeline => {
     const audience = pipeline.find(stage => stage.$match?.status === 'published' || stage.$match?.ownerId);
@@ -203,6 +220,22 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
     await check(`${path}/comments`, fixture.audience === 'everyone' ? 201 : 404,
       owner, 'POST', { text: 'Synthetic test comment' });
     if (fixture.kind === 'response') {
+      const privateReview = `${path}?scope=review`;
+      await check(privateReview, 404, admin);
+      const reviewDetail = (await (await check(privateReview, 200, recipient)).json()).data;
+      assert.equal(reviewDetail.canReview, true);
+      assert.equal(reviewDetail.ownerId, undefined);
+      const verification = `${path}/verification`;
+      await check(verification, 404, owner, 'PUT', { vote: 'confirmed' });
+      await check(verification, 404, admin, 'PUT', { vote: 'rejected' });
+      await check(verification, 200, recipient, 'PUT', { vote: 'unsure' });
+      await check(verification, 200, recipient, 'PUT', { vote: 'confirmed' });
+      const ownerDetail = (await (await check(`${path}?scope=mine`, 200, owner)).json()).data;
+      assert.deepEqual(ownerDetail.verification, { confirmed: 1, unsure: 0, rejected: 0 });
+      assert.equal(ownerDetail.verificationVotes, undefined);
+      reviewerNominated = false;
+      await check(privateReview, 404, recipient);
+      await check(verification, 404, recipient, 'PUT', { vote: 'rejected' });
       await check(`${path}/tips`, 404, recipient, 'POST', { text: 'Synthetic test tip' });
       const location = '?viewerLat=34&viewerLng=73';
       await check(`${path}/tips${location}`, 403, owner, 'POST', { text: 'Synthetic owner tip' });

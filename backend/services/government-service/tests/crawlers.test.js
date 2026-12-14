@@ -6,6 +6,8 @@ const StructuredOfficialCrawler = require('../crawlers/StructuredOfficialCrawler
 const sourceExtractors = require('../crawlers/sourceExtractors');
 const GovernmentOffice = require('../models/GovernmentOffice');
 
+class CrawlerTestSuite {
+  register() {
 test('BaseCrawler follows only discovered, allowlisted DGIP links and upserts crawler data', async () => {
   const writes = [];
   const snapshotRepository = { upsertServicePatch: async data => writes.push(data) };
@@ -114,3 +116,7 @@ test('DGIP extractor maps fees, documents, processing, workflow and regional off
   await validOffice.validate();
   assert.equal(validOffice.dataSource, 'crawler');
 });
+  }
+}
+
+new CrawlerTestSuite().register();

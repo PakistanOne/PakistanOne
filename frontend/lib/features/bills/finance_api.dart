@@ -13,7 +13,7 @@ class FinanceApi {
     if (token == null || token.isEmpty) {
       throw Exception('Please sign in again.');
     }
-    final uri = Uri.parse('${ApiConfig.baseUrl}/auth/finance$path');
+    final uri = Uri.parse('${ApiConfig.baseUrl}/finance$path');
     final headers = {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',

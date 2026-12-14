@@ -1,5 +1,6 @@
-const getPasswordResetTemplate = (otpCode) => {
-  return `
+class EmailTemplates {
+  getPasswordResetTemplate(otpCode) {
+    return `
   <!DOCTYPE html>
   <html lang="en">
   <head>
@@ -22,7 +23,7 @@ const getPasswordResetTemplate = (otpCode) => {
         overflow: hidden;
       }
       .header {
-        background-color: #0F5A31; /* PakistanOne Primary Green */
+        background-color: #0F5A31;
         padding: 30px 20px;
         text-align: center;
         color: #ffffff;
@@ -121,8 +122,13 @@ const getPasswordResetTemplate = (otpCode) => {
   </body>
   </html>
   `;
-};
+  }
+}
+
+const emailTemplates = new EmailTemplates();
 
 module.exports = {
-  getPasswordResetTemplate,
+  getPasswordResetTemplate: emailTemplates.getPasswordResetTemplate.bind(emailTemplates),
+  EmailTemplates,
+  emailTemplates,
 };

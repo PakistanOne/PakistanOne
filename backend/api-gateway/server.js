@@ -8,8 +8,7 @@ const app = express();
 
 app.use(cors());
 
-// The gateway only routes requests, it doesn't parse body
-// so the proxy can pass it as-is.
+// Proxied routes leave request bodies intact for the downstream services.
 
 const AUTH_SERVICE_URL =
   process.env.AUTH_SERVICE_URL || 'http://localhost:5000';
@@ -31,7 +30,39 @@ const ISLAMIC_SERVICE_URL =
   process.env.ISLAMIC_SERVICE_URL || 'http://localhost:5006';
 const ALERTS_SERVICE_URL =
   process.env.ALERTS_SERVICE_URL || 'http://localhost:5007';
+const FINANCE_SERVICE_URL =
+  process.env.FINANCE_SERVICE_URL || 'http://localhost:5008';
+const NEWS_SERVICE_URL =
+  process.env.NEWS_SERVICE_URL || 'http://localhost:5009';
 
+app.use('/api/news', createProxyMiddleware({
+  target: NEWS_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (_path, req) => req.originalUrl,
+  on: {
+    error: (_error, _req, res) => {
+      if (res.headersSent) return;
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        code: 'NEWS_SERVICE_UNAVAILABLE',
+        message: 'Local news sources could not be reached.',
+      }));
+    },
+  },
+}));
+
+app.use('/api/finance', createProxyMiddleware({
+  target: FINANCE_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (_path, req) => req.originalUrl,
+}));
+
+// Backward-compatible alias for mobile builds that used Auth's old finance path.
+app.use('/api/auth/finance', createProxyMiddleware({
+  target: FINANCE_SERVICE_URL,
+  changeOrigin: true,
+  pathRewrite: (_path, req) => req.originalUrl,
+}));
 
 // ======================================================
 // Proxy /api/auth to Auth Service

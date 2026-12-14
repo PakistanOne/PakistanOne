@@ -1,0 +1,185 @@
+classDiagram
+direction TB
+class GovernmentFee {
+  +tier: String
+  +amount: num
+  +currency: String
+}
+class GovernmentServiceItem {
+  +id: String
+  +title: String
+  +department: String
+  +category: String
+  +serviceType: String
+  +shortDescription: String
+  +description: String
+  +eligibility: List<String>
+}
+class GovernmentOfficeItem {
+  +id: String
+  +name: String
+  +address: String
+  +city: String
+  +province: String
+  +latitude: double
+  +longitude: double
+  +phone: String
+}
+class GovernmentApplicationItem {
+  +id: String
+  +serviceId: String
+  +trackingId: String
+  +status: String
+  +workflow: List<String>
+  +createdAt: DateTime?
+}
+class GovernmentDocumentRequirement {
+  +type: String
+  +label: String
+  +permanent: bool
+}
+class GovernmentApplicationField {
+  +key: String
+  +label: String
+  +placeholder: String
+  +options: List<String>
+}
+class GovernmentApplicationRequirements {
+  +documents: List<GovernmentDocumentRequirement>
+  +fields: List<GovernmentApplicationField>
+}
+class ApplicationTrackingScreen {
+  +initialApplication: GovernmentApplicationItem?
+}
+class _ApplicationTrackingScreenState {
+  +_applications: List<GovernmentApplicationItem>
+  +_selected: GovernmentApplicationItem?
+  +_loading: bool
+  +_error: String?
+  +_selected: unknown
+  +_loading: unknown
+  +_error: unknown
+  +applications: final
+  +initState()
+  +_load()
+  +setState()
+  +build()
+}
+class _ApplicationTimeline {
+  +application: GovernmentApplicationItem
+  +current: final
+  +completed: final
+  +active: final
+  +build()
+}
+class AssistantChatScreen {
+}
+class _AssistantChatScreenState {
+  +_controller: final
+  +_messages: final
+  +_sending: bool
+  +message: final
+  +_sending: unknown
+  +result: final
+  +dispose()
+  +_send()
+  +setState()
+  +build()
+}
+class _ChatMessage {
+  +text: String
+  +isUser: bool
+  +isError: bool
+  +service: GovernmentServiceItem?
+}
+class _Bubble {
+  +message: _ChatMessage
+  +build()
+}
+class CategoryBrowseScreen {
+  +category: String?
+  +title: String?
+  +initialSearch: String
+}
+class _CategoryBrowseScreenState {
+  +_searchController: final
+  +_future: Future<List<GovernmentServiceItem>>
+  +_services: List<GovernmentServiceItem>
+  +_title: String get
+  +_future: unknown
+  +services: final
+  +_services: unknown
+  +query: final
+  +initState()
+  +dispose()
+  +_refresh()
+  +setState()
+  +_openService()
+  +build()
+  +_categoryHeader()
+  +_searchField()
+}
+class _ServiceResultCard {
+  +service: GovernmentServiceItem
+  +position: int
+  +onTap: VoidCallback
+  +build()
+}
+class GovernmentApplicationScreen {
+  +service: GovernmentServiceItem
+}
+class _GovernmentApplicationScreenState {
+  +_government: final
+  +_identity: final
+  +_controllers: Map<String, TextEditingController>
+  +_answers: Map<String, String>
+  +_requirements: GovernmentApplicationRequirements?
+  +_vault: List<IdentityDocumentItem>
+  +_step: int
+  +_loading: bool
+  +initState()
+  +dispose()
+  +_load()
+  +setState()
+  +_addDocument()
+  +_continue()
+  +_prepare()
+  +setState()
+}
+class GovernmentHomeScreen {
+}
+class _GovernmentHomeScreenState {
+  +_api: final
+  +_searchController: final
+  +_services: List<GovernmentServiceItem>
+  +_error: String?
+  +_loading: bool
+  +_loading: unknown
+  +_error: unknown
+  +services: final
+  +initState()
+  +dispose()
+  +_load()
+  +setState()
+  +_open()
+  +_openCategory()
+  +_search()
+  +build()
+}
+class _QuickAction {
+  +icon: IconData
+  +label: String
+  +onTap: VoidCallback
+  +build()
+}
+class _CategoryCard {
+  +category: String
+  +count: int
+  +onTap: VoidCallback
+  +build()
+}
+class _ErrorState {
+  +message: String
+  +onRetry: VoidCallback
+  +build()
+}

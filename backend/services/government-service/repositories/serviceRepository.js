@@ -1,19 +1,31 @@
 const GovernmentService = require('../models/GovernmentService');
 
-const findAll = (filters = {}) => GovernmentService.find(filters);
+class ServiceRepository {
+  constructor(model = GovernmentService) { this.model = model; }
 
-const findByServiceId = (serviceId) => GovernmentService.findOne({ serviceId });
+  findAll(filters = {}) { return this.model.find(filters); }
 
-const create = (data) => GovernmentService.create(data);
+  findByServiceId(serviceId) { return this.model.findOne({ serviceId }); }
 
-const search = (query) => {
-  const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return GovernmentService.find({
-    $or: [
-      { title: { $regex: pattern, $options: 'i' } },
-      { tags: { $regex: pattern, $options: 'i' } },
-    ],
-  });
+  create(data) { return this.model.create(data); }
+
+  search(query) {
+    const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.model.find({
+      $or: [
+        { title: { $regex: pattern, $options: 'i' } },
+        { tags: { $regex: pattern, $options: 'i' } },
+      ],
+    });
+  }
+}
+
+const repository = new ServiceRepository();
+module.exports = {
+  ServiceRepository,
+  repository,
+  findAll: repository.findAll.bind(repository),
+  findByServiceId: repository.findByServiceId.bind(repository),
+  create: repository.create.bind(repository),
+  search: repository.search.bind(repository),
 };
-
-module.exports = { findAll, findByServiceId, create, search };

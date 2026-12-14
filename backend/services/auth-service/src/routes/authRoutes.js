@@ -1,66 +1,57 @@
 const express = require('express');
-const router = express.Router();
-const { 
-  registerUser,
-  googleLogin,
-  loginUser, 
-  getUserProfile, 
-  forgotPassword,
-  verifyOtp,
-  resetPassword
-} = require('../controllers/authController');
-const { protect, protectSession } = require('../middleware/authMiddleware');
-const { listUsers } = require('../controllers/adminUserController');
-const {
-  getPersonalization,
-  addRecentService,
-  saveService,
-  removeRecentService,
-  removeSavedService,
-  submitServiceRequest,
-} = require('../controllers/personalizationController');
+const authController = require('../controllers/authController');
+const authMiddleware = require('../middleware/authMiddleware');
+const adminUserController = require('../controllers/adminUserController');
+const personalizationController = require('../controllers/personalizationController');
 
-// @route   POST /api/auth/register
-// @desc    Register a new user
-// @access  Public
-router.post('/register', registerUser);
+class AuthRoutes {
+  constructor({
+    expressLibrary = express,
+    authHandlers = authController,
+    middleware = authMiddleware,
+    adminHandlers = adminUserController,
+    personalizationHandlers = personalizationController,
+  } = {}) {
+    this.express = expressLibrary;
+    this.authController = authHandlers;
+    this.authMiddleware = middleware;
+    this.adminUserController = adminHandlers;
+    this.personalizationController = personalizationHandlers;
+    this.router = this.createRouter();
+  }
 
-// @route   POST /api/auth/login
-// @desc    Login user & get token
-// @access  Public
-router.post('/login', loginUser);
-router.post('/google', googleLogin);
+  createRouter() {
+    const router = this.express.Router();
+    const auth = this.authController;
+    const personalization = this.personalizationController;
+    const { protect, protectSession } = this.authMiddleware;
 
-// @route   GET /api/auth/profile
-// @desc    Get user profile
-// @access  Private
-router.get('/profile', protect, getUserProfile);
-router.get('/admin/users', protectSession, listUsers);
-router.get('/internal/session', protectSession, (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  res.json({ id: String(req.user._id), role: req.user.role });
-});
+    router.post('/register', auth.registerUser);
+    router.post('/login', auth.loginUser);
+    router.post('/google', auth.googleLogin);
+    router.get('/profile', protect, auth.getUserProfile);
+    router.get('/admin/users', protectSession, this.adminUserController.listUsers);
+    router.get('/internal/session', protectSession, this.getInternalSession.bind(this));
+    router.get('/personalization', protect, personalization.getPersonalization);
+    router.post('/personalization/recent', protect, personalization.addRecentService);
+    router.delete('/personalization/recent/:key', protect, personalization.removeRecentService);
+    router.post('/personalization/saved', protect, personalization.saveService);
+    router.delete('/personalization/saved/:key', protect, personalization.removeSavedService);
+    router.post('/service-requests', protect, personalization.submitServiceRequest);
+    router.post('/forgot-password', auth.forgotPassword);
+    router.post('/verify-otp', auth.verifyOtp);
+    router.post('/reset-password', auth.resetPassword);
+    return router;
+  }
 
-router.get('/personalization', protect, getPersonalization);
-router.post('/personalization/recent', protect, addRecentService);
-router.delete('/personalization/recent/:key', protect, removeRecentService);
-router.post('/personalization/saved', protect, saveService);
-router.delete('/personalization/saved/:key', protect, removeSavedService);
-router.post('/service-requests', protect, submitServiceRequest);
+  getInternalSession(req, res) {
+    res.set('Cache-Control', 'no-store');
+    res.json({ id: String(req.user._id), role: req.user.role });
+  }
+}
 
-// @route   POST /api/auth/forgot-password
-// @desc    Forgot Password (Generate OTP)
-// @access  Public
-router.post('/forgot-password', forgotPassword);
+const authRoutes = new AuthRoutes();
 
-// @route   POST /api/auth/verify-otp
-// @desc    Verify OTP
-// @access  Public
-router.post('/verify-otp', verifyOtp);
-
-// @route   POST /api/auth/reset-password
-// @desc    Reset Password
-// @access  Public
-router.post('/reset-password', resetPassword);
-
-module.exports = router;
+module.exports = authRoutes.router;
+module.exports.AuthRoutes = AuthRoutes;
+module.exports.authRoutes = authRoutes;

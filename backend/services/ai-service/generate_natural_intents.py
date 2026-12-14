@@ -1,5 +1,6 @@
 import csv
 from pathlib import Path
+from typing import Any
 
 from intent_phrases import BASE_UTTERANCES
 
@@ -32,31 +33,65 @@ FRAMES = {
 }
 
 
-def generate_rows():
-    rows = []
-    for service_id, languages in BASE_UTTERANCES.items():
-        for language in ("en", "roman", "ur"):
-            utterances = languages[language]
-            if len(utterances) != 5:
-                raise RuntimeError(f"{service_id}/{language} must have five core utterances")
-            for index, utterance in enumerate(utterances):
-                group_id = f"{service_id}:{language}:{index}"
-                for frame in FRAMES[language]:
-                    rows.append((frame.format(text=utterance), service_id, group_id))
-    labelled = {(text, service_id) for text, service_id, _group_id in rows}
-    if len(rows) != 1950 or len(labelled) != 1950:
-        raise RuntimeError("Expected exactly 1,950 unique labelled examples")
-    return rows
+class NaturalIntentDatasetGenerator:
+    def __init__(
+        self,
+        utterances: dict[str, Any] = BASE_UTTERANCES,
+        frames: dict[str, list[str]] = FRAMES,
+        output_path: Path = OUTPUT_PATH,
+        csv_library: Any = csv,
+    ):
+        self.utterances = utterances
+        self.frames = frames
+        self.output_path = output_path
+        self.csv = csv_library
+        self.languages = ("en", "roman", "ur")
+        self.expected_rows = 1950
+
+    def generate_rows(self) -> list[tuple[str, str, str]]:
+        rows = []
+        for service_id, languages in self.utterances.items():
+            for language in self.languages:
+                utterances = languages[language]
+                if len(utterances) != 5:
+                    raise RuntimeError(
+                        f"{service_id}/{language} must have five core utterances"
+                    )
+                for index, utterance in enumerate(utterances):
+                    group_id = f"{service_id}:{language}:{index}"
+                    for frame in self.frames[language]:
+                        rows.append((
+                            frame.format(text=utterance),
+                            service_id,
+                            group_id,
+                        ))
+        labelled = {(text, service_id) for text, service_id, _group_id in rows}
+        if len(rows) != self.expected_rows or len(labelled) != self.expected_rows:
+            raise RuntimeError("Expected exactly 1,950 unique labelled examples")
+        return rows
+
+    def write_rows(self, rows: list[tuple[str, str, str]]) -> None:
+        with self.output_path.open("w", encoding="utf-8-sig", newline="") as handle:
+            writer = self.csv.writer(handle)
+            writer.writerow(["text", "serviceId", "groupId"])
+            writer.writerows(rows)
+
+    def run(self) -> None:
+        rows = self.generate_rows()
+        self.write_rows(rows)
+        print(f"Wrote {len(rows)} natural examples to {self.output_path}")
 
 
-def main():
-    rows = generate_rows()
-    with OUTPUT_PATH.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["text", "serviceId", "groupId"])
-        writer.writerows(rows)
-    print(f"Wrote {len(rows)} natural examples to {OUTPUT_PATH}")
+natural_intent_dataset_generator = NaturalIntentDatasetGenerator()
+
+
+def generate_rows() -> list[tuple[str, str, str]]:
+    return natural_intent_dataset_generator.generate_rows()
+
+
+def main() -> None:
+    natural_intent_dataset_generator.run()
 
 
 if __name__ == "__main__":
-    main()
+    natural_intent_dataset_generator.run()

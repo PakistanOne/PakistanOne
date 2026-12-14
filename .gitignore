@@ -13,8 +13,11 @@
 *.keystore
 *.log
 *.zip
-.codex/
-.codex-work/
 backend/services/*-service.env
 hs_err_pid*
 replay_pid*
+
+docs/diagrams/
+
+node_modules/
+**/.*/

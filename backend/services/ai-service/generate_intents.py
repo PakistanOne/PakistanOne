@@ -116,39 +116,74 @@ TEMPLATES = {
 }
 
 
+class LegacyIntentDatasetGenerator:
+    def __init__(
+        self,
+        intents=INTENTS,
+        templates=TEMPLATES,
+        output_path=OUTPUT_PATH,
+        csv_library=csv,
+    ):
+        self.intents = intents
+        self.templates = templates
+        self.output_path = output_path
+        self.csv = csv_library
+        self.languages = ("en", "roman", "ur")
+        self.expected_rows = 1950
+
+    def generate_rows(self):
+        rows = []
+        for service_id, languages in self.intents.items():
+            for language in self.languages:
+                _actions, objects, _contexts = languages[language]
+                templates = self.templates[language]
+                # Service classes use five distinct concepts x ten question styles.
+                # The rejection class has ten topics x five styles. groupId keeps all
+                # rewrites of the same concept together during evaluation.
+                selected_templates = templates if len(objects) == 5 else templates[:5]
+                for object_index, object_name in enumerate(objects):
+                    group_id = f"{service_id}:{language}:{object_index}"
+                    for template in selected_templates:
+                        text = template.format(item=object_name)
+                        rows.append((" ".join(text.split()), service_id, group_id))
+        labelled = {(text, service_id) for text, service_id, _group_id in rows}
+        if len(rows) != self.expected_rows or len(labelled) != self.expected_rows:
+            raise RuntimeError("Expected exactly 1,950 unique labelled examples.")
+        return rows
+
+    def write_rows(self, rows):
+        self.output_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.output_path.open(
+            "w", encoding="utf-8-sig", newline=""
+        ) as handle:
+            writer = self.csv.writer(handle)
+            writer.writerow(["text", "serviceId", "groupId"])
+            writer.writerows(rows)
+
+    def run(self):
+        rows = self.generate_rows()
+        self.write_rows(rows)
+        print(f"Wrote {len(rows)} examples to {self.output_path}")
+        print(
+            "Each of 13 classes has 150 examples: "
+            "50 English, 50 Roman Urdu, 50 Urdu."
+        )
+
+
+legacy_intent_dataset_generator = LegacyIntentDatasetGenerator()
+
+
 def generate_rows():
-    rows = []
-    for service_id, languages in INTENTS.items():
-        for language in ("en", "roman", "ur"):
-            _actions, objects, _contexts = languages[language]
-            templates = TEMPLATES[language]
-            # Service classes use five distinct concepts x ten question styles.
-            # The rejection class has ten topics x five styles. groupId keeps all
-            # rewrites of the same concept together during evaluation.
-            selected_templates = templates if len(objects) == 5 else templates[:5]
-            for object_index, object_name in enumerate(objects):
-                group_id = f"{service_id}:{language}:{object_index}"
-                for template in selected_templates:
-                    text = template.format(item=object_name)
-                    rows.append((" ".join(text.split()), service_id, group_id))
-    labelled = {(text, service_id) for text, service_id, _group_id in rows}
-    if len(rows) != 1950 or len(labelled) != 1950:
-        raise RuntimeError("Expected exactly 1,950 unique labelled examples.")
-    return rows
+    return legacy_intent_dataset_generator.generate_rows()
 
 
 def main():
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    rows = generate_rows()
-    with OUTPUT_PATH.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["text", "serviceId", "groupId"])
-        writer.writerows(rows)
-    print(f"Wrote {len(rows)} examples to {OUTPUT_PATH}")
-    print("Each of 13 classes has 150 examples: 50 English, 50 Roman Urdu, 50 Urdu.")
+    legacy_intent_dataset_generator.run()
 
 
 if __name__ == "__main__":
     # Backward-compatible entry point: always build the reviewed natural set.
-    from generate_natural_intents import main as generate_natural_intents
-    generate_natural_intents()
+    from generate_natural_intents import (
+        natural_intent_dataset_generator,
+    )
+    natural_intent_dataset_generator.run()

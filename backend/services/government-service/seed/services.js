@@ -8,7 +8,7 @@ const connectDB = require('../config/db');
 // not a claim that PakistanOne can submit applications to these authorities.
 // Provincial services below use Khyber Pakhtunkhwa authorities and procedures.
 // Processing ranges labelled "estimated" are planning estimates, not SLAs.
-// An empty fees array means unverified/variable, NOT free. See description.
+// District estimates are labelled with the published reference used.
 // Workflows summarize the official journey, not implemented provider actions.
 const services = [
   // Fees: https://www.nadra.gov.pk/feeStructure (standard CNIC, not Smart NIC).
@@ -115,10 +115,10 @@ const services = [
     category: 'Driving & Vehicles',
     serviceType: 'transactional',
     shortDescription: 'Apply for a regular motorcycle or motor-car driving licence in Khyber Pakhtunkhwa.',
-    description: 'Khyber Pakhtunkhwa fresh driving-licence process for a private motorcycle or motor car. Apply after the learner-permit validity period, provide the district licensing authority with the required record, and pass the traffic-sign and practical driving tests. Charges vary by vehicle class and licensing authority, so confirm the current official voucher before payment.',
+    description: 'Khyber Pakhtunkhwa fresh driving-licence process for a private motorcycle or motor car. Apply after the learner-permit validity period and pass the traffic-sign and practical driving tests. Budget around PKR 2,500 for the test and card in Abbottabad, based on the Peshawar Traffic Police schedule. Learner and medical charges are separate.',
     eligibility: ['Applicant is at least 18 years old for a private motorcycle or motor car.', 'Hold a learner permit that has matured for the period required by the KP licensing authority (Peshawar Traffic Police currently states 45 days).', 'Applicants whose CNIC belongs to another district may need prior permission from the relevant licensing authority or DPO.'],
     requiredDocuments: ['Valid original CNIC for the concerned district.', 'Mature learner permit and test page/record.', 'Medical certificate signed by an authorized medical officer.', 'Official fee vouchers for the driving test and licence card.', 'Any out-of-district permission required by the licensing authority.'],
-    fees: [],
+    fees: [{ tier: 'Driving test (estimate)', amount: 500, currency: 'PKR' }, { tier: 'Five-year licence card (estimate)', amount: 2000, currency: 'PKR' }],
     processingTime: { min: 3, max: 10, unit: 'working days after passing tests (district-dependent notified target)' },
     workflow: ['Complete the KP learner-permit validity period.', 'Submit the district documents and official fee vouchers.', 'Pass the traffic-sign and practical driving tests.', 'Receive the issuance receipt and collect or track the licence card.'],
     officialLink: 'https://www.kprts.gov.pk/services/fresh-issuance-of-a-driver-license/',
@@ -133,10 +133,10 @@ const services = [
     category: 'Driving & Vehicles',
     serviceType: 'transactional',
     shortDescription: 'Get a KP learner permit before applying for a regular driving licence.',
-    description: 'Khyber Pakhtunkhwa computerized learner-permit process. The applicant provides the concerned-district CNIC, medical form and an official bank or online payment receipt; personal, medical and image details are recorded before the permit is issued. Published charges differ by district/channel, so confirm the current official voucher instead of relying on a single province-wide amount.',
+    description: 'Khyber Pakhtunkhwa computerized learner-permit process. Bring your district CNIC, medical form and payment receipt. Budget around PKR 1,000 for the learner permit in Abbottabad, based on the Peshawar Traffic Police schedule. Medical examination charges are separate.',
     eligibility: ['Applicant is at least 18 years old for a private motorcycle or motor car.', 'A concerned-district CNIC is normally required; an out-of-district applicant may need advance permission from the relevant licensing authority or DPO.'],
     requiredDocuments: ['Valid original CNIC for the concerned district.', 'Medical form signed by an authorized medical officer.', 'Official fee-deposit receipt for the selected vehicle class.', 'Out-of-district permission where the licensing authority requires it.'],
-    fees: [],
+    fees: [{ tier: 'Learner permit (estimate)', amount: 1000, currency: 'PKR' }],
     processingTime: { min: 1, max: 1, unit: 'day (issued after completion of the prescribed steps)' },
     workflow: ['Obtain a token and submit the official fee receipt.', 'Record applicant and medical details.', 'Complete the on-site photograph capture and verify the printed record.', 'Receive the computerized learner permit.'],
     officialLink: 'https://www.kprts.gov.pk/services/learner-driver-permit/',
@@ -164,6 +164,7 @@ const services = [
   },
   // KP Police instructions: https://www.kppolice.gov.pk/detail.php?pid=52
   // KP notified-service timeline: https://www.kprts.gov.pk/services/police-clearance-certificate/
+  // April 2025 provincial fee announcement: https://www.express.pk/story/2756407/kpk-police-clearance-certificate-fees-2756407
   {
     serviceId: 'police-character-certificate',
     title: 'Police Clearance Certificate (Khyber Pakhtunkhwa)',
@@ -171,16 +172,17 @@ const services = [
     category: 'Police & Safety',
     serviceType: 'transactional',
     shortDescription: 'Request a KP Police clearance certificate for travel, employment or another official purpose.',
-    description: 'Apply in the KP district or districts matching the permanent and present addresses on the applicant’s CNIC. The record is verified through the relevant local police station and district police chain before collection from the designated police office. Multiple addresses require verification from each relevant police station. No province-wide fee is published on the cited official instructions, so confirm any current charge locally.',
+    description: 'Apply in the KP district or districts matching the permanent and present addresses on your CNIC. Each relevant police station verifies its address before collection from the designated police office. Budget around PKR 3,000 for travel or visa clearance, based on the provincial fee announcement reported in April 2025. Stamp paper and attestation costs are separate.',
     eligibility: ['Applicant requires police clearance from the relevant Khyber Pakhtunkhwa district.', 'Permanent and present CNIC addresses determine the district and police-station verifications required.'],
     requiredDocuments: ['Application and affidavit on stamp paper attested by an Oath Commissioner.', 'Recent CNIC copy.', 'Recent passport copy for an overseas or travel-related case.', 'Two recent passport-size photographs.', 'For an overseas applicant using a blood relative: the overseas stamp-paper application, relative’s CNIC copy and date of last exit from Pakistan.'],
-    fees: [],
+    fees: [{ tier: 'Travel or visa clearance (estimate)', amount: 3000, currency: 'PKR' }],
     processingTime: { min: 7, max: 7, unit: 'working days (KP notified-service target)' },
     workflow: ['Submit the application and supporting documents through the relevant SP/DPO channel.', 'Obtain verification from the police station or stations covering the CNIC addresses.', 'District police complete inquiry and clearance.', 'Provide the required thumb impression/photo and collect the certificate from the designated police office.'],
     officialLink: 'https://www.kppolice.gov.pk/detail.php?pid=52',
     tags: ['police character certificate', 'police clearance certificate', 'kp police clearance', 'kpk pcc', 'pcc', 'character certificate', 'police verification', 'police ka certificate', 'kirdar certificate', 'character certificate banwana', 'visa police clearance'],
     dataSource: 'seed',
   },
+  // Fee schedule: https://kpcode.kp.gov.pk/homepage/RuleDetails/1516
   {
     serviceId: 'birth-certificate',
     title: 'Birth Certificate (Khyber Pakhtunkhwa)',
@@ -191,10 +193,10 @@ const services = [
     description: 'In Khyber Pakhtunkhwa, birth registration and certification are handled by the relevant Village Council or Neighbourhood Council under the KP civil-registration rules. This is separate from NADRA’s CRC/B-Form. Applications within 90 days follow the general process; registrations from 91 days to seven years require additional evidence and inquiry, while cases older than seven years require Director and health-facility verification.',
     eligibility: ['A parent, guardian, applicant or organization legally entrusted with custody of the child may apply to the concerned council.', 'If parentage or custody is disputed, the council may require an attested court decision.'],
     requiredDocuments: ['Council Form-A completed with signature and thumb impression.', 'Attested CNIC copies of the parent(s) or guardian; passport for a foreigner or residence permit for a refugee.', 'Hospital/health-facility birth certificate or immunization card, or school certificate if available.', 'For registration after 90 days: the affidavit, witness details and other verification evidence required by the KP rules.'],
-    fees: [],
+    fees: [{ tier: 'Birth registration', amount: 0, currency: 'PKR' }, { tier: 'Standard certificate', amount: 100, currency: 'PKR' }, { tier: 'Duplicate certificate', amount: 150, currency: 'PKR' }],
     processingTime: { min: 2, max: 20, unit: 'days (KP timeframe depends on registration age and verification)' },
     workflow: ['Identify the responsible KP Village or Neighbourhood Council.', 'Complete Form-A and submit identity and birth evidence.', 'Council staff check the record and complete any delayed-registration inquiry.', 'Receive the registered birth certificate after approval.'],
-    officialLink: 'https://www.lgkp.gov.pk/page/registration-bdmd',
+    officialLink: 'https://lgkp.gov.pk/pages/registration-bdmd',
     tags: ['birth certificate', 'birth registration', 'village council', 'neighbourhood council', 'kp birth certificate', 'kpk birth registration', 'birth record', 'paidaish certificate', 'paidaishi certificate', 'bache ka birth certificate', 'paidaish ka indraj', 'janam certificate'],
     dataSource: 'seed',
   },
@@ -224,7 +226,7 @@ const services = [
     category: 'Education Verification',
     serviceType: 'transactional',
     shortDescription: 'Request attestation of eligible higher-education documents through HEC.',
-    description: 'For documents within HEC\'s attestation mandate, not school-board certificates. The current HEC DAS page lists PKR 3,000 per selected document; older guidance differs, so confirm the portal invoice. Verification-dependent processing time is estimated.',
+    description: 'Apply online for eligible higher-education documents. HEC lists PKR 3,000 per selected document. Processing time depends on verification.',
     eligibility: ['Hold an eligible higher-education document within HEC\'s mandate from a recognized institution/program, or an eligible HEC equivalence letter.'],
     requiredDocuments: ['Clear CNIC front/back scans.', 'Degree and transcript, or the eligible provisional certificate/equivalence letter being submitted.', 'Complete academic details and any supporting records requested by HEC.'],
     fees: [{ tier: 'Attestation per selected document (current DAS page)', amount: 3000, currency: 'PKR' }],
@@ -237,29 +239,51 @@ const services = [
   },
 ];
 
-async function seedServices() {
-  require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
-  if (!process.env.MONGO_URI) throw new Error('MONGO_URI is required for the government database.');
+class GovernmentServiceSeeder {
+  constructor({ model = GovernmentService, databaseConnector = connectDB, database = mongoose,
+    environment = process.env, catalog = services } = {}) {
+    this.model = model;
+    this.connectDB = databaseConnector;
+    this.mongoose = database;
+    this.environment = environment;
+    this.services = catalog;
+  }
 
-  // Validate everything before making any writes. The script owns only these IDs.
-  await Promise.all(services.map((service) => new GovernmentService(service).validate()));
-  try {
-    await connectDB();
-    // Ensure the schema's unique serviceId index exists before upserting.
-    await GovernmentService.init();
-    for (const service of services) {
-      await GovernmentService.updateOne(
+  configureEnvironment() {
+    require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+    if (!this.environment.MONGO_URI) throw new Error('MONGO_URI is required for the government database.');
+  }
+
+  validateCatalog() {
+    return Promise.all(this.services.map(service => new this.model(service).validate()));
+  }
+
+  async upsertCatalog() {
+    await this.model.init();
+    for (const service of this.services) {
+      await this.model.updateOne(
         { serviceId: service.serviceId },
         { $set: service },
-        { upsert: true, runValidators: true }
+        { upsert: true, runValidators: true },
       );
     }
-    console.log(`Seeded ${services.length} government services (upserted by serviceId).`);
-  } finally {
-    await mongoose.disconnect();
+  }
+
+  async seed() {
+    this.configureEnvironment();
+    await this.validateCatalog();
+    try {
+      await this.connectDB();
+      await this.upsertCatalog();
+      console.log(`Seeded ${this.services.length} government services (upserted by serviceId).`);
+    } finally {
+      await this.mongoose.disconnect();
+    }
   }
 }
 
+const governmentServiceSeeder = new GovernmentServiceSeeder();
+const seedServices = governmentServiceSeeder.seed.bind(governmentServiceSeeder);
 if (require.main === module) {
   seedServices().catch(() => {
     console.error('Government seed failed. Check database configuration, connectivity and schema validation.');
@@ -267,4 +291,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { services, seedServices };
+module.exports = { GovernmentServiceSeeder, governmentServiceSeeder, services, seedServices };

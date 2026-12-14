@@ -88,6 +88,28 @@ test('discovery returns a cursor from the last emitted record', async t => {
   assert.equal(results.area, 'public-fallback');
 });
 
+test('the signed-in author can list published posts without GPS or a matching map area', async t => {
+  const ownerId = 'test-owner';
+  const record = {
+    _id: id, ownerId, kind: 'response', category: 'lost-item',
+    audience: 'nearby', status: 'published', publishedAt: new Date(),
+  };
+  const aggregate = t.mock.method(Announcement, 'aggregate', async () => [record]);
+  const query = { centerLat: '34', centerLng: '73' };
+  const nearby = await discovery.discover(query, 'nearby', ownerId);
+  assert.equal(nearby.data[0].isOwn, true);
+  assert.equal(nearby.data[0].ownerId, undefined);
+  const [filters, visibility, , area] = aggregate.mock.calls[0].arguments[0];
+  assert.deepEqual(filters.$match.$and[0].$or[1], { ownerId });
+  assert.deepEqual(visibility.$match.$or, [{ audience: 'everyone' }, { ownerId }]);
+  assert.equal(visibility.$match.status, 'published');
+  assert.deepEqual(area.$match.$or[1], { ownerId });
+  await discovery.discover(query, 'nearby');
+  const [, publicVisibility, , publicArea] = aggregate.mock.calls[1].arguments[0];
+  assert.equal(publicVisibility.$match.audience, 'everyone');
+  assert.equal(publicArea.$match.areaDistanceKm.$lte, 10);
+});
+
 test('rejection reasons are returned only by owner-scoped detail', async t => {
   const record = { _id: id, status: 'rejected', rejectionReason: 'More context needed' };
   t.mock.method(Announcement, 'aggregate', async pipeline =>
@@ -95,4 +117,16 @@ test('rejection reasons are returned only by owner-scoped detail', async t => {
   await assert.rejects(discovery.detail(String(id), {}), { status: 404 });
   const detail = await discovery.detail(String(id), {}, 'private-owner');
   assert.equal(detail.rejectionReason, record.rejectionReason);
+});
+
+test('mapped missing-person posts still need coordinates in the selected area', async t => {
+  const aggregate = t.mock.method(Announcement, 'aggregate', async () => []);
+  await discovery.discover({
+    centerLat: '34', centerLng: '73', category: 'missing-person,missing-child',
+  }, 'map', 'author');
+  const [filters, visibility, , area] = aggregate.mock.calls[0].arguments[0];
+  assert.deepEqual(filters.$match.$and[0].category.$in, ['missing-person', 'missing-child']);
+  assert.deepEqual(filters.$match.$and[1]['location.coordinates.0'], { $exists: true });
+  assert.deepEqual(visibility.$match.$or[1], { ownerId: 'author' });
+  assert.equal(area.$match.areaDistanceKm.$lte, 10);
 });

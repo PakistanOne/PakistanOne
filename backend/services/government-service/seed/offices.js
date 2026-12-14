@@ -54,26 +54,57 @@ const legacyOfficeNames = [
   'DEMO - HEC Facilitation Lahore', 'DEMO - HEC Facilitation H-9',
 ];
 
-async function seedOffices() {
-  require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
-  if (!process.env.MONGO_URI) throw new Error('Government MONGO_URI is required.');
-  await Promise.all(offices.map(office => new GovernmentOffice(office).validate()));
-  try {
-    await connectDB();
-    // Keep old records recoverable, and never alter crawler-owned office records.
-    await GovernmentOffice.updateMany({ dataSource: 'seed', name: { $in: [
-      ...legacyOfficeNames, ...illustrativeOffices.map(office => office.name),
+class GovernmentOfficeSeeder {
+  constructor({ model = GovernmentOffice, databaseConnector = connectDB, database = mongoose,
+    environment = process.env, listings = offices, legacyNames = legacyOfficeNames,
+    illustrativeListings = illustrativeOffices } = {}) {
+    this.model = model;
+    this.connectDB = databaseConnector;
+    this.mongoose = database;
+    this.environment = environment;
+    this.offices = listings;
+    this.legacyOfficeNames = legacyNames;
+    this.illustrativeOffices = illustrativeListings;
+  }
+
+  configureEnvironment() {
+    require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+    if (!this.environment.MONGO_URI) throw new Error('Government MONGO_URI is required.');
+  }
+
+  validateListings() {
+    return Promise.all(this.offices.map(office => new this.model(office).validate()));
+  }
+
+  async deactivateLegacyListings() {
+    return this.model.updateMany({ dataSource: 'seed', name: { $in: [
+      ...this.legacyOfficeNames, ...this.illustrativeOffices.map(office => office.name),
     ] } }, { $set: { active: false } });
-    for (const office of offices) {
-      await GovernmentOffice.updateOne({ listingKey: office.listingKey },
+  }
+
+  async upsertListings() {
+    for (const office of this.offices) {
+      await this.model.updateOne({ listingKey: office.listingKey },
         { $set: office }, { upsert: true, runValidators: true });
     }
-    console.log(`Updated ${offices.length} government office listings; crawler records untouched.`);
-  } finally { await mongoose.disconnect(); }
+  }
+
+  async seed() {
+    this.configureEnvironment();
+    await this.validateListings();
+    try {
+      await this.connectDB();
+      await this.deactivateLegacyListings();
+      await this.upsertListings();
+      console.log(`Updated ${this.offices.length} government office listings; crawler records untouched.`);
+    } finally { await this.mongoose.disconnect(); }
+  }
 }
 
+const governmentOfficeSeeder = new GovernmentOfficeSeeder();
+const seedOffices = governmentOfficeSeeder.seed.bind(governmentOfficeSeeder);
 if (require.main === module) seedOffices().catch(() => {
   console.error('Office seed failed. Check government database configuration and connectivity.');
   process.exitCode = 1;
 });
-module.exports = { offices, legacyOfficeNames, seedOffices };
+module.exports = { GovernmentOfficeSeeder, governmentOfficeSeeder, offices, legacyOfficeNames, seedOffices };

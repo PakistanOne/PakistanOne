@@ -1,12 +1,18 @@
-require('dotenv').config();
+const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
 const { runAllOfficialCrawlers } = require('../crawlers/scheduler');
 
-async function run() {
-  try {
-    await connectDB();
-    const results = await runAllOfficialCrawlers();
+class OfficialCrawlerRunner {
+  constructor({ databaseConnector = connectDB, database = mongoose,
+    crawlerOperation = runAllOfficialCrawlers, environmentLoader = dotenv } = {}) {
+    this.connectDB = databaseConnector;
+    this.mongoose = database;
+    this.runAllOfficialCrawlers = crawlerOperation;
+    this.dotenv = environmentLoader;
+  }
+
+  reportResults(results) {
     for (const result of results) {
       if (!result.ok) {
         console.warn(`${result.sourceKey}: failed safely; seeded fallback remains active.`);
@@ -17,10 +23,25 @@ async function run() {
         `${report.saved.services} service patches, ${report.saved.offices} office updates, ` +
         `${report.pagesFailed.length} page failures.`);
     }
-  } finally { await mongoose.disconnect(); }
+  }
+
+  async run() {
+    this.dotenv.config();
+    try {
+      await this.connectDB();
+      const results = await this.runAllOfficialCrawlers();
+      this.reportResults(results);
+      return results;
+    } finally { await this.mongoose.disconnect(); }
+  }
 }
 
-run().catch(error => {
-  console.error('Official crawler run failed:', error.message);
-  process.exitCode = 1;
-});
+const officialCrawlerRunner = new OfficialCrawlerRunner();
+if (require.main === module) {
+  officialCrawlerRunner.run().catch(error => {
+    console.error('Official crawler run failed:', error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { OfficialCrawlerRunner, officialCrawlerRunner };

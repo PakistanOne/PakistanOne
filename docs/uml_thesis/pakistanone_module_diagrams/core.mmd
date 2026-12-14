@@ -1,0 +1,153 @@
+classDiagram
+direction TB
+class ApiConfig {
+  +gatewayUrlDev: String
+  +gatewayUrlProd: String
+  +gatewayUrl: String
+  +baseUrlDev: String
+  +baseUrlProd: String
+  +baseUrl: String
+  +authRegister: String
+  +authLogin: String
+}
+class AppSettingsProvider {
+  +_themeMode: ThemeMode
+  +_pushNotifications: bool
+  +_serviceUpdates: bool
+  +_billReminders: bool
+  +_biometricLock: bool
+  +_profileDiscoverable: bool
+  +themeMode: ThemeMode get
+  +pushNotifications: bool get
+  +AppSettingsProvider()
+  +_loadTheme()
+  +setThemeMode()
+  +setPushNotifications()
+  +setServiceUpdates()
+  +setBillReminders()
+  +setBiometricLock()
+  +setProfileDiscoverable()
+}
+class AppRoutes {
+  +arguments: final
+  +provider: final
+}
+class RouteNames {
+  +splash: String
+  +login: String
+  +register: String
+  +forgotPassword: String
+  +otpVerification: String
+  +resetPassword: String
+  +dashboard: String
+  +alerts: String
+  +billLookup()
+}
+class AppColors {
+  +primary: Color
+  +primaryDark: Color
+  +primaryLight: Color
+  +primaryGreen: static const Color
+  +darkGreen: Color
+  +lightGreenBackground: Color
+  +lightGreen: Color
+  +secondary: Color
+}
+class AppTheme {
+}
+class SecureStorageUtil {
+  +saveToken()
+  +getToken()
+  +deleteToken()
+}
+class SnackbarUtil {
+  +_showSnackbar()
+  +showSuccess()
+  +showError()
+  +showWarning()
+  +showInfo()
+}
+class PakistanOneApp {
+  +build()
+}
+class UserModel {
+  +id: String
+  +fullName: String
+  +email: String
+  +role: String?
+}
+class AppSnackbar {
+  +showSuccess()
+  +showError()
+  +showInfo()
+  +_showSnackbar()
+}
+class AuthDivider {
+  +text: String
+  +build()
+}
+class AuthHeader {
+  +title: String
+  +subtitle: String
+  +showBackButton: bool
+  +dark: final
+  +build()
+}
+class CustomTextField {
+  +label: String
+  +hintText: String
+  +controller: TextEditingController
+  +prefixIcon: IconData?
+  +keyboardType: TextInputType
+  +readOnly: bool
+  +build()
+}
+class EmptyState {
+  +icon: IconData
+  +title: String
+  +subtitle: String
+  +build()
+}
+class GoogleButton {
+  +text: String
+}
+class _GoogleButtonState {
+  +_busy: bool
+  +result: final
+  +success: final
+  +build()
+}
+class LoadingIndicator {
+  +color: Color?
+  +size: double
+  +build()
+}
+class PakistanOneLogo {
+  +size: double
+  +showText: bool
+  +build()
+}
+class PasswordTextField {
+  +label: String
+  +hintText: String
+  +controller: TextEditingController
+}
+class _PasswordTextFieldState {
+  +_obscureText: bool
+  +_obscureText: unknown
+  +_toggleVisibility()
+  +setState()
+  +build()
+}
+class PrimaryButton {
+  +text: String
+  +onPressed: VoidCallback?
+  +isLoading: bool
+  +isDisabled: bool
+  +actuallyDisabled: bool
+  +build()
+}
+class SecureInfoBox {
+  +primaryColor: final
+  +build()
+}

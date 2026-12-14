@@ -1,6 +1,7 @@
 const MosqueManager = require('../models/MosqueManager');
 const JamaatTiming = require('../models/JamaatTiming');
 const Mosque = require('../models/Mosque');
+const { approved, ranking } = require('../controllers/mosqueManagerController');
 
 // ======================================================
 // CONSTANTS
@@ -22,38 +23,19 @@ const MAX_DAYS_AHEAD = 10;
 // 13:15
 // 18:45
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const pakistanOffsetMs = 5 * 60 * 60 * 1000;
+
+function pakistanDateKey(date = new Date(Date.now())) {
+  return new Date(+date + pakistanOffsetMs).toISOString().slice(0, 10);
+}
+
+function pakistanDayStart(dateKey) {
+  return new Date(`${dateKey}T00:00:00+05:00`);
+}
 
 
 // ======================================================
 // DATE HELPERS
-// ======================================================
-
-function pakistanNow() {
-  const shifted = new Date(Date.now() + 5 * 60 * 60 * 1000);
-  return new Date(shifted.getUTCFullYear(), shifted.getUTCMonth(),
-    shifted.getUTCDate(), shifted.getUTCHours(), shifted.getUTCMinutes(),
-    shifted.getUTCSeconds(), shifted.getUTCMilliseconds());
-}
-
-function startOfDay(date) {
-  const result = new Date(date);
-
-  result.setHours(0, 0, 0, 0);
-
-  return result;
-}
-
-function endOfDay(date) {
-  const result = new Date(date);
-
-  result.setHours(23, 59, 59, 999);
-
-  return result;
-}
-
-
-// ======================================================
-// PARSE YYYY-MM-DD SAFELY
 // ======================================================
 
 function parseDateOnly(dateString) {
@@ -66,74 +48,28 @@ function parseDateOnly(dateString) {
     );
   }
 
-  const [year, month, day] = dateString
-    .split('-')
-    .map(Number);
-
-  const date = new Date(
-    year,
-    month - 1,
-    day,
-    0,
-    0,
-    0,
-    0
-  );
-
-  // Prevent invalid dates such as 2026-02-31.
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  const date = new Date(`${dateString}T00:00:00.000Z`);
+  if (Number.isNaN(+date) || date.toISOString().slice(0, 10) !== dateString) {
     throw new Error('Invalid date.');
   }
-
   return date;
 }
 
-
-// ======================================================
-// VALIDATE SUBMISSION DATE
-// ======================================================
-
 function validateSubmissionDate(dateString) {
   const submittedDate = parseDateOnly(dateString);
-
-  const today = startOfDay(pakistanNow());
-
-  const maximumDate = new Date(today);
-
-  // Today + next 9 calendar days = maximum 10-day window.
-  maximumDate.setDate(
-    maximumDate.getDate() + (MAX_DAYS_AHEAD - 1)
-  );
-
+  const today = parseDateOnly(pakistanDateKey());
   if (submittedDate < today) {
-    throw new Error(
-      'Jamaat timings cannot be submitted for a past date.'
-    );
+    throw new Error('Jamaat timings cannot be submitted for a past date.');
   }
-
-  if (submittedDate > endOfDay(maximumDate)) {
-    throw new Error(
-      `Jamaat timings can only be submitted for a maximum of ${MAX_DAYS_AHEAD} days including today.`
-    );
+  if (+submittedDate > +today + MAX_DAYS_AHEAD * 86400000) {
+    throw new Error(`Jamaat timings can only be submitted up to ${MAX_DAYS_AHEAD} days ahead.`);
   }
-
   return submittedDate;
 }
-
 
 // ======================================================
 // VALIDATE TIME FORMAT
 // ======================================================
-
-function isPrayerPeriodValid(prayer, time) {
-  if (!time || !TIME_REGEX.test(time)) return false;
-  const hour = Number(time.split(':')[0]);
-  return (prayer !== 'fajr' || hour < 12) && (prayer !== 'dhuhr' || hour >= 12);
-}
 
 function validateTime(time, prayerName) {
   // null means the manager is not submitting
@@ -151,59 +87,11 @@ function validateTime(time, prayerName) {
     );
   }
 
-  if (!isPrayerPeriodValid(prayerName, time)) {
-    throw new Error(`${prayerName} Jamaat must be in ${prayerName === 'fajr' ? 'AM' : 'PM'}. Check the selected AM/PM.`);
-  }
   return time;
 }
 
 
-// ======================================================
-// CONVERT HH:MM TO A DATE/TIME
-// ======================================================
-
-function combineDateAndTime(date, time) {
-  const [hours, minutes] = time
-    .split(':')
-    .map(Number);
-
-  const result = new Date(date);
-
-  result.setHours(
-    hours,
-    minutes,
-    0,
-    0
-  );
-
-  return result;
-}
-
-
-// ======================================================
-// CHECK WHETHER SUBMITTED DATE IS TODAY
-// ======================================================
-
-function isToday(date) {
-  const today = pakistanNow();
-
-  return (
-    date.getFullYear() === today.getFullYear() &&
-    date.getMonth() === today.getMonth() &&
-    date.getDate() === today.getDate()
-  );
-}
-
-
-// ======================================================
-// VALIDATE PRAYER TIMES
-// ======================================================
-
-function validatePrayerTimes(
-  date,
-  prayerTimes,
-  options = {}
-) {
+function validatePrayerTimes(prayerTimes) {
   if (
     !prayerTimes ||
     typeof prayerTimes !== 'object' ||
@@ -255,8 +143,7 @@ async function verifyApprovedManager(
       _id: managerId,
       mosque: mosqueId,
       user: userId,
-      status: 'approved',
-      isActive: true
+      ...approved
     });
 
   if (!manager) {
@@ -293,53 +180,84 @@ function buildTimingUpdate(validatedTimes) {
   return update;
 }
 
+function rankedManagers(mosqueId) {
+  return MosqueManager.find({ mosque: mosqueId, ...approved }).sort(ranking).lean();
+}
 
-// Ratings remain metadata; direct manager saves take effect immediately.
-// Use the same selection for the PUT baseline and public GET.
+function selectSchedules(rows, managers) {
+  const ranks = new Map(managers.map((manager, rank) => [String(manager._id), rank]));
+  const schedules = new Map();
+  for (const row of rows) {
+    if (!Object.keys(buildTimingUpdate(row)).length) continue;
+    const date = pakistanDateKey(row.date);
+    const rank = ranks.get(String(row.manager));
+    const current = schedules.get(date);
+    if (!current || rank < current.rank) schedules.set(date, { rank, timing: row });
+  }
+  return schedules;
+}
+
+function timingRows(mosqueId, managers, date) {
+  return JamaatTiming.find({
+    mosque: mosqueId, manager: { $in: managers.map(manager => manager._id) },
+    isActive: true, date
+  }).sort({ updatedAt: -1, _id: -1 }).lean();
+}
+
+async function listHistoricalTimings(mosque, before, upcoming = false) {
+  const today = pakistanDateKey();
+  const end = new Date(+pakistanDayStart(today) + (MAX_DAYS_AHEAD + 1) * 86400000);
+  const range = { $lt: before ? pakistanDayStart(before) : end };
+  if (upcoming) range.$gte = pakistanDayStart(today);
+  const managers = await rankedManagers(mosque._id);
+  const pageSize = 15;
+  const dates = new Set();
+  if (managers.length) {
+    const rows = await JamaatTiming.aggregate([
+      { $match: {
+        mosque: mosque._id, manager: { $in: managers.map(manager => manager._id) },
+        isActive: true, date: range
+      } },
+      { $group: { _id: { $dateToString: { date: '$date', format: '%Y-%m-%d', timezone: '+05:00' } } } },
+      { $sort: { _id: upcoming ? 1 : -1 } },
+      { $limit: pageSize + 1 }
+    ]);
+    for (const row of rows) dates.add(row._id);
+  }
+
+  const seed = mosque.initialJamaatTimings;
+  const seedDate = seed?.date ? pakistanDateKey(seed.date) : null;
+  if (seedDate && seed.date < range.$lt && (!upcoming || seedDate >= today)) dates.add(seedDate);
+  const sorted = [...dates].sort();
+  if (!upcoming) sorted.reverse();
+  const selected = sorted.slice(0, pageSize);
+  if (!selected.length) return { data: [], nextBefore: null };
+  const schedules = managers.length
+    ? selectSchedules(await timingRows(mosque._id, managers, {
+      ...range, $gte: pakistanDayStart(upcoming ? today : selected.at(-1))
+    }), managers)
+    : new Map();
+  const data = selected.flatMap(date => {
+    const row = schedules.get(date)?.timing || (date === seedDate ? seed : null);
+    return row ? [{ date, timings: buildTimingUpdate(row) }] : [];
+  });
+  return { data, nextBefore: !upcoming && sorted.length > pageSize ? selected.at(-1) : null };
+}
+
 async function findDisplayedTiming(mosqueId, date) {
-  const managers = await MosqueManager.find({
-    mosque: mosqueId, status: 'approved', isActive: true
-  }).sort({ averageRating: -1, ratingCount: -1, createdAt: 1 }).lean();
-  const timing = await JamaatTiming.findOne({
-    mosque: mosqueId,
-    date,
-    manager: { $in: managers.map(manager => manager._id) },
-    isActive: true
-  }).sort({ updatedAt: -1, createdAt: -1, _id: -1 }).lean();
-  // Older partial submissions predate the public-schedule merge in PUT.
-  // Retain their omitted prayers from the legacy public (rating-ranked)
-  // sources without overwriting any prayer supplied by the latest editor.
-  let displayed = timing ? { ...timing } : null;
-  if (!displayed || PRAYERS.some(prayer => !displayed[prayer])) {
-    const mosque = await Mosque.findOne({ _id: mosqueId, isActive: true }).lean();
-    const seed = mosque?.initialJamaatTimings;
-    if (seed?.date && +new Date(seed.date) === +date) {
-      if (!displayed) displayed = { ...seed, mosque: mosqueId };
-      else for (const prayer of PRAYERS) {
-        if (!displayed[prayer]) displayed[prayer] = seed[prayer];
-      }
-    }
+  const key = typeof date === 'string' ? date : pakistanDateKey(date);
+  const managers = await rankedManagers(mosqueId);
+  if (managers.length) {
+    const start = pakistanDayStart(key);
+    const rows = await timingRows(mosqueId, managers, {
+      $gte: start, $lt: new Date(+start + 86400000)
+    });
+    const selected = selectSchedules(rows, managers).get(key);
+    if (selected) return { timing: selected.timing, manager: managers[selected.rank] };
   }
-  if (displayed && PRAYERS.some(prayer => !displayed[prayer])) {
-    for (const manager of managers) {
-      const fallback = await JamaatTiming.findOne({
-        mosque: mosqueId, date, manager: manager._id, isActive: true
-      }).lean();
-      if (fallback) {
-        for (const prayer of PRAYERS) {
-          if (!displayed[prayer] && fallback[prayer]) {
-            displayed[prayer] = fallback[prayer];
-          }
-        }
-      }
-      if (PRAYERS.every(prayer => displayed[prayer])) break;
-    }
-  }
-  return {
-    timing: displayed,
-    manager: timing ? managers.find(manager =>
-      manager._id.toString() === timing.manager.toString()) : null
-  };
+  const mosque = await Mosque.findOne({ _id: mosqueId, isActive: true }).lean();
+  const seed = mosque?.initialJamaatTimings;
+  return { timing: seed?.date && pakistanDateKey(seed.date) === key ? seed : null, manager: null };
 }
 
 // ======================================================
@@ -351,11 +269,12 @@ module.exports = {
   MAX_DAYS_AHEAD,
 
   parseDateOnly,
+  pakistanDateKey,
   validateSubmissionDate,
   validatePrayerTimes,
   validateTime,
-  isPrayerPeriodValid,
   verifyApprovedManager,
   buildTimingUpdate,
-  findDisplayedTiming
+  findDisplayedTiming,
+  listHistoricalTimings
 };

@@ -3,12 +3,15 @@ const express = require('express');
 const {
   submitJamaatTimings,
   getMosqueTimingSubmissions,
-  getDisplayedJamaatTiming
+  getDisplayedJamaatTiming,
+  getJamaatTimingHistory
 } = require('../controllers/jamaatTimingController');
 
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
+
+router.get('/mosques/:mosqueId/jamaat-timings/history', getJamaatTimingHistory);
 
 
 // ======================================================
@@ -70,6 +73,7 @@ router.get(
 // ======================================================
 router.get(
   '/mosques/:mosqueId/jamaat-timings',
+  protect,
   getMosqueTimingSubmissions
 );
 

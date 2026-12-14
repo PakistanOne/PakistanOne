@@ -1,0 +1,154 @@
+classDiagram
+direction TB
+class EIdentityProfile {
+  +personalInfo: Map<String, dynamic>
+  +nationalIdentity: Map<String, dynamic>
+  +contactInfo: Map<String, dynamic>
+  +raw: final
+  +value()
+}
+class IdentityDocumentItem {
+  +id: String
+  +type: String
+  +displayName: String
+  +extractedData: Map<String, dynamic>
+  +fileCount: int
+  +retentionExpiresAt: DateTime?
+  +inUseUntil: DateTime?
+  +isPermanent: bool get
+  +maskedValue()
+}
+class DocumentConsentItem {
+  +id: String
+  +expiresAt: DateTime?
+}
+class IdentityNotificationItem {
+  +id: String
+  +type: String
+  +title: String
+  +message: String
+  +documentId: String?
+  +readAt: DateTime?
+  +createdAt: DateTime?
+  +isUnread: bool get
+}
+class DocumentVaultScreen {
+  +requiredType: String?
+  +requiredLabel: String?
+}
+class _DocumentVaultScreenState {
+  +_service: final
+  +_documents: List<IdentityDocumentItem>
+  +_notifications: List<IdentityNotificationItem>
+  +_loading: bool
+  +_error: String?
+  +_loading: unknown
+  +_error: unknown
+  +results: final
+  +initState()
+  +_load()
+  +setState()
+  +_add()
+  +_delete()
+  +build()
+  +_retentionText()
+  +_snack()
+}
+class _NotificationCard {
+  +notification: IdentityNotificationItem
+  +build()
+}
+class AddVaultDocumentScreen {
+  +initialType: String?
+  +initialLabel: String?
+}
+class _AddVaultDocumentScreenState {
+  +_service: final
+  +_formKey: final
+  +_picker: final
+  +_displayName: final
+  +_fields: Map<String, TextEditingController>
+  +_paths: List<String>
+  +_type: String
+  +_saving: bool
+  +initState()
+  +dispose()
+  +_camera()
+  +_files()
+  +setState()
+  +_readImage()
+  +setState()
+  +_save()
+}
+class _EmptyVault {
+  +onAdd: VoidCallback
+  +build()
+}
+class EIdentityScreen {
+}
+class _EIdentityScreenState {
+  +_service: final
+  +_profile: EIdentityProfile?
+  +_loading: bool
+  +_error: String?
+  +_loading: unknown
+  +_error: unknown
+  +profile: final
+  +saved: final
+  +initState()
+  +_load()
+  +setState()
+  +_openForm()
+  +_openVault()
+  +MaterialPageRoute()
+  +build()
+}
+class EIdentityFormScreen {
+  +initial: EIdentityProfile?
+}
+class _EIdentityFormScreenState {
+  +_key: final
+  +_service: final
+  +_fields: Map<String, TextEditingController>
+  +_saving: bool
+  +profile: final
+  +section: final
+  +profile: final
+  +initState()
+  +dispose()
+  +_save()
+  +setState()
+  +build()
+}
+class _IdentityHeader {
+  +profile: EIdentityProfile
+  +build()
+}
+class _SectionCard {
+  +title: String
+  +values: Map<String, String>
+  +build()
+}
+class _MessageState {
+  +message: String
+  +onPressed: VoidCallback
+  +build()
+}
+class EIdentityService {
+  +_url: Uri get
+  +token: final
+  +response: final
+  +response: final
+  +response: final
+  +body: final
+  +_documentsUrl: Uri get
+  +response: final
+  +getProfile()
+  +createProfile()
+  +updateProfile()
+  +uploadDocument()
+  +extendDocument()
+  +deleteDocument()
+  +createDocumentConsent()
+  +markDocumentNotificationRead()
+}

@@ -1,0 +1,131 @@
+classDiagram
+direction TB
+class BillsScreen {
+  +lookup()
+}
+class _BillsScreenState {
+  +_controller: AnimationController
+  +_controller: unknown
+  +visibleProviders: final
+  +animation: final
+  +initState()
+  +dispose()
+  +build()
+  +_header()
+  +_portalHero()
+}
+class _ProviderCard {
+  +provider: _BillProvider
+  +build()
+}
+class _BillProvider {
+  +subtitle: String title,
+  +icon: IconData
+  +color: Color tint,
+}
+class DailyLifeScreen {
+  +build()
+}
+class EducationScreen {
+  +build()
+}
+class HealthScreen {
+  +build()
+}
+class IslamicServicesScreen {
+  +build()
+}
+class ModuleServiceNav {
+  +selected: String
+  +accent: Color
+  +items: final
+  +item: final
+  +active: final
+  +build()
+}
+class ProfileScreen {
+}
+class _ProfileScreenState {
+  +_email: String? _displayName,
+  +_phone: String
+  +_city: String
+  +_avatarStyle: int
+  +user: final
+  +name: final
+  +email: final
+  +scheme: final
+  +build()
+  +_themeLabel()
+  +_changePhoto()
+  +_chooseAvatarStyle()
+  +_editProfile()
+  +setState()
+  +_showAppearance()
+  +_showLanguage()
+}
+class _ProfileHeader {
+  +email: String name,
+  +avatarStyle: int
+  +onEdit: VoidCallback onBack, onPhoto,
+  +build()
+}
+class _Avatar {
+  +style: int
+  +radius: double
+  +style: unknown
+  +build()
+}
+class _CompletionCard {
+  +city: String name, phone,
+  +onComplete: VoidCallback
+  +complete: final
+  +build()
+}
+class _SectionTitle {
+  +title: String
+  +build()
+}
+class _SettingsGroup {
+  +children: List<Widget>
+  +build()
+}
+class _MenuTile {
+  +icon: IconData
+  +subtitle: String title,
+  +onTap: VoidCallback
+  +build()
+}
+class _ProfileData {
+  +city: String name, email, phone,
+}
+class _EditProfileScreen {
+  +initial: _ProfileData
+}
+class _EditProfileScreenState {
+  +_formKey: final
+  +_city: TextEditingController _name, _email, _phone,
+  +_name: unknown
+  +_email: unknown
+  +_phone: unknown
+  +_city: unknown
+  +email: bool
+  +initState()
+  +dispose()
+  +build()
+  +_field()
+}
+class _NotificationSettingsScreen {
+  +s: final
+  +build()
+}
+class _SecurityScreen {
+  +s: final
+  +build()
+}
+class _PrivacyScreen {
+  +s: final
+  +build()
+}
+class _ActivityScreen {
+  +build()
+}

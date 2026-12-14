@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const crawlerRepository = require('../repositories/crawlerRepository');
 const { resolveServices } = require('../services/serviceSnapshotResolver');
 
+class SnapshotResolverTestSuite {
+  register() {
 test('fresh crawler fields overlay seed fields while stale fields fall back independently', async t => {
   const now = Date.now();
   t.mock.method(crawlerRepository, 'findByServiceIds', async () => [{
@@ -31,3 +33,7 @@ test('service remains entirely seeded when no crawler field is fresh', async t =
   assert.equal(service.dataSource, 'seed');
   assert.deepEqual(service.sourceMetadata, []);
 });
+  }
+}
+
+new SnapshotResolverTestSuite().register();

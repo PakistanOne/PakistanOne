@@ -4,6 +4,8 @@ const express = require('express');
 const aiClient = require('../integrations/aiClient');
 const serviceCatalogService = require('../services/serviceCatalogService');
 
+class AssistantTestSuite {
+  register() {
 test('public assistant route applies confidence threshold and handles AI downtime', async (t) => {
   const originalThreshold = process.env.AI_CONFIDENCE_THRESHOLD;
   process.env.AI_CONFIDENCE_THRESHOLD = '0.6';
@@ -47,3 +49,7 @@ test('public assistant route applies confidence threshold and handles AI downtim
   assert.equal((await query('   ')).status, 400);
   assert.equal((await query('x'.repeat(501))).status, 400);
 });
+  }
+}
+
+new AssistantTestSuite().register();

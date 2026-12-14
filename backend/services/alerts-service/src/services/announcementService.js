@@ -48,7 +48,7 @@ async function submit(ownerId, submissionKey, input, files) {
   try {
     const publishedAt = new Date();
     const record = await Announcement.create({
-      _id, ...key, fingerprint, ...fields, attachments, status: 'published', publishedAt,
+      _id, ...key, fingerprint, ...fields, attachments, status: 'published', publishedAt, pushAfter: publishedAt,
       audit: [{ status: 'published', actorId: ownerId, at: publishedAt }],
     });
     return { record, created: true };
@@ -111,7 +111,7 @@ async function transition(id, ownerId, target) {
   const updated = await Announcement.findOneAndUpdate(
     { ...filter, status: { $in: allowedFrom[target] } },
     {
-      $set: { status: target, ...(target === 'published' && { publishedAt: now }) },
+      $set: { status: target, ...(target === 'published' && { publishedAt: now, pushAfter: now }) },
       $push: { audit: { status: target, actorId: ownerId, at: now } },
     },
     { returnDocument: 'after' },
@@ -133,7 +133,7 @@ async function review(id, reviewerId, target, reason) {
     { _id: objectId(id), ownerId: { $ne: reviewerId }, status: 'pending' },
     { $set: {
       status: target, reviewedAt: now, reviewedBy: reviewerId,
-      ...(target === 'published' ? { publishedAt: now } : { rejectionReason: reason.trim() }),
+      ...(target === 'published' ? { publishedAt: now, pushAfter: now } : { rejectionReason: reason.trim() }),
     }, $push: { audit: { status: target, actorId: reviewerId, at: now } } },
     { returnDocument: 'after' },
   );

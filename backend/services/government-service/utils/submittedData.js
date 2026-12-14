@@ -9,14 +9,25 @@ const identityFields = new Set([
   'issuedate', 'expirydate', 'userid',
 ]);
 
-const containsIdentityFields = (value) => {
-  if (!value || typeof value !== 'object') return false;
-  return Object.entries(value).some(([key, nested]) => {
-    const normalized = key.replace(/[^a-z]/gi, '').toLowerCase();
-    return identityFields.has(normalized) ||
-      /name$|cnic|nicop|passport|dateofbirth|birthdate|dob$|email|phone|address/.test(normalized) ||
-      containsIdentityFields(nested);
-  });
-};
+class SubmittedDataValidator {
+  constructor(forbiddenFields = identityFields) {
+    this.identityFields = forbiddenFields;
+    this.identityPattern = /name$|cnic|nicop|passport|dateofbirth|birthdate|dob$|email|phone|address/;
+  }
 
-module.exports = { containsIdentityFields };
+  containsIdentityFields(value) {
+    if (!value || typeof value !== 'object') return false;
+    return Object.entries(value).some(([key, nested]) => {
+      const normalized = key.replace(/[^a-z]/gi, '').toLowerCase();
+      return this.identityFields.has(normalized) || this.identityPattern.test(normalized) ||
+        this.containsIdentityFields(nested);
+    });
+  }
+}
+
+const submittedDataValidator = new SubmittedDataValidator();
+module.exports = {
+  SubmittedDataValidator,
+  submittedDataValidator,
+  containsIdentityFields: submittedDataValidator.containsIdentityFields.bind(submittedDataValidator),
+};

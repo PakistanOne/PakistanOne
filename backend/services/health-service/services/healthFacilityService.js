@@ -1,3 +1,4 @@
+const { addFacilityDirectoryData } = require('../data/hospitalDirectoryData');
 const {
   findFacilitiesByCategory,
   findFacilityById,
@@ -20,7 +21,8 @@ async function getFacilitiesByCategory(category) {
     throw error;
   }
 
-  return findFacilitiesByCategory(category);
+  const facilities = await findFacilitiesByCategory(category);
+  return facilities.map(addFacilityDirectoryData);
 }
 
 async function getFacilityById(facilityId) {
@@ -38,7 +40,7 @@ async function getFacilityById(facilityId) {
     throw error;
   }
 
-  return facility;
+  return addFacilityDirectoryData(facility);
 }
 
 module.exports = {

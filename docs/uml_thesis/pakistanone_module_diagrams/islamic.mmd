@@ -1,0 +1,213 @@
+classDiagram
+direction TB
+class AzanTimesScreen {
+}
+class _AzanTimesScreenState {
+  +primaryGreen: Color
+  +darkGreen: Color
+  +lightGreen: Color
+  +borderGreen: Color
+  +textDark: Color
+  +textGrey: Color
+  +apiGatewayUrl: String
+  +_isLoading: bool
+  +initState()
+  +dispose()
+  +_loadPrayerTimes()
+  +_readValue()
+  +_calculateNextPrayer()
+  +_formatTime()
+  +_formattedDate()
+  +build()
+}
+class _NextPrayerCard {
+  +prayerName: String
+  +countdown: String
+}
+class _NextPrayerCardState {
+  +_shimmer: AnimationController
+  +_shimmer: unknown
+  +label: final
+  +timer: final
+  +initState()
+  +didChangeDependencies()
+  +dispose()
+  +build()
+}
+class AzkarScreen {
+}
+class _AzkarScreenState {
+  +_search: final
+  +_duas: List<Map<String, dynamic>>
+  +_category: String
+  +_loading: bool
+  +_error: String?
+  +_client: unknown
+  +_loading: unknown
+  +_error: unknown
+  +initState()
+  +dispose()
+  +_load()
+  +setState()
+  +_label()
+  +build()
+  +_card()
+}
+class IslamicHomeScreen {
+  +_green: Color
+  +_heroImage: String
+  +_jamaatImage: String
+  +isDark: final
+  +build()
+}
+class _IslamicHeroCard {
+  +imageUrl: String
+  +build()
+}
+class _IslamicServicesGrid {
+  +build()
+}
+class _IslamicServiceCard {
+  +title: String
+  +subtitle: String
+  +icon: IconData
+  +onTap: VoidCallback?
+  +build()
+}
+class _JamaatTimingCard {
+  +imageUrl: String
+}
+class _JamaatTimingCardState {
+  +_animationController: AnimationController
+  +_animationController: unknown
+  +value: final
+  +arrowOffset: final
+  +initState()
+  +dispose()
+  +_openJamaatTimings()
+  +build()
+}
+class IslamicNamesScreen {
+  +prophet: bool
+}
+class _IslamicNamesScreenState {
+  +_search: final
+  +_names: List<Map<String, dynamic>>
+  +_loading: bool
+  +_error: String?
+  +_request: int
+  +_title: String get
+  +_client: unknown
+  +request: final
+  +initState()
+  +dispose()
+  +_load()
+  +setState()
+  +build()
+  +_hero()
+  +_message()
+  +_card()
+}
+class JamaatHistoryScreen {
+  +mosqueName: String
+  +endpoint: Uri
+}
+class _JamaatHistoryScreenState {
+  +_client: final
+  +_rows: final
+  +_error: String? _nextBefore,
+  +_loading: bool
+  +_loading: unknown
+  +_error: unknown
+  +response: final
+  +body: final
+  +initState()
+  +dispose()
+  +_load()
+  +setState()
+  +_time()
+  +_day()
+  +build()
+}
+class JamaatMapScreen {
+}
+class _JamaatMapScreenState {
+  +primaryGreen: Color
+  +darkGreen: Color
+  +lightGreen: Color
+  +pageBackground: Color
+  +textDark: Color
+  +textMuted: Color
+  +_apiGatewayUrl: String
+  +_mapController: MosqueMapController
+  +_advanceNextJamaat()
+  +setState()
+  +dispose()
+  +initState()
+  +_prepareMap()
+  +setState()
+  +_determinePosition()
+  +_loadNearbyMosques()
+}
+class MosqueMapItem {
+  +id: String
+  +name: String
+  +address: String
+  +latitude: double
+  +longitude: double
+  +rawLocation: dynamic
+  +location: final
+  +rawCoordinates: final dynamic
+}
+class NextJamaat {
+  +prayerName: String
+  +rawTime: String
+  +formattedTime: String
+}
+class ManageJamaatTimingsScreen {
+  +mosqueId: String
+  +managerId: String
+  +mosqueName: String
+  +apiGatewayUrl: String
+}
+class _ManageJamaatTimingsScreenState {
+  +_times: Map<String, TimeOfDay>
+  +_existingTimes: Map<String, TimeOfDay>
+  +_loadingTimes: bool
+  +_loadRequest: int
+  +_date: DateTime
+  +_saving: bool
+  +_error: String?
+  +_success: String?
+  +initState()
+  +_loadExistingTimes()
+  +setState()
+  +dispose()
+  +_two()
+  +_apiTime()
+  +_pickerTheme()
+  +_chooseDate()
+}
+class MosqueDetailsScreen {
+  +apiGatewayUrl: String mosqueId, name, address,
+  +longitude: double latitude,
+  +distance: String?
+}
+class _MosqueDetailsScreenState {
+  +_client: final
+  +_timings: Map<String, dynamic>
+  +_source: Map<String, dynamic>?
+  +_managerResult: String? _timingError, _subscriptionError,
+  +_loading: bool
+  +_enabled: bool
+  +_managerRegistered: bool
+  +_remindersReady: bool
+  +initState()
+  +dispose()
+  +_message()
+  +_loadTimings()
+  +setState()
+  +_readSubscription()
+  +_loadSubscription()
+  +setState()
+}

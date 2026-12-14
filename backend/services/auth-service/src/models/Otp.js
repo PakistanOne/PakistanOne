@@ -1,30 +1,34 @@
 const mongoose = require('mongoose');
 
-const otpSchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true,
-    },
-    otpCode: {
-      type: String,
-      required: true,
-    },
-    expiresAt: {
-      type: Date,
-      required: true,
-    },
-  },
-  {
-    timestamps: true,
+class OtpModelDefinition {
+  constructor(mongooseLibrary = mongoose) {
+    this.mongoose = mongooseLibrary;
+    this.modelName = 'Otp';
+    this.schema = this.createSchema();
   }
-);
 
-// Optional: create a TTL index to automatically delete expired OTPs from the database
-// The document will be automatically deleted after the 'expiresAt' time
-otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  createSchema() {
+    const schema = new this.mongoose.Schema({
+      userId: {
+        type: this.mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+      },
+      otpCode: { type: String, required: true },
+      expiresAt: { type: Date, required: true },
+    }, { timestamps: true });
+    schema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+    return schema;
+  }
 
-const Otp = mongoose.model('Otp', otpSchema);
+  createModel() {
+    return this.mongoose.models[this.modelName] || this.mongoose.model(this.modelName, this.schema);
+  }
+}
+
+const otpModelDefinition = new OtpModelDefinition();
+const Otp = otpModelDefinition.createModel();
+Otp.ModelDefinition = OtpModelDefinition;
+Otp.modelDefinition = otpModelDefinition;
 
 module.exports = Otp;

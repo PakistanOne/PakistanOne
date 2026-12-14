@@ -46,6 +46,7 @@ const PORT = Number(process.env.PORT || 5006);
 
 app.use(cors());
 app.use(express.json());
+app.post('/api/islamic/assistant', require('./src/controllers/assistantController'));
 
 
 // ================================
@@ -196,6 +197,15 @@ app.use((req, res) => {
 async function startServer() {
   try {
     await connectDB();
+    // Restore access for complete applications filed under the earlier review flow.
+    await require('./src/models/MosqueManager').updateMany({
+      status: 'pending', isActive: true,
+      name: { $type: 'string', $ne: '' },
+      profession: { $type: 'string', $ne: '' },
+      affiliation: { $type: 'string', $ne: '' },
+      reason: { $type: 'string', $ne: '' },
+      livesNearby: { $type: 'bool' }
+    }, { $set: { status: 'approved' } });
 
     const server = app.listen(PORT, () => {
       console.log(
