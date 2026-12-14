@@ -42,19 +42,29 @@ class AlertsApi {
     String query = '',
     String? cursor,
     bool feed = false,
+    bool map = false,
+    bool includeOwn = false,
     LatLng? center,
   }) async {
-    final json = await request(feed ? '/announcements' : '/nearby', {
-      ..._viewer(viewer),
-      if (bounds != null) 'bounds': bounds,
-      if (category != null) 'category': category,
-      if (center != null) ...{
-        'centerLat': '${center.latitude}',
-        'centerLng': '${center.longitude}',
+    final json = await request(
+      feed
+          ? '/announcements'
+          : map
+          ? '/map'
+          : '/nearby',
+      {
+        ..._viewer(viewer),
+        if (includeOwn) 'includeOwn': 'true',
+        if (bounds != null) 'bounds': bounds,
+        if (category != null) 'category': category,
+        if (center != null) ...{
+          'centerLat': '${center.latitude}',
+          'centerLng': '${center.longitude}',
+        },
+        if (query.trim().isNotEmpty) 'q': query.trim(),
+        if (cursor != null) 'cursor': cursor,
       },
-      if (query.trim().isNotEmpty) 'q': query.trim(),
-      if (cursor != null) 'cursor': cursor,
-    });
+    );
     return AlertsPage(
       (json['data'] as List<dynamic>)
           .map((item) => CommunityAlert.fromJson(item as Map<String, dynamic>))
@@ -80,6 +90,7 @@ class AlertsApi {
     {
       ..._viewer(args.viewer),
       if (args.ownSubmission) 'scope': 'mine',
+      if (args.review) 'scope': 'review',
       ...params,
     },
     body: body,

@@ -268,7 +268,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Your position and listed offices are shown together. Confirm service availability before visiting.',
+                      'Tap a map pin for office details and directions.',
                       style: TextStyle(
                         color: governmentMutedText(context),
                         fontSize: 12,
@@ -384,7 +384,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           const _InformationRow(
             icon: Icons.info_outline,
             label: 'Fees',
-            value: 'Confirm the current fee with the issuing authority.',
+            value: 'Fee amount unavailable.',
           ),
         ...widget.service.fees.asMap().entries.map(
           (entry) => Column(
@@ -495,20 +495,32 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(12),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _openNearbyOffices,
-                  icon: const Icon(Icons.location_on_outlined),
-                  label: Text('Find nearby offices (${_nearbyOffices.length})'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    first.name,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  if (first.address.isNotEmpty) Text(first.address),
+                  if (first.hasApproximateLocation)
+                    const Text('Approximate map pin'),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _openNearbyOffices,
+                    icon: const Icon(Icons.location_on_outlined),
+                    label: Text(
+                      'Find nearby offices (${_nearbyOffices.length})',
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ],

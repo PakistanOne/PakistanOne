@@ -120,8 +120,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 26),
                       CustomTextField(
-                        label: 'Email or Mobile Number',
-                        hintText: 'Email or Mobile Number',
+                        label: 'Email Address',
+                        hintText: 'Email Address',
                         controller: _emailController,
                         prefixIcon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,

@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
@@ -15,32 +15,77 @@ class EmergencyContactsScreen extends StatefulWidget {
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   static const _api = SafetyApi();
+  static const _contactRequestTimeout = Duration(seconds: 15);
+  static final _phoneFormat = RegExp(r'^\+[1-9]\d{7,14}$');
+  static final _localMobileFormat = RegExp(r'^03\d{9}$');
   late Future<SafetyData> _network = _api.data('/safety-network');
-  late Future<SafetyData> _invitations = _api.get(
-    '/safety-network/invitations',
-  );
-  List<SafetyData>? _draft;
-  int _revision = 0;
   bool _saving = false;
-  String? _error;
 
   void _reload() => setState(() {
     _network = _api.data('/safety-network');
-    _invitations = _api.get('/safety-network/invitations');
   });
 
-  Future<void> _editContact([int? index]) async {
-    final initial = index == null ? <String, dynamic>{} : _draft![index];
-    var name = initial['name'] as String? ?? '';
-    var phone = initial['phone'] as String? ?? '';
-    var account = initial['accountId'] as String? ?? '';
+  Future<String?> _persist(
+    SafetyData network,
+    List<SafetyData> contacts,
+  ) async {
+    setState(() => _saving = true);
+    try {
+      final updated = await _api
+          .write('/safety-network', 'PUT', {
+            'revision': network['revision'],
+            'contacts': contacts,
+          })
+          .timeout(_contactRequestTimeout);
+      if (mounted) setState(() => _network = Future.value(updated));
+      return null;
+    } catch (error) {
+      // A write can reach the server even when its response fails.
+      final SafetyData latest;
+      try {
+        latest = await _api
+            .data('/safety-network')
+            .timeout(_contactRequestTimeout);
+      } catch (_) {
+        return alertsError(error);
+      }
+      if (mounted) setState(() => _network = Future.value(latest));
+      final saved = safetyRows(latest['contacts']);
+      if (listEquals(
+        saved.map(_contactFields).toList(),
+        contacts.map(_contactFields).toList(),
+      )) {
+        return null;
+      }
+      if (latest['revision'] != network['revision']) {
+        return 'Your trusted contacts changed. Reopen this form and try again.';
+      }
+      return alertsError(error);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  (Object?, Object?, Object?) _contactFields(SafetyData contact) =>
+      (contact['name'], contact['phone'], contact['accountId']);
+
+  Future<void> _editContact(SafetyData network, [int? index]) async {
+    final contacts = safetyRows(network['contacts']);
+    final existing = index == null ? null : contacts[index];
+    var name = existing?['name'] as String? ?? '';
+    var phone = existing?['phone'] as String? ?? '';
     final form = GlobalKey<FormState>();
+    String normalizePhone(String value) {
+      final number = value.trim().replaceAll(RegExp(r'[ ()-]'), '');
+      return _localMobileFormat.hasMatch(number)
+          ? '+92${number.substring(1)}'
+          : number;
+    }
+
     final entry = await showDialog<SafetyData>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
-          index == null ? 'Add trusted contact' : 'Edit trusted contact',
-        ),
+        title: Text(index == null ? 'Add trusted contact' : 'Edit contact'),
         content: SingleChildScrollView(
           child: Form(
             key: form,
@@ -59,28 +104,23 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   initialValue: phone,
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
-                    labelText: 'International phone',
-                    hintText: '+92…',
+                    labelText: 'Phone number',
+                    hintText: '0307 1234567',
                   ),
                   onChanged: (value) => phone = value,
-                  validator: (value) =>
-                      RegExp(
-                        r'^\+[1-9]\d{7,14}$',
-                      ).hasMatch(value!.replaceAll(RegExp(r'[ ()-]'), ''))
-                      ? null
-                      : 'Include the country code.',
-                ),
-                TextFormField(
-                  initialValue: account,
-                  decoration: const InputDecoration(
-                    labelText: 'PakistanOne account ID (optional)',
-                  ),
-                  onChanged: (value) => account = value,
-                  validator: (value) =>
-                      value!.trim().isEmpty ||
-                          RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(value.trim())
-                      ? null
-                      : 'Enter a valid account ID.',
+                  validator: (value) {
+                    final number = normalizePhone(value!);
+                    if (!_phoneFormat.hasMatch(number)) {
+                      return 'Enter a valid phone number, e.g. 0307 1234567.';
+                    }
+                    if (contacts.indexed.any(
+                      (entry) =>
+                          entry.$1 != index && entry.$2['phone'] == number,
+                    )) {
+                      return 'This phone number is already saved.';
+                    }
+                    return null;
+                  },
                 ),
               ],
             ),
@@ -93,83 +133,57 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           ),
           FilledButton(
             onPressed: () {
-              if (!form.currentState!.validate()) return;
-              Navigator.pop(context, <String, dynamic>{
+              if (!(form.currentState?.validate() ?? false)) return;
+              Navigator.of(context).pop(<String, dynamic>{
+                ...?existing,
                 'name': name.trim(),
-                'phone': phone.replaceAll(RegExp(r'[ ()-]'), ''),
-                if (account.trim().isNotEmpty)
-                  'accountId': account.trim().toLowerCase(),
+                'phone': normalizePhone(phone),
               });
             },
-            child: const Text('Apply'),
+            child: Text(index == null ? 'Add contact' : 'Done'),
           ),
         ],
       ),
     );
     if (!mounted || entry == null) return;
-    setState(() {
-      if (index == null) {
-        _draft!.add(entry);
-      } else {
-        _draft![index] = entry;
-      }
-    });
+    final updated = [...contacts];
+    if (index == null) {
+      updated.add(entry);
+    } else {
+      updated[index] = entry;
+    }
+    final error = await _persist(network, updated);
+    if (mounted && error != null) _showError(error);
   }
 
-  Future<void> _save() async {
-    final entries = _draft!;
-    final phones = entries.map((entry) => entry['phone']).toSet();
-    final accounts = entries
-        .map((entry) => entry['accountId'])
-        .nonNulls
-        .toList();
-    if (phones.length != entries.length ||
-        accounts.toSet().length != accounts.length) {
-      setState(() => _error = 'Each phone and linked account must be unique.');
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    try {
-      await _api.write('/safety-network', 'PUT', {
-        'revision': _revision,
-        'contacts': entries,
-      });
-      if (!mounted) return;
-      setState(() => _draft = null);
-      _reload();
-    } catch (error) {
-      if (mounted) {
-        setState(
-          () => _error =
-              '${alertsError(error)} Reload the saved network if it changed elsewhere.',
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+  Future<void> _removeContact(SafetyData network, int index) async {
+    final contacts = safetyRows(network['contacts']);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove trusted contact?'),
+        content: Text(
+          'Remove ${contacts[index]['name']} from your trusted contacts?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    final error = await _persist(network, [...contacts]..removeAt(index));
+    if (mounted && error != null) _showError(error);
   }
 
-  Future<void> _link(SafetyData invitation, String status) async {
-    setState(() => _saving = true);
-    try {
-      await _api.write(
-        '/safety-network/invitations/${invitation['id']}',
-        'PATCH',
-        {'status': status},
-      );
-      if (mounted) _reload();
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+  void _showError(String error) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
   }
 
   @override
@@ -189,166 +203,99 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(20),
+            image: const DecorationImage(
+              image: AssetImage('assets/images/dashboard/pakistan_civic.png'),
+              fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(Colors.black54, BlendMode.darken),
+            ),
+          ),
+          child: const Text(
+            'Quick access to official helplines and your trusted contacts.',
+            style: TextStyle(color: Colors.white, fontSize: 16),
+          ),
+        ),
+        const SizedBox(height: 16),
         const EmergencyDirectory(),
         const SizedBox(height: 16),
-        Text(
-          'My Trusted Contacts',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
         FutureBuilder<SafetyData>(
           future: _network,
           builder: (context, snapshot) {
             final data = snapshot.data;
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const LinearProgressIndicator();
-            }
-            if (data == null) {
-              return TextButton(
-                onPressed: _reload,
-                child: Text(alertsError(snapshot.error)),
-              );
-            }
-            final contacts = safetyRows(data['contacts']);
-            final draft = _draft;
+            final loading = snapshot.connectionState != ConnectionState.done;
+            final contacts = safetyRows(data?['contacts']);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (draft == null) ...[
-                  if (contacts.isEmpty)
-                    const ListTile(
-                      title: Text('Set up two to five contacts to start SOS.'),
+                Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'My Trusted Contacts',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                  for (final entry in contacts)
-                    Card(
-                      child: ListTile(
-                        title: Text(entry['name'] as String),
-                        subtitle: Text(
-                          '${entry['phone']} · ${entry['linkStatus']}',
-                        ),
-                        trailing: ContactActions(entry['phone'] as String),
-                      ),
-                    ),
-                  TextButton.icon(
-                    onPressed: () => setState(() {
-                      _revision = data['revision'] as int;
-                      _draft = contacts
-                          .map(
-                            (entry) => <String, dynamic>{
-                              'name': entry['name'],
-                              'phone': entry['phone'],
-                              if (entry['accountId'] != null)
-                                'accountId': entry['accountId'],
-                            },
-                          )
-                          .toList();
-                      _error = null;
-                    }),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Manage contacts'),
-                  ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: data['accountId'] as String),
-                      );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Account ID copied.')),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.copy),
-                    label: const Text('Copy my account ID'),
-                  ),
-                ] else ...[
-                  for (final (index, entry) in draft.indexed)
-                    ListTile(
-                      title: Text(entry['name'] as String),
-                      subtitle: Text(entry['phone'] as String),
-                      onTap: _saving ? null : () => _editContact(index),
-                      trailing: IconButton(
-                        tooltip: 'Remove contact',
-                        icon: const Icon(Icons.remove_circle_outline),
-                        onPressed: _saving
-                            ? null
-                            : () => setState(() => draft.removeAt(index)),
-                      ),
-                    ),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      TextButton(
-                        onPressed: _saving || draft.length >= 5
-                            ? null
-                            : _editContact,
-                        child: const Text('Add contact'),
-                      ),
-                      FilledButton(
-                        onPressed: _saving || draft.length < 2 ? null : _save,
-                        child: const Text('Save network'),
-                      ),
-                      TextButton(
-                        onPressed: _saving
-                            ? null
-                            : () => setState(() {
-                                _draft = null;
-                                _error = null;
-                              }),
-                        child: const Text('Cancel edits'),
-                      ),
-                    ],
-                  ),
-                  if (_error != null) Text(_error!),
-                ],
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        Text(
-          'Safety Network invitations',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        FutureBuilder<SafetyData>(
-          future: _invitations,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const LinearProgressIndicator();
-            }
-            if (snapshot.hasError) {
-              return TextButton(
-                onPressed: _reload,
-                child: Text(alertsError(snapshot.error)),
-              );
-            }
-            final entries = safetyRows(snapshot.data!['data']);
-            if (entries.isEmpty) {
-              return const ListTile(title: Text('No invitations'));
-            }
-            return Column(
-              children: [
-                for (final entry in entries)
-                  ListTile(
-                    title: Text(
-                      entry['status'] == 'linked'
-                          ? 'Accepted contact'
-                          : 'Invitation',
-                    ),
-                    subtitle: Text('Account ${entry['ownerId']}'),
-                    trailing: TextButton(
-                      onPressed: _saving
+                    TextButton.icon(
+                      onPressed:
+                          _saving ||
+                              loading ||
+                              data == null ||
+                              contacts.length >= 5
                           ? null
-                          : () => _link(
-                              entry,
-                              entry['status'] == 'linked'
-                                  ? 'revoked'
-                                  : 'accepted',
-                            ),
-                      child: Text(
-                        entry['status'] == 'linked' ? 'Revoke' : 'Accept',
-                      ),
+                          : () => _editContact(data),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: const Text('Add contact'),
+                    ),
+                  ],
+                ),
+                if (_saving) const Text('Updating trusted contacts…'),
+                if (loading || _saving) const LinearProgressIndicator(),
+                if (snapshot.hasError)
+                  ListTile(
+                    title: const Text('Could not load saved contacts.'),
+                    subtitle: Text(alertsError(snapshot.error)),
+                    trailing: TextButton(
+                      onPressed: _reload,
+                      child: const Text('Retry'),
                     ),
                   ),
+                if (!loading && data != null) ...[
+                  if (contacts.isEmpty) const Text('No trusted contacts yet.'),
+                  for (final (index, contact) in contacts.indexed)
+                    Card(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            title: Text(contact['name'] as String),
+                            subtitle: Text(contact['phone'] as String),
+                            onTap: _saving
+                                ? null
+                                : () => _editContact(data, index),
+                            trailing: IconButton(
+                              tooltip: 'Remove contact',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: _saving
+                                  ? null
+                                  : () => _removeContact(data, index),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                            child: ContactActions(contact['phone'] as String),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (contacts.length < 2)
+                    const Text(
+                      'Add at least two trusted contacts to start SOS.',
+                    ),
+                ],
               ],
             );
           },

@@ -74,7 +74,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             const AuthHeader(
               title: 'Forgot Password?',
               subtitle:
-                  'No worries! Enter your email or mobile number and we\'ll send you instructions to reset your password.',
+                  'No worries! Enter your email and we\'ll send you instructions to reset your password.',
             ),
             Padding(
               padding: const EdgeInsets.all(24.0),
@@ -84,8 +84,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     CustomTextField(
-                      label: 'Email or Mobile Number',
-                      hintText: 'Enter your email or mobile number',
+                      label: 'Email Address',
+                      hintText: 'Enter your email address',
                       controller: _emailController,
                       prefixIcon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
@@ -93,7 +93,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'We\'ll send a verification code to this email or mobile number.',
+                      'We\'ll send a verification code to this email address.',
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 12,

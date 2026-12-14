@@ -7,15 +7,6 @@ class JamaatTimeRules {
     'isha': 1200,
   };
 
-  static bool validPeriod(String prayer, int minutes) =>
-      minutes >= 0 &&
-      minutes < 1440 &&
-      (prayer != 'fajr' || minutes < 720) &&
-      (prayer != 'dhuhr' || minutes >= 720);
-
-  static bool correctingInvalidPeriod(String prayer, int? existing) =>
-      existing != null && !validPeriod(prayer, existing);
-
   static int? parseMinutes(String value) {
     final match = RegExp(
       r'^(\d{1,2}):(\d{2})\s*(AM|PM)?$',
@@ -40,7 +31,7 @@ class JamaatTimeRules {
     var earliest = 1440;
     for (final prayer in defaultMinutes.keys) {
       final minutes = parseMinutes(timings[prayer]?.toString() ?? '');
-      if (minutes == null || !validPeriod(prayer, minutes)) continue;
+      if (minutes == null) continue;
       final at = DateTime(
         now.year,
         now.month,

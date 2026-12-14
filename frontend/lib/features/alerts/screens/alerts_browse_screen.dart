@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'blood_requests_screen.dart';
+import 'package:pakistanone/shared/widgets/module_assistant_button.dart';
 import 'package:pakistanone/features/alerts/screens/alert_create_screen.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
 import 'package:geolocator/geolocator.dart';
@@ -10,6 +12,7 @@ import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/alerts/models/community_alert.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
+import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
 import 'package:pakistanone/features/alerts/screens/alerts_activity.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
@@ -23,9 +26,11 @@ class AlertsBrowseScreen extends StatefulWidget {
   State<AlertsBrowseScreen> createState() => _AlertsBrowseScreenState();
 }
 
-class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
+class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
+    with WidgetsBindingObserver {
   static const _abbottabad = LatLng(34.1688, 73.2215);
   final _api = const AlertsApi();
+  late Future<bool> _pendingReviews = _hasPendingReviews();
   final _search = TextEditingController();
   maps.GoogleMapController? _map;
   final _pinIcons = <String, maps.BitmapDescriptor>{};
@@ -36,25 +41,60 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
   double _zoom = 12;
   String? _bounds, _category, _cursor, _error;
   bool _loading = true, _locating = false;
+  bool _showAllRecentAlerts = false;
   List<CommunityAlert> _alerts = [];
-  CommunityAlert? _selected;
+  final Map<String, Future<String?>> _recentMediaUrls = {};
+  List<CommunityAlert> _selectedPins = const [];
+  int _selectedPinIndex = 0;
   Timer? _debounce;
   int _request = 0;
   bool get _feed => _view == _View.feed;
 
+  Future<bool> _hasPendingReviews() async {
+    try {
+      final result = await _api.request('/verification-network/inbox', {
+        'pending': 'true',
+        'limit': '1',
+      });
+      return (result['data'] as List<dynamic>).isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _openSafetyNetwork({bool reviews = false}) async {
+    await Navigator.pushNamed(
+      context,
+      RouteNames.safetyNetwork,
+      arguments: reviews,
+    );
+    if (mounted) setState(() => _pendingReviews = _hasPendingReviews());
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _preparePins();
     _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     _search.dispose();
     _map?.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _view == _View.home &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      setState(() => _pendingReviews = _hasPendingReviews());
+    }
   }
 
   Future<void> _load({bool more = false}) async {
@@ -63,27 +103,41 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
       _loading = true;
       _error = null;
       if (!more) {
-        _selected = null;
+        _selectedPins = const [];
         _cursor = null;
         _alerts = [];
       }
     });
     try {
-      final result = await _api.nearby(
-        viewer: _viewer,
-        bounds: _feed ? null : _bounds,
-        center: _feed ? null : _searchCenter,
-        category: _category,
-        query: _search.text,
-        cursor: more ? _cursor : null,
-        feed: _feed,
-      );
-      if (!mounted || generation != _request) return;
-      setState(() {
-        _alerts = [..._alerts, ...result.alerts];
-        _cursor = result.nextCursor;
-        _loading = false;
-      });
+      final isFeed = _feed || _view == _View.home;
+      final isMap = _view == _View.map;
+      var cursor = more ? _cursor : null;
+      while (true) {
+        final result = await _api.nearby(
+          viewer: _viewer,
+          bounds: isFeed ? null : _bounds,
+          center: isFeed ? null : _searchCenter,
+          category: _category,
+          query: _search.text,
+          cursor: cursor,
+          feed: isFeed,
+          map: isMap,
+          includeOwn: true,
+        );
+        if (!mounted || generation != _request) return;
+        final next = result.nextCursor;
+        final expand =
+            (isMap || _view == _View.home && _showAllRecentAlerts) &&
+            next != null &&
+            next != cursor;
+        setState(() {
+          _alerts = [..._alerts, ...result.alerts];
+          _cursor = next;
+          _loading = expand;
+        });
+        if (!expand) break;
+        cursor = next;
+      }
     } catch (error) {
       if (!mounted || generation != _request) return;
       setState(() {
@@ -95,11 +149,12 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
 
   void _switch(_View view) {
     if (view == _view) return;
-    final reload = _feed != (view == _View.feed);
+    _debounce?.cancel();
     setState(() => _view = view);
-    if (reload) {
-      _debounce?.cancel();
+    if (view != _View.activity) {
       _load();
+    } else {
+      _request++;
     }
   }
 
@@ -163,6 +218,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
       );
       if (!mounted) return;
       final point = LatLng(position.latitude, position.longitude);
+      unawaited(AlertsPush.refresh(location: point));
       _debounce?.cancel();
       setState(() {
         _viewer = point;
@@ -198,22 +254,34 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     }
   }
 
-  void _open(String id) => Navigator.pushNamed(
+  void _open(CommunityAlert alert) => Navigator.pushNamed(
     context,
     RouteNames.alertDetails,
-    arguments: AlertDetailsArguments(id, viewer: _viewer),
+    arguments: AlertDetailsArguments(
+      alert.id,
+      viewer: _viewer,
+      ownSubmission: alert.isOwn,
+    ),
   );
 
-  Future<void> _create() async {
+  Future<void> _create({bool announcement = false}) async {
     final submitted = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => AlertCreateScreen(viewer: _viewer)),
+      MaterialPageRoute(
+        builder: (_) =>
+            AlertCreateScreen(viewer: _viewer, openAnnouncement: announcement),
+      ),
     );
-    if (mounted && submitted == true && _view == _View.activity) {
-      setState(() => _activityVersion++);
+    if (mounted && submitted == true) {
+      _debounce?.cancel();
+      _search.clear();
+      setState(() {
+        _category = null;
+        _view = _View.home;
+        _showAllRecentAlerts = true;
+      });
+      _load();
     }
   }
-
-  int _activityVersion = 0;
 
   Widget _row(CommunityAlert alert) {
     final color = alertCategoryColor(alert.category);
@@ -237,7 +305,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
               '${alert.distanceKm!.toStringAsFixed(1)} km',
               style: const TextStyle(color: AppColors.primary),
             ),
-      onTap: () => _open(alert.id),
+      onTap: () => _open(alert),
     );
   }
 
@@ -450,54 +518,173 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     if (mounted) setState(() {});
   }
 
-  Widget _mapPane() => Stack(
-    children: [
-      maps.GoogleMap(
-        initialCameraPosition: maps.CameraPosition(
-          target: maps.LatLng(_center.latitude, _center.longitude),
-          zoom: _zoom,
+  void _closePinPreview() => setState(() => _selectedPins = const []);
+
+  Widget _pinPreview() {
+    final alert = _selectedPins[_selectedPinIndex];
+    final location = alert.locationLabel;
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 340),
+          child: Card(
+            elevation: 6,
+            margin: const EdgeInsets.symmetric(horizontal: 12),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 6, 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        alertCategoryIcon(alert.category),
+                        color: alertCategoryColor(alert.category),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          alertCategoryLabel(alert.category),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Close alert preview',
+                        onPressed: _closePinPreview,
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
+                    ],
+                  ),
+                  InkWell(
+                    onTap: () => _open(alert),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                alert.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              if (location != null && location.isNotEmpty)
+                                Text(
+                                  location,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              Text(
+                                alert.description,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right),
+                      ],
+                    ),
+                  ),
+                  if (_selectedPins.length > 1)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${_selectedPinIndex + 1} of ${_selectedPins.length} at this location',
+                        ),
+                        IconButton(
+                          tooltip: 'Previous alert',
+                          onPressed: _selectedPinIndex == 0
+                              ? null
+                              : () => setState(() => _selectedPinIndex--),
+                          icon: const Icon(Icons.chevron_left),
+                        ),
+                        IconButton(
+                          tooltip: 'Next alert',
+                          onPressed:
+                              _selectedPinIndex + 1 == _selectedPins.length
+                              ? null
+                              : () => setState(() => _selectedPinIndex++),
+                          icon: const Icon(Icons.chevron_right),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
-        onMapCreated: (controller) => _map = controller,
-        onCameraMove: _positionChanged,
-        onCameraIdle: _mapIdle,
-        onTap: (_) => setState(() => _selected = null),
-        zoomControlsEnabled: false,
-        mapToolbarEnabled: false,
-        padding: const EdgeInsets.only(bottom: 90),
-        markers: {
-          for (final alert in _alerts)
-            if (alert.point case final point?)
+      ),
+    );
+  }
+
+  Widget _mapPane() {
+    final pins = <(double, double), List<CommunityAlert>>{};
+    for (final alert in _alerts) {
+      if (alert.point case final point?) {
+        (pins[(point.latitude, point.longitude)] ??= []).add(alert);
+      }
+    }
+    return Stack(
+      children: [
+        maps.GoogleMap(
+          initialCameraPosition: maps.CameraPosition(
+            target: maps.LatLng(_center.latitude, _center.longitude),
+            zoom: _zoom,
+          ),
+          onMapCreated: (controller) => _map = controller,
+          onCameraMove: _positionChanged,
+          onCameraIdle: _mapIdle,
+          onTap: (_) => _closePinPreview(),
+          zoomControlsEnabled: false,
+          mapToolbarEnabled: false,
+          padding: const EdgeInsets.only(bottom: 90),
+          markers: {
+            for (final entry in pins.entries)
               maps.Marker(
-                markerId: maps.MarkerId(alert.id),
-                position: maps.LatLng(point.latitude, point.longitude),
+                markerId: maps.MarkerId('${entry.key.$1},${entry.key.$2}'),
+                position: maps.LatLng(entry.key.$1, entry.key.$2),
                 icon:
-                    _pinIcons[alert.category] ??
+                    _pinIcons[entry.value.first.category] ??
                     maps.BitmapDescriptor.defaultMarkerWithHue(
                       HSVColor.fromColor(
-                        alertCategoryColor(alert.category),
+                        alertCategoryColor(entry.value.first.category),
                       ).hue,
                     ),
-                onTap: () => setState(() => _selected = alert),
+                consumeTapEvents: true,
+                onTap: () => setState(() {
+                  _selectedPins = entry.value;
+                  _selectedPinIndex = 0;
+                }),
               ),
-        },
-      ),
-      Positioned(
-        right: 12,
-        bottom: 24,
-        child: FloatingActionButton.small(
-          heroTag: null,
-          tooltip: 'Use my location',
-          onPressed: _locating ? null : _locate,
-          child: _locating
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.my_location),
+          },
         ),
-      ),
-    ],
-  );
+        Positioned(
+          right: 12,
+          bottom: 24,
+          child: FloatingActionButton.small(
+            heroTag: null,
+            tooltip: 'Use my location',
+            onPressed: _locating ? null : _locate,
+            child: _locating
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.my_location),
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _viewSwitch() => Padding(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -558,77 +745,760 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     ),
   );
 
-  Widget _overview() => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
-      Card(
-        color: AppColors.primary,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Text(
-            'Alert, Report and Stay Safe',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+  void _toggleRecentAlerts() {
+    setState(() => _showAllRecentAlerts = !_showAllRecentAlerts);
+    if (_showAllRecentAlerts && !_loading && _cursor != null) {
+      _load(more: true);
+    }
+  }
+
+  Widget _homeBanner({required bool footer}) => ClipRRect(
+    borderRadius: BorderRadius.circular(24),
+    child: SizedBox(
+      height: footer ? 132 : 154,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/dashboard/pakistan_civic.png',
+            fit: BoxFit.cover,
+            alignment: Alignment.center,
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  const Color(0xFF00583D).withValues(alpha: .97),
+                  const Color(0xFF006B48).withValues(alpha: .72),
+                  Colors.black.withValues(alpha: .08),
+                ],
+                stops: const [0, .55, 1],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            child: footer
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            SizedBox(height: 4),
+                            Text(
+                              'Safety Network',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Choose trusted contacts and review alerts together.',
+                              maxLines: 2,
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      CircleAvatar(
+                        radius: 23,
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.primary,
+                        child: IconButton(
+                          tooltip: 'Open Safety Network',
+                          onPressed: _openSafetyNetwork,
+                          icon: const Icon(Icons.arrow_forward_rounded),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: const [
+                      _SafetyBadge(label: 'A SAFER PAKISTAN'),
+                      SizedBox(height: 12),
+                      Text(
+                        'Alert, Report\nand Stay Safe',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          height: 1.08,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 7),
+                      Text(
+                        'Report incidents, get real-time alerts\nand help your community.',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 11,
+                          height: 1.25,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          if (!footer)
+            Positioned(
+              top: 14,
+              right: 14,
+              child: Material(
+                color: Colors.white.withValues(alpha: .25),
+                borderRadius: BorderRadius.circular(14),
+                child: IconButton(
+                  tooltip: 'My activity',
+                  onPressed: () => _switch(_View.activity),
+                  color: Colors.white,
+                  icon: const Icon(Icons.notifications_none_rounded),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _homeSearch() => Container(
+    height: 40,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: const Color(0xFFE5EBE7)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x10000000),
+          blurRadius: 12,
+          offset: Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.search_rounded, color: Color(0xFF006B48), size: 21),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: _search,
+            onChanged: (_) {
+              _scheduleLoad();
+              setState(() {});
+            },
+            onSubmitted: (_) {
+              _debounce?.cancel();
+              _load();
+            },
+            decoration: const InputDecoration(
+              hintText: 'Search alerts, locations or keywords',
+              hintStyle: TextStyle(color: Color(0xFF9AA49E), fontSize: 14),
+              border: InputBorder.none,
+              isDense: true,
+              filled: false,
             ),
           ),
         ),
+        if (_search.text.isNotEmpty)
+          IconButton(
+            tooltip: 'Clear search',
+            onPressed: () {
+              _search.clear();
+              _scheduleLoad();
+              setState(() {});
+            },
+            icon: const Icon(Icons.close_rounded, size: 19),
+          ),
+      ],
+    ),
+  );
+
+  Widget _quickActionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color iconColor,
+    required VoidCallback onTap,
+  }) => Material(
+    color: const Color(0xFFEAF6F0),
+    borderRadius: BorderRadius.circular(18),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAF7F0),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: iconColor.withValues(alpha: .12)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .028),
+              blurRadius: 9,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: .76),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(icon, color: iconColor, size: 24),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF17211C),
+                      fontSize: 12.2,
+                      height: 1.15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF66716B),
+                      fontSize: 10.2,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-      const SizedBox(height: 16),
-      Text('Quick Actions', style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
+    ),
+  );
+
+  Future<String?> _recentMediaUrl(CommunityAlert alert) async {
+    if (alert.media.isEmpty || alert.media.first['type'] == 'video') {
+      return null;
+    }
+    try {
+      final response = await _api.alertRequest(
+        AlertDetailsArguments(
+          alert.id,
+          viewer: _viewer,
+          ownSubmission: alert.isOwn,
+        ),
+        suffix: '/media/0',
+      );
+      return (response['data'] as Map<String, dynamic>)['url'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Widget _recentThumbnail(CommunityAlert alert, Color color) {
+    Widget fallback() => Container(
+      width: 72,
+      height: 56,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .10),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(alertCategoryIcon(alert.category), color: color, size: 25),
+    );
+
+    if (alert.media.isEmpty || alert.media.first['type'] == 'video') {
+      return fallback();
+    }
+    final future = _recentMediaUrls.putIfAbsent(
+      alert.id,
+      () => _recentMediaUrl(alert),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        width: 72,
+        height: 56,
+        child: FutureBuilder<String?>(
+          future: future,
+          builder: (context, snapshot) {
+            final url = snapshot.data;
+            if (url == null) return fallback();
+            return Image.network(
+              url,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback(),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  String _alertAge(DateTime? publishedAt) {
+    if (publishedAt == null) return 'Recently';
+    final age = DateTime.now().difference(publishedAt);
+    if (age.inMinutes < 60) return '${age.inMinutes.clamp(1, 59)}m ago';
+    if (age.inHours < 24) return '${age.inHours}h ago';
+    if (age.inDays == 1) return '1 day ago';
+    return '${age.inDays} days ago';
+  }
+
+  Widget _recentAlertCard(CommunityAlert alert) {
+    final color = alertCategoryColor(alert.category);
+    return Card(
+      color: Colors.white,
+      elevation: 1,
+      margin: const EdgeInsets.only(bottom: 9),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE7ECE9)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => _open(alert),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              _recentThumbnail(alert, color),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: .12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              alertCategoryLabel(alert.category),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: color,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          _alertAge(alert.publishedAt),
+                          style: const TextStyle(
+                            color: Color(0xFF89928D),
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      alert.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF1D2521),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.location_on_outlined,
+                          color: Color(0xFF87918B),
+                          size: 14,
+                        ),
+                        const SizedBox(width: 3),
+                        Expanded(
+                          child: Text(
+                            alert.locationLabel?.isNotEmpty == true
+                                ? alert.locationLabel!
+                                : 'Location not provided',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFF7B8580),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        if (alert.distanceKm != null) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.near_me,
+                            color: AppColors.primary,
+                            size: 12,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${alert.distanceKm!.toStringAsFixed(1)} km',
+                            style: const TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right, color: Color(0xFF849089)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAllQuickActions() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
         children: [
-          FilledButton.tonalIcon(
-            onPressed: () =>
-                Navigator.pushNamed(context, RouteNames.emergencySos),
-            icon: const Icon(Icons.sos),
-            label: const Text('Emergency SOS'),
+          const Text(
+            'Quick Actions',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
-          FilledButton.tonalIcon(
-            onPressed: () =>
-                Navigator.pushNamed(context, RouteNames.emergencyContacts),
-            icon: const Icon(Icons.contacts_outlined),
-            label: const Text('Emergency Contacts'),
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.sos_rounded, color: Color(0xFFC33D51)),
+            title: const Text('Emergency SOS'),
+            subtitle: const Text('Get immediate help'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Navigator.pushNamed(context, RouteNames.emergencySos);
+            },
           ),
-          FilledButton.tonalIcon(
-            onPressed: _create,
-            icon: const Icon(Icons.add),
-            label: const Text('Create Alert'),
+          ListTile(
+            leading: const Icon(
+              Icons.campaign_rounded,
+              color: AppColors.primary,
+            ),
+            title: const Text('Create Announcement'),
+            subtitle: const Text('Report or inform others'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              _create(announcement: true);
+            },
           ),
-          FilledButton.tonalIcon(
-            onPressed: () => _switch(_View.list),
-            icon: const Icon(Icons.map_outlined),
-            label: const Text('Nearby Alerts'),
+          ListTile(
+            leading: const Icon(Icons.flag_outlined, color: AppColors.primary),
+            title: const Text('Reports and alert shortcuts'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              _create();
+            },
           ),
-          FilledButton.tonalIcon(
-            onPressed: () => _switch(_View.feed),
-            icon: const Icon(Icons.campaign_outlined),
-            label: const Text('Announcements'),
+          ListTile(
+            leading: const Icon(
+              Icons.location_on_rounded,
+              color: AppColors.primary,
+            ),
+            title: const Text('Nearby Alerts'),
+            subtitle: const Text('See alerts around you'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              _switch(_View.list);
+            },
           ),
-          FilledButton.tonalIcon(
-            onPressed: () => _switch(_View.activity),
-            icon: const Icon(Icons.history),
-            label: const Text('My Activity'),
+          ListTile(
+            leading: const Icon(
+              Icons.article_outlined,
+              color: AppColors.primary,
+            ),
+            title: const Text('My Activity'),
+            subtitle: const Text('View reports and responses'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              _switch(_View.activity);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.phone_rounded, color: AppColors.primary),
+            title: const Text('Emergency Contacts'),
+            subtitle: const Text('Police, 1122 and more'),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Navigator.pushNamed(context, RouteNames.emergencyContacts);
+            },
           ),
         ],
       ),
-      const Divider(),
-      Text('Recent Alerts', style: Theme.of(context).textTheme.titleLarge),
-      if (_loading) const LinearProgressIndicator(),
-      if (_error != null) TextButton(onPressed: _load, child: Text(_error!)),
-      if (!_loading && _error == null && _alerts.isEmpty)
-        const ListTile(title: Text('No recent alerts in this view.')),
-      for (final alert in _alerts.take(3)) _row(alert),
-    ],
-  );
+    );
+  }
+
+  Widget _overview() {
+    final recentAlerts = [..._alerts]
+      ..sort((a, b) {
+        final aDate = a.publishedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate = b.publishedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return bDate.compareTo(aDate);
+      });
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        _homeBanner(footer: false),
+        const SizedBox(height: 16),
+        _homeSearch(),
+        FutureBuilder<bool>(
+          future: _pendingReviews,
+          builder: (context, snapshot) => snapshot.data == true
+              ? Card(
+                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.fact_check_outlined,
+                      color: AppColors.primary,
+                    ),
+                    title: const Text('Alerts to review'),
+                    subtitle: const Text(
+                      'Someone in your Safety Network published an alert.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openSafetyNetwork(reviews: true),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        const SizedBox(height: 13),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Quick Actions',
+                style: TextStyle(
+                  color: Color(0xFF18211D),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _showAllQuickActions,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primaryDark,
+                backgroundColor: const Color(0xFFEAF6F0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: const Icon(Icons.grid_view_rounded, size: 14),
+              label: const Text('View All'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 11),
+        GridView.count(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          childAspectRatio: 1.62,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            _quickActionCard(
+              icon: Icons.sos_rounded,
+              title: 'Emergency SOS',
+              subtitle: 'Get immediate help',
+              iconColor: const Color(0xFFC33D51),
+              onTap: () =>
+                  Navigator.pushNamed(context, RouteNames.emergencySos),
+            ),
+            _quickActionCard(
+              icon: Icons.campaign_rounded,
+              title: 'Create Announcement',
+              subtitle: 'Report or inform others',
+              iconColor: AppColors.primary,
+              onTap: () => _create(announcement: true),
+            ),
+            _quickActionCard(
+              icon: Icons.location_on_rounded,
+              title: 'Nearby Alerts',
+              subtitle: 'See alerts around you',
+              iconColor: AppColors.primary,
+              onTap: () => _switch(_View.list),
+            ),
+            _quickActionCard(
+              icon: Icons.article_outlined,
+              title: 'My Activity',
+              subtitle: 'View reports and responses',
+              iconColor: AppColors.primary,
+              onTap: () => _switch(_View.activity),
+            ),
+            _quickActionCard(
+              icon: Icons.phone_rounded,
+              title: 'Emergency Contacts',
+              subtitle: 'Police, 1122 and more',
+              iconColor: AppColors.primary,
+              onTap: () =>
+                  Navigator.pushNamed(context, RouteNames.emergencyContacts),
+            ),
+            _quickActionCard(
+              icon: Icons.bloodtype_outlined,
+              title: 'Donate Blood',
+              subtitle: 'Find or request donors',
+              iconColor: const Color(0xFFAD2532),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const BloodRequestsScreen(),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Recent Announcements',
+                style: TextStyle(
+                  color: Color(0xFF18211D),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _toggleRecentAlerts,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primaryDark,
+                backgroundColor: const Color(0xFFEAF6F0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 6,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              icon: Icon(
+                _showAllRecentAlerts
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: 17,
+              ),
+              label: Text(_showAllRecentAlerts ? 'Shrink All' : 'View All'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 9),
+        if (_loading && _alerts.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 22),
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            ),
+          ),
+        if (_loading && _alerts.isNotEmpty)
+          const LinearProgressIndicator(minHeight: 2),
+        if (_error != null && _alerts.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF6F0),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.primaryDark),
+                ),
+                TextButton.icon(
+                  onPressed: _load,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        if (_showAllRecentAlerts &&
+            !_loading &&
+            _error == null &&
+            _alerts.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: const Color(0xFFEAF6F0),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Text(
+              'No recent announcements yet.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Color(0xFF65736B)),
+            ),
+          ),
+        if (_showAllRecentAlerts)
+          for (final alert in recentAlerts) _recentAlertCard(alert),
+        if (_showAllRecentAlerts && _error != null && _alerts.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: TextButton.icon(
+              onPressed: _cursor == null ? null : () => _load(more: true),
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Could not load the remaining alerts. Retry'),
+            ),
+          ),
+        const SizedBox(height: 7),
+        GestureDetector(
+          onTap: _openSafetyNetwork,
+          child: _homeBanner(footer: true),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final title = switch (_view) {
-      _View.home => 'Alerts & Security',
+      _View.home => 'Alerts & Safety',
       _View.map => 'Map',
       _View.list => 'Nearby Alerts',
       _View.feed => 'Announcements',
@@ -636,10 +1506,46 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
     };
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
+        centerTitle: true,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (_view == _View.home) const SizedBox(width: 8),
+            if (_view == _View.home)
+              const ModuleAssistantButton(
+                module: 'alerts',
+                title: 'Alerts AI Assistant',
+                greeting:
+                    'Ask about public community announcements or general safety information.',
+                hint: 'Ask about alerts or safety...',
+              ),
+          ],
+        ),
+        backgroundColor: _view == _View.home ? Colors.white : AppColors.primary,
+        foregroundColor: _view == _View.home ? AppColors.primary : Colors.white,
         actions: [
+          if (_view == _View.home)
+            IconButton(
+              tooltip: 'Refresh alerts',
+              onPressed: _loading
+                  ? null
+                  : () {
+                      setState(() => _pendingReviews = _hasPendingReviews());
+                      _load();
+                    },
+              icon: const Icon(Icons.refresh_rounded),
+            ),
           if ((_view == _View.map || _view == _View.list) &&
               (_bounds != null || (_searchCenter != null && _viewer == null)))
             IconButton(
@@ -682,10 +1588,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
           Expanded(
             child: switch (_view) {
               _View.home => _overview(),
-              _View.activity => AlertsActivity(
-                key: ValueKey(_activityVersion),
-                viewer: _viewer,
-              ),
+              _View.activity => AlertsActivity(viewer: _viewer),
               _ => Column(
                 children: [
                   _filters(),
@@ -725,28 +1628,6 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  if (_selected case final alert?)
-                                    Card(
-                                      color: AppColors.lightGreenBackground,
-                                      child: Column(
-                                        children: [
-                                          _row(alert),
-                                          Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                              16,
-                                              0,
-                                              16,
-                                              10,
-                                            ),
-                                            child: Text(
-                                              alert.description,
-                                              maxLines: 3,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
                                   Text(
                                     'Nearby Alerts',
                                     style: Theme.of(context)
@@ -785,6 +1666,13 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
                               ),
                             ),
                           ),
+                          if (_selectedPins.isNotEmpty)
+                            Positioned(
+                              top: 8,
+                              left: 0,
+                              right: 0,
+                              child: _pinPreview(),
+                            ),
                         ],
                       ),
                     ),
@@ -804,51 +1692,59 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        indicatorColor: AppColors.lightGreenBackground,
-        selectedIndex: switch (_view) {
-          _View.home => 0,
-          _View.feed => 3,
-          _View.activity => 0,
-          _ => 1,
-        },
-        onDestinationSelected: (index) {
-          if (index == 2) {
-            _create();
-            return;
-          }
-          if (index == 4) {
-            _openProfile();
-            return;
-          }
-          _switch(
-            [
-              _View.home,
-              _view == _View.list ? _View.list : _View.map,
-              _View.home,
-              _View.feed,
-              _View.activity,
-            ][index],
-          );
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Map'),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            label: 'Create',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.campaign_outlined),
-            label: 'Announcements',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
-          ),
-        ],
-      ),
+      bottomNavigationBar: _view == _View.home
+          ? null
+          : NavigationBar(
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              indicatorColor: AppColors.lightGreenBackground,
+              selectedIndex: switch (_view) {
+                _View.home => 0,
+                _View.feed => 3,
+                _View.activity => 0,
+                _ => 1,
+              },
+              onDestinationSelected: (index) {
+                if (index == 2) {
+                  _create(announcement: true);
+                  return;
+                }
+                if (index == 4) {
+                  _openProfile();
+                  return;
+                }
+                _switch(
+                  [
+                    _View.home,
+                    _view == _View.list ? _View.list : _View.map,
+                    _View.home,
+                    _View.feed,
+                    _View.activity,
+                  ][index],
+                );
+              },
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.map_outlined),
+                  label: 'Map',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.add_circle_outline),
+                  label: 'Create',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.campaign_outlined),
+                  label: 'Announcements',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  label: 'Profile',
+                ),
+              ],
+            ),
     );
   }
 
@@ -865,4 +1761,36 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen> {
       // Leave the current view usable during a temporary network failure.
     }
   }
+}
+
+class _SafetyBadge extends StatelessWidget {
+  const _SafetyBadge({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .18),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Colors.white.withValues(alpha: .24)),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.shield_outlined, color: Colors.white, size: 13),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+            letterSpacing: .55,
+          ),
+        ),
+      ],
+    ),
+  );
 }

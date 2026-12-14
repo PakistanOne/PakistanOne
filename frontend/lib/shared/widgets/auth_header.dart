@@ -6,12 +6,14 @@ class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool showBackButton;
+  final double topRowHeight;
 
   const AuthHeader({
     super.key,
     required this.title,
     required this.subtitle,
     this.showBackButton = true,
+    this.topRowHeight = 40,
   });
 
   @override
@@ -24,7 +26,7 @@ class AuthHeader extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(
-              height: 38,
+              height: topRowHeight,
               child: Stack(
                 alignment: Alignment.center,
                 children: [

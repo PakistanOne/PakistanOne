@@ -1,97 +1,308 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pakistanone/features/dashboard/services/nearby_news.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class PakistanNewsItem {
-  final String category, headline, summary, time, image;
-  const PakistanNewsItem({
-    required this.category,
-    required this.headline,
-    required this.summary,
-    required this.time,
-    required this.image,
-  });
-}
-
-const pakistanNewsItems = <PakistanNewsItem>[
-  PakistanNewsItem(
-    category: 'PUBLIC SERVICES',
-    headline: 'Digital public services become easier to access',
-    summary:
-        'Explore identity, passport, licence and citizen services from one organized place inside PakistanOne.',
-    time: 'Featured update',
-    image: 'assets/images/dashboard/pakistan_civic.png',
-  ),
-  PakistanNewsItem(
-    category: 'EDUCATION',
-    headline: 'Students can explore institutes and compare options',
-    summary:
-        'Search universities, colleges and schools, or use the guided university matching experience.',
-    time: 'PakistanOne guide',
-    image: 'assets/images/dashboard/education_campus.png',
-  ),
-  PakistanNewsItem(
-    category: 'UTILITY BILLS',
-    headline: 'Keep everyday bill payments organized',
-    summary:
-        'Find electricity, gas, water, internet and mobile bill services through the new Bills hub.',
-    time: 'Service update',
-    image: 'assets/images/dashboard/citizen_services.png',
-  ),
-];
-
-class NewsListScreen extends StatelessWidget {
-  const NewsListScreen({super.key});
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Theme.of(context).colorScheme.surface,
-    appBar: AppBar(
-      title: const Text('News & updates'),
-      centerTitle: true,
-      backgroundColor: Colors.transparent,
-    ),
-    body: ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-      itemCount: pakistanNewsItems.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 12),
-      itemBuilder: (context, index) =>
-          _NewsListCard(item: pakistanNewsItems[index]),
+AppBar _newsAppBar(
+  BuildContext context,
+  String title, {
+  List<Widget>? actions,
+}) {
+  final theme = Theme.of(context);
+  return AppBar(
+    title: Text(title),
+    centerTitle: true,
+    actions: actions,
+    backgroundColor: theme.colorScheme.surface,
+    foregroundColor: theme.colorScheme.onSurface,
+    systemOverlayStyle: SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarBrightness: theme.brightness,
+      statusBarIconBrightness: theme.brightness == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark,
     ),
   );
 }
 
-class NewsDetailScreen extends StatelessWidget {
-  final PakistanNewsItem item;
-  const NewsDetailScreen({super.key, required this.item});
+class NewsListScreen extends StatelessWidget {
+  const NewsListScreen({super.key, required this.news});
+
+  final NearbyNews news;
+
+  Future<void> _editFilters(BuildContext context) async {
+    final selected = Set<NewsCategory>.of(news.categories);
+    final apply = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'News preferences',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Expanded(child: Text('Categories')),
+                    TextButton(
+                      onPressed: () => setSheetState(() {
+                        if (selected.length == NewsCategory.values.length) {
+                          selected.clear();
+                        } else {
+                          selected.addAll(NewsCategory.values);
+                        }
+                      }),
+                      child: Text(
+                        selected.length == NewsCategory.values.length
+                            ? 'Clear all'
+                            : 'Select all',
+                      ),
+                    ),
+                  ],
+                ),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final category in NewsCategory.values)
+                      FilterChip(
+                        label: Text(category.label),
+                        selected: selected.contains(category),
+                        onSelected: (enabled) => setSheetState(() {
+                          if (enabled) {
+                            selected.add(category);
+                          } else {
+                            selected.remove(category);
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(sheetContext, true),
+                    child: const Text('Apply'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (apply == true && context.mounted) {
+      await _save(context, () => news.saveFilters(selected));
+    }
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } on Exception {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Preferences could not be saved for next time.'),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).colorScheme.surface,
-    appBar: AppBar(
-      backgroundColor: Colors.transparent,
-      title: const Text('Update'),
-      centerTitle: true,
+    appBar: _newsAppBar(
+      context,
+      'PakistanOne updates',
+      actions: [
+        ListenableBuilder(
+          listenable: news,
+          builder: (context, _) => IconButton(
+            tooltip: 'News preferences',
+            icon: const Icon(Icons.tune),
+            onPressed: news.ready ? () => _editFilters(context) : null,
+          ),
+        ),
+      ],
     ),
+    body: ListenableBuilder(
+      listenable: news,
+      builder: (context, _) => RefreshIndicator(
+        onRefresh: news.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PopupMenuButton<NewsArea>(
+                tooltip: 'Choose city',
+                enabled: news.ready,
+                initialValue: news.area,
+                onSelected: (area) =>
+                    _save(context, () => news.selectArea(area)),
+                itemBuilder: (context) => [
+                  for (final area in NewsArea.values)
+                    PopupMenuItem(value: area, child: Text(area.label)),
+                ],
+                child: Chip(
+                  avatar: const Icon(Icons.location_on_outlined, size: 18),
+                  label: Text(news.area.label),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (news.loading || !news.ready) const LinearProgressIndicator(),
+            if (news.failure case final failure? when !news.loading)
+              Row(
+                children: [
+                  Expanded(child: Text(failure)),
+                  TextButton(
+                    onPressed: news.refresh,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              )
+            else if (news.ready &&
+                !news.loading &&
+                news.visibleArticles.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  news.categories.isEmpty
+                      ? 'Select categories to see stories.'
+                      : 'No recent local stories match your selected filters.',
+                ),
+              ),
+            for (final item in news.visibleArticles)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: NewsListCard(item: item),
+              ),
+            if (news.ready) ...[
+              for (final item in news.updates)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: NewsListCard(item: item),
+                ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _NewsCategoryMarker extends StatelessWidget {
+  const _NewsCategoryMarker({required this.item, this.large = false});
+
+  final PakistanNewsItem item;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final icon = switch (item.markerCategory ?? item.category) {
+      NewsCategory.local => Icons.location_on_outlined,
+      NewsCategory.traffic => Icons.directions_bus_outlined,
+      NewsCategory.weather => Icons.cloud_outlined,
+      NewsCategory.safety => Icons.shield_outlined,
+      NewsCategory.publicServices => Icons.account_balance_outlined,
+      NewsCategory.education => Icons.menu_book_outlined,
+      NewsCategory.health => Icons.local_hospital_outlined,
+      NewsCategory.utilities => Icons.bolt_outlined,
+      NewsCategory.app => Icons.campaign_outlined,
+    };
+    return Container(
+      width: large ? 64 : 34,
+      height: large ? 64 : 34,
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          colors.primary.withValues(alpha: .16),
+          colors.surface,
+        ),
+        borderRadius: BorderRadius.circular(large ? 18 : 9),
+      ),
+      child: Icon(
+        icon,
+        size: large ? 30 : 19,
+        color: colors.brightness == Brightness.dark
+            ? const Color(0xFFA3E8CC)
+            : colors.primary,
+      ),
+    );
+  }
+}
+
+class NewsDetailScreen extends StatefulWidget {
+  final PakistanNewsItem item;
+  const NewsDetailScreen({super.key, required this.item});
+
+  @override
+  State<NewsDetailScreen> createState() => _NewsDetailScreenState();
+}
+
+class _NewsDetailScreenState extends State<NewsDetailScreen> {
+  PakistanNewsItem get item => widget.item;
+  late final _publisherPreview = NearbyNews.loadPreview(item.articleUrl);
+
+  Widget _preview(
+    BuildContext context,
+    String summary, {
+    bool headlineOnly = false,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (item.articleUrl.isNotEmpty) ...[
+          Text(
+            headlineOnly ? 'From the headline' : 'Story preview',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+        ],
+        Text(summary, style: Theme.of(context).textTheme.bodyLarge),
+      ],
+    ),
+  );
+
+  String get _headlinePreview {
+    final source = item.source.isEmpty ? 'The publisher' : item.source;
+    final location = item.place.isEmpty ? '' : ' for ${item.place}';
+    return '$source ran the headline “${item.headline}”. '
+        'This story is listed under ${item.category.label.toLowerCase()}$location. '
+        'Open the publisher’s report for the full details.';
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    appBar: _newsAppBar(context, 'Update'),
     body: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Image.asset(
-              item.image,
-              width: double.infinity,
-              height: 210,
-              fit: BoxFit.cover,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            item.category,
-            style: const TextStyle(
-              color: Color(0xFF087A57),
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1,
-            ),
+          Row(
+            children: [
+              _NewsCategoryMarker(item: item),
+              const SizedBox(width: 10),
+              Expanded(child: Text(item.label)),
+            ],
           ),
           const SizedBox(height: 9),
           Text(
@@ -105,118 +316,135 @@ class NewsDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            item.time,
-            style: TextStyle(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? const Color(0xFF9FB0A8)
-                  : const Color(0xFF7A8580),
-              fontSize: 12,
-            ),
+            [
+              item.source,
+              item.caption,
+            ].where((part) => part.isNotEmpty).join(' · '),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 20),
-          Text(
-            item.summary,
-            style: TextStyle(
-              fontSize: 15,
-              height: 1.65,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: .82),
+          if (item.distanceKm != null && item.place.isNotEmpty)
+            Text(item.place, style: Theme.of(context).textTheme.bodySmall),
+          if (item.articleUrl.isNotEmpty)
+            FutureBuilder<String>(
+              future: _publisherPreview,
+              builder: (context, snapshot) {
+                final latest = snapshot.data ?? '';
+                final summary = latest.isEmpty ? item.summary.trim() : latest;
+                return summary.isEmpty
+                    ? _preview(context, _headlinePreview, headlineOnly: true)
+                    : _preview(context, summary);
+              },
+            )
+          else if (item.summary.trim().isNotEmpty)
+            _preview(context, item.summary.trim()),
+          if (item.articleUrl.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () async {
+                final opened = await launchUrl(
+                  Uri.parse(item.articleUrl),
+                  mode: LaunchMode.externalApplication,
+                );
+                if (!opened && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not open the article.'),
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.open_in_new),
+              label: const Text('Read at source'),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'PakistanOne brings useful national services and important platform updates together so users can discover what they need quickly. A verified live editorial news feed can be connected here later.',
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.65,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: .72),
-            ),
-          ),
+          ],
         ],
       ),
     ),
   );
 }
 
-class _NewsListCard extends StatelessWidget {
+class NewsListCard extends StatelessWidget {
   final PakistanNewsItem item;
-  const _NewsListCard({required this.item});
+  final bool _carousel;
+
+  const NewsListCard({super.key, required this.item}) : _carousel = false;
+  const NewsListCard.carousel({super.key, required this.item})
+    : _carousel = true;
+
   @override
-  Widget build(BuildContext context) => Material(
-    color: Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF172E26)
-        : Colors.white,
-    borderRadius: BorderRadius.circular(18),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => NewsDetailScreen(item: item)),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final radius = BorderRadius.circular(_carousel ? 20 : 12);
+    final tint = colors.brightness == Brightness.dark ? .09 : .045;
+    return Material(
+      color: Color.alphaBlend(
+        colors.primary.withValues(alpha: _carousel ? tint + .04 : tint),
+        colors.surface,
       ),
-      child: Container(
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? const Color(0xFF355047)
-                : const Color(0xFFE2E9E5),
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => NewsDetailScreen(item: item)),
+        ),
+        child: Padding(
+          padding: _carousel
+              ? const EdgeInsets.all(16)
+              : const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Row(
+            children: [
+              _NewsCategoryMarker(item: item, large: _carousel),
+              SizedBox(width: _carousel ? 14 : 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                    if (_carousel) const SizedBox(height: 4),
+                    Text(
+                      item.headline,
+                      maxLines: _carousel ? 3 : 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: _carousel ? 15 : 14,
+                        height: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: colors.onSurface,
+                      ),
+                    ),
+                    if (item.caption.isNotEmpty) ...[
+                      if (_carousel) const SizedBox(height: 5),
+                      Text(
+                        item.caption,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(
+                _carousel
+                    ? Icons.arrow_forward_rounded
+                    : Icons.chevron_right_rounded,
+                size: 18,
+                color: colors.onSurfaceVariant,
+              ),
+            ],
           ),
         ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(13),
-              child: Image.asset(
-                item.image,
-                width: 92,
-                height: 88,
-                fit: BoxFit.cover,
-              ),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.category,
-                    style: const TextStyle(
-                      fontSize: 9.5,
-                      color: Color(0xFF087A57),
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    item.headline,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.25,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.time,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: Color(0xFF84908A),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF9AA59F)),
-          ],
-        ),
       ),
-    ),
-  );
+    );
+  }
 }

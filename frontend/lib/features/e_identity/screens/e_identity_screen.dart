@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/features/alerts/screens/blood_requests_screen.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/utils/snackbar_util.dart';
 import 'package:pakistanone/features/e_identity/models/e_identity_profile.dart';
@@ -56,7 +57,21 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('E-Identity')),
+    appBar: AppBar(
+      title: const Text('E-Identity'),
+      actions: [
+        IconButton(
+          tooltip: 'Blood donor settings',
+          icon: const Icon(Icons.bloodtype_outlined),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => const BloodDonorSettingsScreen(),
+            ),
+          ),
+        ),
+      ],
+    ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : _error != null
@@ -65,15 +80,29 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
         ? Center(
             child: Padding(
               padding: const EdgeInsets.all(28),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.badge_outlined, size: 58, color: AppColors.primaryGreen),
-                const SizedBox(height: 16),
-                const Text('Create your identity profile or add documents to your secure vault.', textAlign: TextAlign.center),
-                const SizedBox(height: 18),
-                PrimaryButton(text: 'Create profile', onPressed: _openForm),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(onPressed: _openVault, icon: const Icon(Icons.folder_copy_outlined), label: const Text('Open document vault')),
-              ]),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.badge_outlined,
+                    size: 58,
+                    color: AppColors.primaryGreen,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Create your identity profile or add documents to your secure vault.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 18),
+                  PrimaryButton(text: 'Create profile', onPressed: _openForm),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _openVault,
+                    icon: const Icon(Icons.folder_copy_outlined),
+                    label: const Text('Open document vault'),
+                  ),
+                ],
+              ),
             ),
           )
         : RefreshIndicator(
@@ -386,10 +415,7 @@ class _SectionCard extends StatelessWidget {
 class _MessageState extends StatelessWidget {
   final String message;
   final VoidCallback onPressed;
-  const _MessageState({
-    required this.message,
-    required this.onPressed,
-  });
+  const _MessageState({required this.message, required this.onPressed});
 
   @override
   Widget build(BuildContext context) => Center(

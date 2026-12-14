@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
+import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
 import '../models/government_models.dart';
@@ -110,6 +111,8 @@ class _GovernmentServiceMapScreenState
   List<GovernmentServiceItem> _services = [];
   String? _category;
   GovernmentServiceItem? _service;
+  maps.LatLng _center = _abbottabad;
+  String _query = '';
 
   @override
   void initState() {
@@ -133,8 +136,8 @@ class _GovernmentServiceMapScreenState
       _services.map((service) async {
         final offices = await api.nearbyOffices(
           serviceId: service.id,
-          latitude: _abbottabad.latitude,
-          longitude: _abbottabad.longitude,
+          latitude: _center.latitude,
+          longitude: _center.longitude,
         );
         return [for (final office in offices) _ServicePin(office, service)];
       }),
@@ -153,6 +156,98 @@ class _GovernmentServiceMapScreenState
       Color(0xFF4D7660),
     ];
     return colors[_services.indexOf(service) % colors.length];
+  }
+
+  void _showLegend() => showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      scrollable: true,
+      title: const Text('Office map pins'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Pin colors identify the government service. Tap a pin for office details.',
+          ),
+          const SizedBox(height: 8),
+          for (final service in _services)
+            ListTile(
+              dense: true,
+              leading: Icon(Icons.location_on, color: _color(service)),
+              title: Text(service.title),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _search() async {
+    var query = _query;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Search offices and services'),
+        content: TextFormField(
+          initialValue: query,
+          autofocus: true,
+          onChanged: (value) => query = value,
+          onFieldSubmitted: (_) => Navigator.pop(dialogContext, query.trim()),
+          decoration: const InputDecoration(
+            hintText: 'Office, service, or area',
+            prefixIcon: Icon(Icons.search),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, ''),
+            child: const Text('Clear'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, query.trim()),
+            child: const Text('Search'),
+          ),
+        ],
+      ),
+    );
+    if (result != null && mounted) setState(() => _query = result);
+  }
+
+  Future<void> _recenter() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw Exception('Turn on location services to recenter the map.');
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        throw Exception('Allow location access to recenter the map.');
+      }
+      final position = await Geolocator.getCurrentPosition();
+      if (!mounted) return;
+      _center = maps.LatLng(position.latitude, position.longitude);
+      await _map?.animateCamera(maps.CameraUpdate.newLatLngZoom(_center, 13));
+      setState(() {
+        _result = _load();
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.toString().replaceFirst('Exception: ', '')),
+          ),
+        );
+      }
+    }
   }
 
   void _openDetails(GovernmentServiceItem service) {
@@ -174,12 +269,11 @@ class _GovernmentServiceMapScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(office.name, style: Theme.of(context).textTheme.titleMedium),
-            if (office.locationStatus != 'approximate' &&
-                office.address.isNotEmpty)
-              Text(office.address),
-            if (office.locationStatus == 'approximate' &&
-                office.city.isNotEmpty)
+            if (office.address.isNotEmpty) Text(office.address),
+            if (office.address.isEmpty && office.city.isNotEmpty)
               Text(office.city),
+            if (office.hasApproximateLocation) const Text('Approximate map pin'),
+            if (office.insiderTip.isNotEmpty) Text(office.insiderTip),
             if (pin.service.shortDescription.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
@@ -241,6 +335,17 @@ class _GovernmentServiceMapScreenState
             ],
           ),
         ),
+        if (_query.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+              child: InputChip(
+                label: Text('Search: $_query'),
+                onDeleted: () => setState(() => _query = ''),
+              ),
+            ),
+          ),
         if (_category != null)
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -307,58 +412,41 @@ class _GovernmentServiceMapScreenState
   }
 
   Widget _officeSheet(List<_ServicePin> pins) => DraggableScrollableSheet(
+    expand: false,
     initialChildSize: .24,
     minChildSize: .12,
     maxChildSize: .78,
     builder: (context, controller) => Material(
       elevation: 6,
+      color: Theme.of(context).colorScheme.surface,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       clipBehavior: Clip.antiAlias,
       child: ListView(
         controller: controller,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
         children: [
-          Center(
-            child: Container(
-              width: 38,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Theme.of(context).dividerColor,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
+          Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(
+            color: Theme.of(context).dividerColor,
+            borderRadius: BorderRadius.circular(4),
+          ))),
           const SizedBox(height: 8),
-          Text(
-            'Services at offices',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          Text('Services at offices', style: Theme.of(context).textTheme.titleMedium),
           if (pins.isEmpty) ...[
             const Text('No office is listed for this selection.'),
             if (_service != null)
-              TextButton(
-                onPressed: () => _openDetails(_service!),
-                child: const Text('View details'),
-              ),
+              TextButton(onPressed: () => _openDetails(_service!), child: const Text('View details')),
           ],
           for (final pin in pins)
             Card(
               color: governmentTint(context),
-              elevation: 1,
-              shadowColor: AppColors.shadowColor,
               margin: const EdgeInsets.only(top: 9),
               child: ListTile(
-                leading: Icon(
-                  governmentIconFor(pin.service.category),
-                  color: _color(pin.service),
-                ),
+                leading: Icon(governmentIconFor(pin.service.category), color: _color(pin.service)),
                 title: Text(pin.service.title),
                 subtitle: Text(pin.office.name),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
-                  _map?.animateCamera(
-                    maps.CameraUpdate.newLatLngZoom(pin.point, 15),
-                  );
+                  _map?.animateCamera(maps.CameraUpdate.newLatLngZoom(pin.point, 15));
                   _select(pin);
                 },
               ),
@@ -373,7 +461,11 @@ class _GovernmentServiceMapScreenState
         .where(
           (pin) =>
               (_category == null || pin.service.category == _category) &&
-              (_service == null || pin.service == _service),
+              (_service == null || pin.service == _service) &&
+              (_query.isEmpty ||
+                  '${pin.service.title} ${pin.service.category} ${pin.office.name} ${pin.office.city}'
+                      .toLowerCase()
+                      .contains(_query.toLowerCase())),
         )
         .toList();
     return Column(
@@ -383,17 +475,27 @@ class _GovernmentServiceMapScreenState
           child: Stack(
             children: [
               maps.GoogleMap(
-                initialCameraPosition: const maps.CameraPosition(
-                  target: _abbottabad,
+                initialCameraPosition: maps.CameraPosition(
+                  target: _center,
                   zoom: 13,
                 ),
                 onMapCreated: (controller) => _map = controller,
                 markers: _markers(visible),
                 zoomControlsEnabled: false,
                 mapToolbarEnabled: false,
-                padding: const EdgeInsets.only(bottom: 130),
+                padding: const EdgeInsets.only(bottom: 80),
               ),
-              _officeSheet(visible),
+              Positioned(
+                right: 16,
+                top: 16,
+                child: FloatingActionButton.small(
+                  heroTag: 'government-map-recenter',
+                  tooltip: 'Recenter on my location',
+                  onPressed: _recenter,
+                  child: const Icon(Icons.my_location),
+                ),
+              ),
+              Positioned.fill(child: Align(alignment: Alignment.bottomCenter, child: _officeSheet(visible))),
             ],
           ),
         ),
@@ -403,14 +505,30 @@ class _GovernmentServiceMapScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Government services')),
+    appBar: AppBar(
+      title: const Text('Government services'),
+      actions: [
+        IconButton(
+          tooltip: 'Pin color guide',
+          icon: const Icon(Icons.info_outline),
+          onPressed: _showLegend,
+        ),
+        IconButton(
+          tooltip: 'Search offices and services',
+          icon: const Icon(Icons.search),
+          onPressed: _search,
+        ),
+      ],
+    ),
     body: SafeArea(
       child: Column(
         children: [
+          const SizedBox(height: 16),
           GovernmentViewSwitch(
             mapSelected: true,
             onSwitch: () => Navigator.pop(context),
           ),
+          const SizedBox(height: 12),
           Expanded(
             child: FutureBuilder<List<_ServicePin>>(
               future: _result,
@@ -422,7 +540,9 @@ class _GovernmentServiceMapScreenState
                       children: [
                         const Text('Office locations could not be loaded.'),
                         TextButton(
-                          onPressed: () => setState(() => _result = _load()),
+                          onPressed: () => setState(() {
+                            _result = _load();
+                          }),
                           child: const Text('Try again'),
                         ),
                       ],

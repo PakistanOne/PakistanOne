@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pakistanone/features/alerts/screens/alerts_support_screen.dart';
@@ -23,8 +24,35 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   late Future<CommunityAlert> _alert = _api.detail(_args);
   late Future<Map<String, dynamic>> _engagement = _api.alertRequest(
     _args,
-    suffix: _args.ownSubmission ? '/responses' : '/comments',
+    suffix: '/comments',
   );
+  Future<Map<String, dynamic>>? _privateResponses;
+  Timer? _discussionTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _discussionTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true || _saving) {
+        return;
+      }
+      _refreshDiscussion();
+    });
+  }
+
+  @override
+  void dispose() {
+    _discussionTimer?.cancel();
+    super.dispose();
+  }
+
+  void _refreshDiscussion() => setState(() {
+    _engagement = _api.alertRequest(_args, suffix: '/comments');
+    if (_privateResponses != null) {
+      _privateResponses = _api.alertRequest(_args, suffix: '/responses');
+    }
+  });
+
   final _images = <int, Future<String>>{};
   Future<AlertsPage>? _related;
   bool _saving = false;
@@ -172,6 +200,71 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
     }
   });
 
+  Future<void> _review(String vote) => _action(() async {
+    await _api.alertRequest(
+      _args,
+      suffix: '/verification',
+      method: 'PUT',
+      body: {'vote': vote},
+    );
+    if (!mounted) return;
+    setState(() => _alert = _api.detail(_args));
+    _notify('Your review was saved.');
+  });
+
+  Widget _verification(CommunityAlert alert) => Card(
+    elevation: 0,
+    color: Theme.of(context).colorScheme.surfaceContainerLow,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Safety Network reviews',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            verificationLabels.entries
+                .map(
+                  (entry) =>
+                      '${alert.verification[entry.key] ?? 0} ${entry.value.toLowerCase()}',
+                )
+                .join(' · '),
+          ),
+          if (alert.canReview) ...[
+            const SizedBox(height: 10),
+            Text(
+              alert.myVote == null
+                  ? 'Choose what you can verify from what you know.'
+                  : 'Your review: ${verificationLabels[alert.myVote]}',
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (value, label, icon) in const [
+                  ('confirmed', 'Confirm', Icons.check_circle_outline),
+                  ('unsure', 'Unsure', Icons.help_outline),
+                  ('rejected', 'Reject', Icons.cancel_outlined),
+                ])
+                  ChoiceChip(
+                    avatar: Icon(icon, size: 18),
+                    label: Text(label),
+                    selected: alert.myVote == value,
+                    onSelected: _saving || alert.myVote == value
+                        ? null
+                        : (_) => _review(value),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   Widget _media(CommunityAlert alert) => SizedBox(
     height: 136,
     child: ListView(
@@ -238,22 +331,17 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   );
 
   Widget _discussion(CommunityAlert alert) {
-    if (_args.ownSubmission && alert.kind != 'response') {
-      return const SizedBox.shrink();
-    }
     return FutureBuilder<Map<String, dynamic>>(
       future: _engagement,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
+        if (snapshot.connectionState != ConnectionState.done &&
+            !snapshot.hasData) {
           return const LinearProgressIndicator();
         }
         if (snapshot.hasError) {
           return TextButton(
             onPressed: () => setState(
-              () => _engagement = _api.alertRequest(
-                _args,
-                suffix: _args.ownSubmission ? '/responses' : '/comments',
-              ),
+              () => _engagement = _api.alertRequest(_args, suffix: '/comments'),
             ),
             child: Text(alertsError(snapshot.error)),
           );
@@ -313,27 +401,62 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                 ],
               ),
             const SizedBox(height: 12),
-            Text(
-              _args.ownSubmission ? 'Private responses' : 'Recent Comments',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (rows.isEmpty)
-              ListTile(
-                title: Text(
-                  _args.ownSubmission
-                      ? 'No responses yet.'
-                      : 'No comments yet.',
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Recent Comments',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ),
-              ),
+                IconButton(
+                  onPressed: _refreshDiscussion,
+                  tooltip: 'Refresh comments',
+                  icon: const Icon(Icons.refresh),
+                ),
+              ],
+            ),
+            if (rows.isEmpty) const ListTile(title: Text('No comments yet.')),
             for (final row in rows)
               ListTile(
-                leading: Icon(
-                  _args.ownSubmission
-                      ? Icons.lock_outline
-                      : Icons.chat_bubble_outline,
-                ),
+                leading: const Icon(Icons.chat_bubble_outline),
                 title: Text((row['text'] ?? row['kind']) as String),
               ),
+            if (_args.ownSubmission && alert.kind == 'response') ...[
+              Text(
+                'Private responses',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              FutureBuilder<Map<String, dynamic>>(
+                future: _privateResponses ??= _api.alertRequest(
+                  _args,
+                  suffix: '/responses',
+                ),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return TextButton(
+                      onPressed: _refreshDiscussion,
+                      child: Text(alertsError(snapshot.error)),
+                    );
+                  }
+                  if (!snapshot.hasData) return const LinearProgressIndicator();
+                  final responses = snapshot.data!['data'] as List<dynamic>;
+                  return Column(
+                    children: [
+                      if (responses.isEmpty)
+                        const ListTile(
+                          title: Text('No private responses yet.'),
+                        ),
+                      for (final row in responses)
+                        ListTile(
+                          leading: const Icon(Icons.lock_outline),
+                          title: Text((row['text'] ?? row['kind']) as String),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
           ],
         );
       },
@@ -385,7 +508,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Alert Details'),
+      title: Text(_args.review ? 'Review announcement' : 'Alert Details'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
     ),
@@ -464,74 +587,83 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                   ),
                 ),
               ),
-            Wrap(
-              spacing: 8,
-              children: [
-                if (alert.canShare)
-                  TextButton.icon(
-                    onPressed: _saving ? null : _share,
-                    icon: const Icon(Icons.share_outlined),
-                    label: const Text('Share'),
-                  ),
-                if (!_args.ownSubmission)
-                  TextButton.icon(
-                    onPressed: _saving ? null : _report,
-                    icon: const Icon(Icons.flag_outlined),
-                    label: const Text('Report'),
-                  ),
-                if (!_args.ownSubmission)
-                  TextButton.icon(
-                    icon: const Icon(Icons.rate_review_outlined),
-                    label: const Text('Feedback'),
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AlertsSupportScreen(
-                          alertId: alert.id,
-                          sendFeedback: (rating, text) async {
-                            await _api.alertRequest(
-                              _args,
-                              suffix: '/feedback',
-                              method: 'POST',
-                              body: {
-                                'rating': rating,
-                                if (text.isNotEmpty) 'text': text,
-                              },
-                            );
-                          },
+            if (alert.canReview ||
+                _args.ownSubmission ||
+                alert.verification.values.any((count) => count > 0)) ...[
+              const SizedBox(height: 12),
+              _verification(alert),
+            ],
+            if (!_args.review)
+              Wrap(
+                spacing: 8,
+                children: [
+                  if (alert.canShare)
+                    TextButton.icon(
+                      onPressed: _saving ? null : _share,
+                      icon: const Icon(Icons.share_outlined),
+                      label: const Text('Share'),
+                    ),
+                  if (!_args.ownSubmission)
+                    TextButton.icon(
+                      onPressed: _saving ? null : _report,
+                      icon: const Icon(Icons.flag_outlined),
+                      label: const Text('Report'),
+                    ),
+                  if (!_args.ownSubmission)
+                    TextButton.icon(
+                      icon: const Icon(Icons.rate_review_outlined),
+                      label: const Text('Feedback'),
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AlertsSupportScreen(
+                            alertId: alert.id,
+                            sendFeedback: (rating, text) async {
+                              await _api.alertRequest(
+                                _args,
+                                suffix: '/feedback',
+                                method: 'POST',
+                                body: {
+                                  'rating': rating,
+                                  if (text.isNotEmpty) 'text': text,
+                                },
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                if (_args.ownSubmission && alert.status == 'pending')
-                  TextButton.icon(
-                    onPressed: _saving
-                        ? null
-                        : () => _action(() async {
-                            await _api.alertRequest(
-                              _args,
-                              suffix: '/status',
-                              method: 'PATCH',
-                              body: {'status': 'published'},
-                            );
-                            if (mounted) {
-                              setState(() => _alert = _api.detail(_args));
-                            }
-                          }),
-                    icon: const Icon(Icons.publish_outlined),
-                    label: const Text('Publish alert'),
-                  ),
-                if (_args.ownSubmission && alert.status != 'archived')
-                  TextButton.icon(
-                    onPressed: _saving ? null : _archive,
-                    icon: const Icon(Icons.archive_outlined),
-                    label: const Text('Archive'),
-                  ),
-              ],
-            ),
-            _discussion(alert),
-            const SizedBox(height: 16),
-            _relatedAlerts(alert),
+                  if (_args.ownSubmission && alert.status == 'pending')
+                    TextButton.icon(
+                      onPressed: _saving
+                          ? null
+                          : () => _action(() async {
+                              await _api.alertRequest(
+                                _args,
+                                suffix: '/status',
+                                method: 'PATCH',
+                                body: {'status': 'published'},
+                              );
+                              if (mounted) {
+                                setState(() => _alert = _api.detail(_args));
+                              }
+                            }),
+                      icon: const Icon(Icons.publish_outlined),
+                      label: const Text('Publish alert'),
+                    ),
+                  if (_args.ownSubmission && alert.status != 'archived')
+                    TextButton.icon(
+                      onPressed: _saving ? null : _archive,
+                      icon: const Icon(Icons.archive_outlined),
+                      label: const Text('Archive'),
+                    ),
+                ],
+              ),
+            if (!_args.review) ...[
+              _discussion(alert),
+              const SizedBox(height: 16),
+              _relatedAlerts(alert),
+            ],
           ],
         );
       },

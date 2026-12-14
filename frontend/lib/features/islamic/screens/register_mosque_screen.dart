@@ -1,5 +1,4 @@
 import 'dart:convert';
-import '../services/jamaat_time_rules.dart';
 import 'package:flutter/material.dart';
 import '../widgets/switchable_mosque_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -23,28 +22,10 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _address = TextEditingController();
-  final _times = <String, TimeOfDay>{};
-  static const _prayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   static const _green = Color(0xFF006B3C);
   LatLng? _pin;
-  late DateTime _date;
   bool _saving = false;
-  bool _checking = true;
-  bool? _isManager;
   String? _error;
-  DateTime get _today {
-    final p = DateTime.now().toUtc().add(const Duration(hours: 5));
-    return DateTime(p.year, p.month, p.day);
-  }
-
-  String get _dateString =>
-      '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}';
-  @override
-  void initState() {
-    super.initState();
-    _date = _today;
-    _checkManager();
-  }
 
   @override
   void dispose() {
@@ -62,44 +43,6 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
     };
-  }
-
-  Future<void> _checkManager() async {
-    setState(() {
-      _checking = true;
-      _error = null;
-    });
-    try {
-      final response = await http
-          .get(
-            Uri.parse('${widget.apiGatewayUrl}/api/islamic/managers/me'),
-            headers: await _headers(),
-          )
-          .timeout(const Duration(seconds: 15));
-      final body = jsonDecode(response.body) as Map<String, dynamic>;
-      if (response.statusCode != 200) {
-        throw Exception(
-          body['message'] ?? 'Could not check manager registration.',
-        );
-      }
-      if (mounted) {
-        setState(() {
-          _isManager = body['data']['isManager'] == true;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e.toString().replaceFirst('Exception: ', '');
-        });
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _checking = false;
-        });
-      }
-    }
   }
 
   Future<void> _chooseLocation() async {
@@ -120,52 +63,9 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    if (_pin == null || _times.length != 5) {
-      setState(() {
-        _error = 'Choose the mosque location and all five Jamaat timings.';
-      });
+    if (_pin == null) {
+      setState(() => _error = 'Choose the mosque location.');
       return;
-    }
-    for (final entry in _times.entries) {
-      if (!JamaatTimeRules.validPeriod(
-        entry.key,
-        entry.value.hour * 60 + entry.value.minute,
-      )) {
-        setState(
-          () => _error = entry.key == 'fajr'
-              ? 'Fajr Jamaat must be in AM. Check AM/PM in the time picker.'
-              : 'Dhuhr Jamaat must be in PM. Check AM/PM in the time picker.',
-        );
-        return;
-      }
-    }
-    if (_isManager == null) {
-      await _checkManager();
-      return;
-    }
-    var enroll = _isManager!;
-    if (!enroll) {
-      final answer = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Become this mosque’s manager?'),
-          content: const Text(
-            'As a manager, you can update its Jamaat timings. You can also register the mosque without becoming a manager.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Mosque only'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Register as manager'),
-            ),
-          ],
-        ),
-      );
-      if (answer == null || !mounted) return;
-      enroll = answer;
     }
     setState(() {
       _saving = true;
@@ -181,14 +81,6 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
               'address': _address.text.trim(),
               'latitude': _pin!.latitude,
               'longitude': _pin!.longitude,
-              'date': _dateString,
-              'registerAsManager': enroll,
-              'timings': _times.map(
-                (key, t) => MapEntry(
-                  key,
-                  '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
-                ),
-              ),
             }),
           )
           .timeout(const Duration(seconds: 25));
@@ -270,83 +162,20 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Jamaat timings · Pakistan time'),
-              subtitle: Text(_dateString),
-              trailing: const Icon(Icons.calendar_month),
-              onTap: _saving
-                  ? null
-                  : () async {
-                      final d = await showDatePicker(
-                        context: context,
-                        initialDate: _date.isBefore(_today) ? _today : _date,
-                        firstDate: _today,
-                        lastDate: _today.add(const Duration(days: 9)),
-                      );
-                      if (d != null && mounted) {
-                        setState(() {
-                          _date = d;
-                        });
-                      }
-                    },
+            const Text(
+              'After registering the mosque, apply as a manager from its details page to publish Jamaat timings.',
             ),
-            for (final prayer in _prayers)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text('${prayer[0].toUpperCase()}${prayer.substring(1)}'),
-                trailing: Text(
-                  _times[prayer]?.format(context) ?? 'Select time',
-                ),
-                onTap: _saving
-                    ? null
-                    : () async {
-                        final t = await showTimePicker(
-                          context: context,
-                          initialTime:
-                              _times[prayer] ??
-                              TimeOfDay(
-                                hour:
-                                    JamaatTimeRules.defaultMinutes[prayer]! ~/
-                                    60,
-                                minute:
-                                    JamaatTimeRules.defaultMinutes[prayer]! %
-                                    60,
-                              ),
-                        );
-                        if (t != null && mounted) {
-                          setState(() {
-                            _times[prayer] = t;
-                          });
-                        }
-                      },
-              ),
-            if (_checking) const LinearProgressIndicator(),
-            if (_isManager == true)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Text(
-                  'You are already a manager. You will be able to manage this mosque’s timings.',
-                ),
-              ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(_error!, style: const TextStyle(color: Colors.red)),
-              ),
-            if (!_checking && _isManager == null)
-              TextButton(
-                onPressed: _checkManager,
-                child: const Text('Retry manager check'),
               ),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: _green,
                 padding: const EdgeInsets.all(18),
               ),
-              onPressed: _saving || _checking || _isManager == null
-                  ? null
-                  : _save,
+              onPressed: _saving ? null : _save,
               child: Text(_saving ? 'Registering…' : 'Register Mosque'),
             ),
           ],
@@ -457,7 +286,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
               ),
               IgnorePointer(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 52),
+                  padding: EdgeInsets.zero,
                   child: Center(
                     child: Transform.translate(
                       offset: Offset(0, -22),

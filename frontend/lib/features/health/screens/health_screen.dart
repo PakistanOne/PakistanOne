@@ -33,6 +33,7 @@ class _HealthScreenState extends State<HealthScreen> {
   bool _loading = true;
   bool _locating = false;
   bool _sortDistance = true;
+  int _loadRequest = 0;
 
   String get _title {
     if (widget.category == 'all') return 'Hospitals & Clinics';
@@ -54,15 +55,15 @@ class _HealthScreenState extends State<HealthScreen> {
   }
 
   Future<void> _load() async {
+    final request = ++_loadRequest;
     setState(() {
       _loading = true;
       _error = null;
     });
 
     try {
-      final categories = widget.category == 'all'
-          ? ['hospital', 'clinic']
-          : [widget.category];
+      final loadBoth = widget.category == 'all';
+      final categories = loadBoth ? ['hospital', 'clinic'] : [widget.category];
 
       final lists = await Future.wait(
         categories.map(
@@ -71,7 +72,7 @@ class _HealthScreenState extends State<HealthScreen> {
         ),
       );
 
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
 
       setState(() {
         _facilities = lists.expand((list) => list).toList();
@@ -83,7 +84,7 @@ class _HealthScreenState extends State<HealthScreen> {
         }
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || request != _loadRequest) return;
 
       setState(() {
         _loading = false;
@@ -132,11 +133,27 @@ class _HealthScreenState extends State<HealthScreen> {
         1000;
   }
 
+  void _openFacility(HealthFacility facility) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => HealthFacilityDetailScreen(
+          facility: facility,
+          userPosition: _position,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = _search.text.trim().toLowerCase();
 
-    final visible = _facilities.where((facility) {
+    final categoryFacilities = _facilities.where(
+      (facility) =>
+          widget.category == 'all' || facility.category == widget.category,
+    );
+    final visible = categoryFacilities.where((facility) {
       final matchesCity = _city == null || facility.city == _city;
 
       final text = [
@@ -166,7 +183,7 @@ class _HealthScreenState extends State<HealthScreen> {
     });
 
     final cities =
-        _facilities
+        categoryFacilities
             .map((facility) => facility.city)
             .where((city) => city.isNotEmpty)
             .toSet()
@@ -175,7 +192,7 @@ class _HealthScreenState extends State<HealthScreen> {
 
     final distanceAvailable =
         _position != null &&
-        _facilities.any((facility) => facility.hasLocation);
+        categoryFacilities.any((facility) => facility.hasLocation);
 
     return Scaffold(
       appBar: AppBar(
@@ -350,17 +367,7 @@ class _HealthScreenState extends State<HealthScreen> {
         borderRadius: BorderRadius.circular(24),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => HealthFacilityDetailScreen(
-                  facility: facility,
-                  userPosition: _position,
-                ),
-              ),
-            );
-          },
+          onTap: () => _openFacility(facility),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -420,6 +427,8 @@ class _HealthScreenState extends State<HealthScreen> {
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
+                      if (facility.category == 'hospital')
+                        HospitalOwnershipLabel(ownership: facility.ownership),
                       const SizedBox(height: 6),
                       Text(
                         facility.address.isEmpty

@@ -41,6 +41,8 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
         }
       } else if (body['pushEnabled'] == false) {
         await AlertsPush.unregister();
+      } else if (body['locationEnabled'] == true) {
+        await AlertsPush.refresh();
       }
     } catch (error) {
       if (mounted) setState(() => _message = alertsError(error));
@@ -214,7 +216,8 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                 title: const Text('Use location for nearby alerts'),
                 value: data['locationEnabled'] == true,
                 subtitle: const Text(
-                  'Applies to browsing and notification links. SOS location requires separate consent.',
+                  'Nearby push uses a location from the last 24 hours. '
+                  'Open Alerts and tap Use my location to refresh it.',
                 ),
                 onChanged: _busy
                     ? null
