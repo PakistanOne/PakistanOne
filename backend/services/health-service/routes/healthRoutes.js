@@ -1,73 +1,64 @@
 const express = require('express');
-
 const { getHospitals } = require('../controllers/hospitalController');
-
 const {
   getFacilities,
   getFacilityDetails,
 } = require('../controllers/healthFacilityController');
-
 const {
   searchMedicines,
   getMedicineByBarcode,
 } = require('../controllers/medicineController');
-
 const {
   submitMedicineFeedback,
   getMedicineFeedback,
   getBestRatedMedicines,
 } = require('../controllers/medicineFeedbackController');
 
-const router = express.Router();
+class HealthRoutes {
+  getHospitals = getHospitals;
+  getFacilities = getFacilities;
+  getFacilityDetails = getFacilityDetails;
+  searchMedicines = searchMedicines;
+  getMedicineByBarcode = getMedicineByBarcode;
+  submitMedicineFeedback = submitMedicineFeedback;
+  getMedicineFeedback = getMedicineFeedback;
+  getBestRatedMedicines = getBestRatedMedicines;
+  router = express.Router();
 
-// ============================================================
-// HOSPITAL ROUTES
-// ============================================================
+  constructor() {
+    // HOSPITAL ROUTES
+    this.router.get('/hospitals', this.getHospitals);
+    // HEALTH FACILITY ROUTES
+    this.router.get('/facilities', this.getFacilities);
+    this.router.get('/facilities/:facilityId', this.getFacilityDetails);
+    // MEDICINE ROUTES
+    // Search medicine by name / formula
+    this.router.get('/medicines/search', this.searchMedicines);
+    // Find medicine using barcode
+    this.router.get(
+      '/medicines/barcode/:barcode',
+      this.getMedicineByBarcode
+    );
+    // MEDICINE FEEDBACK & RATINGS
+    // User submits or updates feedback for a medicine
+    this.router.post(
+      '/medicines/feedback',
+      this.submitMedicineFeedback
+    );
+    // Get Best Rated by Users medicines
+    this.router.get(
+      '/medicines/best-rated',
+      this.getBestRatedMedicines
+    );
+    // Get reviews and rating for one medicine
+    this.router.get(
+      '/medicines/:medicineId/feedback',
+      this.getMedicineFeedback
+    );
+    this.router.post('/assistant', require('../controllers/healthAssistantController').askHealthAssistant);
+  }
+}
 
-router.get('/hospitals', getHospitals);
+const instance = new HealthRoutes();
 
-// ============================================================
-// HEALTH FACILITY ROUTES
-// ============================================================
-
-router.get('/facilities', getFacilities);
-router.get('/facilities/:facilityId', getFacilityDetails);
-
-// ============================================================
-// MEDICINE ROUTES
-// ============================================================
-
-// Search medicine by name / formula
-router.get('/medicines/search', searchMedicines);
-
-// Find medicine using barcode
-router.get(
-  '/medicines/barcode/:barcode',
-  getMedicineByBarcode
-);
-
-// ============================================================
-// MEDICINE FEEDBACK & RATINGS
-// ============================================================
-
-// User submits or updates feedback for a medicine
-router.post(
-  '/medicines/feedback',
-  submitMedicineFeedback
-);
-
-// Get Best Rated by Users medicines
-router.get(
-  '/medicines/best-rated',
-  getBestRatedMedicines
-);
-
-// Get reviews and rating for one medicine
-router.get(
-  '/medicines/:medicineId/feedback',
-  getMedicineFeedback
-);
-
-router.post('/assistant', require('../controllers/healthAssistantController').askHealthAssistant);
-
-module.exports = router;
+module.exports = instance.router;

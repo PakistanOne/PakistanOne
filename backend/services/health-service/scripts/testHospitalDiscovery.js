@@ -2,42 +2,48 @@ const {
   discoverAbbottabadHospitals,
 } = require('../crawlers/HospitalDiscoveryCrawler');
 
-async function run() {
-  try {
-    const hospitals =
-      await discoverAbbottabadHospitals();
+class TestHospitalDiscovery {
+  discoverAbbottabadHospitals = discoverAbbottabadHospitals;
 
-    console.log('');
-    console.log(
-      '======================================'
-    );
+  async run() {
+    try {
+      const hospitals =
+        await this.discoverAbbottabadHospitals();
 
-    console.log(
-      'FINAL DISCOVERED HOSPITALS'
-    );
+      console.log('');
+      console.log(
+        '======================================'
+      );
 
-    console.log(
-      '======================================'
-    );
+      console.log(
+        'FINAL DISCOVERED HOSPITALS'
+      );
 
-    console.log(
-      JSON.stringify(
-        hospitals,
-        null,
-        2
-      )
-    );
-  } catch (error) {
-    console.error(
-      'Hospital discovery failed.'
-    );
+      console.log(
+        '======================================'
+      );
 
-    console.error(
-      error.stack || error.message
-    );
+      console.log(
+        JSON.stringify(
+          hospitals,
+          null,
+          2
+        )
+      );
+    } catch (error) {
+      console.error(
+        'Hospital discovery failed.'
+      );
 
-    process.exitCode = 1;
+      console.error(
+        error.stack || error.message
+      );
+
+      process.exitCode = 1;
+    }
   }
 }
 
-run();
+const instance = new TestHospitalDiscovery();
+
+instance.run();

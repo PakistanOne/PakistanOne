@@ -3,34 +3,41 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const { startDocumentRetentionScheduler } = require('./services/documentRetentionService');
-
-const app = express();
-
-// Middleware
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-
-// Basic Health Check Route
-app.get('/api/identity/health', (req, res) => {
-  res.json({ message: 'Identity Service is running' });
-});
-
-// Import Routes
 const { identityRouter, internalRouter } = require('./routes/eIdentityRoutes');
 
-// Mount Routes
-app.use('/identity', identityRouter);
-app.use('/internal/identity', internalRouter);
+class IdentityApplication {
+  connectDB = connectDB;
+  startDocumentRetentionScheduler = startDocumentRetentionScheduler;
+  app = express();
+  identityRouter = identityRouter;
+  internalRouter = internalRouter;
+  PORT = process.env.PORT || 5002;
 
-const PORT = process.env.PORT || 5002;
+  constructor() {
+    // Middleware
+    this.app.use(cors());
+    this.app.use(express.json());
+    this.app.use(express.urlencoded({ extended: false }));
+    // Basic Health Check Route
+    this.app.get('/api/identity/health', this.healthCheck);
+    // Mount Routes
+    this.app.use('/identity', this.identityRouter);
+    this.app.use('/internal/identity', this.internalRouter);
+  }
 
-const startServer = async () => {
-  await connectDB();
-  startDocumentRetentionScheduler();
-  app.listen(PORT, () => {
-    console.log(`Identity Service running on port ${PORT}`);
-  });
-};
+  healthCheck(_req, res) {
+    res.json({ message: 'Identity Service is running' });
+  }
 
-startServer();
+  async startServer() {
+    await this.connectDB();
+    this.startDocumentRetentionScheduler();
+    this.app.listen(this.PORT, () => {
+      console.log(`Identity Service running on port ${this.PORT}`);
+    });
+  }
+}
+
+const instance = new IdentityApplication();
+
+instance.startServer();

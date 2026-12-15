@@ -13,33 +13,48 @@ const { BloodRequest } = require('./src/models/BloodRequest');
 const { startBloodRequests } = require('./src/services/bloodPush');
 const mongoose = require('mongoose');
 
-const app = express();
-app.use(express.json());
-app.use('/api/alerts', alertsRoutes);
-app.use((error, _req, res, next) => {
-  if (res.headersSent) return next(error);
-  if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
-    return res.status(error.status).json({ success: false, code: 'INVALID_BODY', message: 'Invalid request body.' });
-  }
-  console.error('Alerts request failed:', error.name);
-  return res.status(503).json({ success: false, code: 'ALERTS_UNAVAILABLE', message: 'Alerts & Safety is temporarily unavailable.' });
-});
+class AlertsApplication {
+  connectDB = connectDB;
+  alertsRoutes = alertsRoutes;
+  Announcement = Announcement;
+  AlertInteraction = AlertInteraction;
+  SafetyNetwork = SafetyNetwork;
+  SosSession = SosSession;
+  AlertDevice = AlertDevice;
+  VerificationNetwork = VerificationNetwork;
+  app = express();
 
-async function start() {
-  await connectDB();
-  await Promise.all([Announcement.init(), AlertInteraction.init(), SafetyNetwork.init(), SosSession.init(), AlertDevice.init(), VerificationNetwork.init(), BloodRequest.init()]);
-  const port = process.env.PORT || 5007;
-  app.listen(port, () => console.log(`Alerts Service running on port ${port}`));
-  startAnnouncementPush();
-  startBloodRequests();
+  constructor() {
+    this.app.use(express.json());
+    this.app.use('/api/alerts', this.alertsRoutes);
+    this.app.use((error, _req, res, next) => {
+      if (res.headersSent) return next(error);
+      if (error.type === 'entity.parse.failed' || error.type === 'entity.too.large') {
+        return res.status(error.status).json({ success: false, code: 'INVALID_BODY', message: 'Invalid request body.' });
+      }
+      console.error('Alerts request failed:', error.name);
+      return res.status(503).json({ success: false, code: 'ALERTS_UNAVAILABLE', message: 'Alerts & Safety is temporarily unavailable.' });
+    });
+  }
+
+  async start() {
+    await this.connectDB();
+    await Promise.all([this.Announcement.init(), this.AlertInteraction.init(), this.SafetyNetwork.init(), this.SosSession.init(), this.AlertDevice.init(), this.VerificationNetwork.init(), BloodRequest.init()]);
+    const port = process.env.PORT || 5007;
+    this.app.listen(port, () => console.log(`Alerts Service running on port ${port}`));
+    startAnnouncementPush();
+    startBloodRequests();
+  }
 }
 
+const application = new AlertsApplication();
+
 if (require.main === module) {
-  start().catch(error => {
+  application.start().catch(error => {
     console.error('Alerts startup failed:', error.name);
     process.exitCode = 1;
     mongoose.disconnect().catch(() => {});
   });
 }
 
-module.exports = app;
+module.exports = application.app;

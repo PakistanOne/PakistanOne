@@ -4,46 +4,53 @@ const {
   findFacilityById,
 } = require('../repositories/healthFacilityRepository');
 
-const validCategories = [
-  'hospital',
-  'clinic',
-  'pharmacy',
-  'laboratory',
-  'emergency'
-];
+class HealthFacilityService {
+  addFacilityDirectoryData = addFacilityDirectoryData;
+  findFacilitiesByCategory = findFacilitiesByCategory;
+  findFacilityById = findFacilityById;
+  validCategories = [
+    'hospital',
+    'clinic',
+    'pharmacy',
+    'laboratory',
+    'emergency'
+  ];
 
-async function getFacilitiesByCategory(category) {
-  if (!validCategories.includes(category)) {
-    const error = new Error(
-      'Invalid category. Use hospital, clinic, or pharmacy.'
-    );
-    error.statusCode = 400;
-    throw error;
+  async getFacilitiesByCategory(category) {
+    if (!this.validCategories.includes(category)) {
+      const error = new Error(
+        'Invalid category. Use hospital, clinic, or pharmacy.'
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const facilities = await this.findFacilitiesByCategory(category);
+    return facilities.map(this.addFacilityDirectoryData);
   }
 
-  const facilities = await findFacilitiesByCategory(category);
-  return facilities.map(addFacilityDirectoryData);
+  async getFacilityById(facilityId) {
+    if (typeof facilityId !== 'string' || !facilityId.trim()) {
+      const error = new Error('Facility ID is required.');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const facility = await this.findFacilityById(facilityId.trim());
+
+    if (!facility) {
+      const error = new Error('Health facility not found.');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    return this.addFacilityDirectoryData(facility);
+  }
 }
 
-async function getFacilityById(facilityId) {
-  if (typeof facilityId !== 'string' || !facilityId.trim()) {
-    const error = new Error('Facility ID is required.');
-    error.statusCode = 400;
-    throw error;
-  }
-
-  const facility = await findFacilityById(facilityId.trim());
-
-  if (!facility) {
-    const error = new Error('Health facility not found.');
-    error.statusCode = 404;
-    throw error;
-  }
-
-  return addFacilityDirectoryData(facility);
-}
+const instance = new HealthFacilityService();
 
 module.exports = {
-  getFacilitiesByCategory,
-  getFacilityById,
+  getFacilitiesByCategory: instance.getFacilitiesByCategory.bind(instance),
+  getFacilityById: instance.getFacilityById.bind(instance),
 };

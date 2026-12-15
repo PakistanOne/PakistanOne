@@ -7,20 +7,42 @@ const {
   getSingleAzkar,
 } = require("../controllers/azkarController");
 
-const router = express.Router();
+class AzkarRoutes {
+  constructor({
+    express: providedExpress = express,
+    getAllAzkar: providedGetAllAzkar = getAllAzkar,
+    getAzkarCategories: providedGetAzkarCategories = getAzkarCategories,
+    getAzkarByCategory: providedGetAzkarByCategory = getAzkarByCategory,
+    getSingleAzkar: providedGetSingleAzkar = getSingleAzkar,
+  } = {}) {
+    this.express = providedExpress;
+    this.getAllAzkar = providedGetAllAzkar;
+    this.getAzkarCategories = providedGetAzkarCategories;
+    this.getAzkarByCategory = providedGetAzkarByCategory;
+    this.getSingleAzkar = providedGetSingleAzkar;
+    this.router = this.express.Router();
+    this.registerRoutes();
+  }
 
-router.get("/", getAllAzkar);
+  registerRoutes() {
+    this.router.get("/", this.getAllAzkar);
 
-router.get("/categories", getAzkarCategories);
+    this.router.get("/categories", this.getAzkarCategories);
 
-router.get(
-  "/category/:category",
-  getAzkarByCategory
-);
+    this.router.get(
+      "/category/:category",
+      this.getAzkarByCategory
+    );
 
-router.get(
-  "/category/:category/:order",
-  getSingleAzkar
-);
+    this.router.get(
+      "/category/:category/:order",
+      this.getSingleAzkar
+    );
+    return this.router;
+  }
+}
 
-module.exports = router;
+const instance = new AzkarRoutes();
+module.exports = instance.router;
+module.exports.AzkarRoutes = AzkarRoutes;
+module.exports.instance = instance;

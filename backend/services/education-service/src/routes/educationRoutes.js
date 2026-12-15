@@ -1,5 +1,4 @@
 const express = require('express');
-
 const {
   getInstitutesByCategory,
   getNearbyInstitutes,
@@ -8,22 +7,26 @@ const {
   refreshComsatsAdmissionData
 } = require('../controllers/educationController');
 
-const router = express.Router();
+class EducationRoutes {
+  getInstitutesByCategory = getInstitutesByCategory;
+  getNearbyInstitutes = getNearbyInstitutes;
+  getInstituteById = getInstituteById;
+  getBestOptions = getBestOptions;
+  refreshComsatsAdmissionData = refreshComsatsAdmissionData;
+  router = express.Router();
 
-// Best Option recommendation
-router.post('/best-option', getBestOptions);
-router.post(
-  '/comsats/refresh',
-  refreshComsatsAdmissionData
-);
+  constructor() {
+    this.router.post('/best-option', this.getBestOptions);
+    this.router.post(
+      '/comsats/refresh',
+      this.refreshComsatsAdmissionData
+    );
+    this.router.get('/nearby', this.getNearbyInstitutes);
+    this.router.get('/', this.getInstitutesByCategory);
+    this.router.get('/:id', this.getInstituteById);
+  }
+}
 
-// Nearby institutes
-router.get('/nearby', getNearbyInstitutes);
+const instance = new EducationRoutes();
 
-// Search and filter institutes
-router.get('/', getInstitutesByCategory);
-
-// Get one institute by ID
-router.get('/:id', getInstituteById);
-
-module.exports = router;
+module.exports = instance.router;

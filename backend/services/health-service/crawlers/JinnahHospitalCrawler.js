@@ -1,13 +1,15 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
-const clean = value =>
-  String(value || '').replace(/\s+/g, ' ').trim();
-
-const unique = values =>
-  [...new Set(values.map(clean).filter(Boolean))];
-
 class JinnahHospitalCrawler {
+  clean(value) {
+    return String(value || '').replace(/\s+/g, ' ').trim();
+  }
+
+  unique(values) {
+    return [...new Set(values.map(this.clean.bind(this)).filter(Boolean))];
+  }
+
   constructor() {
     this.url = 'https://jinnahhosp.com/';
   }
@@ -32,19 +34,19 @@ class JinnahHospitalCrawler {
   extract(html) {
     const $ = cheerio.load(html);
 
-    const name = clean(
+    const name = this.clean(
       $('h3')
         .filter((_, element) =>
-          clean($(element).text()).startsWith('Welcome to')
+          this.clean($(element).text()).startsWith('Welcome to')
         )
         .first()
         .text()
     ).replace(/^Welcome to\s*/i, '');
 
-    const address = clean(
+    const address = this.clean(
       $('h2')
         .filter((_, element) =>
-          clean($(element).text()).startsWith('Address:')
+          this.clean($(element).text()).startsWith('Address:')
         )
         .first()
         .text()
@@ -54,11 +56,11 @@ class JinnahHospitalCrawler {
     const emails = [];
 
     $('.elementor-icon-box-content').each((_, element) => {
-      const label = clean(
+      const label = this.clean(
         $(element).find('.elementor-icon-box-title').text()
       ).toUpperCase();
 
-      const value = clean(
+      const value = this.clean(
         $(element).find('.elementor-icon-box-description').text()
       );
 
@@ -79,14 +81,14 @@ class JinnahHospitalCrawler {
       .first()
       .parent();
 
-    const services = unique(
+    const services = this.unique(
       servicesMenu
         .find('ul a')
         .map((_, element) => $(element).text())
         .get()
     ).filter(value => value.toLowerCase() !== 'more');
 
-    const departments = unique(
+    const departments = this.unique(
       $('a[href^="https://jinnahhosp.com/departments/"]')
         .map((_, element) => $(element).text())
         .get()
@@ -104,8 +106,8 @@ class JinnahHospitalCrawler {
       city: 'Abbottabad',
       address,
       website: this.url,
-      phones: unique(phones),
-      emails: unique(emails),
+      phones: this.unique(phones),
+      emails: this.unique(emails),
       departments,
       services,
       sourceUrls: [this.url],

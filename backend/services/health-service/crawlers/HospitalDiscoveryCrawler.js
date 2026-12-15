@@ -1,503 +1,458 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
-// =====================================================
-// CONFIG
-// =====================================================
+class HospitalDiscoveryCrawler {
+  // CONFIG
+  KPHCC_BASE_URL = 'https://hcc.kp.gov.pk/licensed-hces/';
+  REQUEST_TIMEOUT = 30000;
+  REQUEST_HEADERS = {
+    'User-Agent':
+      'PakistanOneHealthCrawler/1.0 (student project)',
+    Accept: 'text/html,application/xhtml+xml',
+    'Accept-Language': 'en-US,en;q=0.9',
+  };
+  // Safety limit only.
+  // Crawler stops earlier when no records are found.
+  MAX_PAGES = 100;
 
-const KPHCC_BASE_URL =
-  'https://hcc.kp.gov.pk/licensed-hces/';
-
-const REQUEST_TIMEOUT = 30000;
-
-const REQUEST_HEADERS = {
-  'User-Agent':
-    'PakistanOneHealthCrawler/1.0 (student project)',
-  Accept: 'text/html,application/xhtml+xml',
-  'Accept-Language': 'en-US,en;q=0.9',
-};
-
-// Safety limit only.
-// Crawler stops earlier when no records are found.
-const MAX_PAGES = 100;
-
-
-// =====================================================
-// HELPERS
-// =====================================================
-
-function cleanText(value) {
-  return String(value || '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function normalizeText(value) {
-  return cleanText(value)
-    .toLowerCase()
-    .replace(/&amp;/g, ' and ')
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function slugify(value) {
-  return normalizeText(value)
-    .replace(/\s+/g, '-');
-}
-
-function parseBeds(value) {
-  const cleaned = cleanText(value);
-
-  if (!cleaned) {
-    return null;
+  // HELPERS
+  cleanText(value) {
+    return String(value || '')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
-  const match = cleaned.match(/\d+/);
-
-  if (!match) {
-    return null;
+  normalizeText(value) {
+    return this.cleanText(value)
+      .toLowerCase()
+      .replace(/&amp;/g, ' and ')
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
-  return Number(match[0]);
-}
-
-
-// =====================================================
-// FETCH PAGE
-// =====================================================
-
-async function fetchPage(url) {
-  try {
-    console.log(`Checking KPHCC: ${url}`);
-
-    const response = await axios.get(url, {
-      timeout: REQUEST_TIMEOUT,
-      headers: REQUEST_HEADERS,
-      maxRedirects: 5,
-      responseType: 'text',
-      validateStatus(status) {
-        return status >= 200 && status < 400;
-      },
-    });
-
-    return response.data;
-  } catch (error) {
-    console.warn(
-      `Could not fetch ${url}: ${error.message}`
-    );
-
-    return null;
+  slugify(value) {
+    return this.normalizeText(value)
+      .replace(/\s+/g, '-');
   }
-}
 
+  parseBeds(value) {
+    const cleaned = this.cleanText(value);
 
-// =====================================================
-// DETECT TABLE COLUMNS
-// =====================================================
+    if (!cleaned) {
+      return null;
+    }
 
-function getColumnMap($) {
-  const headers = [];
+    const match = cleaned.match(/\d+/);
 
-  $('table thead tr')
-    .first()
-    .find('th')
-    .each((_, element) => {
-      headers.push(
-        normalizeText($(element).text())
+    if (!match) {
+      return null;
+    }
+
+    return Number(match[0]);
+  }
+
+  // FETCH PAGE
+  async fetchPage(url) {
+    try {
+      console.log(`Checking KPHCC: ${url}`);
+
+      const response = await axios.get(url, {
+        timeout: this.REQUEST_TIMEOUT,
+        headers: this.REQUEST_HEADERS,
+        maxRedirects: 5,
+        responseType: 'text',
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
+      });
+
+      return response.data;
+    } catch (error) {
+      console.warn(
+        `Could not fetch ${url}: ${error.message}`
       );
-    });
 
-  const findColumn = (...possibleNames) => {
-    return headers.findIndex(header =>
-      possibleNames.some(name =>
-        header.includes(name)
-      )
-    );
-  };
+      return null;
+    }
+  }
 
-  return {
-    licence:
-      findColumn(
-        'licence no',
-        'license no'
-      ),
+  // DETECT TABLE COLUMNS
+  getColumnMap($) {
+    const headers = [];
 
-    issueDate:
-      findColumn(
-        'issue date'
-      ),
+    $('table thead tr')
+      .first()
+      .find('th')
+      .each((_, element) => {
+        headers.push(
+          this.normalizeText($(element).text())
+        );
+      });
 
-    expiryDate:
-      findColumn(
-        'expire date',
-        'expiry date'
-      ),
+    const findColumn = (...possibleNames) => {
+      return headers.findIndex(header =>
+        possibleNames.some(name =>
+          header.includes(name)
+        )
+      );
+    };
 
-    category:
-      findColumn(
-        'hce category',
-        'category'
-      ),
+    return {
+      licence:
+        findColumn(
+          'licence no',
+          'license no'
+        ),
 
-    ownership:
-      findColumn(
-        'public private',
-        'ownership'
-      ),
+      issueDate:
+        findColumn(
+          'issue date'
+        ),
 
-    name:
-      findColumn(
-        'name of hce',
-        'hce name'
-      ),
+      expiryDate:
+        findColumn(
+          'expire date',
+          'expiry date'
+        ),
 
-    address:
-      findColumn(
-        'address'
-      ),
+      category:
+        findColumn(
+          'hce category',
+          'category'
+        ),
 
-    district:
-      findColumn(
-        'district'
-      ),
+      ownership:
+        findColumn(
+          'public private',
+          'ownership'
+        ),
 
-    beds:
-      findColumn(
-        'no of beds',
-        'beds'
-      ),
-  };
-}
+      name:
+        findColumn(
+          'name of hce',
+          'hce name'
+        ),
 
+      address:
+        findColumn(
+          'address'
+        ),
 
-// =====================================================
-// EXTRACT RECORDS FROM ONE PAGE
-// =====================================================
+      district:
+        findColumn(
+          'district'
+        ),
 
-function extractHospitalsFromPage(
-  html,
-  targetDistrict
-) {
-  const $ = cheerio.load(html);
+      beds:
+        findColumn(
+          'no of beds',
+          'beds'
+        ),
+    };
+  }
 
-  const columnMap = getColumnMap($);
+  // EXTRACT RECORDS FROM ONE PAGE
+  extractHospitalsFromPage(html, targetDistrict) {
+    const $ = cheerio.load(html);
 
-  const hospitals = [];
+    const columnMap = this.getColumnMap($);
 
-  $('table tbody tr').each(
-    (_, row) => {
-      const cells = [];
+    const hospitals = [];
 
-      $(row)
-        .find('td')
-        .each((__, cell) => {
-          cells.push(
-            cleanText($(cell).text())
-          );
-        });
+    $('table tbody tr').each(
+      (_, row) => {
+        const cells = [];
 
-      if (!cells.length) {
-        return;
-      }
+        $(row)
+          .find('td')
+          .each((__, cell) => {
+            cells.push(
+              this.cleanText($(cell).text())
+            );
+          });
 
-      const getValue = index => {
-        if (
-          index === undefined ||
-          index === null ||
-          index < 0 ||
-          index >= cells.length
-        ) {
-          return '';
+        if (!cells.length) {
+          return;
         }
 
-        return cells[index];
-      };
+        const getValue = index => {
+          if (
+            index === undefined ||
+            index === null ||
+            index < 0 ||
+            index >= cells.length
+          ) {
+            return '';
+          }
 
-      const licenceNo =
-        getValue(columnMap.licence);
+          return cells[index];
+        };
 
-      const issueDate =
-        getValue(columnMap.issueDate);
+        const licenceNo =
+          getValue(columnMap.licence);
 
-      const expiryDate =
-        getValue(columnMap.expiryDate);
+        const issueDate =
+          getValue(columnMap.issueDate);
 
-      const category =
-        getValue(columnMap.category);
+        const expiryDate =
+          getValue(columnMap.expiryDate);
 
-      const ownership =
-        getValue(columnMap.ownership);
+        const category =
+          getValue(columnMap.category);
 
-      const name =
-        getValue(columnMap.name);
+        const ownership =
+          getValue(columnMap.ownership);
 
-      const address =
-        getValue(columnMap.address);
+        const name =
+          getValue(columnMap.name);
 
-      const district =
-        getValue(columnMap.district);
+        const address =
+          getValue(columnMap.address);
 
-      const beds =
-        getValue(columnMap.beds);
+        const district =
+          getValue(columnMap.district);
 
-      // -----------------------------------------------
-      // We only want HCE Category = Hospital
-      // -----------------------------------------------
+        const beds =
+          getValue(columnMap.beds);
 
-      if (
-        normalizeText(category) !==
-        'hospital'
-      ) {
-        return;
+        // -----------------------------------------------
+        // We only want HCE Category = Hospital
+        // -----------------------------------------------
+
+        if (
+          this.normalizeText(category) !==
+          'hospital'
+        ) {
+          return;
+        }
+
+        // -----------------------------------------------
+        // District must match requested district
+        // -----------------------------------------------
+
+        if (
+          this.normalizeText(district) !==
+          this.normalizeText(targetDistrict)
+        ) {
+          return;
+        }
+
+        if (!name) {
+          return;
+        }
+
+        hospitals.push({
+          facilityId:
+            `${this.slugify(name)}-${this.slugify(district)}`,
+
+          name,
+
+          city: district,
+
+          district,
+
+          category: 'hospital',
+
+          address:
+            address || null,
+
+          website: null,
+
+          licenceNo:
+            licenceNo || null,
+
+          issueDate:
+            issueDate || null,
+
+          expiryDate:
+            expiryDate || null,
+
+          ownership:
+            ownership || null,
+
+          beds:
+            this.parseBeds(beds),
+
+          discoverySource:
+            'KPHCC',
+
+          discoverySourceUrl:
+            this.KPHCC_BASE_URL,
+        });
       }
+    );
 
-      // -----------------------------------------------
-      // District must match requested district
-      // -----------------------------------------------
-
-      if (
-        normalizeText(district) !==
-        normalizeText(targetDistrict)
-      ) {
-        return;
-      }
-
-      if (!name) {
-        return;
-      }
-
-      hospitals.push({
-        facilityId:
-          `${slugify(name)}-${slugify(district)}`,
-
-        name,
-
-        city: district,
-
-        district,
-
-        category: 'hospital',
-
-        address:
-          address || null,
-
-        website: null,
-
-        licenceNo:
-          licenceNo || null,
-
-        issueDate:
-          issueDate || null,
-
-        expiryDate:
-          expiryDate || null,
-
-        ownership:
-          ownership || null,
-
-        beds:
-          parseBeds(beds),
-
-        discoverySource:
-          'KPHCC',
-
-        discoverySourceUrl:
-          KPHCC_BASE_URL,
-      });
-    }
-  );
-
-  return hospitals;
-}
-
-
-// =====================================================
-// CHECK WHETHER PAGE HAS TABLE RECORDS
-// =====================================================
-
-function pageHasRows(html) {
-  const $ = cheerio.load(html);
-
-  return (
-    $('table tbody tr').length > 0
-  );
-}
-
-
-// =====================================================
-// REMOVE DUPLICATES
-// =====================================================
-
-function removeDuplicates(hospitals) {
-  const map = new Map();
-
-  for (const hospital of hospitals) {
-    const key =
-      hospital.licenceNo ||
-      hospital.facilityId;
-
-    if (!map.has(key)) {
-      map.set(key, hospital);
-    }
+    return hospitals;
   }
 
-  return [...map.values()];
-}
+  // CHECK WHETHER PAGE HAS TABLE RECORDS
+  pageHasRows(html) {
+    const $ = cheerio.load(html);
 
+    return (
+      $('table tbody tr').length > 0
+    );
+  }
 
-// =====================================================
-// MAIN DISCOVERY
-// =====================================================
+  // REMOVE DUPLICATES
+  removeDuplicates(hospitals) {
+    const map = new Map();
 
-async function discoverHospitalsByDistrict(
-  district = 'Abbottabad'
-) {
-  console.log('');
-  console.log(
-    '======================================'
-  );
+    for (const hospital of hospitals) {
+      const key =
+        hospital.licenceNo ||
+        hospital.facilityId;
 
-  console.log(
-    'KPHCC HOSPITAL DISCOVERY'
-  );
+      if (!map.has(key)) {
+        map.set(key, hospital);
+      }
+    }
 
-  console.log(
-    '======================================'
-  );
+    return [...map.values()];
+  }
 
-  console.log(
-    `District: ${district}`
-  );
+  // MAIN DISCOVERY
+  async discoverHospitalsByDistrict(district = 'Abbottabad') {
+    console.log('');
+    console.log(
+      '======================================'
+    );
 
-  console.log(
-    'Hospital names/websites are NOT manually supplied.'
-  );
+    console.log(
+      'KPHCC HOSPITAL DISCOVERY'
+    );
 
-  const discovered = [];
+    console.log(
+      '======================================'
+    );
 
-  let emptyPageCount = 0;
+    console.log(
+      `District: ${district}`
+    );
 
-  for (
-    let pageNumber = 1;
-    pageNumber <= MAX_PAGES;
-    pageNumber++
-  ) {
-    const pageUrl =
-      pageNumber === 1
-        ? KPHCC_BASE_URL
-        : `${KPHCC_BASE_URL}page/${pageNumber}/`;
+    console.log(
+      'Hospital names/websites are NOT manually supplied.'
+    );
 
-    const html =
-      await fetchPage(pageUrl);
+    const discovered = [];
 
-    if (!html) {
-      emptyPageCount++;
+    let emptyPageCount = 0;
 
-      if (emptyPageCount >= 3) {
+    for (
+      let pageNumber = 1;
+      pageNumber <= this.MAX_PAGES;
+      pageNumber++
+    ) {
+      const pageUrl =
+        pageNumber === 1
+          ? this.KPHCC_BASE_URL
+          : `${this.KPHCC_BASE_URL}page/${pageNumber}/`;
+
+      const html =
+        await this.fetchPage(pageUrl);
+
+      if (!html) {
+        emptyPageCount++;
+
+        if (emptyPageCount >= 3) {
+          console.log(
+            'Stopping after repeated unavailable pages.'
+          );
+
+          break;
+        }
+
+        continue;
+      }
+
+      if (!this.pageHasRows(html)) {
         console.log(
-          'Stopping after repeated unavailable pages.'
+          `No table records on page ${pageNumber}.`
+        );
+
+        console.log(
+          'Reached end of KPHCC listing.'
         );
 
         break;
       }
 
-      continue;
+      emptyPageCount = 0;
+
+      const hospitals =
+        this.extractHospitalsFromPage(
+          html,
+          district
+        );
+
+      if (hospitals.length > 0) {
+        console.log(
+          `Found ${hospitals.length} ${district} hospital(s) on page ${pageNumber}.`
+        );
+
+        discovered.push(
+          ...hospitals
+        );
+      }
     }
 
-    if (!pageHasRows(html)) {
-      console.log(
-        `No table records on page ${pageNumber}.`
-      );
+    const uniqueHospitals =
+      this.removeDuplicates(discovered);
 
-      console.log(
-        'Reached end of KPHCC listing.'
-      );
+    console.log('');
+    console.log(
+      '======================================'
+    );
 
-      break;
-    }
+    console.log(
+      'DISCOVERY COMPLETED'
+    );
 
-    emptyPageCount = 0;
+    console.log(
+      '======================================'
+    );
 
-    const hospitals =
-      extractHospitalsFromPage(
-        html,
-        district
-      );
+    console.log(
+      `Hospitals discovered: ${uniqueHospitals.length}`
+    );
 
-    if (hospitals.length > 0) {
-      console.log(
-        `Found ${hospitals.length} ${district} hospital(s) on page ${pageNumber}.`
-      );
+    uniqueHospitals.forEach(
+      (hospital, index) => {
+        console.log('');
+        console.log(
+          `${index + 1}. ${hospital.name}`
+        );
 
-      discovered.push(
-        ...hospitals
-      );
-    }
+        console.log(
+          `   Address: ${hospital.address || 'Not published'}`
+        );
+
+        console.log(
+          `   Licence: ${hospital.licenceNo || 'Not published'}`
+        );
+
+        console.log(
+          `   Beds: ${hospital.beds ?? 'Not published'}`
+        );
+      }
+    );
+
+    return uniqueHospitals;
   }
 
-  const uniqueHospitals =
-    removeDuplicates(discovered);
-
-  console.log('');
-  console.log(
-    '======================================'
-  );
-
-  console.log(
-    'DISCOVERY COMPLETED'
-  );
-
-  console.log(
-    '======================================'
-  );
-
-  console.log(
-    `Hospitals discovered: ${uniqueHospitals.length}`
-  );
-
-  uniqueHospitals.forEach(
-    (hospital, index) => {
-      console.log('');
-      console.log(
-        `${index + 1}. ${hospital.name}`
-      );
-
-      console.log(
-        `   Address: ${hospital.address || 'Not published'}`
-      );
-
-      console.log(
-        `   Licence: ${hospital.licenceNo || 'Not published'}`
-      );
-
-      console.log(
-        `   Beds: ${hospital.beds ?? 'Not published'}`
-      );
-    }
-  );
-
-  return uniqueHospitals;
+  // ABBOTTABAD HELPER
+  async discoverAbbottabadHospitals() {
+    return this.discoverHospitalsByDistrict(
+      'Abbottabad'
+    );
+  }
 }
 
-
-// =====================================================
-// ABBOTTABAD HELPER
-// =====================================================
-
-async function discoverAbbottabadHospitals() {
-  return discoverHospitalsByDistrict(
-    'Abbottabad'
-  );
-}
-
-
-// =====================================================
-// EXPORT
-// =====================================================
+const instance = new HospitalDiscoveryCrawler();
 
 module.exports = {
-  discoverHospitalsByDistrict,
-  discoverAbbottabadHospitals,
+  discoverHospitalsByDistrict: instance.discoverHospitalsByDistrict.bind(instance),
+  discoverAbbottabadHospitals: instance.discoverAbbottabadHospitals.bind(instance),
 };

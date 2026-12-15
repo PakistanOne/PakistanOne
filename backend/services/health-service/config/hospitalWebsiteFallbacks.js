@@ -1,140 +1,114 @@
-// =====================================================
-// HOSPITAL WEBSITE FALLBACKS
-// =====================================================
-//
-// PURPOSE:
-//
-// Hospital names are discovered automatically from KPHCC.
-//
-// If automatic official-website discovery cannot find a
-// website, this file provides ONLY the verified official
-// website URL as a fallback.
-//
-// IMPORTANT:
-//
-// Hospital information such as phone, email, address,
-// departments and services is NOT stored here.
-//
-// GenericHealthCrawler will extract that information
-// automatically from the website.
-// =====================================================
+class HospitalWebsiteFallbacks {
+  // HOSPITAL WEBSITE FALLBACKS
+  //
+  // PURPOSE:
+  //
+  // Hospital names are discovered automatically from KPHCC.
+  //
+  // If automatic official-website discovery cannot find a
+  // website, this file provides ONLY the verified official
+  // website URL as a fallback.
+  //
+  // IMPORTANT:
+  //
+  // Hospital information such as phone, email, address,
+  // departments and services is NOT stored here.
+  //
+  // GenericHealthCrawler will extract that information
+  // automatically from the website.
+  hospitalWebsiteFallbacks = {
 
+    // Abbottabad Medical Complex
+    'abbottabad medical complex':
+      'https://aimi.edu.pk/amc/',
 
-const hospitalWebsiteFallbacks = {
+    // Ayub Teaching Hospital
+    'ayub teaching hospital abbottabad':
+      'https://ath.gov.pk/',
 
-  // Abbottabad Medical Complex
-  'abbottabad medical complex':
-    'https://aimi.edu.pk/amc/',
+    'ayub teaching hospital':
+      'https://ath.gov.pk/',
 
-  // Ayub Teaching Hospital
-  'ayub teaching hospital abbottabad':
-    'https://ath.gov.pk/',
+    // Jinnah International Hospital
+    'jinnah international hospital':
+      'https://jinnahhosp.com/',
 
-  'ayub teaching hospital':
-    'https://ath.gov.pk/',
+    // Bach Christian Hospital
+    'bach christian hospital':
+      'https://bachchristianhospital.com/',
 
-  // Jinnah International Hospital
-  'jinnah international hospital':
-    'https://jinnahhosp.com/',
+    // Al Rasheed Hospital & Kidney Center
+    'al rasheed hospital kidney center':
+      'https://www.arh.com.pk/',
 
-  // Bach Christian Hospital
-  'bach christian hospital':
-    'https://bachchristianhospital.com/',
+    'al rasheed hospital and kidney center':
+      'https://www.arh.com.pk/',
+  };
 
-  // Al Rasheed Hospital & Kidney Center
-  'al rasheed hospital kidney center':
-    'https://www.arh.com.pk/',
+  // NORMALIZE HOSPITAL NAME
+  normalizeHospitalName(name = '') {
 
-  'al rasheed hospital and kidney center':
-    'https://www.arh.com.pk/',
-};
+    return String(name)
 
+      .toLowerCase()
 
-// =====================================================
-// NORMALIZE HOSPITAL NAME
-// =====================================================
+      .replace(/&/g, ' and ')
 
-function normalizeHospitalName(name = '') {
+      .replace(
+        /[^a-z0-9\s]/g,
+        ' '
+      )
 
-  return String(name)
+      .replace(
+        /\s+/g,
+        ' '
+      )
 
-    .toLowerCase()
-
-    .replace(/&/g, ' and ')
-
-    .replace(
-      /[^a-z0-9\s]/g,
-      ' '
-    )
-
-    .replace(
-      /\s+/g,
-      ' '
-    )
-
-    .trim();
-}
-
-
-// =====================================================
-// GET FALLBACK WEBSITE
-// =====================================================
-
-function getHospitalWebsiteFallback(
-  hospitalName
-) {
-
-  const normalizedName =
-    normalizeHospitalName(
-      hospitalName
-    );
-
-
-  // Exact match first
-  if (
-    hospitalWebsiteFallbacks[
-      normalizedName
-    ]
-  ) {
-
-    return hospitalWebsiteFallbacks[
-      normalizedName
-    ];
+      .trim();
   }
 
+  // GET FALLBACK WEBSITE
+  getHospitalWebsiteFallback(hospitalName) {
 
-  // No verified fallback
-  return null;
+    const normalizedName =
+      this.normalizeHospitalName(
+        hospitalName
+      );
+
+
+    // Exact match first
+    if (
+      this.hospitalWebsiteFallbacks[
+        normalizedName
+      ]
+    ) {
+
+      return this.hospitalWebsiteFallbacks[
+        normalizedName
+      ];
+    }
+
+
+    // No verified fallback
+    return null;
+  }
+
+  // CHECK IF FALLBACK EXISTS
+  hasHospitalWebsiteFallback(hospitalName) {
+
+    return Boolean(
+      this.getHospitalWebsiteFallback(
+        hospitalName
+      )
+    );
+  }
 }
 
-
-// =====================================================
-// CHECK IF FALLBACK EXISTS
-// =====================================================
-
-function hasHospitalWebsiteFallback(
-  hospitalName
-) {
-
-  return Boolean(
-    getHospitalWebsiteFallback(
-      hospitalName
-    )
-  );
-}
-
-
-// =====================================================
-// EXPORT
-// =====================================================
+const instance = new HospitalWebsiteFallbacks();
 
 module.exports = {
-
-  hospitalWebsiteFallbacks,
-
-  normalizeHospitalName,
-
-  getHospitalWebsiteFallback,
-
-  hasHospitalWebsiteFallback,
+  hospitalWebsiteFallbacks: instance.hospitalWebsiteFallbacks,
+  normalizeHospitalName: instance.normalizeHospitalName.bind(instance),
+  getHospitalWebsiteFallback: instance.getHospitalWebsiteFallback.bind(instance),
+  hasHospitalWebsiteFallback: instance.hasHospitalWebsiteFallback.bind(instance),
 };

@@ -1,37 +1,45 @@
 const EIdentityProfile = require('../models/EIdentityProfile');
 
-const create = async (profileData) => {
-  const profile = new EIdentityProfile(profileData);
-  return profile.save();
-};
+class EIdentityRepository {
+  EIdentityProfile = EIdentityProfile;
 
-const findByUserId = async (userId) => {
-  return EIdentityProfile.findOne({ userId });
-};
+  async create(profileData) {
+    const profile = new this.EIdentityProfile(profileData);
+    return profile.save();
+  }
 
-const updateByUserId = async (userId, updateData) => {
-  return EIdentityProfile.findOneAndUpdate(
+  async findByUserId(userId) {
+    return this.EIdentityProfile.findOne({ userId });
+  }
+
+  async updateByUserId(userId, updateData) {
+    return this.EIdentityProfile.findOneAndUpdate(
+      { userId },
+      { $set: updateData },
+      { returnDocument: 'after', runValidators: true }
+    );
+  }
+
+  async existsForUserId(userId) {
+    const count = await this.EIdentityProfile.countDocuments({ userId });
+    return count > 0;
+  }
+
+  async upsertByUserId(userId, updateData) {
+    return this.EIdentityProfile.findOneAndUpdate(
     { userId },
-    { $set: updateData },
-    { returnDocument: 'after', runValidators: true }
+    { $set: updateData, $setOnInsert: { userId } },
+    { upsert: true, returnDocument: 'after', runValidators: true }
   );
-};
+  }
+}
 
-const existsForUserId = async (userId) => {
-  const count = await EIdentityProfile.countDocuments({ userId });
-  return count > 0;
-};
-
-const upsertByUserId = async (userId, updateData) => EIdentityProfile.findOneAndUpdate(
-  { userId },
-  { $set: updateData, $setOnInsert: { userId } },
-  { upsert: true, returnDocument: 'after', runValidators: true }
-);
+const instance = new EIdentityRepository();
 
 module.exports = {
-  create,
-  findByUserId,
-  updateByUserId,
-  existsForUserId,
-  upsertByUserId,
+  create: instance.create.bind(instance),
+  findByUserId: instance.findByUserId.bind(instance),
+  updateByUserId: instance.updateByUserId.bind(instance),
+  existsForUserId: instance.existsForUserId.bind(instance),
+  upsertByUserId: instance.upsertByUserId.bind(instance),
 };

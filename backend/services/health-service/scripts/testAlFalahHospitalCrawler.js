@@ -2,36 +2,42 @@ const {
   crawlAlFalahHospital,
 } = require('../crawlers/AlFalahHospitalCrawler');
 
-async function run() {
-  try {
-    console.log('\n======================================');
-    console.log('AL FALAH HOSPITAL CRAWLER TEST');
-    console.log('======================================');
+class TestAlFalahHospitalCrawler {
+  crawlAlFalahHospital = crawlAlFalahHospital;
 
-    const result =
-      await crawlAlFalahHospital();
+  async run() {
+    try {
+      console.log('\n======================================');
+      console.log('AL FALAH HOSPITAL CRAWLER TEST');
+      console.log('======================================');
 
-    console.log('\n======================================');
-    console.log('TEST SUCCESSFUL');
-    console.log('======================================');
+      const result =
+        await this.crawlAlFalahHospital();
 
-    console.log(
-      JSON.stringify(result, null, 2)
-    );
+      console.log('\n======================================');
+      console.log('TEST SUCCESSFUL');
+      console.log('======================================');
 
-    console.log('\nMongoDB was NOT changed.');
+      console.log(
+        JSON.stringify(result, null, 2)
+      );
 
-  } catch (error) {
-    console.error('\n======================================');
-    console.error('TEST FAILED');
-    console.error('======================================');
+      console.log('\nMongoDB was NOT changed.');
 
-    console.error(
-      error.stack || error.message
-    );
+    } catch (error) {
+      console.error('\n======================================');
+      console.error('TEST FAILED');
+      console.error('======================================');
 
-    process.exitCode = 1;
+      console.error(
+        error.stack || error.message
+      );
+
+      process.exitCode = 1;
+    }
   }
 }
 
-run();
+const instance = new TestAlFalahHospitalCrawler();
+
+instance.run();

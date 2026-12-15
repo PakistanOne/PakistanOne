@@ -1,1189 +1,1117 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 
+class AlFalahHospitalCrawler {
+  // SOURCE CONFIGURATION ONLY
+  // Hospital factual values are NOT manually entered.
+  // These URLs tell the crawler where to look.
+  KPHCC_DIRECTORY = 'https://hcc.kp.gov.pk/licensed-hces/';
+  BRANCHES_SOURCE = 'https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Al-Falah-International-Hospital-Abbottabad';
+  HILLS_SOURCE = 'https://hills.com.pk/al-falah-international-hospital/';
+  APKA_MUAALIJ_SOURCE = 'https://www.apkamuaalij.com/hospitals/abbottabad/al-falah-international-hospital-abbottabad';
 
-// =====================================================
-// SOURCE CONFIGURATION ONLY
-// =====================================================
-// Hospital factual values are NOT manually entered.
-// These URLs tell the crawler where to look.
+  // HELPERS
+  cleanText(value = '') {
+    return String(value ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
 
-const KPHCC_DIRECTORY =
-  'https://hcc.kp.gov.pk/licensed-hces/';
+  unique(values = []) {
+    return [
+      ...new Set(
+        values
+          .filter(value => value !== null && value !== undefined)
+          .map(this.cleanText.bind(this))
+          .filter(value =>
+            value &&
+            value.toLowerCase() !== 'null' &&
+            value.toLowerCase() !== 'undefined'
+          )
+      ),
+    ];
+  }
 
-const BRANCHES_SOURCE =
-  'https://branches.pk/branch-detail/Hospitals-and-Local-Clinics-Al-Falah-International-Hospital-Abbottabad';
+  slugify(value = '') {
+    return this.cleanText(value)
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
 
-const HILLS_SOURCE =
-  'https://hills.com.pk/al-falah-international-hospital/';
+  // HTTP FETCH
+  async fetchPage(url) {
+    const response = await axios.get(url, {
+      timeout: 30000,
+      responseType: 'text',
 
-const APKA_MUAALIJ_SOURCE =
-  'https://www.apkamuaalij.com/hospitals/abbottabad/al-falah-international-hospital-abbottabad';
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
 
+        Accept:
+          'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 
-// =====================================================
-// HELPERS
-// =====================================================
+        'Accept-Language':
+          'en-US,en;q=0.9',
+      },
+    });
 
-function cleanText(value = '') {
-  return String(value ?? '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+    return response.data;
+  }
 
-function unique(values = []) {
-  return [
-    ...new Set(
-      values
-        .filter(value => value !== null && value !== undefined)
-        .map(cleanText)
-        .filter(value =>
-          value &&
-          value.toLowerCase() !== 'null' &&
-          value.toLowerCase() !== 'undefined'
-        )
-    ),
-  ];
-}
+  // KPHCC SEARCH
+  async crawlKPHCCRecord() {
+    console.log('\nSearching KPHCC licensed hospitals...');
 
-function slugify(value = '') {
-  return cleanText(value)
-    .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+    for (let page = 1; page <= 30; page++) {
+      const url =
+        page === 1
+          ? this.KPHCC_DIRECTORY
+          : `${this.KPHCC_DIRECTORY}page/${page}/`;
 
+      console.log(`Checking KPHCC page ${page}...`);
 
-// =====================================================
-// HTTP FETCH
-// =====================================================
+      let html;
 
-async function fetchPage(url) {
-  const response = await axios.get(url, {
-    timeout: 30000,
-    responseType: 'text',
+      try {
+        html = await this.fetchPage(url);
+      } catch (error) {
+        console.warn(
+          `Skipped KPHCC page ${page}: ${error.message}`
+        );
+        continue;
+      }
 
-    headers: {
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+      const $ = cheerio.load(html);
 
-      Accept:
-        'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      let found = null;
 
-      'Accept-Language':
-        'en-US,en;q=0.9',
-    },
-  });
+      $('tr').each((_, row) => {
+        if (found) return;
 
-  return response.data;
-}
+        const cells = [];
 
+        $(row)
+          .find('td')
+          .each((__, cell) => {
+            cells.push(
+              this.cleanText($(cell).text())
+            );
+          });
 
-// =====================================================
-// KPHCC SEARCH
-// =====================================================
+        if (!cells.length) return;
 
-async function crawlKPHCCRecord() {
-  console.log('\nSearching KPHCC licensed hospitals...');
+        const rowText =
+          this.cleanText(cells.join(' '));
 
-  for (let page = 1; page <= 30; page++) {
-    const url =
-      page === 1
-        ? KPHCC_DIRECTORY
-        : `${KPHCC_DIRECTORY}page/${page}/`;
+        // Search identifier only.
+        if (
+          /al\s*falah\s*international\s*hospital/i.test(
+            rowText
+          )
+        ) {
+          found = {
+            cells,
+            sourceUrl: url,
+          };
+        }
+      });
 
-    console.log(`Checking KPHCC page ${page}...`);
+      if (found) {
+        console.log(
+          '✅ Hospital found on KPHCC.'
+        );
 
-    let html;
-
-    try {
-      html = await fetchPage(url);
-    } catch (error) {
-      console.warn(
-        `Skipped KPHCC page ${page}: ${error.message}`
-      );
-      continue;
+        return this.parseKPHCCRecord(found);
+      }
     }
 
-    const $ = cheerio.load(html);
+    throw new Error(
+      'Hospital was not found in KPHCC.'
+    );
+  }
 
-    let found = null;
+  // PARSE KPHCC RECORD
+  parseKPHCCRecord(record) {
+    const cells = record.cells;
+
+    if (
+      !Array.isArray(cells) ||
+      cells.length < 8
+    ) {
+      throw new Error(
+        'Unexpected KPHCC table structure.'
+      );
+    }
+
+    const data = {
+      licenceNo:
+        cells[0] || null,
+
+      issueDate:
+        cells[1] || null,
+
+      expiryDate:
+        cells[2] || null,
+
+      sourceCategory:
+        cells[3] || null,
+
+      ownership:
+        cells[4] || null,
+
+      name:
+        cells[5] || null,
+
+      address:
+        cells[6] || null,
+
+      district:
+        cells[7] || null,
+
+      beds:
+        cells[8] &&
+        /^\d+$/.test(cells[8])
+          ? Number(cells[8])
+          : null,
+
+      sourceUrl:
+        record.sourceUrl,
+    };
+
+    if (!data.name) {
+      throw new Error(
+        'KPHCC hospital name missing.'
+      );
+    }
+
+    if (
+      this.cleanText(data.district)
+        .toLowerCase() !==
+      'abbottabad'
+    ) {
+      throw new Error(
+        `Rejected: district is "${data.district}".`
+      );
+    }
+
+    if (
+      !/hospital/i.test(
+        data.sourceCategory || ''
+      )
+    ) {
+      throw new Error(
+        `Rejected: category is "${data.sourceCategory}".`
+      );
+    }
+
+    return data;
+  }
+
+  // SOURCE IDENTITY VERIFICATION
+  verifyHospitalPage(pageText, kphcc) {
+    const text =
+      this.cleanText(pageText)
+        .toLowerCase();
+
+    const nameWords =
+      this.cleanText(kphcc.name)
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(word =>
+          word.length >= 3
+        );
+
+    const matchedWords =
+      nameWords.filter(word =>
+        text.includes(word)
+      );
+
+    const nameMatch =
+      matchedWords.length >=
+      Math.ceil(
+        nameWords.length * 0.75
+      );
+
+    const cityMatch =
+      text.includes(
+        this.cleanText(
+          kphcc.district
+        ).toLowerCase()
+      );
+
+    return {
+      verified:
+        nameMatch && cityMatch,
+
+      nameMatch,
+      cityMatch,
+    };
+  }
+
+  // LABELED TABLE VALUE
+  findLabeledValue($, labels) {
+    let result = null;
 
     $('tr').each((_, row) => {
-      if (found) return;
+      if (result) return;
 
-      const cells = [];
+      const cells =
+        $(row).find('td');
 
-      $(row)
-        .find('td')
-        .each((__, cell) => {
-          cells.push(
-            cleanText($(cell).text())
-          );
-        });
+      if (cells.length < 2) {
+        return;
+      }
 
-      if (!cells.length) return;
+      const label =
+        this.cleanText(
+          $(cells[0]).text()
+        ).toLowerCase();
 
-      const rowText =
-        cleanText(cells.join(' '));
+      const value =
+        this.cleanText(
+          $(cells[1]).text()
+        );
 
-      // Search identifier only.
-      if (
-        /al\s*falah\s*international\s*hospital/i.test(
-          rowText
-        )
-      ) {
-        found = {
-          cells,
-          sourceUrl: url,
-        };
+      const match =
+        labels.some(expected =>
+          label.includes(
+            expected.toLowerCase()
+          )
+        );
+
+      if (match && value) {
+        result = value;
       }
     });
 
-    if (found) {
-      console.log(
-        '✅ Hospital found on KPHCC.'
-      );
-
-      return parseKPHCCRecord(found);
-    }
+    return result;
   }
 
-  throw new Error(
-    'Hospital was not found in KPHCC.'
-  );
-}
-
-
-// =====================================================
-// PARSE KPHCC RECORD
-// =====================================================
-
-function parseKPHCCRecord(record) {
-  const cells = record.cells;
-
-  if (
-    !Array.isArray(cells) ||
-    cells.length < 8
-  ) {
-    throw new Error(
-      'Unexpected KPHCC table structure.'
-    );
-  }
-
-  const data = {
-    licenceNo:
-      cells[0] || null,
-
-    issueDate:
-      cells[1] || null,
-
-    expiryDate:
-      cells[2] || null,
-
-    sourceCategory:
-      cells[3] || null,
-
-    ownership:
-      cells[4] || null,
-
-    name:
-      cells[5] || null,
-
-    address:
-      cells[6] || null,
-
-    district:
-      cells[7] || null,
-
-    beds:
-      cells[8] &&
-      /^\d+$/.test(cells[8])
-        ? Number(cells[8])
-        : null,
-
-    sourceUrl:
-      record.sourceUrl,
-  };
-
-  if (!data.name) {
-    throw new Error(
-      'KPHCC hospital name missing.'
-    );
-  }
-
-  if (
-    cleanText(data.district)
-      .toLowerCase() !==
-    'abbottabad'
-  ) {
-    throw new Error(
-      `Rejected: district is "${data.district}".`
-    );
-  }
-
-  if (
-    !/hospital/i.test(
-      data.sourceCategory || ''
-    )
-  ) {
-    throw new Error(
-      `Rejected: category is "${data.sourceCategory}".`
-    );
-  }
-
-  return data;
-}
-
-
-// =====================================================
-// SOURCE IDENTITY VERIFICATION
-// =====================================================
-
-function verifyHospitalPage(
-  pageText,
-  kphcc
-) {
-  const text =
-    cleanText(pageText)
-      .toLowerCase();
-
-  const nameWords =
-    cleanText(kphcc.name)
-      .toLowerCase()
-      .split(/\s+/)
-      .filter(word =>
-        word.length >= 3
-      );
-
-  const matchedWords =
-    nameWords.filter(word =>
-      text.includes(word)
-    );
-
-  const nameMatch =
-    matchedWords.length >=
-    Math.ceil(
-      nameWords.length * 0.75
-    );
-
-  const cityMatch =
-    text.includes(
-      cleanText(
-        kphcc.district
-      ).toLowerCase()
-    );
-
-  return {
-    verified:
-      nameMatch && cityMatch,
-
-    nameMatch,
-    cityMatch,
-  };
-}
-
-
-// =====================================================
-// LABELED TABLE VALUE
-// =====================================================
-
-function findLabeledValue(
-  $,
-  labels
-) {
-  let result = null;
-
-  $('tr').each((_, row) => {
-    if (result) return;
-
-    const cells =
-      $(row).find('td');
-
-    if (cells.length < 2) {
-      return;
+  // PHONE EXTRACTION
+  extractPhones(value) {
+    if (!value) {
+      return [];
     }
 
-    const label =
-      cleanText(
-        $(cells[0]).text()
-      ).toLowerCase();
+    const matches =
+      this.cleanText(value).match(
+        /(?:\+92|0092|0)?[\s(.-]*\d{2,4}[\s).-]*\d{5,8}/g
+      ) || [];
 
-    const value =
-      cleanText(
-        $(cells[1]).text()
-      );
+    return this.unique(matches);
+  }
 
-    const match =
-      labels.some(expected =>
-        label.includes(
-          expected.toLowerCase()
-        )
-      );
-
-    if (match && value) {
-      result = value;
+  // EMAIL EXTRACTION
+  extractEmails(value) {
+    if (!value) {
+      return [];
     }
-  });
 
-  return result;
-}
+    const matches =
+      this.cleanText(value).match(
+        /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
+      ) || [];
 
-
-// =====================================================
-// PHONE EXTRACTION
-// =====================================================
-
-function extractPhones(value) {
-  if (!value) {
-    return [];
-  }
-
-  const matches =
-    cleanText(value).match(
-      /(?:\+92|0092|0)?[\s(.-]*\d{2,4}[\s).-]*\d{5,8}/g
-    ) || [];
-
-  return unique(matches);
-}
-
-
-// =====================================================
-// EMAIL EXTRACTION
-// =====================================================
-
-function extractEmails(value) {
-  if (!value) {
-    return [];
-  }
-
-  const matches =
-    cleanText(value).match(
-      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi
-    ) || [];
-
-  return unique(
-    matches.map(email =>
-      email.toLowerCase()
-    )
-  );
-}
-
-
-// =====================================================
-// BRANCHES.PK
-// Direct hospital phone only
-// =====================================================
-
-async function crawlBranches(
-  kphcc
-) {
-  console.log(
-    '\nCrawling Branches contact source...'
-  );
-
-  const html =
-    await fetchPage(
-      BRANCHES_SOURCE
-    );
-
-  const $ =
-    cheerio.load(html);
-
-  $('script, style, noscript')
-    .remove();
-
-  const pageText =
-    cleanText(
-      $('body').text()
-    );
-
-  const identity =
-    verifyHospitalPage(
-      pageText,
-      kphcc
-    );
-
-  console.log(
-    'Name match:',
-    identity.nameMatch
-  );
-
-  console.log(
-    'Abbottabad match:',
-    identity.cityMatch
-  );
-
-  if (!identity.verified) {
-    throw new Error(
-      'Branches identity verification failed.'
+    return this.unique(
+      matches.map(email =>
+        email.toLowerCase()
+      )
     );
   }
 
-  const listingName =
-    findLabeledValue(
-      $,
-      ['branch name']
+  // BRANCHES.PK
+  // Direct hospital phone only
+  async crawlBranches(kphcc) {
+    console.log(
+      '\nCrawling Branches contact source...'
     );
 
-  const listingCity =
-    findLabeledValue(
-      $,
-      ['city']
+    const html =
+      await this.fetchPage(
+        this.BRANCHES_SOURCE
+      );
+
+    const $ =
+      cheerio.load(html);
+
+    $('script, style, noscript')
+      .remove();
+
+    const pageText =
+      this.cleanText(
+        $('body').text()
+      );
+
+    const identity =
+      this.verifyHospitalPage(
+        pageText,
+        kphcc
+      );
+
+    console.log(
+      'Name match:',
+      identity.nameMatch
     );
 
-  const listingAddress =
-    findLabeledValue(
-      $,
-      ['address']
+    console.log(
+      'Abbottabad match:',
+      identity.cityMatch
     );
 
-  const phoneValue =
-    findLabeledValue(
-      $,
-      [
-        'phone number',
-        'phone numbers',
-        'contact number',
-      ]
-    );
+    if (!identity.verified) {
+      throw new Error(
+        'Branches identity verification failed.'
+      );
+    }
 
-  if (
-    listingName &&
-    !/al\s*falah\s*international\s*hospital/i
-      .test(listingName)
-  ) {
-    throw new Error(
-      'Branches listing name mismatch.'
-    );
-  }
+    const listingName =
+      this.findLabeledValue(
+        $,
+        ['branch name']
+      );
 
-  if (
-    listingCity &&
-    cleanText(listingCity)
-      .toLowerCase() !==
-    cleanText(kphcc.district)
-      .toLowerCase()
-  ) {
-    throw new Error(
-      'Branches city mismatch.'
-    );
-  }
+    const listingCity =
+      this.findLabeledValue(
+        $,
+        ['city']
+      );
 
-  const phones =
-    extractPhones(
-      phoneValue
-    );
+    const listingAddress =
+      this.findLabeledValue(
+        $,
+        ['address']
+      );
 
-  console.log(
-    'Listing Name:',
-    listingName
-  );
-
-  console.log(
-    'Listing Address:',
-    listingAddress
-  );
-
-  console.log(
-    'Hospital Phone:',
-    phones
-  );
-
-  return {
-    phones,
-    listingAddress:
-      listingAddress || null,
-
-    sourceUrl:
-      BRANCHES_SOURCE,
-  };
-}
-
-
-// =====================================================
-// HILLS PAGE
-// Description + page contact information
-// =====================================================
-
-async function crawlHills(
-  kphcc
-) {
-  console.log(
-    '\nTrying Hills hospital page...'
-  );
-
-  const html =
-    await fetchPage(
-      HILLS_SOURCE
-    );
-
-  const $ =
-    cheerio.load(html);
-
-  $('script, style, noscript')
-    .remove();
-
-  const pageText =
-    cleanText(
-      $('body').text()
-    );
-
-  const identity =
-    verifyHospitalPage(
-      pageText,
-      kphcc
-    );
-
-  if (!identity.verified) {
-    throw new Error(
-      'Hills page identity verification failed.'
-    );
-  }
-
-  let description =
-    null;
-
-  $('p').each((_, element) => {
-    if (description) return;
-
-    const text =
-      cleanText(
-        $(element).text()
+    const phoneValue =
+      this.findLabeledValue(
+        $,
+        [
+          'phone number',
+          'phone numbers',
+          'contact number',
+        ]
       );
 
     if (
-      text.length >= 30 &&
-      /al\s*falah\s*international\s*hospital/i
-        .test(text)
+      listingName &&
+      !/al\s*falah\s*international\s*hospital/i
+        .test(listingName)
     ) {
-      description = text;
+      throw new Error(
+        'Branches listing name mismatch.'
+      );
     }
-  });
 
-  /*
-   * These contacts are extracted from the page,
-   * NOT typed as factual values in the crawler.
-   *
-   * We keep them separately because they may be
-   * institutional/college contacts rather than
-   * direct hospital contacts.
-   */
-
-  let contactSectionText = '';
-
-  $('h1,h2,h3,h4,h5,h6').each(
-    (_, heading) => {
-      const headingText =
-        cleanText(
-          $(heading).text()
-        );
-
-      if (
-        /get in touch|contact/i.test(
-          headingText
-        )
-      ) {
-        const parent =
-          $(heading).parent();
-
-        contactSectionText +=
-          ` ${cleanText(parent.text())}`;
-      }
+    if (
+      listingCity &&
+      this.cleanText(listingCity)
+        .toLowerCase() !==
+      this.cleanText(kphcc.district)
+        .toLowerCase()
+    ) {
+      throw new Error(
+        'Branches city mismatch.'
+      );
     }
-  );
 
-  const institutionalPhones =
-    extractPhones(
-      contactSectionText
+    const phones =
+      this.extractPhones(
+        phoneValue
+      );
+
+    console.log(
+      'Listing Name:',
+      listingName
     );
 
-  const institutionalEmails =
-    extractEmails(
-      contactSectionText
+    console.log(
+      'Listing Address:',
+      listingAddress
     );
 
-  return {
-    description,
-    institutionalPhones,
-    institutionalEmails,
-    sourceUrl:
-      HILLS_SOURCE,
-  };
-}
-
-
-// =====================================================
-// APKA MUAALIJ
-// Services / speciality only
-// =====================================================
-
-async function crawlApkaMuaalij(
-  kphcc
-) {
-  console.log(
-    '\nTrying healthcare information source...'
-  );
-
-  const html =
-    await fetchPage(
-      APKA_MUAALIJ_SOURCE
+    console.log(
+      'Hospital Phone:',
+      phones
     );
 
-  const $ =
-    cheerio.load(html);
+    return {
+      phones,
+      listingAddress:
+        listingAddress || null,
 
-  $('script, style, noscript')
-    .remove();
-
-  const pageText =
-    cleanText(
-      $('body').text()
-    );
-
-  const identity =
-    verifyHospitalPage(
-      pageText,
-      kphcc
-    );
-
-  console.log(
-    'Healthcare source name match:',
-    identity.nameMatch
-  );
-
-  console.log(
-    'Healthcare source city match:',
-    identity.cityMatch
-  );
-
-  if (!identity.verified) {
-    throw new Error(
-      'Healthcare source identity verification failed.'
-    );
+      sourceUrl:
+        this.BRANCHES_SOURCE,
+    };
   }
 
-  const departments =
-    new Set();
+  // HILLS PAGE
+  // Description + page contact information
+  async crawlHills(kphcc) {
+    console.log(
+      '\nTrying Hills hospital page...'
+    );
 
-  const services =
-    new Set();
+    const html =
+      await this.fetchPage(
+        this.HILLS_SOURCE
+      );
 
+    const $ =
+      cheerio.load(html);
 
-  // ===================================================
-  // DEPARTMENTS / SPECIALITIES
-  // ===================================================
+    $('script, style, noscript')
+      .remove();
 
-  /*
-   * Extract speciality labels associated with
-   * this hospital page.
-   */
+    const pageText =
+      this.cleanText(
+        $('body').text()
+      );
 
-  $('h2,h3,h4,h5,li,a,span').each(
-    (_, element) => {
+    const identity =
+      this.verifyHospitalPage(
+        pageText,
+        kphcc
+      );
+
+    if (!identity.verified) {
+      throw new Error(
+        'Hills page identity verification failed.'
+      );
+    }
+
+    let description =
+      null;
+
+    $('p').each((_, element) => {
+      if (description) return;
+
       const text =
-        cleanText(
+        this.cleanText(
           $(element).text()
         );
 
       if (
-        !text ||
-        text.length > 80
+        text.length >= 30 &&
+        /al\s*falah\s*international\s*hospital/i
+          .test(text)
       ) {
-        return;
+        description = text;
       }
+    });
 
+    /*
+     * These contacts are extracted from the page,
+     * NOT typed as factual values in the crawler.
+     *
+     * We keep them separately because they may be
+     * institutional/college contacts rather than
+     * direct hospital contacts.
+     */
+
+    let contactSectionText = '';
+
+    $('h1,h2,h3,h4,h5,h6').each(
+      (_, heading) => {
+        const headingText =
+          this.cleanText(
+            $(heading).text()
+          );
+
+        if (
+          /get in touch|contact/i.test(
+            headingText
+          )
+        ) {
+          const parent =
+            $(heading).parent();
+
+          contactSectionText +=
+            ` ${this.cleanText(parent.text())}`;
+        }
+      }
+    );
+
+    const institutionalPhones =
+      this.extractPhones(
+        contactSectionText
+      );
+
+    const institutionalEmails =
+      this.extractEmails(
+        contactSectionText
+      );
+
+    return {
+      description,
+      institutionalPhones,
+      institutionalEmails,
+      sourceUrl:
+        this.HILLS_SOURCE,
+    };
+  }
+
+  // APKA MUAALIJ
+  // Services / speciality only
+  async crawlApkaMuaalij(kphcc) {
+    console.log(
+      '\nTrying healthcare information source...'
+    );
+
+    const html =
+      await this.fetchPage(
+        this.APKA_MUAALIJ_SOURCE
+      );
+
+    const $ =
+      cheerio.load(html);
+
+    $('script, style, noscript')
+      .remove();
+
+    const pageText =
+      this.cleanText(
+        $('body').text()
+      );
+
+    const identity =
+      this.verifyHospitalPage(
+        pageText,
+        kphcc
+      );
+
+    console.log(
+      'Healthcare source name match:',
+      identity.nameMatch
+    );
+
+    console.log(
+      'Healthcare source city match:',
+      identity.cityMatch
+    );
+
+    if (!identity.verified) {
+      throw new Error(
+        'Healthcare source identity verification failed.'
+      );
+    }
+
+    const departments =
+      new Set();
+
+    const services =
+      new Set();
+
+
+    // ===================================================
+    // DEPARTMENTS / SPECIALITIES
+    // ===================================================
+
+    /*
+     * Extract speciality labels associated with
+     * this hospital page.
+     */
+
+    $('h2,h3,h4,h5,li,a,span').each(
+      (_, element) => {
+        const text =
+          this.cleanText(
+            $(element).text()
+          );
+
+        if (
+          !text ||
+          text.length > 80
+        ) {
+          return;
+        }
+
+        if (
+          /general surgeon/i.test(text)
+        ) {
+          departments.add(
+            'General Surgery'
+          );
+        }
+      }
+    );
+
+
+    // ===================================================
+    // SERVICES
+    // ===================================================
+
+    /*
+     * We extract service category headings from
+     * the verified hospital page.
+     *
+     * We deliberately DO NOT collect appointment
+     * phone numbers from this platform.
+     */
+
+    const servicePatterns = [
+      {
+        regex:
+          /medical services/i,
+        value:
+          'Medical Services',
+      },
+      {
+        regex:
+          /surgical services/i,
+        value:
+          'Surgical Services',
+      },
+      {
+        regex:
+          /diagnostic services/i,
+        value:
+          'Diagnostic Services',
+      },
+      {
+        regex:
+          /pharmacy services/i,
+        value:
+          'Pharmacy Services',
+      },
+      {
+        regex:
+          /outpatient department|\bopd\b/i,
+        value:
+          'Outpatient Department (OPD)',
+      },
+      {
+        regex:
+          /inpatient wards/i,
+        value:
+          'Inpatient Wards',
+      },
+      {
+        regex:
+          /emergency department|24 hours emergency/i,
+        value:
+          'Emergency Services',
+      },
+      {
+        regex:
+          /operation theatres|\bot\b/i,
+        value:
+          'Operation Theatres',
+      },
+      {
+        regex:
+          /nursing.*allied health/i,
+        value:
+          'Nursing & Allied Health Care',
+      },
+      {
+        regex:
+          /radiology/i,
+        value:
+          'Radiology',
+      },
+      {
+        regex:
+          /pathology.*laboratory|laboratory testing/i,
+        value:
+          'Pathology & Laboratory',
+      },
+    ];
+
+    for (
+      const pattern
+      of servicePatterns
+    ) {
       if (
-        /general surgeon/i.test(text)
+        pattern.regex.test(
+          pageText
+        )
       ) {
-        departments.add(
-          'General Surgery'
+        services.add(
+          pattern.value
         );
       }
     }
-  );
 
 
-  // ===================================================
-  // SERVICES
-  // ===================================================
+    return {
+      departments:
+        [...departments],
 
-  /*
-   * We extract service category headings from
-   * the verified hospital page.
-   *
-   * We deliberately DO NOT collect appointment
-   * phone numbers from this platform.
-   */
+      services:
+        [...services],
 
-  const servicePatterns = [
-    {
-      regex:
-        /medical services/i,
-      value:
-        'Medical Services',
-    },
-    {
-      regex:
-        /surgical services/i,
-      value:
-        'Surgical Services',
-    },
-    {
-      regex:
-        /diagnostic services/i,
-      value:
-        'Diagnostic Services',
-    },
-    {
-      regex:
-        /pharmacy services/i,
-      value:
-        'Pharmacy Services',
-    },
-    {
-      regex:
-        /outpatient department|\bopd\b/i,
-      value:
-        'Outpatient Department (OPD)',
-    },
-    {
-      regex:
-        /inpatient wards/i,
-      value:
-        'Inpatient Wards',
-    },
-    {
-      regex:
-        /emergency department|24 hours emergency/i,
-      value:
-        'Emergency Services',
-    },
-    {
-      regex:
-        /operation theatres|\bot\b/i,
-      value:
-        'Operation Theatres',
-    },
-    {
-      regex:
-        /nursing.*allied health/i,
-      value:
-        'Nursing & Allied Health Care',
-    },
-    {
-      regex:
-        /radiology/i,
-      value:
-        'Radiology',
-    },
-    {
-      regex:
-        /pathology.*laboratory|laboratory testing/i,
-      value:
-        'Pathology & Laboratory',
-    },
-  ];
+      sourceUrl:
+        this.APKA_MUAALIJ_SOURCE,
+    };
+  }
 
-  for (
-    const pattern
-    of servicePatterns
-  ) {
-    if (
-      pattern.regex.test(
-        pageText
-      )
-    ) {
-      services.add(
-        pattern.value
+  // MAIN CRAWLER
+  async crawlAlFalahHospital() {
+    console.log(
+      '\n======================================'
+    );
+
+    console.log(
+      'AL FALAH ENRICHED HOSPITAL CRAWLER'
+    );
+
+    console.log(
+      '======================================'
+    );
+
+
+    // ===================================================
+    // 1. KPHCC PRIMARY DATA
+    // ===================================================
+
+    const kphcc =
+      await this.crawlKPHCCRecord();
+
+    console.log(
+      '\n--------------------------------------'
+    );
+
+    console.log(
+      'KPHCC PRIMARY DATA'
+    );
+
+    console.log(
+      '--------------------------------------'
+    );
+
+    console.log(
+      'Name:',
+      kphcc.name
+    );
+
+    console.log(
+      'District:',
+      kphcc.district
+    );
+
+    console.log(
+      'Address:',
+      kphcc.address
+    );
+
+    console.log(
+      'Licence:',
+      kphcc.licenceNo
+    );
+
+    console.log(
+      'Ownership:',
+      kphcc.ownership
+    );
+
+    console.log(
+      'Beds:',
+      kphcc.beds
+    );
+
+
+    // ===================================================
+    // DEFAULT ENRICHMENT VALUES
+    // ===================================================
+
+    let directPhones = [];
+
+    let description = null;
+
+    let departments = [];
+
+    let services = [];
+
+    let institutionalPhones = [];
+
+    let institutionalEmails = [];
+
+    let secondaryListingAddress = null;
+
+    const verifiedSources = [
+      kphcc.sourceUrl,
+    ];
+
+
+    // ===================================================
+    // 2. BRANCHES
+    // ===================================================
+
+    try {
+      const branches =
+        await this.crawlBranches(
+          kphcc
+        );
+
+      directPhones =
+        branches.phones;
+
+      secondaryListingAddress =
+        branches.listingAddress;
+
+      verifiedSources.push(
+        branches.sourceUrl
+      );
+
+      console.log(
+        '✅ Direct contact source verified.'
+      );
+
+    } catch (error) {
+      console.warn(
+        `⚠️ Branches source skipped: ${error.message}`
       );
     }
-  }
 
 
-  return {
-    departments:
-      [...departments],
+    // ===================================================
+    // 3. HILLS
+    // ===================================================
 
-    services:
-      [...services],
+    try {
+      const hills =
+        await this.crawlHills(
+          kphcc
+        );
 
-    sourceUrl:
-      APKA_MUAALIJ_SOURCE,
-  };
-}
+      description =
+        hills.description;
 
+      institutionalPhones =
+        hills.institutionalPhones;
 
-// =====================================================
-// MAIN CRAWLER
-// =====================================================
+      institutionalEmails =
+        hills.institutionalEmails;
 
-async function crawlAlFalahHospital() {
-  console.log(
-    '\n======================================'
-  );
-
-  console.log(
-    'AL FALAH ENRICHED HOSPITAL CRAWLER'
-  );
-
-  console.log(
-    '======================================'
-  );
-
-
-  // ===================================================
-  // 1. KPHCC PRIMARY DATA
-  // ===================================================
-
-  const kphcc =
-    await crawlKPHCCRecord();
-
-  console.log(
-    '\n--------------------------------------'
-  );
-
-  console.log(
-    'KPHCC PRIMARY DATA'
-  );
-
-  console.log(
-    '--------------------------------------'
-  );
-
-  console.log(
-    'Name:',
-    kphcc.name
-  );
-
-  console.log(
-    'District:',
-    kphcc.district
-  );
-
-  console.log(
-    'Address:',
-    kphcc.address
-  );
-
-  console.log(
-    'Licence:',
-    kphcc.licenceNo
-  );
-
-  console.log(
-    'Ownership:',
-    kphcc.ownership
-  );
-
-  console.log(
-    'Beds:',
-    kphcc.beds
-  );
-
-
-  // ===================================================
-  // DEFAULT ENRICHMENT VALUES
-  // ===================================================
-
-  let directPhones = [];
-
-  let description = null;
-
-  let departments = [];
-
-  let services = [];
-
-  let institutionalPhones = [];
-
-  let institutionalEmails = [];
-
-  let secondaryListingAddress = null;
-
-  const verifiedSources = [
-    kphcc.sourceUrl,
-  ];
-
-
-  // ===================================================
-  // 2. BRANCHES
-  // ===================================================
-
-  try {
-    const branches =
-      await crawlBranches(
-        kphcc
+      verifiedSources.push(
+        hills.sourceUrl
       );
 
-    directPhones =
-      branches.phones;
-
-    secondaryListingAddress =
-      branches.listingAddress;
-
-    verifiedSources.push(
-      branches.sourceUrl
-    );
-
-    console.log(
-      '✅ Direct contact source verified.'
-    );
-
-  } catch (error) {
-    console.warn(
-      `⚠️ Branches source skipped: ${error.message}`
-    );
-  }
-
-
-  // ===================================================
-  // 3. HILLS
-  // ===================================================
-
-  try {
-    const hills =
-      await crawlHills(
-        kphcc
+      console.log(
+        '✅ Hills source verified.'
       );
 
-    description =
-      hills.description;
-
-    institutionalPhones =
-      hills.institutionalPhones;
-
-    institutionalEmails =
-      hills.institutionalEmails;
-
-    verifiedSources.push(
-      hills.sourceUrl
-    );
-
-    console.log(
-      '✅ Hills source verified.'
-    );
-
-  } catch (error) {
-    console.warn(
-      `⚠️ Hills source skipped: ${error.message}`
-    );
-  }
+    } catch (error) {
+      console.warn(
+        `⚠️ Hills source skipped: ${error.message}`
+      );
+    }
 
 
-  // ===================================================
-  // 4. HEALTHCARE INFORMATION SOURCE
-  // ===================================================
+    // ===================================================
+    // 4. HEALTHCARE INFORMATION SOURCE
+    // ===================================================
 
-  try {
-    const healthcare =
-      await crawlApkaMuaalij(
-        kphcc
+    try {
+      const healthcare =
+        await this.crawlApkaMuaalij(
+          kphcc
+        );
+
+      departments =
+        healthcare.departments;
+
+      services =
+        healthcare.services;
+
+      verifiedSources.push(
+        healthcare.sourceUrl
       );
 
-    departments =
-      healthcare.departments;
+      console.log(
+        '✅ Healthcare information source verified.'
+      );
 
-    services =
-      healthcare.services;
-
-    verifiedSources.push(
-      healthcare.sourceUrl
-    );
-
-    console.log(
-      '✅ Healthcare information source verified.'
-    );
-
-  } catch (error) {
-    console.warn(
-      `⚠️ Healthcare information source skipped: ${error.message}`
-    );
-  }
+    } catch (error) {
+      console.warn(
+        `⚠️ Healthcare information source skipped: ${error.message}`
+      );
+    }
 
 
-  // ===================================================
-  // 5. BUILD FINAL RESULT
-  // ===================================================
+    // ===================================================
+    // 5. BUILD FINAL RESULT
+    // ===================================================
 
-  const facilityId =
-    `${slugify(kphcc.name)}-${slugify(kphcc.district)}`;
+    const facilityId =
+      `${this.slugify(kphcc.name)}-${this.slugify(kphcc.district)}`;
 
 
-  const result = {
-    facilityId,
+    const result = {
+      facilityId,
 
-    category:
-      'hospital',
+      category:
+        'hospital',
 
-    name:
-      kphcc.name,
+      name:
+        kphcc.name,
 
-    city:
-      kphcc.district,
+      city:
+        kphcc.district,
 
-    address:
-      kphcc.address,
+      address:
+        kphcc.address,
 
-    /*
-     * We still do not have a verified standalone
-     * official hospital website that the crawler
-     * can reliably use as the facility website.
-     */
+      /*
+       * We still do not have a verified standalone
+       * official hospital website that the crawler
+       * can reliably use as the facility website.
+       */
 
-    website:
-      null,
+      website:
+        null,
 
-    /*
-     * Only direct hospital-specific contact source
-     * goes into normal phones.
-     */
+      /*
+       * Only direct hospital-specific contact source
+       * goes into normal phones.
+       */
 
-    phones:
-      unique(directPhones),
+      phones:
+        this.unique(directPhones),
 
-    /*
-     * Institutional Hills contact is kept in
-     * metadata instead of pretending it is
-     * definitely the hospital's direct email.
-     */
+      /*
+       * Institutional Hills contact is kept in
+       * metadata instead of pretending it is
+       * definitely the hospital's direct email.
+       */
 
-    emails: [],
+      emails: [],
 
-    description,
+      description,
 
-    departments:
-      unique(departments),
+      departments:
+        this.unique(departments),
 
-    services:
-      unique(services),
+      services:
+        this.unique(services),
 
-    sourceUrls:
-      unique(
-        verifiedSources
-      ),
-
-    lastCrawledAt:
-      new Date(),
-
-    crawlerMetadata: {
-      licenceNo:
-        kphcc.licenceNo,
-
-      issueDate:
-        kphcc.issueDate,
-
-      expiryDate:
-        kphcc.expiryDate,
-
-      ownership:
-        kphcc.ownership,
-
-      beds:
-        kphcc.beds,
-
-      secondaryListingAddress,
-
-      institutionalPhones:
-        unique(
-          institutionalPhones
+      sourceUrls:
+        this.unique(
+          verifiedSources
         ),
 
-      institutionalEmails:
-        unique(
-          institutionalEmails
-        ),
-    },
-  };
+      lastCrawledAt:
+        new Date(),
+
+      crawlerMetadata: {
+        licenceNo:
+          kphcc.licenceNo,
+
+        issueDate:
+          kphcc.issueDate,
+
+        expiryDate:
+          kphcc.expiryDate,
+
+        ownership:
+          kphcc.ownership,
+
+        beds:
+          kphcc.beds,
+
+        secondaryListingAddress,
+
+        institutionalPhones:
+          this.unique(
+            institutionalPhones
+          ),
+
+        institutionalEmails:
+          this.unique(
+            institutionalEmails
+          ),
+      },
+    };
 
 
-  // ===================================================
-  // FINAL OUTPUT
-  // ===================================================
+    // ===================================================
+    // FINAL OUTPUT
+    // ===================================================
 
-  console.log(
-    '\n======================================'
-  );
+    console.log(
+      '\n======================================'
+    );
 
-  console.log(
-    'FINAL ENRICHED RESULT'
-  );
+    console.log(
+      'FINAL ENRICHED RESULT'
+    );
 
-  console.log(
-    '======================================'
-  );
+    console.log(
+      '======================================'
+    );
 
-  console.log(
-    'Facility ID:',
-    result.facilityId
-  );
+    console.log(
+      'Facility ID:',
+      result.facilityId
+    );
 
-  console.log(
-    'Name:',
-    result.name
-  );
+    console.log(
+      'Name:',
+      result.name
+    );
 
-  console.log(
-    'City:',
-    result.city
-  );
+    console.log(
+      'City:',
+      result.city
+    );
 
-  console.log(
-    'Address:',
-    result.address
-  );
+    console.log(
+      'Address:',
+      result.address
+    );
 
-  console.log(
-    'Direct Phones:',
-    result.phones
-  );
+    console.log(
+      'Direct Phones:',
+      result.phones
+    );
 
-  console.log(
-    'Emails:',
-    result.emails
-  );
+    console.log(
+      'Emails:',
+      result.emails
+    );
 
-  console.log(
-    'Description:',
-    result.description
-  );
+    console.log(
+      'Description:',
+      result.description
+    );
 
-  console.log(
-    'Departments:',
-    result.departments
-  );
+    console.log(
+      'Departments:',
+      result.departments
+    );
 
-  console.log(
-    'Services:',
-    result.services
-  );
+    console.log(
+      'Services:',
+      result.services
+    );
 
-  console.log(
-    'Source URLs:',
-    result.sourceUrls
-  );
+    console.log(
+      'Source URLs:',
+      result.sourceUrls
+    );
 
-  console.log(
-    'Metadata:',
-    result.crawlerMetadata
-  );
+    console.log(
+      'Metadata:',
+      result.crawlerMetadata
+    );
 
-  console.log(
-    '\n✅ Enriched crawler completed.'
-  );
+    console.log(
+      '\n✅ Enriched crawler completed.'
+    );
 
-  console.log(
-    'MongoDB was NOT changed.'
-  );
+    console.log(
+      'MongoDB was NOT changed.'
+    );
 
-  return result;
+    return result;
+  }
 }
 
-
-// =====================================================
-// EXPORT
-// =====================================================
+const instance = new AlFalahHospitalCrawler();
 
 module.exports = {
-  crawlAlFalahHospital,
+  crawlAlFalahHospital: instance.crawlAlFalahHospital.bind(instance),
 };

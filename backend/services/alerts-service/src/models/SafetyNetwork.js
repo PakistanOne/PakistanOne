@@ -1,17 +1,28 @@
 const mongoose = require('mongoose');
 
-const contact = new mongoose.Schema({
-  name: { type: String, required: true },
-  phone: { type: String, required: true },
-  accountId: String,
-  acceptedAt: Date,
-});
+class SafetyNetworkModel {
+  contact = new mongoose.Schema({
+    name: { type: String, required: true },
+    phone: { type: String, required: true },
+    accountId: String,
+    acceptedAt: Date,
+  });
+  schema = new mongoose.Schema({
+    ownerId: { type: String, required: true, unique: true },
+    revision: { type: Number, default: 1 },
+    contacts: [this.contact],
+  }, { timestamps: true });
 
-const schema = new mongoose.Schema({
-  ownerId: { type: String, required: true, unique: true },
-  revision: { type: Number, default: 1 },
-  contacts: [contact],
-}, { timestamps: true });
+  configureIndexes() {
+    this.schema.index({ 'contacts.accountId': 1 });
+  }
 
-schema.index({ 'contacts.accountId': 1 });
-module.exports = mongoose.model('SafetyNetwork', schema);
+  register() {
+    this.configureIndexes();
+    return mongoose.model('SafetyNetwork', this.schema);
+  }
+}
+
+const instance = new SafetyNetworkModel();
+
+module.exports = instance.register();

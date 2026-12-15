@@ -1,9 +1,15 @@
 const hospitalRepository = require('../repositories/hospitalRepository');
 
-async function listHospitals() {
-  return hospitalRepository.findAllHospitals();
+class HospitalService {
+  hospitalRepository = hospitalRepository;
+
+  async listHospitals() {
+    return this.hospitalRepository.findAllHospitals();
+  }
 }
 
+const instance = new HospitalService();
+
 module.exports = {
-  listHospitals,
+  listHospitals: instance.listHospitals.bind(instance),
 };

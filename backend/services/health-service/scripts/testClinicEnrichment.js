@@ -3,138 +3,145 @@ const {
   validateEnrichedClinic,
 } = require('../crawlers/ClinicEnrichmentCrawler');
 
-async function testClinicEnrichment() {
-  console.log('\n======================================');
-  console.log('CLINIC ENRICHMENT TEST');
-  console.log('======================================');
+class TestClinicEnrichment {
+  enrichClinic = enrichClinic;
+  validateEnrichedClinic = validateEnrichedClinic;
 
-  // Verified clinic from KPHCC
-  const clinic = {
-    facilityId:
-      'dr-syed-ghulam-murtaza-specialist-clinic-abbottabad',
+  async testClinicEnrichment() {
+    console.log('\n======================================');
+    console.log('CLINIC ENRICHMENT TEST');
+    console.log('======================================');
 
-    category: 'clinic',
+    // Verified clinic from KPHCC
+    const clinic = {
+      facilityId:
+        'dr-syed-ghulam-murtaza-specialist-clinic-abbottabad',
 
-    name:
-      'Dr. Syed Ghulam Murtaza Specialist Clinic',
+      category: 'clinic',
 
-    city: 'Abbottabad',
+      name:
+        'Dr. Syed Ghulam Murtaza Specialist Clinic',
 
-    address:
-      'Doctors Plaza, Opposite Ayub Medical Complex, Abbottabad',
+      city: 'Abbottabad',
 
-    website: null,
+      address:
+        'Doctors Plaza, Opposite Ayub Medical Complex, Abbottabad',
 
-    phones: [],
+      website: null,
 
-    emails: [],
+      phones: [],
 
-    description:
-      'Specialist Clinic - Private',
+      emails: [],
 
-    departments: [
-      'General Medicine',
-    ],
+      description:
+        'Specialist Clinic - Private',
 
-    services: [],
+      departments: [
+        'General Medicine',
+      ],
 
-    openingHours: null,
+      services: [],
 
-    latitude: null,
+      openingHours: null,
 
-    longitude: null,
+      latitude: null,
 
-    locationSourceUrl: null,
+      longitude: null,
 
-    sourceUrls: [
-      'https://hcc.kp.gov.pk/licensed-hces/',
-    ],
+      locationSourceUrl: null,
 
-    lastCrawledAt: null,
-  };
+      sourceUrls: [
+        'https://hcc.kp.gov.pk/licensed-hces/',
+      ],
 
-  // Additional verified source for this doctor/clinic.
-  const verifiedSourceUrls = [
-    'https://instacare.pk/doctors/abbottabad/general-physician/dr-syed-ghulam-murtaza',
-  ];
+      lastCrawledAt: null,
+    };
 
-  try {
-    const enrichedClinic =
-      await enrichClinic(
-        clinic,
-        verifiedSourceUrls
-      );
+    // Additional verified source for this doctor/clinic.
+    const verifiedSourceUrls = [
+      'https://instacare.pk/doctors/abbottabad/general-physician/dr-syed-ghulam-murtaza',
+    ];
 
-    console.log(
-      '\n======================================'
-    );
-    console.log('ENRICHED CLINIC');
-    console.log(
-      '======================================'
-    );
+    try {
+      const enrichedClinic =
+        await this.enrichClinic(
+          clinic,
+          verifiedSourceUrls
+        );
 
-    console.log(
-      JSON.stringify(
-        enrichedClinic,
-        null,
-        2
-      )
-    );
-
-    const validation =
-      validateEnrichedClinic(
-        enrichedClinic
-      );
-
-    console.log(
-      '\n======================================'
-    );
-    console.log('VALIDATION RESULT');
-    console.log(
-      '======================================'
-    );
-
-    console.log(
-      `Complete: ${validation.valid}`
-    );
-
-    if (
-      validation.missingFields.length >
-      0
-    ) {
-      console.log('\nStill missing:');
-
-      validation.missingFields.forEach(
-        field => {
-          console.log(`- ${field}`);
-        }
-      );
-    } else {
       console.log(
-        '\n✅ Clinic passed completeness validation.'
+        '\n======================================'
+      );
+      console.log('ENRICHED CLINIC');
+      console.log(
+        '======================================'
+      );
+
+      console.log(
+        JSON.stringify(
+          enrichedClinic,
+          null,
+          2
+        )
+      );
+
+      const validation =
+        this.validateEnrichedClinic(
+          enrichedClinic
+        );
+
+      console.log(
+        '\n======================================'
+      );
+      console.log('VALIDATION RESULT');
+      console.log(
+        '======================================'
+      );
+
+      console.log(
+        `Complete: ${validation.valid}`
+      );
+
+      if (
+        validation.missingFields.length >
+        0
+      ) {
+        console.log('\nStill missing:');
+
+        validation.missingFields.forEach(
+          field => {
+            console.log(`- ${field}`);
+          }
+        );
+      } else {
+        console.log(
+          '\n✅ Clinic passed completeness validation.'
+        );
+      }
+
+      console.log(
+        '\n======================================'
+      );
+      console.log('TEST FINISHED');
+      console.log(
+        '======================================'
+      );
+
+      console.log(
+        'MongoDB was NOT changed.'
+      );
+    } catch (error) {
+      console.error(
+        '\n❌ ENRICHMENT TEST FAILED'
+      );
+
+      console.error(
+        error.message
       );
     }
-
-    console.log(
-      '\n======================================'
-    );
-    console.log('TEST FINISHED');
-    console.log(
-      '======================================'
-    );
-
-    console.log(
-      'MongoDB was NOT changed.'
-    );
-  } catch (error) {
-    console.error(
-      '\n❌ ENRICHMENT TEST FAILED'
-    );
-
-    console.error(
-      error.message
-    );
   }
 }
 
-testClinicEnrichment();
+const instance = new TestClinicEnrichment();
+
+instance.testClinicEnrichment();

@@ -1,35 +1,40 @@
 require('dotenv').config();
-
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const healthRoutes = require('./routes/healthRoutes');
 
-const app = express();
+class HealthApplication {
+  connectDB = connectDB;
+  healthRoutes = healthRoutes;
+  app = express();
+  PORT = process.env.PORT || 5005;
 
-app.use(cors());
-app.use(express.json());
+  constructor() {
+    this.app.use(cors());
+    this.app.use(express.json());
+    this.app.use('/health', this.healthRoutes);
+  }
 
-app.use('/health', healthRoutes);
+  async startServer() {
+    try {
+      await this.connectDB();
 
-const PORT = process.env.PORT || 5005;
+      const server = this.app.listen(this.PORT, () => {
+        console.log(`Health service running on port ${this.PORT}`);
+      });
 
-async function startServer() {
-  try {
-    await connectDB();
-
-    const server = app.listen(PORT, () => {
-      console.log(`Health service running on port ${PORT}`);
-    });
-
-    server.on('error', error => {
-      console.error('Server failed to start:', error.code);
+      server.on('error', error => {
+        console.error('Server failed to start:', error.code);
+        process.exit(1);
+      });
+    } catch (error) {
+      console.error('Database connection failed:', error.name);
       process.exit(1);
-    });
-  } catch (error) {
-    console.error('Database connection failed:', error.name);
-    process.exit(1);
+    }
   }
 }
 
-startServer();
+const instance = new HealthApplication();
+
+instance.startServer();

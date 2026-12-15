@@ -1,16 +1,25 @@
 const mongoose = require('mongoose');
 
-async function connectDB() {
-  if (!process.env.MONGO_URI) {
-    throw new Error('MONGO_URI is missing from the .env file');
+class DatabaseConnection {
+  constructor({ mongoose: providedMongoose = mongoose } = {}) {
+    this.mongoose = providedMongoose;
   }
 
-  await mongoose.connect(process.env.MONGO_URI, {
-    dbName: 'pakistanone_islamic',
-    serverSelectionTimeoutMS: 10000
-  });
+  async connectDB() {
+    if (!process.env.MONGO_URI) {
+      throw new Error('MONGO_URI is missing from the .env file');
+    }
 
-  console.log('MongoDB connected: pakistanone_islamic');
+    await this.mongoose.connect(process.env.MONGO_URI, {
+      dbName: 'pakistanone_islamic',
+      serverSelectionTimeoutMS: 10000
+    });
+
+    console.log('MongoDB connected: pakistanone_islamic');
+  }
 }
 
-module.exports = connectDB;
+const instance = new DatabaseConnection();
+module.exports = instance.connectDB.bind(instance);
+module.exports.DatabaseConnection = DatabaseConnection;
+module.exports.instance = instance;

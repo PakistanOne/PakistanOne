@@ -6,52 +6,66 @@ const discovery = require('../controllers/announcementDiscoveryController');
 const interactions = require('../controllers/alertInteractionsController');
 const safetyRoutes = require('./safetyRoutes');
 
-const router = express.Router();
-router.post('/assistant', require('../controllers/assistantController'));
+class AlertsRoutes {
+  action = action;
+  announcements = announcements;
+  discovery = discovery;
+  interactions = interactions;
+  safetyRoutes = safetyRoutes;
+  router = express.Router();
 
-router.get('/health', (_req, res) => {
-  const ready = mongoose.connection.readyState === 1;
-  res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
-});
+  constructor() {
+    this.router.post('/assistant', require('../controllers/assistantController'));
+    this.router.get('/health', this.getHealth.bind(this));
+    this.router.get('/access', this.action(this.getAccess.bind(this)));
+    this.router.post('/announcements', this.announcements.create);
+    this.router.get('/announcements/mine', this.announcements.history);
+    this.router.get('/map', this.discovery.list('map'));
+    this.router.get('/nearby', this.discovery.list('nearby'));
+    this.router.get('/announcements', this.discovery.list('feed'));
+    this.router.get('/announcements/:id', this.discovery.detail);
+    this.router.get('/announcements/:id/media/:index', this.discovery.media);
+    this.router.get('/announcements/:id/share', this.discovery.share);
+    this.router.patch('/announcements/:id/status', this.announcements.transition);
+    this.router.get('/announcements/:id/evidence', this.announcements.evidence);
+    this.router.get('/admin/announcements/pending', this.announcements.pending);
+    this.router.patch('/admin/announcements/:id/review', this.announcements.review);
+    this.router.get('/admin/announcements/:id/evidence', this.announcements.adminEvidence);
+    this.router.get('/activity/mine', this.interactions.history);
+    this.router.post('/feedback', this.interactions.create('feedback'));
+    this.router.get('/announcements/:id/comments', this.interactions.comments);
+    this.router.get('/announcements/:id/responses', this.interactions.responses(false));
+    for (const [path, kind, method] of [
+      ['acknowledgment', 'acknowledgment', 'put'],
+      ['tips', 'tip', 'post'],
+      ['sightings', 'sighting', 'post'],
+      ['helpful', 'helpful', 'put'],
+      ['comments', 'comment', 'post'],
+      ['reports', 'report', 'post'],
+      ['feedback', 'feedback', 'post'],
+    ]) {
+      this.router[method](`/announcements/:id/${path}`, this.interactions.create(kind));
+    }
+    this.router.get('/admin/announcements/:id/responses', this.interactions.responses(true));
+    this.router.get('/admin/reports', this.interactions.reports);
+    this.router.patch('/admin/reports/:id', this.interactions.decide);
+    this.router.get('/admin/activity', this.interactions.systemActivity);
+    this.router.use(require('./bloodRoutes'));
+    this.router.use(this.safetyRoutes);
+    this.router.use(require('./verificationRoutes'));
+    this.router.use(require('./preferencesRoutes'));
+  }
 
-router.get('/access', action(() => ({ status: 'allowed' })));
+  getHealth(_req, res) {
+    const ready = mongoose.connection.readyState === 1;
+    res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
+  }
 
-router.post('/announcements', announcements.create);
-router.get('/announcements/mine', announcements.history);
-router.get('/map', discovery.list('map'));
-router.get('/nearby', discovery.list('nearby'));
-router.get('/announcements', discovery.list('feed'));
-router.get('/announcements/:id', discovery.detail);
-router.get('/announcements/:id/media/:index', discovery.media);
-router.get('/announcements/:id/share', discovery.share);
-router.patch('/announcements/:id/status', announcements.transition);
-router.get('/announcements/:id/evidence', announcements.evidence);
-router.get('/admin/announcements/pending', announcements.pending);
-router.patch('/admin/announcements/:id/review', announcements.review);
-router.get('/admin/announcements/:id/evidence', announcements.adminEvidence);
-
-router.get('/activity/mine', interactions.history);
-router.post('/feedback', interactions.create('feedback'));
-router.get('/announcements/:id/comments', interactions.comments);
-router.get('/announcements/:id/responses', interactions.responses(false));
-for (const [path, kind, method] of [
-  ['acknowledgment', 'acknowledgment', 'put'],
-  ['tips', 'tip', 'post'],
-  ['sightings', 'sighting', 'post'],
-  ['helpful', 'helpful', 'put'],
-  ['comments', 'comment', 'post'],
-  ['reports', 'report', 'post'],
-  ['feedback', 'feedback', 'post'],
-]) {
-  router[method](`/announcements/:id/${path}`, interactions.create(kind));
+  getAccess() {
+    return ({ status: 'allowed' });
+  }
 }
-router.get('/admin/announcements/:id/responses', interactions.responses(true));
-router.get('/admin/reports', interactions.reports);
-router.patch('/admin/reports/:id', interactions.decide);
-router.get('/admin/activity', interactions.systemActivity);
-router.use(require('./bloodRoutes'));
-router.use(safetyRoutes);
-router.use(require('./verificationRoutes'));
-router.use(require('./preferencesRoutes'));
 
-module.exports = router;
+const instance = new AlertsRoutes();
+
+module.exports = instance.router;

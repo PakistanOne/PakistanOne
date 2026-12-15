@@ -3,88 +3,95 @@ const {
   toHealthFacilityData,
 } = require('../crawlers/KPHCCClinicCrawler');
 
-async function testClinicCrawler() {
-  console.log('\n======================================');
-  console.log('CLINIC CRAWLER TEST');
-  console.log('======================================');
+class TestClinicCrawler {
+  crawlKPHCCClinics = crawlKPHCCClinics;
+  toHealthFacilityData = toHealthFacilityData;
 
-  try {
-    const clinics = await crawlKPHCCClinics({
-      city: 'Abbottabad',
-      maxPages: 30,
-    });
-
+  async testClinicCrawler() {
     console.log('\n======================================');
-    console.log('CRAWLER RESULT');
+    console.log('CLINIC CRAWLER TEST');
     console.log('======================================');
 
-    console.log(`Total clinics found: ${clinics.length}`);
+    try {
+      const clinics = await this.crawlKPHCCClinics({
+        city: 'Abbottabad',
+        maxPages: 30,
+      });
 
-    if (clinics.length === 0) {
-      console.log('\n⚠️ No clinics found.');
-      return;
-    }
+      console.log('\n======================================');
+      console.log('CRAWLER RESULT');
+      console.log('======================================');
 
-    const facilities = clinics.map(
-      toHealthFacilityData
-    );
+      console.log(`Total clinics found: ${clinics.length}`);
 
-    console.log('\nClinic Preview:\n');
+      if (clinics.length === 0) {
+        console.log('\n⚠️ No clinics found.');
+        return;
+      }
 
-    facilities.forEach((clinic, index) => {
-      console.log('--------------------------------------');
-      console.log(`CLINIC ${index + 1}`);
-      console.log('--------------------------------------');
-
-      console.log(`Facility ID: ${clinic.facilityId}`);
-      console.log(`Name: ${clinic.name}`);
-      console.log(`Category: ${clinic.category}`);
-      console.log(`City: ${clinic.city}`);
-      console.log(`Address: ${clinic.address}`);
-      console.log(`Description: ${clinic.description}`);
-
-      console.log(
-        `Phones: ${
-          clinic.phones.length > 0
-            ? clinic.phones.join(', ')
-            : 'Not available'
-        }`
+      const facilities = clinics.map(
+        this.toHealthFacilityData
       );
 
-      console.log(
-        `Emails: ${
-          clinic.emails.length > 0
-            ? clinic.emails.join(', ')
-            : 'Not available'
-        }`
-      );
+      console.log('\nClinic Preview:\n');
 
-      console.log(
-        `Source: ${
-          clinic.sourceUrls.length > 0
-            ? clinic.sourceUrls.join(', ')
-            : 'Not available'
-        }`
-      );
-    });
+      facilities.forEach((clinic, index) => {
+        console.log('--------------------------------------');
+        console.log(`CLINIC ${index + 1}`);
+        console.log('--------------------------------------');
 
-    console.log('\n======================================');
-    console.log('TEST COMPLETED SUCCESSFULLY');
-    console.log('======================================');
+        console.log(`Facility ID: ${clinic.facilityId}`);
+        console.log(`Name: ${clinic.name}`);
+        console.log(`Category: ${clinic.category}`);
+        console.log(`City: ${clinic.city}`);
+        console.log(`Address: ${clinic.address}`);
+        console.log(`Description: ${clinic.description}`);
 
-    console.log('\nIMPORTANT:');
-    console.log('No MongoDB records were changed.');
-    console.log('This was preview/test mode only.');
-  } catch (error) {
-    console.error('\n❌ CLINIC CRAWLER TEST FAILED');
-    console.error(error.message);
+        console.log(
+          `Phones: ${
+            clinic.phones.length > 0
+              ? clinic.phones.join(', ')
+              : 'Not available'
+          }`
+        );
 
-    if (error.response) {
-      console.error(
-        `HTTP Status: ${error.response.status}`
-      );
+        console.log(
+          `Emails: ${
+            clinic.emails.length > 0
+              ? clinic.emails.join(', ')
+              : 'Not available'
+          }`
+        );
+
+        console.log(
+          `Source: ${
+            clinic.sourceUrls.length > 0
+              ? clinic.sourceUrls.join(', ')
+              : 'Not available'
+          }`
+        );
+      });
+
+      console.log('\n======================================');
+      console.log('TEST COMPLETED SUCCESSFULLY');
+      console.log('======================================');
+
+      console.log('\nIMPORTANT:');
+      console.log('No MongoDB records were changed.');
+      console.log('This was preview/test mode only.');
+    } catch (error) {
+      console.error('\n❌ CLINIC CRAWLER TEST FAILED');
+      console.error(error.message);
+
+      if (error.response) {
+        console.error(
+          `HTTP Status: ${error.response.status}`
+        );
+      }
     }
   }
 }
 
-testClinicCrawler();
+const instance = new TestClinicCrawler();
+
+instance.testClinicCrawler();

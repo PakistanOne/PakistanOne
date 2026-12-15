@@ -2,6 +2,16 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 
 class MedicineCrawler {
+  async run() {
+
+
+    const results = await this.crawlAll({
+      maxPages: 1078,
+    });
+
+    this.printResults(results);
+  }
+
   constructor() {
     this.baseUrl = 'https://e.dra.gov.pk/public/price';
 
@@ -315,22 +325,12 @@ class MedicineCrawler {
   }
 }
 
-async function run() {
-  const crawler = new MedicineCrawler();
-
-  const results = await crawler.crawlAll({
-    maxPages: 1078,
-  });
-
-  crawler.printResults(results);
-}
+module.exports = MedicineCrawler;
 
 if (require.main === module) {
-  run().catch((error) => {
+  new MedicineCrawler().run().catch((error) => {
     console.error('\nMedicine crawler failed:');
     console.error(error);
     process.exitCode = 1;
   });
 }
-
-module.exports = MedicineCrawler;
