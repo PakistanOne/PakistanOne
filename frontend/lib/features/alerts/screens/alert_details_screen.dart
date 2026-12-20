@@ -9,6 +9,10 @@ import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class AlertDetailsScreen extends StatefulWidget {
   const AlertDetailsScreen({super.key, required this.arguments});
   final AlertDetailsArguments arguments;
@@ -59,7 +63,9 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
 
   void _notify(String text) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: AppText(text)));
     }
   }
 
@@ -90,18 +96,18 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Archive this submission?'),
-        content: const Text(
+        title: const AppText('Archive this submission?'),
+        content: const AppText(
           'It will remain in your history and be removed from public discovery.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep submission'),
+            child: const AppText('Keep submission'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Archive'),
+            child: const AppText('Archive'),
           ),
         ],
       ),
@@ -123,25 +129,25 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(title),
+        title: AppText(title),
         content: TextField(
           autofocus: true,
           minLines: 2,
           maxLines: 4,
           maxLength: 1000,
           onChanged: (value) => text = value,
-          decoration: const InputDecoration(hintText: 'Add details'),
+          decoration: InputDecoration(hintText: 'Add details'.tr(context)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
               if (text.trim().isNotEmpty) Navigator.pop(context, text.trim());
             },
-            child: const Text('Submit'),
+            child: const AppText('Submit'),
           ),
         ],
       ),
@@ -156,7 +162,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const ListTile(title: Text('Why are you reporting this alert?')),
+            const ListTile(title: AppText('Why are you reporting this alert?')),
             for (final entry in const {
               'fake': 'False or misleading',
               'inappropriate': 'Inappropriate',
@@ -165,7 +171,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
               'other': 'Other',
             }.entries)
               ListTile(
-                title: Text(entry.value),
+                title: AppText(entry.value),
                 onTap: () => Navigator.pop(context, entry.key),
               ),
           ],
@@ -220,12 +226,12 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             'Safety Network reviews',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 6),
-          Text(
+          AppText(
             verificationLabels.entries
                 .map(
                   (entry) =>
@@ -235,7 +241,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
           ),
           if (alert.canReview) ...[
             const SizedBox(height: 10),
-            Text(
+            AppText(
               alert.myVote == null
                   ? 'Choose what you can verify from what you know.'
                   : 'Your review: ${verificationLabels[alert.myVote]}',
@@ -251,7 +257,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                 ])
                   ChoiceChip(
                     avatar: Icon(icon, size: 18),
-                    label: Text(label),
+                    label: AppText(label),
                     selected: alert.myVote == value,
                     onSelected: _saving || alert.myVote == value
                         ? null
@@ -343,7 +349,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
             onPressed: () => setState(
               () => _engagement = _api.alertRequest(_args, suffix: '/comments'),
             ),
-            child: Text(alertsError(snapshot.error)),
+            child: AppText(alertsError(snapshot.error)),
           );
         }
         final data = snapshot.data!;
@@ -362,21 +368,21 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                         ? null
                         : () => _send('/helpful', method: 'PUT'),
                     icon: const Icon(Icons.thumb_up_outlined),
-                    label: Text('Helpful ${data['helpfulCount'] ?? 0}'),
+                    label: AppText('Helpful ${data['helpfulCount'] ?? 0}'),
                   ),
                   OutlinedButton.icon(
                     onPressed: _saving
                         ? null
                         : () => _compose('Add a comment', '/comments'),
                     icon: const Icon(Icons.chat_bubble_outline),
-                    label: Text('Comment ${data['commentCount'] ?? 0}'),
+                    label: AppText('Comment ${data['commentCount'] ?? 0}'),
                   ),
                   if (alert.kind == 'response') ...[
                     OutlinedButton(
                       onPressed: _saving || data['acknowledgedByMe'] == true
                           ? null
                           : () => _send('/acknowledgment', method: 'PUT'),
-                      child: Text(
+                      child: AppText(
                         data['acknowledgedByMe'] == true
                             ? 'Acknowledged'
                             : 'Acknowledge',
@@ -386,7 +392,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                       onPressed: _saving
                           ? null
                           : () => _compose('Send a private tip', '/tips'),
-                      child: const Text('Send tip'),
+                      child: const AppText('Send tip'),
                     ),
                     OutlinedButton(
                       onPressed: _saving
@@ -395,7 +401,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                               'Report a sighting privately',
                               '/sightings',
                             ),
-                      child: const Text('Report sighting'),
+                      child: const AppText('Report sighting'),
                     ),
                   ],
                 ],
@@ -404,26 +410,27 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     'Recent Comments',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
                   onPressed: _refreshDiscussion,
-                  tooltip: 'Refresh comments',
+                  tooltip: 'Refresh comments'.tr(context),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
             ),
-            if (rows.isEmpty) const ListTile(title: Text('No comments yet.')),
+            if (rows.isEmpty)
+              const ListTile(title: AppText('No comments yet.')),
             for (final row in rows)
               ListTile(
                 leading: const Icon(Icons.chat_bubble_outline),
-                title: Text((row['text'] ?? row['kind']) as String),
+                title: AppText((row['text'] ?? row['kind']) as String),
               ),
             if (_args.ownSubmission && alert.kind == 'response') ...[
-              Text(
+              AppText(
                 'Private responses',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -436,7 +443,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                   if (snapshot.hasError) {
                     return TextButton(
                       onPressed: _refreshDiscussion,
-                      child: Text(alertsError(snapshot.error)),
+                      child: AppText(alertsError(snapshot.error)),
                     );
                   }
                   if (!snapshot.hasData) return const LinearProgressIndicator();
@@ -445,12 +452,14 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                     children: [
                       if (responses.isEmpty)
                         const ListTile(
-                          title: Text('No private responses yet.'),
+                          title: AppText('No private responses yet.'),
                         ),
                       for (final row in responses)
                         ListTile(
                           leading: const Icon(Icons.lock_outline),
-                          title: Text((row['text'] ?? row['kind']) as String),
+                          title: AppText(
+                            (row['text'] ?? row['kind']) as String,
+                          ),
                         ),
                     ],
                   );
@@ -481,14 +490,14 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               'Related Alerts Nearby',
               style: Theme.of(context).textTheme.titleMedium,
             ),
             for (final item in related)
               ListTile(
-                title: Text(item.title),
-                subtitle: Text(alertCategoryLabel(item.category)),
+                title: AppText(item.title),
+                subtitle: AppText(alertCategoryLabel(item.category)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pushNamed(
                   context,
@@ -508,7 +517,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(_args.review ? 'Review announcement' : 'Alert Details'),
+      title: AppText(_args.review ? 'Review announcement' : 'Alert Details'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
     ),
@@ -523,7 +532,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
           return Center(
             child: TextButton(
               onPressed: () => setState(() => _alert = _api.detail(_args)),
-              child: Text(alertsError(snapshot.error)),
+              child: AppText(alertsError(snapshot.error)),
             ),
           );
         }
@@ -539,45 +548,51 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                   alertCategoryIcon(alert.category),
                   color: alertCategoryColor(alert.category),
                 ),
-                label: Text(alertCategoryLabel(alert.category)),
+                label: AppText(alertCategoryLabel(alert.category)),
               ),
             ),
-            Text(
+            AppText(
               alert.title,
               style: Theme.of(
                 context,
               ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             if (localTime != null)
-              Text(
+              AppText(
                 MaterialLocalizations.of(context).formatMediumDate(localTime),
               ),
-            if (alert.anonymous) const Text('Posted anonymously'),
+            if (alert.anonymous) const AppText('Posted anonymously'),
             if (_args.ownSubmission) ...[
-              Text(switch (alert.status) {
+              AppText(switch (alert.status) {
                 'pending' => 'Ready to publish',
                 'published' => 'Published for the selected audience',
                 'rejected' => 'Rejected by an admin',
                 _ => 'Status: ${alert.status}',
               }),
-              if (alert.rejectionReason != null) Text(alert.rejectionReason!),
+              if (alert.rejectionReason != null)
+                AppText(alert.rejectionReason!),
             ],
             if (alert.media.isNotEmpty) _media(alert),
             const SizedBox(height: 16),
-            Text('Description', style: Theme.of(context).textTheme.titleMedium),
-            Text(alert.description),
+            AppText(
+              'Description',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            AppText(alert.description),
             if (point != null)
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.location_on_outlined),
-                  title: Text(
+                  title: AppText(
                     alert.locationLabel?.isNotEmpty == true
                         ? alert.locationLabel!
                         : 'Alert location',
                   ),
                   subtitle: alert.distanceKm == null
                       ? null
-                      : Text('${alert.distanceKm!.toStringAsFixed(1)} km away'),
+                      : AppText(
+                          '${alert.distanceKm!.toStringAsFixed(1)} km away',
+                        ),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _launch(
                     Uri.https('www.openstreetmap.org', '/', {
@@ -601,18 +616,18 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                     TextButton.icon(
                       onPressed: _saving ? null : _share,
                       icon: const Icon(Icons.share_outlined),
-                      label: const Text('Share'),
+                      label: const AppText('Share'),
                     ),
                   if (!_args.ownSubmission)
                     TextButton.icon(
                       onPressed: _saving ? null : _report,
                       icon: const Icon(Icons.flag_outlined),
-                      label: const Text('Report'),
+                      label: const AppText('Report'),
                     ),
                   if (!_args.ownSubmission)
                     TextButton.icon(
                       icon: const Icon(Icons.rate_review_outlined),
-                      label: const Text('Feedback'),
+                      label: const AppText('Feedback'),
                       onPressed: () => Navigator.push<void>(
                         context,
                         MaterialPageRoute(
@@ -649,13 +664,13 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                               }
                             }),
                       icon: const Icon(Icons.publish_outlined),
-                      label: const Text('Publish alert'),
+                      label: const AppText('Publish alert'),
                     ),
                   if (_args.ownSubmission && alert.status != 'archived')
                     TextButton.icon(
                       onPressed: _saving ? null : _archive,
                       icon: const Icon(Icons.archive_outlined),
-                      label: const Text('Archive'),
+                      label: const AppText('Archive'),
                     ),
                 ],
               ),

@@ -23,6 +23,9 @@ async function answerQuestion(question, dependencies = {}) {
   const apiKey = dependencies.apiKey ?? process.env.GEMINI_API_KEY;
   if (!apiKey) { const error = new Error('Health Assistant is not configured yet.'); error.status = 503; throw error; }
   const context = await (dependencies.retrieve || retrieve)(question.trim());
+  const responseLanguage = dependencies.preferredLanguage === 'ur'
+    ? 'Urdu used in Pakistan'
+    : 'English';
   const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
   if (!/^[a-zA-Z0-9.-]+$/.test(model)) throw new Error('Invalid assistant model configuration');
   const request = dependencies.generate || (async payload => {
@@ -31,8 +34,8 @@ async function answerQuestion(question, dependencies = {}) {
     });
     return response.data;
   });
-  const response = await request({ systemInstruction: { parts: [{ text: instruction }] },
-    contents: [{ role: 'user', parts: [{ text: 'DATABASE_CONTEXT: ' + JSON.stringify(context) + '\nQUESTION: ' + question.trim() }] }],
+  const response = await request({ systemInstruction: { parts: [{ text: instruction + ' Respond in ' + responseLanguage + ' using clear language suitable for a general audience.' }] },
+    contents: [{ role: 'user', parts: [{ text: 'PREFERRED_LANGUAGE: ' + responseLanguage + '\nDATABASE_CONTEXT: ' + JSON.stringify(context) + '\nQUESTION: ' + question.trim() }] }],
     generationConfig: { maxOutputTokens: 700, temperature: 0.2, ...(model === 'gemini-2.5-flash' ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
   });
   const answer = response.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();

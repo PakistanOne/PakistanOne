@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class ServiceRequestScreen extends StatefulWidget {
   const ServiceRequestScreen({super.key});
 
@@ -43,8 +47,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
 
   InputDecoration _decoration(String label, String hint, IconData icon) =>
       InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: label.tr(context),
+        hintText: hint.tr(context),
         prefixIcon: Icon(icon),
         alignLabelWithHint: true,
         filled: true,
@@ -79,8 +83,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
             color: AppColors.primaryGreen,
             size: 44,
           ),
-          title: const Text('Idea submitted'),
-          content: const Text(
+          title: const AppText('Idea submitted'),
+          content: const AppText(
             'Thank you for helping shape PakistanOne. Your request is now saved for our team to review.',
             textAlign: TextAlign.center,
           ),
@@ -88,7 +92,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Done'),
+              child: const AppText('Done'),
             ),
           ],
         ),
@@ -98,7 +102,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          content: AppText(error.toString().replaceFirst('Exception: ', '')),
         ),
       );
     } finally {
@@ -110,7 +114,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Suggest a Service')),
+      appBar: AppBar(title: const AppText('Suggest a Service')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -142,7 +146,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           'What should we build next?',
                           style: TextStyle(
                             color: Colors.white,
@@ -151,7 +155,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                           ),
                         ),
                         SizedBox(height: 5),
-                        Text(
+                        AppText(
                           'Tell us which service would make everyday life easier.',
                           style: TextStyle(color: Colors.white70, height: 1.35),
                         ),
@@ -200,7 +204,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                       ]
                       .map(
                         (item) =>
-                            DropdownMenuItem(value: item, child: Text(item)),
+                            DropdownMenuItem(value: item, child: AppText(item)),
                       )
                       .toList(),
               onChanged: (value) =>
@@ -245,7 +249,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                       ]
                       .map(
                         (item) =>
-                            DropdownMenuItem(value: item, child: Text(item)),
+                            DropdownMenuItem(value: item, child: AppText(item)),
                       )
                       .toList(),
               onChanged: (value) =>
@@ -272,7 +276,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               children: _featureOptions
                   .map(
                     (feature) => FilterChip(
-                      label: Text(feature),
+                      label: AppText(feature),
                       selected: _features.contains(feature),
                       onSelected: (selected) => setState(
                         () => selected
@@ -293,7 +297,8 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               ),
               items: ['Nice to have', 'Important', 'Urgent']
                   .map(
-                    (item) => DropdownMenuItem(value: item, child: Text(item)),
+                    (item) =>
+                        DropdownMenuItem(value: item, child: AppText(item)),
                   )
                   .toList(),
               onChanged: (value) =>
@@ -315,11 +320,11 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               value: _mayContact,
               activeThumbColor: AppColors.primaryGreen,
-              title: const Text(
+              title: const AppText(
                 'You may contact me about this idea',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              subtitle: const Text(
+              subtitle: const AppText(
                 'We will use the email already linked to your account.',
               ),
               onChanged: (value) => setState(() => _mayContact = value),
@@ -342,7 +347,7 @@ class _ServiceRequestScreenState extends State<ServiceRequestScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.send_rounded),
-              label: Text(
+              label: AppText(
                 _submitting ? 'Submitting...' : 'Submit service idea',
                 style: const TextStyle(fontWeight: FontWeight.w800),
               ),
@@ -363,12 +368,12 @@ class _FormSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      AppText(
         title,
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 3),
-      Text(
+      AppText(
         subtitle,
         style: TextStyle(
           fontSize: 12,

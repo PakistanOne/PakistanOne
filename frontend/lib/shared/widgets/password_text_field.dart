@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 /// A reusable password text field with an obscure text toggle.
 class PasswordTextField extends StatefulWidget {
@@ -40,8 +41,8 @@ class _PasswordTextFieldState extends State<PasswordTextField> {
         color: Theme.of(context).colorScheme.onSurface,
       ),
       decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: null,
+        labelText: widget.label.tr(context),
+        hintText: widget.hintText.tr(context),
         prefixIcon: const Icon(
           Icons.lock_outline,
           color: AppColors.primaryGreen,

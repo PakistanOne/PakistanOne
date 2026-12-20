@@ -12,6 +12,10 @@ import 'package:pakistanone/features/alerts/models/community_alert.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 const _categories = <String, String>{
   'accident': 'Accident',
   'road-closure': 'Road Closure',
@@ -106,7 +110,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
     if (mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: AppText(message)));
     }
   }
 
@@ -200,7 +204,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Tap the map to set a location'),
+          title: const AppText('Tap the map to set a location'),
           content: SizedBox(
             width: 440,
             height: 280,
@@ -233,13 +237,13 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const AppText('Cancel'),
             ),
             FilledButton(
               onPressed: chosen == null
                   ? null
                   : () => Navigator.pop(context, chosen),
-              child: const Text('Use this point'),
+              child: const AppText('Use this point'),
             ),
           ],
         ),
@@ -334,7 +338,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
             style: Theme.of(
               context,
@@ -366,20 +370,20 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
               FilledButton.tonalIcon(
                 onPressed: () => _open(kind, category),
                 icon: Icon(alertCategoryIcon(category)),
-                label: Text(label),
+                label: AppText(label),
               ),
           ],
         ),
       ]),
       ListTile(
         leading: const Icon(Icons.flag_outlined),
-        title: const Text('Create Report'),
+        title: const AppText('Create Report'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => _open('incident'),
       ),
       ListTile(
         leading: const Icon(Icons.campaign_outlined),
-        title: const Text('Create Announcement'),
+        title: const AppText('Create Announcement'),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => _open('information'),
       ),
@@ -421,7 +425,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
 
   Widget _heading(String title) => Padding(
     padding: const EdgeInsets.only(top: 20, bottom: 10),
-    child: Text(
+    child: AppText(
       title,
       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
     ),
@@ -457,7 +461,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             children: [
               const Icon(Icons.campaign_outlined, color: Color(0xFFBDE8D1)),
               const SizedBox(height: 9),
-              Text(
+              AppText(
                 _kind == 'incident'
                     ? 'Report an incident'
                     : 'Create an Announcement',
@@ -468,7 +472,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              AppText(
                 _kind == 'incident'
                     ? 'Share what happened and where.'
                     : 'Share important information or ask your community for help.',
@@ -520,7 +524,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 title,
                 style: const TextStyle(
                   fontSize: 13,
@@ -528,7 +532,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              AppText(
                 subtitle,
                 style: TextStyle(fontSize: 12, color: _colors.onSurfaceVariant),
               ),
@@ -593,7 +597,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
         if (wordsFit && !painter.didExceedMaxLines) break;
       }
       painter.dispose();
-      return Text(
+      return AppText(
         label,
         textAlign: TextAlign.center,
         maxLines: 2,
@@ -643,8 +647,8 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
   );
 
   InputDecoration _field(String label, {String? hint}) => InputDecoration(
-    labelText: label,
-    hintText: hint,
+    labelText: label.tr(context),
+    hintText: hint?.tr(context),
     filled: true,
     fillColor: _colors.surface,
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -662,7 +666,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
       textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
     ),
     onPressed: action,
-    child: Text(label),
+    child: AppText(label),
   );
 
   Future<void> _locationOptions() async {
@@ -674,18 +678,18 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.my_location),
-              title: const Text('Use current location'),
+              title: const AppText('Use current location'),
               onTap: () => Navigator.pop(context, 'gps'),
             ),
             ListTile(
               leading: const Icon(Icons.map_outlined),
-              title: const Text('Choose on map'),
+              title: const AppText('Choose on map'),
               onTap: () => Navigator.pop(context, 'map'),
             ),
             if (_point != null)
               ListTile(
                 leading: const Icon(Icons.location_off_outlined),
-                title: const Text('Remove location'),
+                title: const AppText('Remove location'),
                 onTap: () => Navigator.pop(context, 'remove'),
               ),
           ],
@@ -781,7 +785,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             child: TextButton.icon(
               onPressed: _usingDevice ? null : _dictate,
               icon: Icon(Icons.mic_none_rounded, color: _tileAccent, size: 20),
-              label: Text(
+              label: AppText(
                 'Dictate description',
                 style: TextStyle(color: _usingDevice ? null : _tileAccent),
               ),
@@ -792,7 +796,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             decoration: _panel(),
             child: ListTile(
               leading: _iconBadge(Icons.location_on_rounded),
-              title: Text(
+              title: AppText(
                 _point == null ? 'No location selected' : 'Selected location',
                 style: const TextStyle(
                   fontSize: 13,
@@ -801,13 +805,13 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
               ),
               subtitle: _point == null
                   ? null
-                  : Text(
+                  : AppText(
                       _coordinates(_point!),
                       style: const TextStyle(fontSize: 12),
                     ),
               trailing: TextButton(
                 onPressed: _usingDevice ? null : _locationOptions,
-                child: Text(_point == null ? 'Add' : 'Change'),
+                child: AppText(_point == null ? 'Add' : 'Change'),
               ),
             ),
           ),
@@ -852,9 +856,9 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
                     ? Icons.videocam_outlined
                     : Icons.image_outlined,
               ),
-              title: Text(file.name),
+              title: AppText(file.name),
               trailing: IconButton(
-                tooltip: 'Remove attachment',
+                tooltip: 'Remove attachment'.tr(context),
                 onPressed: _usingDevice
                     ? null
                     : () => setState(() => _files.remove(file)),
@@ -863,7 +867,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             ),
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(
+            child: AppText(
               '${_files.length}/4 attachments · 20 MiB each',
               style: TextStyle(color: _colors.onSurfaceVariant, fontSize: 12),
             ),
@@ -887,7 +891,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           ),
           if (_audience == 'nearby') ...[
             const SizedBox(height: 8),
-            Text(
+            AppText(
               'Within ${_radius.round()} km of the selected point',
               style: const TextStyle(fontSize: 12),
             ),
@@ -905,7 +909,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             contentPadding: EdgeInsets.zero,
             value: _anonymous,
             onChanged: (value) => setState(() => _anonymous = value),
-            title: const Text(
+            title: const AppText(
               'Share anonymously',
               style: TextStyle(fontSize: 13),
             ),
@@ -921,34 +925,34 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
     padding: const EdgeInsets.all(16),
     children: [
       _section('Review Details', [
-        Text(_categories[_category] ?? ''),
-        Text(_title.text, style: Theme.of(context).textTheme.titleLarge),
+        AppText(_categories[_category] ?? ''),
+        AppText(_title.text, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        Text(_description.text),
+        AppText(_description.text),
         if (_point != null)
-          Text(
+          AppText(
             _place.text.trim().isEmpty
                 ? _coordinates(_point!)
                 : _place.text.trim(),
           ),
-        Text(
+        AppText(
           _audience == 'nearby'
               ? 'Nearby users within ${_radius.round()} km'
               : 'Everyone',
         ),
-        Text('${_files.length} attachments'),
-        if (_anonymous) const Text('Anonymous display'),
+        AppText('${_files.length} attachments'),
+        if (_anonymous) const AppText('Anonymous display'),
       ]),
       const ListTile(
         leading: Icon(Icons.fact_check_outlined),
-        title: Text(
+        title: AppText(
           'Your alert goes live for the selected audience after the details and attachments are checked.',
         ),
       ),
       if (_error != null)
         ListTile(
-          title: Text(_error!),
-          subtitle: const Text('Your draft is available to edit or retry.'),
+          title: AppText(_error!),
+          subtitle: const AppText('Your draft is available to edit or retry.'),
         ),
       if (_submitting) const LinearProgressIndicator(),
       _primaryButton(
@@ -957,7 +961,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
       ),
       TextButton(
         onPressed: _submitting ? null : () => setState(() => _review = false),
-        child: const Text('Edit draft'),
+        child: const AppText('Edit draft'),
       ),
     ],
   );
@@ -979,11 +983,11 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
     VoidCallback? onTap,
   }) => ListTile(
     leading: _iconBadge(icon),
-    title: Text(
+    title: AppText(
       label,
       style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
     ),
-    subtitle: Text(value, style: const TextStyle(fontSize: 12, height: 1.4)),
+    subtitle: AppText(value, style: const TextStyle(fontSize: 12, height: 1.4)),
     trailing: onTap == null ? null : const Icon(Icons.chevron_right),
     onTap: onTap,
   );
@@ -1032,13 +1036,13 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        Text(
+        AppText(
           published ? 'Thank You!' : 'Submission Status',
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
-        Text(
+        AppText(
           published
               ? 'Your announcement has been submitted successfully.'
               : 'Your submission is recorded.',
@@ -1122,7 +1126,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
             ),
           ),
           onPressed: () => _viewSubmission(result),
-          child: const Text('View Announcement'),
+          child: const AppText('View Announcement'),
         ),
       ],
     );
@@ -1164,7 +1168,7 @@ class _AlertCreateScreenState extends State<AlertCreateScreen> {
           fontSize: 20,
           fontWeight: FontWeight.w800,
         ),
-        title: Text(
+        title: AppText(
           _submitted != null
               ? 'Announcement Submitted'
               : _review

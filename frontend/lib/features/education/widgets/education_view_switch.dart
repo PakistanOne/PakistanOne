@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 const _educationGreen = Color(0xFF006B3C);
 
 class EducationViewSwitch extends StatelessWidget {
@@ -62,7 +64,7 @@ class EducationViewSwitch extends StatelessWidget {
               Icon(icon, color: _educationGreen, size: 19),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: AppText(
                   label,
                   style: TextStyle(
                     color: _educationGreen,

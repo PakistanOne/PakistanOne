@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 const emergencyDirectory = [
   (
     name: 'Police Emergency',
@@ -33,7 +35,9 @@ Future<void> openSafetyLink(BuildContext context, Uri uri) async {
   }
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open an app for this action.')),
+      const SnackBar(
+        content: AppText('Could not open an app for this action.'),
+      ),
     );
   }
 }
@@ -45,7 +49,7 @@ class EmergencyDirectory extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text(
+      const AppText(
         'Official Emergency Services',
         style: TextStyle(
           color: Color(0xFF17211C),
@@ -80,7 +84,7 @@ class EmergencyDirectory extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       service.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -90,7 +94,7 @@ class EmergencyDirectory extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
+                    AppText(
                       service.number,
                       style: const TextStyle(
                         color: Color(0xFF17211C),
@@ -99,7 +103,7 @@ class EmergencyDirectory extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       service.description,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -118,7 +122,7 @@ class EmergencyDirectory extends StatelessWidget {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         foregroundColor: const Color(0xFF08734F),
                       ),
-                      child: const Text('Official directory'),
+                      child: const AppText('Official directory'),
                     ),
                   ],
                 ),
@@ -143,7 +147,7 @@ class EmergencyDirectory extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.call_rounded, size: 15),
-                label: Text('Call ${service.number}'),
+                label: AppText('Call ${service.number}'),
               ),
             ],
           ),
@@ -198,6 +202,6 @@ class _ContactActionButton extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     icon: Icon(icon, size: 14),
-    label: Text(label, style: const TextStyle(fontSize: 10)),
+    label: AppText(label, style: const TextStyle(fontSize: 10)),
   );
 }

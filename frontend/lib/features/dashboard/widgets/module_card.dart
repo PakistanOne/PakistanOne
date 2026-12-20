@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class ModuleCard extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -37,7 +39,7 @@ class ModuleCard extends StatelessWidget {
               child: Icon(icon, color: AppColors.primaryGreen, size: 18),
             ),
             const SizedBox(height: 4),
-            Text(
+            AppText(
               label,
               textAlign: TextAlign.center,
               maxLines: 2,

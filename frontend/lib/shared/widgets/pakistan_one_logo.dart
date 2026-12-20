@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class PakistanOneLogo extends StatelessWidget {
   final double size;
   final bool showText;
@@ -9,7 +11,6 @@ class PakistanOneLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -21,7 +22,7 @@ class PakistanOneLogo extends StatelessWidget {
           height: size,
           fit: BoxFit.contain,
           errorBuilder: (context, error, stackTrace) {
-            return Text(
+            return AppText(
               'PakistanOne',
               style: TextStyle(
                 color: AppColors.primaryGreen,
@@ -37,7 +38,7 @@ class PakistanOneLogo extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 'PakistanOne',
                 style: TextStyle(
                   fontSize: size * 0.45,
@@ -46,7 +47,7 @@ class PakistanOneLogo extends StatelessWidget {
                   letterSpacing: -0.5,
                 ),
               ),
-              Text(
+              AppText(
                 'One Nation, One App',
                 style: TextStyle(
                   fontSize: size * 0.20,
@@ -56,7 +57,7 @@ class PakistanOneLogo extends StatelessWidget {
               ),
             ],
           ),
-        ]
+        ],
       ],
     );
   }

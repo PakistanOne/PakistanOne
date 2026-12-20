@@ -5,6 +5,8 @@ import '../services/institutes_service.dart';
 import '../widgets/education_view_switch.dart';
 import 'institute_directory_map_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class EducationMapScreen extends StatefulWidget {
   const EducationMapScreen({super.key});
 
@@ -97,7 +99,7 @@ class _EducationMapScreenState extends State<EducationMapScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Education services')),
+      appBar: AppBar(title: const AppText('Education services')),
       body: SafeArea(
         child: Column(
           children: [
@@ -113,12 +115,12 @@ class _EducationMapScreenState extends State<EducationMapScreen> {
                     : Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(_error!),
+                          AppText(_error!),
                           const SizedBox(height: 10),
                           TextButton.icon(
                             onPressed: _load,
                             icon: const Icon(Icons.refresh),
-                            label: const Text('Try again'),
+                            label: const AppText('Try again'),
                           ),
                         ],
                       ),

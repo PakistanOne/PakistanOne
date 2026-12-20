@@ -8,6 +8,8 @@ import 'package:pakistanone/features/health/screens/health_assistant_screen.dart
 import 'package:pakistanone/features/health/screens/health_screen.dart';
 import 'package:pakistanone/features/health/screens/medicine_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class ServiceShortcutNavigation {
   static Future<void> open(
     BuildContext context,
@@ -77,7 +79,7 @@ class ServiceShortcutNavigation {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('This service is not available right now.'),
+          content: AppText('This service is not available right now.'),
         ),
       );
     }

@@ -7,6 +7,8 @@ import '../widgets/health_view_switch.dart';
 import 'health_facility_detail_screen.dart';
 import 'health_facility_map_view.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class HealthMapScreen extends StatefulWidget {
   const HealthMapScreen({super.key});
 
@@ -76,7 +78,7 @@ class _HealthMapScreenState extends State<HealthMapScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Health services')),
+    appBar: AppBar(title: const AppText('Health services')),
     body: SafeArea(
       child: Column(
         children: [
@@ -103,12 +105,12 @@ class _HealthMapScreenState extends State<HealthMapScreen> {
                       padding: const EdgeInsets.all(32),
                       child: Column(
                         children: [
-                          Text(_error!, textAlign: TextAlign.center),
+                          AppText(_error!, textAlign: TextAlign.center),
                           const SizedBox(height: 10),
                           TextButton.icon(
                             onPressed: _load,
                             icon: const Icon(Icons.refresh),
-                            label: const Text('Try again'),
+                            label: const AppText('Try again'),
                           ),
                         ],
                       ),

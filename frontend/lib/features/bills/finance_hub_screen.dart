@@ -7,6 +7,10 @@ import 'bill_categories.dart';
 import 'finance_api.dart';
 import 'payment_help_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class FinanceHubScreen extends StatefulWidget {
   final String? initialProvider;
   final FinanceApi? api;
@@ -144,7 +148,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: AppText(error.toString().replaceFirst('Exception: ', '')),
           ),
         );
       }
@@ -209,7 +213,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
             children: [
               const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
               const SizedBox(width: 10),
-              Text(existing == null ? 'Track a bill' : 'Edit bill'),
+              AppText(existing == null ? 'Track a bill' : 'Edit bill'),
             ],
           ),
           scrollable: true,
@@ -217,19 +221,21 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Choose a bill type and provider, or enter your own.'),
+              const AppText(
+                'Choose a bill type and provider, or enter your own.',
+              ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 key: ValueKey('category:$category'),
                 initialValue: category,
-                decoration: const InputDecoration(
-                  labelText: 'Bill type',
+                decoration: InputDecoration(
+                  labelText: 'Bill type'.tr(context),
                   prefixIcon: Icon(Icons.category_outlined),
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   for (final name in billProvidersByCategory.keys)
-                    DropdownMenuItem(value: name, child: Text(name)),
+                    DropdownMenuItem(value: name, child: AppText(name)),
                 ],
                 onChanged: (value) => update(() {
                   category = value ?? 'Other';
@@ -242,17 +248,17 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               DropdownButtonFormField<String>(
                 key: ValueKey('provider:$category:$providerChoice'),
                 initialValue: providerChoice,
-                decoration: const InputDecoration(
-                  labelText: 'Provider',
+                decoration: InputDecoration(
+                  labelText: 'Provider'.tr(context),
                   prefixIcon: Icon(Icons.business_outlined),
                   border: OutlineInputBorder(),
                 ),
                 items: [
                   for (final name in billProvidersByCategory[category]!)
-                    DropdownMenuItem(value: name, child: Text(name)),
+                    DropdownMenuItem(value: name, child: AppText(name)),
                   const DropdownMenuItem(
                     value: 'Other',
-                    child: Text('Type another provider'),
+                    child: AppText('Type another provider'),
                   ),
                 ],
                 onChanged: (value) => update(() {
@@ -265,8 +271,8 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: provider,
-                  decoration: const InputDecoration(
-                    labelText: 'Provider name',
+                  decoration: InputDecoration(
+                    labelText: 'Provider name'.tr(context),
                     prefixIcon: Icon(Icons.edit_outlined),
                     border: OutlineInputBorder(),
                   ),
@@ -275,8 +281,8 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               const SizedBox(height: 12),
               TextField(
                 controller: reference,
-                decoration: const InputDecoration(
-                  labelText: 'Reference number (optional)',
+                decoration: InputDecoration(
+                  labelText: 'Reference number (optional)'.tr(context),
                   prefixIcon: Icon(Icons.numbers_outlined),
                   border: OutlineInputBorder(),
                 ),
@@ -287,11 +293,11 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Amount in PKR',
+                decoration: InputDecoration(
+                  labelText: 'Amount in PKR'.tr(context),
                   prefixIcon: Center(
                     widthFactor: 1,
-                    child: Text(
+                    child: AppText(
                       'Rs',
                       style: TextStyle(color: AppColors.primary),
                     ),
@@ -310,13 +316,13 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                         children: [
                           ListTile(
                             leading: const Icon(Icons.camera_alt_outlined),
-                            title: const Text('Take photo'),
+                            title: const AppText('Take photo'),
                             onTap: () =>
                                 Navigator.pop(context, ImageSource.camera),
                           ),
                           ListTile(
                             leading: const Icon(Icons.photo_library_outlined),
-                            title: const Text('Choose photo'),
+                            title: const AppText('Choose photo'),
                             onTap: () =>
                                 Navigator.pop(context, ImageSource.gallery),
                           ),
@@ -382,7 +388,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
+                          content: AppText(
                             'Check the extracted amount and due date before saving.',
                           ),
                         ),
@@ -392,7 +398,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
+                          content: AppText(
                             'Could not read the photo. Enter the bill details below.',
                           ),
                         ),
@@ -403,12 +409,12 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                   }
                 },
                 icon: const Icon(Icons.document_scanner_outlined),
-                label: const Text('Read bill photo'),
+                label: const AppText('Read bill photo'),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Due date'),
-                subtitle: Text(_date(due.toIso8601String())),
+                title: const AppText('Due date'),
+                subtitle: AppText(_date(due.toIso8601String())),
                 trailing: const Icon(Icons.calendar_today_outlined),
                 onTap: () async {
                   final selected = await showDatePicker(
@@ -422,18 +428,18 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Repeat monthly'),
+                title: const AppText('Repeat monthly'),
                 value: repeat,
                 onChanged: (value) => update(() => repeat = value),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Remind me'),
+                title: const AppText('Remind me'),
                 value: remind,
                 onChanged: (value) => update(() => remind = value),
               ),
               if (formError != null)
-                Text(
+                AppText(
                   formError!,
                   style: const TextStyle(color: AppColors.error),
                 ),
@@ -442,7 +448,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const AppText('Cancel'),
             ),
             FilledButton(
               onPressed: () {
@@ -466,7 +472,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                   'reminder': remind,
                 });
               },
-              child: const Text('Save bill'),
+              child: const AppText('Save bill'),
             ),
           ],
         ),
@@ -488,7 +494,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     final data = await _showFinanceDialog<Map<String, dynamic>>(
       controllers: [category, amount, note],
       builder: (context) => AlertDialog(
-        title: Text(kind == 'income' ? 'Add income' : 'Add expense'),
+        title: AppText(kind == 'income' ? 'Add income' : 'Add expense'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -505,18 +511,18 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(labelText: 'Amount in PKR'),
+              decoration: InputDecoration(labelText: 'Amount in PKR'.tr(context)),
             ),
             TextField(
               controller: note,
-              decoration: const InputDecoration(labelText: 'Note (optional)'),
+              decoration: InputDecoration(labelText: 'Note (optional)'.tr(context)),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -531,7 +537,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 'note': note.text.trim(),
               });
             },
-            child: const Text('Add'),
+            child: const AppText('Add'),
           ),
         ],
       ),
@@ -545,14 +551,14 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     final result = await _showFinanceDialog<(String, num)>(
       controllers: [category, limit],
       builder: (context) => AlertDialog(
-        title: const Text('Monthly budget'),
+        title: const AppText('Monthly budget'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: category,
-              decoration: const InputDecoration(
-                labelText: 'Category, e.g. groceries',
+              decoration: InputDecoration(
+                labelText: 'Category, e.g. groceries'.tr(context),
               ),
             ),
             TextField(
@@ -560,8 +566,8 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Monthly limit in PKR',
+              decoration: InputDecoration(
+                labelText: 'Monthly limit in PKR'.tr(context),
               ),
             ),
           ],
@@ -569,7 +575,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -580,7 +586,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 Navigator.pop(context, (category.text.trim(), value));
               }
             },
-            child: const Text('Save'),
+            child: const AppText('Save'),
           ),
         ],
       ),
@@ -596,27 +602,27 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     final result = await _showFinanceDialog<(String, num)>(
       controllers: [name, target],
       builder: (context) => AlertDialog(
-        title: const Text('Savings goal'),
+        title: const AppText('Savings goal'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: name,
-              decoration: const InputDecoration(labelText: 'Goal name'),
+              decoration: InputDecoration(labelText: 'Goal name'.tr(context)),
             ),
             TextField(
               controller: target,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(labelText: 'Target in PKR'),
+              decoration: InputDecoration(labelText: 'Target in PKR'.tr(context)),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -625,7 +631,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 Navigator.pop(context, (name.text.trim(), value));
               }
             },
-            child: const Text('Save'),
+            child: const AppText('Save'),
           ),
         ],
       ),
@@ -641,17 +647,17 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     final value = await _showFinanceDialog<num>(
       controllers: [controller],
       builder: (context) => AlertDialog(
-        title: Text(title),
+        title: AppText(title),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Amount in PKR'),
+          decoration: InputDecoration(labelText: 'Amount in PKR'.tr(context)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -660,7 +666,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 Navigator.pop(context, amount);
               }
             },
-            child: const Text('Save'),
+            child: const AppText('Save'),
           ),
         ],
       ),
@@ -671,7 +677,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
   Widget _section(String title, List<Widget> children) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      Text(title, style: Theme.of(context).textTheme.titleLarge),
+      AppText(title, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 10),
       ...children,
     ],
@@ -684,15 +690,15 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(title),
+        title: AppText(title),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: const AppText('Remove'),
           ),
         ],
       ),
@@ -712,8 +718,8 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     margin: const EdgeInsets.only(bottom: 9),
     child: ListTile(
       leading: Icon(icon, color: AppColors.primary),
-      title: Text(title),
-      subtitle: Text(subtitle),
+      title: AppText(title),
+      subtitle: AppText(subtitle),
       onTap: onTap,
       trailing: onEdit == null && onRemove == null
           ? null
@@ -722,13 +728,13 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               children: [
                 if (onEdit != null)
                   IconButton(
-                    tooltip: 'Edit',
+                    tooltip: 'Edit'.tr(context),
                     icon: const Icon(Icons.edit_outlined),
                     onPressed: onEdit,
                   ),
                 if (onRemove != null)
                   IconButton(
-                    tooltip: 'Remove',
+                    tooltip: 'Remove'.tr(context),
                     icon: const Icon(Icons.delete_outline),
                     onPressed: onRemove,
                   ),
@@ -747,7 +753,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
       FilledButton.icon(
         onPressed: () => _addBill(),
         icon: const Icon(Icons.add),
-        label: const Text('Add or scan bill'),
+        label: const AppText('Add or scan bill'),
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(
@@ -756,16 +762,16 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
           MaterialPageRoute(builder: (_) => const PaymentHelpScreen()),
         ),
         icon: const Icon(Icons.map_outlined),
-        label: const Text('Payment guides and places'),
+        label: const AppText('Payment guides and places'),
       ),
       const SizedBox(height: 12),
-      if (bills.isEmpty) const Text('Scan a bill to start reminders.'),
+      if (bills.isEmpty) const AppText('Scan a bill to start reminders.'),
       if (_notificationsAllowed == false)
         const Card(
           child: ListTile(
             leading: Icon(Icons.notifications_off_outlined),
-            title: Text('Bill notifications are off'),
-            subtitle: Text(
+            title: AppText('Bill notifications are off'),
+            subtitle: AppText(
               'Allow notifications in your device settings to receive due-date reminders.',
             ),
           ),
@@ -800,12 +806,12 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
           FilledButton.tonalIcon(
             onPressed: () => _addEntry(kind: 'income'),
             icon: const Icon(Icons.add),
-            label: const Text('Income'),
+            label: const AppText('Income'),
           ),
           FilledButton.tonalIcon(
             onPressed: () => _addEntry(),
             icon: const Icon(Icons.remove),
-            label: const Text('Expense'),
+            label: const AppText('Expense'),
           ),
         ],
       ),
@@ -826,7 +832,10 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
         icon: Icons.account_balance_wallet_outlined,
       ),
       const SizedBox(height: 8),
-      Text('Recent activity', style: Theme.of(context).textTheme.titleMedium),
+      AppText(
+        'Recent activity',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
       for (final entry in _rows(data, 'entries').take(30))
         _card(
           title: '${entry['category']} · ${_money(entry['amount'] as num?)}',
@@ -854,11 +863,11 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
       FilledButton.icon(
         onPressed: _setBudget,
         icon: const Icon(Icons.add),
-        label: const Text('Set a budget'),
+        label: const AppText('Set a budget'),
       ),
       const SizedBox(height: 12),
       if (totals.isEmpty)
-        const Text(
+        const AppText(
           'Set a budget for groceries, travel, or any expense category.',
         ),
       for (final entry in totals.entries)
@@ -874,11 +883,11 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       entry.key,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    Text('${_money(spent)} of ${_money(limit)}'),
+                    AppText('${_money(spent)} of ${_money(limit)}'),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
                       value: limit > 0
@@ -889,7 +898,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                           : AppColors.primary,
                     ),
                     if (spent > limit)
-                      const Text(
+                      const AppText(
                         'Budget exceeded',
                         style: TextStyle(color: AppColors.error),
                       ),
@@ -901,7 +910,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                           () => _api.removeBudget(entry.key),
                         ),
                         icon: const Icon(Icons.delete_outline),
-                        label: const Text('Remove'),
+                        label: const AppText('Remove'),
                       ),
                     ),
                   ],
@@ -917,7 +926,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     FilledButton.icon(
       onPressed: _addGoal,
       icon: const Icon(Icons.add),
-      label: const Text('Add savings goal'),
+      label: const AppText('Add savings goal'),
     ),
     const SizedBox(height: 12),
     for (final goal in _rows(data, 'goals'))
@@ -928,11 +937,11 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 goal['name'].toString(),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              Text(
+              AppText(
                 '${_money(goal['saved'] as num?)} of ${_money(goal['target'] as num?)}',
               ),
               const SizedBox(height: 8),
@@ -946,7 +955,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                   'Add to ${goal['name']}',
                   (value) => _api.contribute(goal['_id'].toString(), value),
                 ),
-                child: const Text('Add contribution'),
+                child: const AppText('Add contribution'),
               ),
               TextButton.icon(
                 onPressed: () => _confirmRemove(
@@ -954,7 +963,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
                   () => _api.removeGoal(goal['_id'].toString()),
                 ),
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Remove goal'),
+                label: const AppText('Remove goal'),
               ),
             ],
           ),
@@ -967,7 +976,7 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
     length: 4,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('Bills and money'),
+        title: const AppText('Bills and money'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         bottom: const TabBar(
@@ -1000,10 +1009,10 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(snapshot.error.toString()),
+                  AppText(snapshot.error.toString()),
                   TextButton(
                     onPressed: _reload,
-                    child: const Text('Try again'),
+                    child: const AppText('Try again'),
                   ),
                 ],
               ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:pakistanone/shared/widgets/pakistan_one_logo.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class AuthHeader extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -52,7 +54,7 @@ class AuthHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
+            AppText(
               title,
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -66,7 +68,7 @@ class AuthHeader extends StatelessWidget {
             const SizedBox(height: 7),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 330),
-              child: Text(
+              child: AppText(
                 subtitle.replaceAll('\n', ' '),
                 textAlign: TextAlign.center,
                 maxLines: 2,

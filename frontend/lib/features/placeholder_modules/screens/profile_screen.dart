@@ -8,6 +8,10 @@ import 'package:pakistanone/features/auth/providers/auth_provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/screens/saved_services_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 const _green = Color(0xFF087A57);
 
 class ProfileScreen extends StatefulWidget {
@@ -238,7 +242,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     icon: const Icon(Icons.logout_rounded),
-                    label: const Text(
+                    label: const AppText(
                       'Sign out',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
@@ -246,7 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 16),
                 const Center(
-                  child: Text(
+                  child: AppText(
                     'PakistanOne · One nation, one platform',
                     style: TextStyle(fontSize: 10.5, color: Color(0xFF8A9690)),
                   ),
@@ -274,7 +278,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const AppText(
             'Profile photo',
             style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
           ),
@@ -284,8 +288,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: Color(0xFFE8F4EF),
               child: Icon(Icons.photo_library_outlined, color: _green),
             ),
-            title: const Text('Choose from gallery'),
-            subtitle: const Text('Connects to your device photo picker'),
+            title: const AppText('Choose from gallery'),
+            subtitle: const AppText('Connects to your device photo picker'),
             onTap: () {
               Navigator.pop(context);
               _chooseAvatarStyle();
@@ -296,8 +300,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: Color(0xFFEAF1FB),
               child: Icon(Icons.camera_alt_outlined, color: Color(0xFF165DCC)),
             ),
-            title: const Text('Take a photo'),
-            subtitle: const Text('Connects to your device camera'),
+            title: const AppText('Take a photo'),
+            subtitle: const AppText('Connects to your device camera'),
             onTap: () {
               Navigator.pop(context);
               _chooseAvatarStyle();
@@ -311,7 +315,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: Color(0xFFC43D3D),
               ),
             ),
-            title: const Text('Remove current photo'),
+            title: const AppText('Remove current photo'),
             onTap: () {
               setState(() => _avatarStyle = 0);
               Navigator.pop(context);
@@ -330,7 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          const AppText(
             'Choose an avatar style',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
@@ -382,12 +386,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            const AppText(
               'Appearance',
               style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
-            const Text(
+            const AppText(
               'Choose how PakistanOne looks on this device.',
               style: TextStyle(color: Color(0xFF718079)),
             ),
@@ -403,7 +407,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ].map(
               (item) => ListTile(
                 onTap: () => settings.setThemeMode(item.$1),
-                title: Text(
+                title: AppText(
                   item.$2,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
@@ -432,23 +436,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          const AppText(
             'Language',
             style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 15),
           ListTile(
             leading: const Icon(Icons.check_circle_rounded, color: _green),
-            title: const Text(
+            title: const AppText(
               'English',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: const Text('Current language'),
+            subtitle: const AppText('Current language'),
           ),
           const ListTile(
             leading: Icon(Icons.translate_rounded),
-            title: Text('اردو'),
-            subtitle: Text('Coming soon'),
+            title: AppText('اردو'),
+            subtitle: AppText('Coming soon'),
           ),
         ],
       ),
@@ -466,14 +470,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context: context,
     builder: (_) => AlertDialog(
       icon: const Icon(Icons.logout_rounded, color: Color(0xFFC43D3D)),
-      title: const Text('Sign out?'),
-      content: const Text(
+      title: const AppText('Sign out?'),
+      content: const AppText(
         'You will need to sign in again to access your account and secure activity.',
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const AppText('Cancel'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -489,7 +493,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               (_) => false,
             );
           },
-          child: const Text('Sign out'),
+          child: const AppText('Sign out'),
         ),
       ],
     ),
@@ -534,7 +538,7 @@ class _ProfileHeader extends StatelessWidget {
                 ),
               ),
               const Expanded(
-                child: Text(
+                child: AppText(
                   'Profile',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -578,7 +582,7 @@ class _ProfileHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Text(
+          AppText(
             name,
             style: const TextStyle(
               color: Colors.white,
@@ -587,7 +591,7 @@ class _ProfileHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
+          AppText(
             email,
             style: TextStyle(
               color: Colors.white.withValues(alpha: .76),
@@ -611,7 +615,7 @@ class _ProfileHeader extends StatelessWidget {
                   size: 16,
                 ),
                 SizedBox(width: 7),
-                Text(
+                AppText(
                   'PakistanOne member',
                   style: TextStyle(
                     color: Colors.white,
@@ -698,7 +702,7 @@ class _CompletionCard extends StatelessWidget {
                   color: _green,
                 ),
               ),
-              Text(
+              AppText(
                 complete ? '100%' : '65%',
                 style: const TextStyle(
                   fontSize: 10,
@@ -712,12 +716,12 @@ class _CompletionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   complete ? 'Profile complete' : 'Complete your profile',
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   complete
                       ? 'Your account details are up to date.'
                       : 'Add your phone and city for better services.',
@@ -731,7 +735,7 @@ class _CompletionCard extends StatelessWidget {
           ),
           TextButton(
             onPressed: onComplete,
-            child: Text(complete ? 'Edit' : 'Complete'),
+            child: AppText(complete ? 'Edit' : 'Complete'),
           ),
         ],
       ),
@@ -745,7 +749,7 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 9),
-    child: Text(
+    child: AppText(
       title,
       style: const TextStyle(
         fontSize: 13,
@@ -806,11 +810,11 @@ class _MenuTile extends StatelessWidget {
       ),
       child: Icon(icon, color: _green, size: 20),
     ),
-    title: Text(
+    title: AppText(
       title,
       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
     ),
-    subtitle: Text(
+    subtitle: AppText(
       subtitle,
       style: const TextStyle(fontSize: 10.5, color: Color(0xFF7A8680)),
     ),
@@ -854,7 +858,7 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Edit profile'),
+      title: const AppText('Edit profile'),
       backgroundColor: Colors.transparent,
     ),
     body: Form(
@@ -862,12 +866,12 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const Text(
+          const AppText(
             'Personal details',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
-          const Text(
+          const AppText(
             'Keep your information accurate for personalized services.',
             style: TextStyle(color: Color(0xFF748079)),
           ),
@@ -901,7 +905,7 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
                   ),
                 );
               },
-              child: const Text(
+              child: const AppText(
                 'Save changes',
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
@@ -925,7 +929,7 @@ class _EditProfileScreenState extends State<_EditProfileScreen> {
         ? 'Enter a valid email'
         : null,
     decoration: InputDecoration(
-      labelText: label,
+      labelText: label.tr(context),
       prefixIcon: Icon(icon),
       filled: true,
       border: OutlineInputBorder(
@@ -947,20 +951,20 @@ class _NotificationSettingsScreen extends StatelessWidget {
         SwitchListTile(
           value: s.pushNotifications,
           onChanged: s.setPushNotifications,
-          title: const Text('Push notifications'),
-          subtitle: const Text('Allow PakistanOne notifications'),
+          title: const AppText('Push notifications'),
+          subtitle: const AppText('Allow PakistanOne notifications'),
         ),
         SwitchListTile(
           value: s.serviceUpdates,
           onChanged: s.setServiceUpdates,
-          title: const Text('Service updates'),
-          subtitle: const Text('Government and education updates'),
+          title: const AppText('Service updates'),
+          subtitle: const AppText('Government and education updates'),
         ),
         SwitchListTile(
           value: s.billReminders,
           onChanged: s.setBillReminders,
-          title: const Text('Bill reminders'),
-          subtitle: const Text('Due-date and payment alerts'),
+          title: const AppText('Bill reminders'),
+          subtitle: const AppText('Due-date and payment alerts'),
         ),
       ],
     );
@@ -977,8 +981,8 @@ class _SecurityScreen extends StatelessWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.contacts_outlined),
-          title: const Text('Emergency Contacts'),
-          subtitle: const Text('Official helplines and your Safety Network'),
+          title: const AppText('Emergency Contacts'),
+          subtitle: const AppText('Official helplines and your Safety Network'),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () =>
               Navigator.pushNamed(context, RouteNames.emergencyContacts),
@@ -986,8 +990,8 @@ class _SecurityScreen extends StatelessWidget {
         SwitchListTile(
           value: s.biometricLock,
           onChanged: s.setBiometricLock,
-          title: const Text('Biometric app lock'),
-          subtitle: const Text('Require fingerprint or face verification'),
+          title: const AppText('Biometric app lock'),
+          subtitle: const AppText('Require fingerprint or face verification'),
         ),
         _ActionListTile(
           icon: Icons.password_rounded,
@@ -1020,8 +1024,8 @@ class _PrivacyScreen extends StatelessWidget {
         SwitchListTile(
           value: s.profileDiscoverable,
           onChanged: s.setProfileDiscoverable,
-          title: const Text('Discoverable profile'),
-          subtitle: const Text('Allow personalized service discovery'),
+          title: const AppText('Discoverable profile'),
+          subtitle: const AppText('Allow personalized service discovery'),
         ),
         const _ActionListTile(
           icon: Icons.download_outlined,
@@ -1076,23 +1080,23 @@ class _AboutScreen extends StatelessWidget {
           children: [
             Icon(Icons.public_rounded, color: _green, size: 54),
             SizedBox(height: 12),
-            Text(
+            AppText(
               'PakistanOne',
               style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
             ),
             SizedBox(height: 6),
-            Text(
+            AppText(
               'One nation, one platform',
               style: TextStyle(color: Color(0xFF748079)),
             ),
             SizedBox(height: 20),
-            Text(
+            AppText(
               'PakistanOne brings public services, education, bills and everyday national resources into one organized experience.',
               textAlign: TextAlign.center,
               style: TextStyle(height: 1.55),
             ),
             SizedBox(height: 18),
-            Text(
+            AppText(
               'Version 1.0.0',
               style: TextStyle(fontSize: 11, color: Color(0xFF8A9690)),
             ),
@@ -1118,7 +1122,7 @@ class _SimpleInfoScreen extends StatelessWidget {
   const _SimpleInfoScreen({required this.title, required this.body});
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: AppText(title), backgroundColor: Colors.transparent),
     body: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -1126,12 +1130,12 @@ class _SimpleInfoScreen extends StatelessWidget {
         children: [
           const Icon(Icons.support_agent_rounded, color: _green, size: 62),
           const SizedBox(height: 20),
-          Text(
+          AppText(
             title,
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 10),
-          Text(
+          AppText(
             body,
             textAlign: TextAlign.center,
             style: const TextStyle(color: Color(0xFF6D7973), height: 1.55),
@@ -1148,7 +1152,7 @@ class _SettingsScaffold extends StatelessWidget {
   const _SettingsScaffold({required this.title, required this.children});
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), backgroundColor: Colors.transparent),
+    appBar: AppBar(title: AppText(title), backgroundColor: Colors.transparent),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [_SettingsGroup(children: children)],
@@ -1169,17 +1173,17 @@ class _ActionListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     leading: Icon(icon, color: destructive ? const Color(0xFFC43D3D) : _green),
-    title: Text(
+    title: AppText(
       title,
       style: TextStyle(
         fontWeight: FontWeight.w700,
         color: destructive ? const Color(0xFFC43D3D) : null,
       ),
     ),
-    subtitle: Text(subtitle),
+    subtitle: AppText(subtitle),
     trailing: const Icon(Icons.chevron_right_rounded),
     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$title can be connected to the account API.')),
+      SnackBar(content: AppText('$title can be connected to the account API.')),
     ),
   );
 }
@@ -1198,7 +1202,7 @@ class _ActivityTile extends StatelessWidget {
       backgroundColor: _green.withValues(alpha: .10),
       child: Icon(icon, color: _green),
     ),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-    subtitle: Text(text),
+    title: AppText(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    subtitle: AppText(text),
   );
 }

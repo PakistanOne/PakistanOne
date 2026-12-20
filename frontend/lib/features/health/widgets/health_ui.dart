@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 const healthGreen = AppColors.primaryGreen;
 
 Future<Position> healthPosition() async {
@@ -36,7 +38,7 @@ class HospitalOwnershipLabel extends StatelessWidget {
       'private' => 'Private hospital',
       _ => 'Hospital ownership unverified',
     };
-    return Text(
+    return AppText(
       label,
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
         color: Theme.of(context).colorScheme.error,
@@ -79,7 +81,7 @@ class HealthBanner extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: AppText(
                   label,
                   style: text.labelLarge?.copyWith(
                     color: AppColors.buttonText,
@@ -96,7 +98,7 @@ class HealthBanner extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          Text(
+          AppText(
             title,
             style: text.headlineSmall?.copyWith(
               color: AppColors.buttonText,
@@ -104,7 +106,7 @@ class HealthBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             subtitle,
             style: text.bodyMedium?.copyWith(color: AppColors.buttonText),
           ),
@@ -159,7 +161,7 @@ class HealthPanel extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: Theme.of(
                     context,

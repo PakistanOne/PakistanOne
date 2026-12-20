@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 /// A reusable primary button widget that supports loading states and disabling.
 class PrimaryButton extends StatelessWidget {
   final String text;
@@ -58,7 +60,7 @@ class PrimaryButton extends StatelessWidget {
                       color: Colors.white,
                     ),
                   )
-                : Text(
+                : AppText(
                     text,
                     style: const TextStyle(
                       fontSize: 15,

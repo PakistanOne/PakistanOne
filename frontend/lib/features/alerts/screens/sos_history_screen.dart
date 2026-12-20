@@ -4,6 +4,10 @@ import 'package:pakistanone/features/alerts/screens/emergency_sos_screen.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class SosHistoryScreen extends StatefulWidget {
   const SosHistoryScreen({super.key});
 
@@ -36,13 +40,13 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(_inbox ? 'SOS Inbox' : 'SOS History'),
+      title: AppText(_inbox ? 'SOS Inbox' : 'SOS History'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       actions: [
         IconButton(
           onPressed: _refresh,
-          tooltip: 'Refresh sessions',
+          tooltip: 'Refresh sessions'.tr(context),
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -53,8 +57,8 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
           padding: const EdgeInsets.all(12),
           child: SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(value: false, label: Text('My history')),
-              ButtonSegment(value: true, label: Text('Inbox')),
+              ButtonSegment(value: false, label: AppText('My history')),
+              ButtonSegment(value: true, label: AppText('Inbox')),
             ],
             selected: {_inbox},
             onSelectionChanged: (selected) => setState(() {
@@ -80,7 +84,7 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(label),
+                      label: AppText(label),
                       selected:
                           _status ==
                           (label == 'All' ? null : label.toLowerCase()),
@@ -104,7 +108,7 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
                 return Center(
                   child: TextButton(
                     onPressed: _refresh,
-                    child: Text(alertsError(snapshot.error)),
+                    child: AppText(alertsError(snapshot.error)),
                   ),
                 );
               }
@@ -112,7 +116,7 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
               final rows = safetyRows(current['data']);
               if (rows.isEmpty) {
                 return Center(
-                  child: Text(
+                  child: AppText(
                     _inbox ? 'No active SOS messages' : 'No SOS sessions',
                   ),
                 );
@@ -124,10 +128,10 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.sos),
-                        title: Text(
+                        title: AppText(
                           _inbox ? 'Trusted contact SOS' : 'Emergency SOS',
                         ),
-                        subtitle: Text(
+                        subtitle: AppText(
                           '${item['status']} · ${_time(context, item['startedAt'])}',
                         ),
                         trailing: const Icon(Icons.chevron_right),
@@ -148,7 +152,7 @@ class _SosHistoryScreenState extends State<SosHistoryScreen> {
                   if (current['nextCursor'] != null)
                     TextButton(
                       onPressed: () => setState(() => _items = _more(current)),
-                      child: const Text('Load more'),
+                      child: const AppText('Load more'),
                     ),
                 ],
               );

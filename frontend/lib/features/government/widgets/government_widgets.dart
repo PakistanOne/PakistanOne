@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 IconData governmentIconFor(String value) {
   final text = value.toLowerCase();
   if (text.contains('identity') ||
@@ -115,7 +117,7 @@ class GovernmentServiceCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       service.title,
                       style: const TextStyle(
                         fontSize: 15.5,
@@ -123,7 +125,7 @@ class GovernmentServiceCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    AppText(
                       service.shortDescription,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -134,7 +136,7 @@ class GovernmentServiceCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    AppText(
                       service.department,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -183,7 +185,7 @@ class GovernmentBulletList extends StatelessWidget {
                 ),
                 const SizedBox(width: 9),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     value,
                     style: TextStyle(
                       height: 1.4,

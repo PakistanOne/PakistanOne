@@ -10,6 +10,10 @@ import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
 import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class EmergencySosScreen extends StatefulWidget {
   const EmergencySosScreen({super.key, this.sessionId, this.recipient = false});
 
@@ -145,18 +149,18 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Start Emergency SOS?'),
-        content: const Text(
+        title: const AppText('Start Emergency SOS?'),
+        content: const AppText(
           'PakistanOne will send an emergency text to your trusted contacts using this phone. You can cancel during the countdown.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Back'),
+            child: const AppText('Back'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Start countdown'),
+            child: const AppText('Start countdown'),
           ),
         ],
       ),
@@ -449,7 +453,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                 color: Color(0xFFBDE8D1),
               ),
               const SizedBox(height: 9),
-              Text(
+              AppText(
                 title,
                 style: const TextStyle(
                   color: Colors.white,
@@ -458,7 +462,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(
+              AppText(
                 subtitle,
                 style: const TextStyle(
                   color: Colors.white,
@@ -482,7 +486,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     child: Icon(icon, color: color, size: 19),
   );
 
-  Widget _heading(String text) => Text(
+  Widget _heading(String text) => AppText(
     text,
     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
   );
@@ -504,14 +508,14 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 title,
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
               ),
-              Text(
+              AppText(
                 latitude == null || longitude == null
                     ? empty
                     : '${latitude.toStringAsFixed(5)}, ${longitude.toStringAsFixed(5)}'
@@ -521,7 +525,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             ],
           ),
         ),
-        if (action != null) TextButton(onPressed: update, child: Text(action)),
+        if (action != null)
+          TextButton(onPressed: update, child: AppText(action)),
       ],
     ),
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -531,7 +536,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     radius: 17,
     backgroundColor: _mint,
     foregroundColor: _green,
-    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
+    child: AppText(name.isEmpty ? '?' : name.characters.first.toUpperCase()),
   );
 
   Future<void> _chooseContact(
@@ -545,13 +550,13 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
           shrinkWrap: true,
           children: [
             ListTile(
-              title: Text(call ? 'Call trusted contact' : 'Send a check-in'),
+              title: AppText(call ? 'Call trusted contact' : 'Send a check-in'),
             ),
             for (final contact in contacts)
               ListTile(
                 leading: _contactAvatar(contact['name'] as String),
-                title: Text(contact['name'] as String),
-                subtitle: Text(contact['phone'] as String),
+                title: AppText(contact['name'] as String),
+                subtitle: AppText(contact['phone'] as String),
                 onTap: () => Navigator.pop(context, contact['phone'] as String),
               ),
           ],
@@ -579,7 +584,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             for (final service in emergencyDirectory.take(2))
               ActionChip(
                 avatar: Icon(service.icon, size: 17, color: _accent),
-                label: Text(
+                label: AppText(
                   service.number == '15' ? 'Police 15' : 'Rescue 1122',
                 ),
                 onPressed: () => openSafetyLink(
@@ -590,7 +595,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             if (contacts.isNotEmpty)
               ActionChip(
                 avatar: Icon(Icons.call_outlined, size: 17, color: _accent),
-                label: const Text('Call trusted contact'),
+                label: const AppText('Call trusted contact'),
                 onPressed: () => _chooseContact(contacts, call: true),
               ),
           ],
@@ -615,18 +620,18 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Stop SOS?'),
-        content: const Text(
+        title: const AppText('Stop SOS?'),
+        content: const AppText(
           'This ends the session and stops live location updates. Texts already sent remain with your contacts.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep active'),
+            child: const AppText('Keep active'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Stop SOS'),
+            child: const AppText('Stop SOS'),
           ),
         ],
       ),
@@ -696,12 +701,15 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                           : 'SOS ${_active ? 'expired' : status}',
                     ),
                     if (startedText.isNotEmpty)
-                      Text(startedText, style: const TextStyle(fontSize: 12)),
+                      AppText(
+                        startedText,
+                        style: const TextStyle(fontSize: 12),
+                      ),
                   ],
                 ),
               ),
               if (active)
-                Text(
+                AppText(
                   _elapsed(started),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -773,14 +781,14 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: _contactAvatar(contact['name'] as String),
-                    title: Text(
+                    title: AppText(
                       contact['name'] as String,
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: AppText(
                       '${contact['phone']}\n${switch (_smsStates[_smsKey(contact)]) {
                         'sent' => 'SMS sent',
                         'sending' => 'Sending SMS…',
@@ -811,7 +819,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          const AppText(
             'SMS sent means Android reported a successful send. Receipt by the contact is unconfirmed.',
             style: TextStyle(fontSize: 12),
           ),
@@ -826,7 +834,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                 minimumSize: const Size.fromHeight(52),
               ),
               icon: const Icon(Icons.stop_rounded),
-              label: const Text('Stop SOS'),
+              label: const AppText('Stop SOS'),
             ),
           ],
         ],
@@ -876,7 +884,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.emergency_rounded, size: 24),
-                              Text(
+                              AppText(
                                 'SOS',
                                 style: TextStyle(
                                   fontSize: 19,
@@ -893,7 +901,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                 const SizedBox(height: 12),
                 _heading('Tap and hold to send SOS'),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   'Your phone sends a help text to each saved contact.',
                   style: TextStyle(
                     color: _colors.onSurfaceVariant,
@@ -911,7 +919,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                         children: [
                           const Icon(Icons.timer_outlined, color: _red),
                           const SizedBox(width: 6),
-                          Text(
+                          AppText(
                             'Sending SOS in $seconds seconds',
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
@@ -922,12 +930,12 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   ),
                   TextButton(
                     onPressed: _cancelCountdown,
-                    child: const Text('Cancel'),
+                    child: const AppText('Cancel'),
                   ),
                 ] else
                   TextButton(
                     onPressed: canStart ? _confirmStart : null,
-                    child: Text(
+                    child: AppText(
                       _startKey == null
                           ? 'Start with confirmation'
                           : 'Retry SOS with confirmation',
@@ -950,8 +958,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Include my location'),
-            subtitle: const Text(
+            title: const AppText('Include my location'),
+            subtitle: const AppText(
               'The text includes a map link to your location at send time. Linked app contacts can see live updates during SOS.',
             ),
             value: _share,
@@ -964,15 +972,15 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
               Expanded(child: _heading('Who will be notified?')),
               TextButton(
                 onPressed: _busy || _remaining != null ? null : _contacts,
-                child: const Text('Manage contacts'),
+                child: const AppText('Manage contacts'),
               ),
             ],
           ),
-          if (snapshot.hasError) Text(alertsError(snapshot.error)),
+          if (snapshot.hasError) AppText(alertsError(snapshot.error)),
           if (contacts.length < 2)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
-              child: Text(
+              child: AppText(
                 'Add at least two trusted contacts to start SOS.',
                 style: TextStyle(fontSize: 12),
               ),
@@ -985,13 +993,13 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   leading: _contactAvatar(contact['name'] as String),
-                  title: Text(
+                  title: AppText(
                     contact['name'] as String,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text(contact['phone'] as String),
+                  subtitle: AppText(contact['phone'] as String),
                   trailing: IconButton(
-                    tooltip: 'Open emergency text',
+                    tooltip: 'Open emergency text'.tr(context),
                     onPressed: _remaining == null && !_busy
                         ? () => _compose(
                             contact['phone'] as String,
@@ -1010,7 +1018,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   ? null
                   : () => _chooseContact(contacts, call: false),
               icon: const Icon(Icons.chat_bubble_outline),
-              label: const Text('Send a general check-in'),
+              label: const AppText('Send a general check-in'),
             ),
           const SizedBox(height: 8),
           _panel(
@@ -1019,7 +1027,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
               children: [
                 _heading('Important information'),
                 const SizedBox(height: 6),
-                const Text(
+                const AppText(
                   'Emergency texts use your phone’s SIM. If automatic sending is unavailable, use the text or call buttons. Stopping SOS ends live updates.',
                   style: TextStyle(fontSize: 12, height: 1.45),
                 ),
@@ -1045,7 +1053,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
           ? const Color(0xFF0F1F1A)
           : const Color(0xFFF7FAF8),
       appBar: AppBar(
-        title: Text(_active ? 'Active SOS' : 'Emergency SOS'),
+        title: AppText(_active ? 'Active SOS' : 'Emergency SOS'),
         centerTitle: true,
         titleTextStyle: const TextStyle(
           color: Colors.white,
@@ -1056,7 +1064,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
         foregroundColor: Colors.white,
         actions: [
           IconButton(
-            tooltip: 'Refresh SOS',
+            tooltip: 'Refresh SOS'.tr(context),
             icon: const Icon(Icons.refresh),
             onPressed: _busy || _refreshing || _remaining != null
                 ? null
@@ -1071,13 +1079,13 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
           if (_error != null)
             ListTile(
               leading: const Icon(Icons.info_outline),
-              title: Text(_error!),
+              title: AppText(_error!),
             ),
           if (_session != null) _status() else if (_sessionId == null) _setup(),
           TextButton.icon(
             onPressed: _remaining == null ? _contacts : null,
             icon: const Icon(Icons.contacts_outlined),
-            label: const Text('Emergency Contacts'),
+            label: const AppText('Emergency Contacts'),
           ),
           if (!widget.recipient)
             TextButton.icon(
@@ -1085,7 +1093,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   ? () => Navigator.pushNamed(context, RouteNames.sosHistory)
                   : null,
               icon: const Icon(Icons.history),
-              label: const Text('SOS History and Inbox'),
+              label: const AppText('SOS History and Inbox'),
             ),
           if (_session == null && _sessionId != null) _callOptions(const []),
         ],

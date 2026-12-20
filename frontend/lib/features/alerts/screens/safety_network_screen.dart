@@ -7,6 +7,10 @@ import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
 import 'package:pakistanone/features/alerts/widgets/alert_category.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class SafetyNetworkScreen extends StatefulWidget {
   const SafetyNetworkScreen({super.key, this.openReviews = false});
 
@@ -32,8 +36,9 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
     }
   });
 
-  void _message(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void _message(String text) => ScaffoldMessenger.of(
+    context,
+  ).showSnackBar(SnackBar(content: AppText(text)));
 
   Future<void> _change(
     String path,
@@ -57,27 +62,27 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
     final contact = await showDialog<SafetyData>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add a verification contact'),
+        title: const AppText('Add a verification contact'),
         content: SingleChildScrollView(
           child: Form(
             key: form,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                const AppText(
                   'Ask your contact to copy their PakistanOne ID from their Safety Network page.',
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
-                  decoration: const InputDecoration(labelText: 'Contact name'),
+                  decoration: InputDecoration(labelText: 'Contact name'.tr(context)),
                   textCapitalization: TextCapitalization.words,
                   maxLength: 80,
                   onChanged: (value) => name = value.trim(),
                   validator: (_) => name.isEmpty ? 'Enter a name.' : null,
                 ),
                 TextFormField(
-                  decoration: const InputDecoration(
-                    labelText: 'PakistanOne account ID',
+                  decoration: InputDecoration(
+                    labelText: 'PakistanOne account ID'.tr(context),
                   ),
                   autocorrect: false,
                   onChanged: (value) => id = value.trim().toLowerCase(),
@@ -102,7 +107,7 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -110,7 +115,7 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
                 Navigator.pop(context, {'name': name, 'accountId': id});
               }
             },
-            child: const Text('Add contact'),
+            child: const AppText('Add contact'),
           ),
         ],
       ),
@@ -123,18 +128,18 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove verification contact?'),
-        content: Text(
+        title: const AppText('Remove verification contact?'),
+        content: AppText(
           '${contact['name']} will stop seeing your alerts in their review list. Reviews they already submitted stay on the alert.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: const AppText('Remove'),
           ),
         ],
       ),
@@ -169,12 +174,12 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
       _card(
         ListTile(
           leading: const Icon(Icons.badge_outlined),
-          title: const Text('My PakistanOne ID'),
-          subtitle: const Text(
+          title: const AppText('My PakistanOne ID'),
+          subtitle: const AppText(
             'Share it with people who want you to review their alerts.',
           ),
           trailing: IconButton(
-            tooltip: 'Copy my PakistanOne ID',
+            tooltip: 'Copy my PakistanOne ID'.tr(context),
             icon: const Icon(Icons.copy_outlined),
             onPressed: () async {
               await Clipboard.setData(
@@ -189,18 +194,18 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
       FilledButton.icon(
         onPressed: _saving || members.length >= 10 ? null : () => _add(network),
         icon: const Icon(Icons.person_add_alt_1_outlined),
-        label: const Text('Add verification contact'),
+        label: const AppText('Add verification contact'),
       ),
       const SizedBox(height: 8),
       if (members.isEmpty)
-        const ListTile(title: Text('No verification contacts yet.')),
+        const ListTile(title: AppText('No verification contacts yet.')),
       for (final contact in members)
         _card(
           ListTile(
             leading: const Icon(Icons.person_outline, color: AppColors.primary),
-            title: Text(contact['name'] as String),
+            title: AppText(contact['name'] as String),
             trailing: IconButton(
-              tooltip: 'Remove contact',
+              tooltip: 'Remove contact'.tr(context),
               onPressed: _saving ? null : () => _remove(contact),
               icon: const Icon(Icons.delete_outline),
             ),
@@ -224,8 +229,8 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
     return [
       if (rows.isEmpty)
         const ListTile(
-          title: Text('No alerts to review'),
-          subtitle: Text(
+          title: AppText('No alerts to review'),
+          subtitle: AppText(
             'Alerts appear here when someone who added you publishes a post.',
           ),
         ),
@@ -237,12 +242,12 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
               alertCategoryIcon(post['category'] as String),
               color: AppColors.primary,
             ),
-            title: Text(
+            title: AppText(
               post['title'] as String,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            subtitle: Text(
+            subtitle: AppText(
               '${verificationLabels[post['myVote']] ?? 'Awaiting your review'}\n${post['description']}',
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
@@ -254,7 +259,7 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
       if (current['nextCursor'] != null)
         TextButton(
           onPressed: () => setState(() => _inbox = _more(current)),
-          child: const Text('Load more alerts'),
+          child: const AppText('Load more alerts'),
         ),
     ];
   }
@@ -262,14 +267,14 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Safety Network'),
+      title: const AppText('Safety Network'),
       centerTitle: true,
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       actions: [
         IconButton(
           onPressed: _saving ? null : _reload,
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr(context),
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -285,11 +290,11 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
                 Icons.verified_user_outlined,
                 color: AppColors.primary,
               ),
-              title: const Text(
+              title: const AppText(
                 'Verify alerts with people you trust',
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
-              subtitle: Text(
+              subtitle: AppText(
                 _reviewing
                     ? 'Review alerts from people who added you to their network.'
                     : 'People you add can review your published alerts, including posts for Nearby Users.',
@@ -299,8 +304,8 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
           const SizedBox(height: 14),
           SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(value: false, label: Text('My contacts')),
-              ButtonSegment(value: true, label: Text('Review alerts')),
+              ButtonSegment(value: false, label: AppText('My contacts')),
+              ButtonSegment(value: true, label: AppText('Review alerts')),
             ],
             selected: {_reviewing},
             onSelectionChanged: _saving
@@ -316,10 +321,10 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
           if (snapshot.hasError &&
               snapshot.connectionState == ConnectionState.done)
             ListTile(
-              title: Text(alertsError(snapshot.error)),
+              title: AppText(alertsError(snapshot.error)),
               trailing: TextButton(
                 onPressed: _reload,
-                child: const Text('Retry'),
+                child: const AppText('Retry'),
               ),
             ),
           if (snapshot.connectionState == ConnectionState.done &&

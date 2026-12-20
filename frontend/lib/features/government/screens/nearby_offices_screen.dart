@@ -11,6 +11,10 @@ import 'package:pakistanone/features/government/widgets/government_office_map.da
 import 'package:pakistanone/shared/widgets/empty_state.dart';
 import 'package:pakistanone/shared/widgets/loading_indicator.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class NearbyOfficesScreen extends StatefulWidget {
   final GovernmentServiceItem service;
   const NearbyOfficesScreen({super.key, required this.service});
@@ -81,7 +85,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
     final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!launched && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Unable to open directions.')),
+        const SnackBar(content: AppText('Unable to open directions.')),
       );
     }
   }
@@ -120,7 +124,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: AppText(error.toString().replaceFirst('Exception: ', '')),
           ),
         );
       }
@@ -142,7 +146,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 office.name,
                 style: const TextStyle(
                   fontSize: 21,
@@ -159,13 +163,11 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(office.displayAddress),
-                  ),
+                  Expanded(child: AppText(office.displayAddress)),
                 ],
               ),
               if (office.hasApproximateLocation)
-                const Text('Approximate map pin'),
+                const AppText('Approximate map pin'),
               const SizedBox(height: 12),
               _OfficeFact(
                 icon: Icons.near_me_outlined,
@@ -173,7 +175,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
               ),
               if (office.insiderTip.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Text(office.insiderTip),
+                AppText(office.insiderTip),
               ],
               TextButton.icon(
                 onPressed: () {
@@ -181,7 +183,9 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                   _feedback(office);
                 },
                 icon: const Icon(Icons.rate_review_outlined),
-                label: const Text('Visited here? Feedback / suggest an edit'),
+                label: const AppText(
+                  'Visited here? Feedback / suggest an edit',
+                ),
               ),
               SizedBox(
                 width: double.infinity,
@@ -191,7 +195,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                     await _openDirections(office);
                   },
                   icon: const Icon(Icons.directions),
-                  label: const Text('Directions'),
+                  label: const AppText('Directions'),
                 ),
               ),
             ],
@@ -204,7 +208,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Nearby offices'),
+      title: const AppText('Nearby offices'),
       actions: [
         IconButton(
           tooltip: _map ? 'Show list' : 'Show map',
@@ -251,7 +255,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           office.name,
                           style: const TextStyle(
                             fontSize: 15.5,
@@ -271,7 +275,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                                 : governmentBorder(context),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Text(
+                          child: AppText(
                             office.isOpen ? 'Open' : 'Closed',
                             style: TextStyle(
                               fontSize: 10.5,
@@ -285,7 +289,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                     ],
                   ),
                   const SizedBox(height: 7),
-                  Text(
+                  AppText(
                     office.displayAddress,
                     style: TextStyle(
                       color: governmentMutedText(context),
@@ -293,7 +297,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                     ),
                   ),
                   if (office.hasApproximateLocation)
-                    const Text('Approximate map pin'),
+                    const AppText('Approximate map pin'),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 12,
@@ -318,7 +322,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                   if (office.insiderTip.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
-                      child: Text(
+                      child: AppText(
                         office.insiderTip,
                         style: const TextStyle(
                           fontSize: 12,
@@ -331,14 +335,14 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
                   TextButton.icon(
                     onPressed: () => _feedback(office),
                     icon: const Icon(Icons.rate_review_outlined),
-                    label: const Text('Feedback / suggest an edit'),
+                    label: const AppText('Feedback / suggest an edit'),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
                     child: FilledButton.tonalIcon(
                       onPressed: () => _openDirections(office),
                       icon: const Icon(Icons.directions_rounded, size: 18),
-                      label: const Text('Directions'),
+                      label: const AppText('Directions'),
                     ),
                   ),
                 ],
@@ -371,7 +375,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
           child: Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
-              child: Text(
+              child: AppText(
                 '${_offices.length} matching offices found.\n'
                 'Blue marker: your location · Green markers: offices',
                 textAlign: TextAlign.center,
@@ -384,7 +388,7 @@ class _NearbyOfficesScreenState extends State<NearbyOfficesScreen> {
           bottom: 18,
           child: FloatingActionButton.small(
             heroTag: 'government-offices-recenter',
-            tooltip: 'Recenter on my location',
+            tooltip: 'Recenter on my location'.tr(context),
             backgroundColor: Theme.of(context).colorScheme.surface,
             foregroundColor: AppColors.primary,
             onPressed: _recenter,
@@ -406,7 +410,7 @@ class _OfficeFact extends StatelessWidget {
     children: [
       Icon(icon, size: 16, color: AppColors.primary),
       const SizedBox(width: 4),
-      Text(
+      AppText(
         text,
         style: TextStyle(fontSize: 11.5, color: governmentMutedText(context)),
       ),

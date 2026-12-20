@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 /// A generic empty state widget for displaying when lists are empty or data is missing.
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -27,19 +29,19 @@ class EmptyState extends StatelessWidget {
             color: AppColors.textSecondaryLight.withValues(alpha: 0.5),
           ),
           const SizedBox(height: 16),
-          Text(
+          AppText(
             title,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             subtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondaryLight,
-                ),
+              color: AppColors.textSecondaryLight,
+            ),
             textAlign: TextAlign.center,
           ),
         ],

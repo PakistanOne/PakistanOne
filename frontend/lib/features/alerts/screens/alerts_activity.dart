@@ -4,6 +4,8 @@ import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/alerts/models/community_alert.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class AlertsActivity extends StatefulWidget {
   const AlertsActivity({super.key, this.viewer});
   final LatLng? viewer;
@@ -44,8 +46,8 @@ class _AlertsActivityState extends State<AlertsActivity> {
         padding: const EdgeInsets.all(12),
         child: SegmentedButton<bool>(
           segments: const [
-            ButtonSegment(value: true, label: Text('My posts')),
-            ButtonSegment(value: false, label: Text('My responses')),
+            ButtonSegment(value: true, label: AppText('My posts')),
+            ButtonSegment(value: false, label: AppText('My responses')),
           ],
           selected: {_mine},
           onSelectionChanged: (selected) => _select(selected.single),
@@ -69,7 +71,7 @@ class _AlertsActivityState extends State<AlertsActivity> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(status ?? 'All'),
+                    label: AppText(status ?? 'All'),
                     selected: _status == status,
                     onSelected: (_) => setState(() {
                       _status = status;
@@ -91,26 +93,26 @@ class _AlertsActivityState extends State<AlertsActivity> {
               return Center(
                 child: TextButton(
                   onPressed: () => _select(_mine),
-                  child: Text(alertsError(snapshot.error)),
+                  child: AppText(alertsError(snapshot.error)),
                 ),
               );
             }
             final rows = (snapshot.data?['data'] as List<dynamic>? ?? const [])
                 .cast<Map<String, dynamic>>();
             if (rows.isEmpty) {
-              return const Center(child: Text('No activity yet.'));
+              return const Center(child: AppText('No activity yet.'));
             }
             return ListView(
               children: [
                 for (final row in rows)
                   ListTile(
                     leading: const Icon(Icons.history),
-                    title: Text(
+                    title: AppText(
                       (row[_mine ? 'title' : 'kind'] as String?) ??
                           'Alert activity',
                     ),
                     subtitle: switch (row['status']) {
-                      final String status => Text(status),
+                      final String status => AppText(status),
                       _ => null,
                     },
                     trailing: (_mine || row['announcementId'] != null)
@@ -136,7 +138,7 @@ class _AlertsActivityState extends State<AlertsActivity> {
                   TextButton(
                     onPressed: () =>
                         setState(() => _items = _more(snapshot.data!)),
-                    child: const Text('Load more'),
+                    child: const AppText('Load more'),
                   ),
               ],
             );

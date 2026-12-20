@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 /// A utility class to show premium, consistent snackbars across the app.
 class SnackbarUtil {
   static void _showSnackbar(
@@ -19,7 +21,7 @@ class SnackbarUtil {
             Icon(icon, color: Colors.white, size: 24),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: AppText(
                 message,
                 style: const TextStyle(
                   color: Colors.white,
@@ -32,9 +34,7 @@ class SnackbarUtil {
         ),
         backgroundColor: backgroundColor,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
         elevation: 6,
         duration: const Duration(seconds: 3),
@@ -47,7 +47,8 @@ class SnackbarUtil {
     _showSnackbar(
       context,
       message,
-      AppColors.primaryGreen, // You could use a custom success color, but primaryGreen fits well
+      AppColors
+          .primaryGreen, // You could use a custom success color, but primaryGreen fits well
       Icons.check_circle_outline,
     );
   }
@@ -77,7 +78,9 @@ class SnackbarUtil {
     _showSnackbar(
       context,
       message,
-      AppColors.primaryGreen.withValues(alpha: 0.9), // Slightly transparent primary
+      AppColors.primaryGreen.withValues(
+        alpha: 0.9,
+      ), // Slightly transparent primary
       Icons.info_outline,
     );
   }

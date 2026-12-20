@@ -8,6 +8,10 @@ import '../services/government_api_service.dart';
 import '../widgets/government_widgets.dart';
 import 'service_detail_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class GovernmentViewSwitch extends StatelessWidget {
   final bool mapSelected;
   final VoidCallback onSwitch;
@@ -66,7 +70,7 @@ class GovernmentViewSwitch extends StatelessWidget {
               Icon(icon, color: AppColors.primary, size: 19),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: AppText(
                   label,
                   style: TextStyle(
                     color: AppColors.primaryDark,
@@ -162,12 +166,12 @@ class _GovernmentServiceMapScreenState
     context: context,
     builder: (dialogContext) => AlertDialog(
       scrollable: true,
-      title: const Text('Office map pins'),
+      title: const AppText('Office map pins'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          const AppText(
             'Pin colors identify the government service. Tap a pin for office details.',
           ),
           const SizedBox(height: 8),
@@ -175,14 +179,14 @@ class _GovernmentServiceMapScreenState
             ListTile(
               dense: true,
               leading: Icon(Icons.location_on, color: _color(service)),
-              title: Text(service.title),
+              title: AppText(service.title),
             ),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Close'),
+          child: const AppText('Close'),
         ),
       ],
     ),
@@ -193,25 +197,25 @@ class _GovernmentServiceMapScreenState
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Search offices and services'),
+        title: const AppText('Search offices and services'),
         content: TextFormField(
           initialValue: query,
           autofocus: true,
           onChanged: (value) => query = value,
           onFieldSubmitted: (_) => Navigator.pop(dialogContext, query.trim()),
-          decoration: const InputDecoration(
-            hintText: 'Office, service, or area',
+          decoration: InputDecoration(
+            hintText: 'Office, service, or area'.tr(context),
             prefixIcon: Icon(Icons.search),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, ''),
-            child: const Text('Clear'),
+            child: const AppText('Clear'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, query.trim()),
-            child: const Text('Search'),
+            child: const AppText('Search'),
           ),
         ],
       ),
@@ -243,7 +247,7 @@ class _GovernmentServiceMapScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: AppText(error.toString().replaceFirst('Exception: ', '')),
           ),
         );
       }
@@ -263,35 +267,39 @@ class _GovernmentServiceMapScreenState
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: Text(pin.service.title),
+        title: AppText(pin.service.title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(office.name, style: Theme.of(context).textTheme.titleMedium),
-            if (office.address.isNotEmpty) Text(office.address),
+            AppText(
+              office.name,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (office.address.isNotEmpty) AppText(office.address),
             if (office.address.isEmpty && office.city.isNotEmpty)
-              Text(office.city),
-            if (office.hasApproximateLocation) const Text('Approximate map pin'),
-            if (office.insiderTip.isNotEmpty) Text(office.insiderTip),
+              AppText(office.city),
+            if (office.hasApproximateLocation)
+              const AppText('Approximate map pin'),
+            if (office.insiderTip.isNotEmpty) AppText(office.insiderTip),
             if (pin.service.shortDescription.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(pin.service.shortDescription),
+                child: AppText(pin.service.shortDescription),
               ),
             if (office.hoursKnown)
-              Text(office.isOpen ? 'Open now' : 'Closed now'),
-            if (office.phone.isNotEmpty) Text(office.phone),
+              AppText(office.isOpen ? 'Open now' : 'Closed now'),
+            if (office.phone.isNotEmpty) AppText(office.phone),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: const AppText('Close'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('View details'),
+            child: const AppText('View details'),
           ),
         ],
       ),
@@ -313,7 +321,7 @@ class _GovernmentServiceMapScreenState
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(category ?? 'All'),
+                    label: AppText(category ?? 'All'),
                     selected: _category == category,
                     backgroundColor: governmentTint(context),
                     selectedColor: AppColors.primary,
@@ -341,7 +349,7 @@ class _GovernmentServiceMapScreenState
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: InputChip(
-                label: Text('Search: $_query'),
+                label: AppText('Search: $_query'),
                 onDeleted: () => setState(() => _query = ''),
               ),
             ),
@@ -356,7 +364,7 @@ class _GovernmentServiceMapScreenState
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
-                      label: Text(s.title),
+                      label: AppText(s.title),
                       selected: _service == s,
                       backgroundColor: governmentTint(context),
                       selectedColor: AppColors.primary,
@@ -425,28 +433,45 @@ class _GovernmentServiceMapScreenState
         controller: controller,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
         children: [
-          Center(child: Container(width: 38, height: 4, decoration: BoxDecoration(
-            color: Theme.of(context).dividerColor,
-            borderRadius: BorderRadius.circular(4),
-          ))),
+          Center(
+            child: Container(
+              width: 38,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Theme.of(context).dividerColor,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
           const SizedBox(height: 8),
-          Text('Services at offices', style: Theme.of(context).textTheme.titleMedium),
+          AppText(
+            'Services at offices',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           if (pins.isEmpty) ...[
-            const Text('No office is listed for this selection.'),
+            const AppText('No office is listed for this selection.'),
             if (_service != null)
-              TextButton(onPressed: () => _openDetails(_service!), child: const Text('View details')),
+              TextButton(
+                onPressed: () => _openDetails(_service!),
+                child: const AppText('View details'),
+              ),
           ],
           for (final pin in pins)
             Card(
               color: governmentTint(context),
               margin: const EdgeInsets.only(top: 9),
               child: ListTile(
-                leading: Icon(governmentIconFor(pin.service.category), color: _color(pin.service)),
-                title: Text(pin.service.title),
-                subtitle: Text(pin.office.name),
+                leading: Icon(
+                  governmentIconFor(pin.service.category),
+                  color: _color(pin.service),
+                ),
+                title: AppText(pin.service.title),
+                subtitle: AppText(pin.office.name),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () {
-                  _map?.animateCamera(maps.CameraUpdate.newLatLngZoom(pin.point, 15));
+                  _map?.animateCamera(
+                    maps.CameraUpdate.newLatLngZoom(pin.point, 15),
+                  );
                   _select(pin);
                 },
               ),
@@ -490,12 +515,17 @@ class _GovernmentServiceMapScreenState
                 top: 16,
                 child: FloatingActionButton.small(
                   heroTag: 'government-map-recenter',
-                  tooltip: 'Recenter on my location',
+                  tooltip: 'Recenter on my location'.tr(context),
                   onPressed: _recenter,
                   child: const Icon(Icons.my_location),
                 ),
               ),
-              Positioned.fill(child: Align(alignment: Alignment.bottomCenter, child: _officeSheet(visible))),
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: _officeSheet(visible),
+                ),
+              ),
             ],
           ),
         ),
@@ -506,15 +536,15 @@ class _GovernmentServiceMapScreenState
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Government services'),
+      title: const AppText('Government services'),
       actions: [
         IconButton(
-          tooltip: 'Pin color guide',
+          tooltip: 'Pin color guide'.tr(context),
           icon: const Icon(Icons.info_outline),
           onPressed: _showLegend,
         ),
         IconButton(
-          tooltip: 'Search offices and services',
+          tooltip: 'Search offices and services'.tr(context),
           icon: const Icon(Icons.search),
           onPressed: _search,
         ),
@@ -538,12 +568,12 @@ class _GovernmentServiceMapScreenState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text('Office locations could not be loaded.'),
+                        const AppText('Office locations could not be loaded.'),
                         TextButton(
                           onPressed: () => setState(() {
                             _result = _load();
                           }),
-                          child: const Text('Try again'),
+                          child: const AppText('Try again'),
                         ),
                       ],
                     ),

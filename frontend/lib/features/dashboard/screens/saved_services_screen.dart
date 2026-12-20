@@ -4,6 +4,10 @@ import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 import 'package:pakistanone/features/dashboard/services/service_shortcut_navigation.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class SavedServicesScreen extends StatefulWidget {
   const SavedServicesScreen({super.key});
 
@@ -54,7 +58,7 @@ class _SavedServicesScreenState extends State<SavedServicesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Saved Services')),
+    appBar: AppBar(title: const AppText('Saved Services')),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : _error != null
@@ -70,11 +74,11 @@ class _SavedServicesScreenState extends State<SavedServicesScreen> {
                     color: Colors.grey,
                   ),
                   const SizedBox(height: 12),
-                  Text(_error!, textAlign: TextAlign.center),
+                  AppText(_error!, textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: _load,
-                    child: const Text('Try again'),
+                    child: const AppText('Try again'),
                   ),
                 ],
               ),
@@ -93,12 +97,12 @@ class _SavedServicesScreenState extends State<SavedServicesScreen> {
                     color: AppColors.primaryGreen,
                   ),
                   SizedBox(height: 14),
-                  Text(
+                  AppText(
                     'No saved services yet',
                     style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
                   ),
                   SizedBox(height: 6),
-                  Text(
+                  AppText(
                     'Use the bookmark option in Quick Access to keep important services here.',
                     textAlign: TextAlign.center,
                   ),
@@ -120,15 +124,15 @@ class _SavedServicesScreenState extends State<SavedServicesScreen> {
                     backgroundColor: const Color(0xFFE8F5EF),
                     child: Icon(item.icon, color: AppColors.primaryGreen),
                   ),
-                  title: Text(
+                  title: AppText(
                     item.title,
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
-                  subtitle: Text(
+                  subtitle: AppText(
                     item.subtitle.isEmpty ? item.module : item.subtitle,
                   ),
                   trailing: IconButton(
-                    tooltip: 'Remove saved service',
+                    tooltip: 'Remove saved service'.tr(context),
                     onPressed: () => _remove(item),
                     icon: const Icon(Icons.bookmark_remove_outlined),
                   ),

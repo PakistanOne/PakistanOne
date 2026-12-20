@@ -6,6 +6,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/features/education/services/institutes_service.dart';
 import 'package:pakistanone/features/education/screens/institute_detail_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class InstitutesListScreen extends StatefulWidget {
   final String category;
   final String title;
@@ -249,7 +253,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
         foregroundColor: Colors.white,
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
-        title: Text(
+        title: AppText(
           widget.title,
           style: const TextStyle(
             fontSize: 18,
@@ -260,7 +264,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
         actions: [
           IconButton(
             onPressed: _isLoading ? null : _loadInstitutes,
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr(context),
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           ),
         ],
@@ -424,7 +428,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
                           color: Colors.white,
                         ),
                         SizedBox(width: 4),
-                        Text(
+                        AppText(
                           'LIVE NEARBY RESULTS',
                           style: TextStyle(
                             color: Colors.white,
@@ -466,7 +470,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           'Explore ${widget.title}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -480,7 +484,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
 
                         const SizedBox(height: 4),
 
-                        Text(
+                        AppText(
                           _categoryDescription,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -511,7 +515,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
                                 color: Colors.white,
                               ),
                               SizedBox(width: 4),
-                              Text(
+                              AppText(
                                 'Sorted by distance',
                                 style: TextStyle(
                                   color: Colors.white,
@@ -578,7 +582,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
         controller: _searchController,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
-          hintText: 'Search by name, city or address',
+          hintText: 'Search by name, city or address'.tr(context),
           hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF7C8781)),
           prefixIcon: const Icon(
             Icons.search_rounded,
@@ -616,7 +620,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
     return Row(
       children: [
         Expanded(
-          child: Text(
+          child: AppText(
             _resultHeading(),
             style: const TextStyle(
               fontSize: 15.5,
@@ -721,7 +725,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
 
           const SizedBox(height: 18),
 
-          const Text(
+          const AppText(
             'Unable to load institutes',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
@@ -729,7 +733,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
 
           const SizedBox(height: 8),
 
-          Text(
+          AppText(
             _errorMessage!,
             textAlign: TextAlign.center,
             style: const TextStyle(color: Color(0xFF738078), height: 1.5),
@@ -740,7 +744,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
           FilledButton.icon(
             onPressed: _loadInstitutes,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+            label: const AppText('Try Again'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF006B3C),
             ),
@@ -772,7 +776,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
 
           const SizedBox(height: 18),
 
-          Text(
+          AppText(
             _searchController.text.isEmpty
                 ? 'No ${widget.title.toLowerCase()} found'
                 : 'No matching institute found',
@@ -782,7 +786,7 @@ class _InstitutesListScreenState extends State<InstitutesListScreen>
 
           const SizedBox(height: 8),
 
-          Text(
+          AppText(
             _searchController.text.isEmpty
                 ? 'There are currently no records available for this category.'
                 : 'Try searching with a different name, city or address.',
@@ -858,7 +862,7 @@ class _InstituteListCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 1.5),
                     ),
-                    child: Text(
+                    child: AppText(
                       '$position',
                       style: const TextStyle(
                         color: Colors.white,
@@ -878,7 +882,7 @@ class _InstituteListCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   institute.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -901,7 +905,7 @@ class _InstituteListCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         institute.address.isNotEmpty
                             ? institute.address
                             : institute.city,
@@ -937,7 +941,7 @@ class _InstituteListCard extends StatelessWidget {
                             color: Color(0xFF006B3C),
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          AppText(
                             institute.formattedDistance,
                             style: const TextStyle(
                               color: Color(0xFF006B3C),
@@ -952,7 +956,7 @@ class _InstituteListCard extends StatelessWidget {
                     const Spacer(),
 
                     Flexible(
-                      child: Text(
+                      child: AppText(
                         institute.city,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

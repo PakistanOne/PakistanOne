@@ -8,6 +8,9 @@ import 'package:pakistanone/shared/widgets/auth_header.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/utils/snackbar_util.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({super.key});
 
@@ -27,13 +30,13 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   String? _validateOtp(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'OTP is required';
+      return 'OTP is required'.trCurrent;
     }
     if (value.trim().length != 6) {
-      return 'OTP must be exactly 6 digits';
+      return 'OTP must be exactly 6 digits'.trCurrent;
     }
     if (int.tryParse(value.trim()) == null) {
-      return 'OTP must be numeric';
+      return 'OTP must be numeric'.trCurrent;
     }
     return null;
   }
@@ -85,7 +88,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   children: [
                     CustomTextField(
                       label: 'OTP Code',
-                      hintText: 'e.g. 123456',
+                      hintText: 'e.g. 123456'.tr(context),
                       controller: _otpController,
                       prefixIcon: Icons.password,
                       keyboardType: TextInputType.number,
@@ -113,14 +116,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                           size: 16,
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        AppText(
                           'Secure and private.',
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 12,
                           ),
                         ),
-                        const Text(
+                        const AppText(
                           ' Your data is protected.',
                           style: TextStyle(
                             color: AppColors.primaryGreen,

@@ -6,6 +6,8 @@ import 'package:pakistanone/features/government/widgets/government_widgets.dart'
 import 'package:pakistanone/shared/widgets/empty_state.dart';
 import 'package:pakistanone/shared/widgets/loading_indicator.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class ApplicationTrackingScreen extends StatefulWidget {
   final GovernmentApplicationItem? initialApplication;
   const ApplicationTrackingScreen({super.key, this.initialApplication});
@@ -54,7 +56,7 @@ class _ApplicationTrackingScreenState extends State<ApplicationTrackingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Application Tracking')),
+    appBar: AppBar(title: const AppText('Application Tracking')),
     body: _loading
         ? const LoadingIndicator()
         : _error != null
@@ -76,7 +78,7 @@ class _ApplicationTrackingScreenState extends State<ApplicationTrackingScreen> {
               padding: const EdgeInsets.fromLTRB(18, 18, 18, 32),
               children: [
                 if (_applications.length > 1) ...[
-                  const Text(
+                  const AppText(
                     'Your applications',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                   ),
@@ -110,14 +112,14 @@ class _ApplicationTrackingScreenState extends State<ApplicationTrackingScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                AppText(
                                   application.serviceId,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 const Spacer(),
-                                Text(
+                                AppText(
                                   application.status,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -156,7 +158,7 @@ class _ApplicationTimeline extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 'Tracking ID',
                 style: TextStyle(
                   fontSize: 12,
@@ -172,7 +174,7 @@ class _ApplicationTimeline extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
+              AppText(
                 application.serviceId,
                 style: const TextStyle(
                   fontSize: 17,
@@ -180,7 +182,7 @@ class _ApplicationTimeline extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              AppText(
                 'Current status: ${application.status}',
                 style: TextStyle(color: governmentMutedText(context)),
               ),
@@ -188,7 +190,7 @@ class _ApplicationTimeline extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 18),
-        const Text(
+        const AppText(
           'Progress',
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
@@ -243,7 +245,7 @@ class _ApplicationTimeline extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          AppText(
                             application.workflow[index],
                             style: TextStyle(
                               fontWeight: active
@@ -257,7 +259,7 @@ class _ApplicationTimeline extends StatelessWidget {
                           if (active)
                             const Padding(
                               padding: EdgeInsets.only(top: 3),
-                              child: Text(
+                              child: AppText(
                                 'Current stage',
                                 style: TextStyle(
                                   fontSize: 11,

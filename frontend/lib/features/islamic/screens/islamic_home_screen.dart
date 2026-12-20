@@ -6,6 +6,8 @@ import 'package:pakistanone/features/placeholder_modules/screens/module_service_
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class IslamicHomeScreen extends StatelessWidget {
   const IslamicHomeScreen({super.key});
 
@@ -49,7 +51,7 @@ class IslamicHomeScreen extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         'Islamic Services',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -94,7 +96,7 @@ class IslamicHomeScreen extends StatelessWidget {
               // =====================================================
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Text(
+                child: AppText(
                   'Islamic services',
                   style: TextStyle(
                     fontSize: 20,
@@ -186,7 +188,7 @@ class _IslamicHeroCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     'DAILY REMINDER',
                     style: TextStyle(
                       color: Color(0xFFBDE8D1),
@@ -196,7 +198,7 @@ class _IslamicHeroCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 5),
-                  Text(
+                  AppText(
                     'Indeed, in the remembrance of Allah do hearts find rest.',
                     maxLines: 2,
                     style: TextStyle(
@@ -207,7 +209,7 @@ class _IslamicHeroCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 4),
-                  Text(
+                  AppText(
                     'Qur\'an 13:28',
                     style: TextStyle(color: Colors.white70, fontSize: 11.5),
                   ),
@@ -400,7 +402,7 @@ class _IslamicServiceCard extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: AppText(
                         title,
                         maxLines: 1,
                         style: const TextStyle(
@@ -411,7 +413,7 @@ class _IslamicServiceCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    AppText(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -609,7 +611,7 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
                                         color: Color(0xFFB9FFD4),
                                       ),
                                       SizedBox(width: 6),
-                                      Text(
+                                      AppText(
                                         'NEARBY MOSQUES',
                                         style: TextStyle(
                                           color: Colors.white,
@@ -624,7 +626,7 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
 
                                 const SizedBox(height: 12),
 
-                                const Text(
+                                const AppText(
                                   'Jamaat Timings',
                                   style: TextStyle(
                                     color: Colors.white,
@@ -636,7 +638,7 @@ class _JamaatTimingCardState extends State<_JamaatTimingCard>
 
                                 const SizedBox(height: 7),
 
-                                const Text(
+                                const AppText(
                                   'Find nearby mosques and check their latest Jamaat timings.',
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,

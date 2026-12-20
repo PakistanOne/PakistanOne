@@ -5,6 +5,10 @@ import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
 import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class EmergencyContactsScreen extends StatefulWidget {
   const EmergencyContactsScreen({super.key});
 
@@ -85,7 +89,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final entry = await showDialog<SafetyData>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(index == null ? 'Add trusted contact' : 'Edit contact'),
+        title: AppText(index == null ? 'Add trusted contact' : 'Edit contact'),
         content: SingleChildScrollView(
           child: Form(
             key: form,
@@ -95,7 +99,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 TextFormField(
                   initialValue: name,
                   maxLength: 80,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(labelText: 'Name'.tr(context)),
                   onChanged: (value) => name = value,
                   validator: (value) =>
                       value!.trim().isEmpty ? 'Enter a name.' : null,
@@ -103,9 +107,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 TextFormField(
                   initialValue: phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone number',
-                    hintText: '0307 1234567',
+                  decoration: InputDecoration(
+                    labelText: 'Phone number'.tr(context),
+                    hintText: '0307 1234567'.tr(context),
                   ),
                   onChanged: (value) => phone = value,
                   validator: (value) {
@@ -129,7 +133,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -140,7 +144,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                 'phone': normalizePhone(phone),
               });
             },
-            child: Text(index == null ? 'Add contact' : 'Done'),
+            child: AppText(index == null ? 'Add contact' : 'Done'),
           ),
         ],
       ),
@@ -161,18 +165,18 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove trusted contact?'),
-        content: Text(
+        title: const AppText('Remove trusted contact?'),
+        content: AppText(
           'Remove ${contacts[index]['name']} from your trusted contacts?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: const AppText('Remove'),
           ),
         ],
       ),
@@ -183,19 +187,21 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
   }
 
   void _showError(String error) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: AppText(error)));
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Emergency Contacts'),
+      title: const AppText('Emergency Contacts'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       actions: [
         IconButton(
           onPressed: _saving ? null : _reload,
-          tooltip: 'Refresh contacts',
+          tooltip: 'Refresh contacts'.tr(context),
           icon: const Icon(Icons.refresh),
         ),
       ],
@@ -214,7 +220,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
               colorFilter: ColorFilter.mode(Colors.black54, BlendMode.darken),
             ),
           ),
-          child: const Text(
+          child: const AppText(
             'Quick access to official helplines and your trusted contacts.',
             style: TextStyle(color: Colors.white, fontSize: 16),
           ),
@@ -235,7 +241,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                   spacing: 12,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    AppText(
                       'My Trusted Contacts',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
@@ -248,36 +254,37 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                           ? null
                           : () => _editContact(data),
                       icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Add contact'),
+                      label: const AppText('Add contact'),
                     ),
                   ],
                 ),
-                if (_saving) const Text('Updating trusted contacts…'),
+                if (_saving) const AppText('Updating trusted contacts…'),
                 if (loading || _saving) const LinearProgressIndicator(),
                 if (snapshot.hasError)
                   ListTile(
-                    title: const Text('Could not load saved contacts.'),
-                    subtitle: Text(alertsError(snapshot.error)),
+                    title: const AppText('Could not load saved contacts.'),
+                    subtitle: AppText(alertsError(snapshot.error)),
                     trailing: TextButton(
                       onPressed: _reload,
-                      child: const Text('Retry'),
+                      child: const AppText('Retry'),
                     ),
                   ),
                 if (!loading && data != null) ...[
-                  if (contacts.isEmpty) const Text('No trusted contacts yet.'),
+                  if (contacts.isEmpty)
+                    const AppText('No trusted contacts yet.'),
                   for (final (index, contact) in contacts.indexed)
                     Card(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ListTile(
-                            title: Text(contact['name'] as String),
-                            subtitle: Text(contact['phone'] as String),
+                            title: AppText(contact['name'] as String),
+                            subtitle: AppText(contact['phone'] as String),
                             onTap: _saving
                                 ? null
                                 : () => _editContact(data, index),
                             trailing: IconButton(
-                              tooltip: 'Remove contact',
+                              tooltip: 'Remove contact'.tr(context),
                               icon: const Icon(Icons.delete_outline),
                               onPressed: _saving
                                   ? null
@@ -292,7 +299,7 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                       ),
                     ),
                   if (contacts.length < 2)
-                    const Text(
+                    const AppText(
                       'Add at least two trusted contacts to start SOS.',
                     ),
                 ],

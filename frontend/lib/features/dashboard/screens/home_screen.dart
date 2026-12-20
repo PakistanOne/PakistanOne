@@ -19,6 +19,10 @@ import 'package:pakistanone/features/dashboard/services/personalization_service.
 import 'package:pakistanone/features/dashboard/services/service_shortcut_navigation.dart';
 import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -94,8 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
           barrierDismissible: false,
           builder: (dialogContext) {
             return AlertDialog(
-              title: const Text('Location is turned off'),
-              content: const Text(
+              title: const AppText('Location is turned off'),
+              content: const AppText(
                 'Please turn on your phone location to show your current city and weather.',
               ),
               actions: [
@@ -103,14 +107,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     Navigator.pop(dialogContext);
                   },
-                  child: const Text('Not now'),
+                  child: const AppText('Not now'),
                 ),
                 ElevatedButton(
                   onPressed: () async {
                     Navigator.pop(dialogContext);
                     await Geolocator.openLocationSettings();
                   },
-                  child: const Text('Open Settings'),
+                  child: const AppText('Open Settings'),
                 ),
               ],
             );
@@ -304,7 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         const SizedBox(width: 7),
-                        Text(
+                        AppText(
                           'PakistanOne',
                           style: TextStyle(
                             fontSize: 19,
@@ -319,12 +323,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 12),
 
                   // ---------- Welcome Text ----------
-                  Text(
+                  AppText(
                     'Assalam-o-Alaikum!',
                     style: TextStyle(fontSize: 13, color: secondaryText),
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  AppText(
                     'Welcome Back',
                     style: TextStyle(
                       fontSize: 24,
@@ -334,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  AppText(
                     'How can we help you today?',
                     style: TextStyle(fontSize: 13, color: secondaryText),
                   ),
@@ -358,7 +362,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(width: 4),
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 170),
-                            child: Text(
+                            child: AppText(
                               _locationText,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -379,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: secondaryText,
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          AppText(
                             _temperatureText,
                             style: TextStyle(
                               fontSize: 13,
@@ -423,7 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Search services, places...',
+                              hintText: 'Search services, places...'.tr(context),
                               border: InputBorder.none,
                             ),
                           ),
@@ -438,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           'Quick Access',
                           style: TextStyle(
                             fontSize: 16,
@@ -449,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       TextButton(
                         onPressed: _openQuickAccess,
-                        child: const Text('View all'),
+                        child: const AppText('View all'),
                       ),
                     ],
                   ),
@@ -463,7 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 20),
 
                   // ---------- All Services Heading ----------
-                  Text(
+                  AppText(
                     'All Services',
                     style: TextStyle(
                       fontSize: 16,
@@ -590,7 +594,7 @@ class _NewsCarouselState extends State<_NewsCarousel> {
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 'PakistanOne updates',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
@@ -605,12 +609,12 @@ class _NewsCarouselState extends State<_NewsCarousel> {
                   ),
                 );
               },
-              child: const Text('View all'),
+              child: const AppText('View all'),
             ),
           ],
         ),
         if (_items.isEmpty)
-          Text(
+          AppText(
             _news.loading || !_news.ready
                 ? 'Loading nearby news.'
                 : _news.categories.isEmpty
@@ -691,7 +695,7 @@ class _QuickAccessSection extends StatelessWidget {
             Icon(Icons.bolt_outlined, color: AppColors.primaryGreen, size: 25),
             SizedBox(width: 11),
             Expanded(
-              child: Text(
+              child: AppText(
                 'Open a service to see it here, or use View all to manage shortcuts.',
                 style: TextStyle(fontSize: 11.5, height: 1.3),
               ),
@@ -743,7 +747,7 @@ class _QuickAccessSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 5),
-                      Text(
+                      AppText(
                         item.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -856,7 +860,7 @@ class _IconServiceCard extends StatelessWidget {
               const SizedBox(height: 6),
               Expanded(
                 child: Center(
-                  child: Text(
+                  child: AppText(
                     label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

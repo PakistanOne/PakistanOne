@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class BillsViewSwitch extends StatelessWidget {
   final bool mapSelected;
   final VoidCallback onSwitch;
@@ -60,7 +62,7 @@ class BillsViewSwitch extends StatelessWidget {
               Icon(icon, color: AppColors.primary, size: 19),
               const SizedBox(width: 8),
               Flexible(
-                child: Text(
+                child: AppText(
                   label,
                   style: TextStyle(
                     color: AppColors.primaryDark,

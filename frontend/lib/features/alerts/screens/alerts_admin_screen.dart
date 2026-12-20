@@ -4,6 +4,10 @@ import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
 import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 enum _Section {
   users('Users', '/api/auth/admin/users'),
   identity('CNIC', '/identity/cnic-review/pending'),
@@ -68,23 +72,23 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Announcement evidence'),
+          title: const AppText('Announcement evidence'),
           content: evidence.isEmpty
-              ? const Text('No attachments')
+              ? const AppText('No attachments')
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final (index, file) in evidence.indexed)
                       TextButton(
                         onPressed: () => _openEvidence(file['url'] as String),
-                        child: Text('Open ${file['type']} ${index + 1}'),
+                        child: AppText('Open ${file['type']} ${index + 1}'),
                       ),
                   ],
                 ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: const AppText('Close'),
             ),
           ],
         ),
@@ -93,7 +97,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+        ).showSnackBar(SnackBar(content: AppText(alertsError(error))));
       }
     }
   }
@@ -108,18 +112,18 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Confirm decision: $status'),
+        title: AppText('Confirm decision: $status'),
         content: requiresNote
             ? TextField(
                 maxLength: 500,
-                decoration: const InputDecoration(labelText: 'Reason'),
+                decoration: InputDecoration(labelText: 'Reason'.tr(context)),
                 onChanged: (value) => note = value,
               )
             : null,
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -127,7 +131,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                 Navigator.pop(context, true);
               }
             },
-            child: const Text('Confirm'),
+            child: const AppText('Confirm'),
           ),
         ],
       ),
@@ -156,7 +160,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+        ).showSnackBar(SnackBar(content: AppText(alertsError(error))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -194,12 +198,12 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ListTile(title: Text(title), subtitle: Text(subtitle.trim())),
+          ListTile(title: AppText(title), subtitle: AppText(subtitle.trim())),
           if (row['riskSignals'] case final List<dynamic> values
               when values.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(values.join(' · ')),
+              child: AppText(values.join(' · ')),
             ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -211,18 +215,18 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                           .indexed)
                     TextButton(
                       onPressed: () => _openEvidence(url as String),
-                      child: Text('Open evidence ${index + 1}'),
+                      child: AppText('Open evidence ${index + 1}'),
                     ),
                 if (_section == _Section.posts &&
                     (row['attachmentCount'] as int? ?? 0) > 0)
                   TextButton(
                     onPressed: () => _announcementEvidence(id),
-                    child: const Text('View evidence'),
+                    child: const AppText('View evidence'),
                   ),
                 for (final option in options)
                   TextButton(
                     onPressed: _busy ? null : () => _decision(row, option),
-                    child: Text(option),
+                    child: AppText(option),
                   ),
               ],
             ),
@@ -235,7 +239,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Alerts Admin'),
+      title: const AppText('Alerts Admin'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
     ),
@@ -249,12 +253,14 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
           return Center(
             child: TextButton(
               onPressed: () => setState(() => _allowed = _checkRole()),
-              child: Text(alertsError(access.error)),
+              child: AppText(alertsError(access.error)),
             ),
           );
         }
         if (access.data != true) {
-          return const Center(child: Text('Administrator access is required.'));
+          return const Center(
+            child: AppText('Administrator access is required.'),
+          );
         }
         return Column(
           children: [
@@ -262,12 +268,12 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
               padding: const EdgeInsets.all(12),
               child: DropdownButtonFormField<_Section>(
                 initialValue: _section,
-                decoration: const InputDecoration(labelText: 'Review area'),
+                decoration: InputDecoration(labelText: 'Review area'.tr(context)),
                 items: [
                   for (final section in _Section.values)
                     DropdownMenuItem(
                       value: section,
-                      child: Text(section.label),
+                      child: AppText(section.label),
                     ),
                 ],
                 onChanged: _busy
@@ -286,7 +292,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                       in _section == _Section.activity
                           ? ['interactions', 'announcements']
                           : ['pending', 'upheld', 'dismissed'])
-                    DropdownMenuItem(value: value, child: Text(value)),
+                    DropdownMenuItem(value: value, child: AppText(value)),
                 ],
                 onChanged: _busy
                     ? null
@@ -314,14 +320,14 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                     return Center(
                       child: TextButton(
                         onPressed: () => setState(() => _page = _load()),
-                        child: Text(alertsError(snapshot.error)),
+                        child: AppText(alertsError(snapshot.error)),
                       ),
                     );
                   }
                   final rows = safetyRows(data['data']);
                   if (rows.isEmpty) {
                     return const Center(
-                      child: Text('No records in this view.'),
+                      child: AppText('No records in this view.'),
                     );
                   }
                   return ListView(
@@ -331,7 +337,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                       if (data['nextCursor'] != null)
                         TextButton(
                           onPressed: () => setState(() => _page = _more(data)),
-                          child: const Text('Load more'),
+                          child: const AppText('Load more'),
                         ),
                     ],
                   );

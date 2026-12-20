@@ -2,6 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class AzkarScreen extends StatefulWidget {
   final http.Client? client;
   const AzkarScreen({super.key, this.client});
@@ -13,7 +17,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
   static const _green = Color(0xFF006B3C);
   static const _base = String.fromEnvironment(
     'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
+    defaultValue: 'https://pakistanone.kpitb.online',
   );
   late final http.Client _client;
   final _search = TextEditingController();
@@ -111,7 +115,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
         foregroundColor: Colors.white,
         centerTitle: true,
         toolbarHeight: 64,
-        title: const Text(
+        title: const AppText(
           'Azkar & Duas',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
         ),
@@ -138,7 +142,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                     size: 25,
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  const AppText(
                     'أَذْكَارٌ وَأَدْعِيَةٌ',
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
@@ -148,7 +152,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                     ),
                   ),
                   const SizedBox(height: 7),
-                  const Text(
+                  const AppText(
                     'Remembrance for your everyday moments',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: Colors.white),
@@ -163,7 +167,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                 onChanged: (_) => setState(() {}),
                 style: const TextStyle(fontSize: 12),
                 decoration: InputDecoration(
-                  hintText: 'Search duas or meanings',
+                  hintText: 'Search duas or meanings'.tr(context),
                   hintStyle: const TextStyle(fontSize: 12),
                   prefixIcon: const Icon(Icons.search, size: 19, color: _green),
                   filled: true,
@@ -187,7 +191,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 7),
                       child: ChoiceChip(
-                        label: Text(
+                        label: AppText(
                           category == 'all' ? 'All Duas' : _label(category),
                           style: const TextStyle(fontSize: 11),
                         ),
@@ -214,14 +218,14 @@ class _AzkarScreenState extends State<AzkarScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            AppText(
                               _error!,
                               textAlign: TextAlign.center,
                               style: const TextStyle(fontSize: 12),
                             ),
                             TextButton(
                               onPressed: _load,
-                              child: const Text('Try again'),
+                              child: const AppText('Try again'),
                             ),
                           ],
                         ),
@@ -229,7 +233,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                     )
                   : filtered.isEmpty
                   ? const Center(
-                      child: Text(
+                      child: AppText(
                         'No duas found.',
                         style: TextStyle(fontSize: 12),
                       ),
@@ -264,7 +268,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 _label(d['category'].toString()),
                 style: const TextStyle(
                   fontSize: 10,
@@ -279,7 +283,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                 color: const Color(0xFFEAF7F0),
                 borderRadius: BorderRadius.circular(9),
               ),
-              child: Text(
+              child: AppText(
                 'Repeat ${d['repeatCount'] ?? 1}×',
                 style: const TextStyle(fontSize: 10, color: _green),
               ),
@@ -287,7 +291,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        Text(
+        AppText(
           d['title']?.toString() ?? '',
           style: const TextStyle(
             fontSize: 13,
@@ -306,7 +310,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
         if ((d['transliteration']?.toString() ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 14),
-            child: Text(
+            child: AppText(
               d['transliteration'].toString(),
               style: const TextStyle(
                 fontSize: 12,
@@ -320,7 +324,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
           padding: EdgeInsets.symmetric(vertical: 13),
           child: Divider(height: 1, color: Color(0xFFE5EDE8)),
         ),
-        Text(
+        AppText(
           d['translationEnglish']?.toString() ?? '',
           style: const TextStyle(
             fontSize: 12,
@@ -331,14 +335,14 @@ class _AzkarScreenState extends State<AzkarScreen> {
         if ((d['translationUrdu']?.toString() ?? '').isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(
+            child: AppText(
               d['translationUrdu'].toString(),
               textDirection: TextDirection.rtl,
               style: const TextStyle(fontSize: 13, height: 1.8),
             ),
           ),
         const SizedBox(height: 13),
-        Text(
+        AppText(
           d['reference']?.toString() ?? '',
           style: const TextStyle(
             fontSize: 10,
