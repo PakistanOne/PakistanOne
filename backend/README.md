@@ -1,5 +1,7 @@
 # PakistanOne backend guide
 
+This guide describes the maintenance and deployment application. See the [deployment guide](../DEPLOYMENT.md) for Docker configuration and administrator setup. For the class-based university submission, see the [assessment branch](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25).
+
 ## Current services
 
 | Component | Default port | Public gateway prefix |
@@ -10,11 +12,15 @@
 | Identity service | 5002 | /identity |
 | Government service | 5003 | /government |
 | AI service (FastAPI) | 5004 | Internal `/classify` only |
+| Health service | 5005 | /api/health |
+| Islamic service | 5006 | /api/islamic |
 | Alerts service | 5007 | /api/alerts |
+| Finance service | 5008 | /api/finance and /api/auth/finance |
+| News service | 5009 | /api/news/nearby |
 
 Environment variables can override these defaults. Agree on an unused port for each new service; do not reuse an existing assignment.
 
-Flutter calls the gateway. The gateway preserves the original request URL when forwarding it, so each service mounts the same prefix.
+Flutter calls the gateway. The gateway forwards each module to its service. For example, it maps the public `/api/health` prefix to `/health` in Health.
 
 ## Structure and naming
 
@@ -57,12 +63,12 @@ Do not import another service's models, use cross-service populate, or read its 
 
 Copy the .env.example in each service/gateway to a local .env and fill in real values privately. Never commit those values.
 
-- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL, ALERTS_SERVICE_URL.
+- Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL, ALERTS_SERVICE_URL, HEALTH_SERVICE_URL, ISLAMIC_SERVICE_URL, FINANCE_SERVICE_URL, NEWS_SERVICE_URL.
 - Islamic: set `AUTH_SERVICE_URL` to the Auth service's internal address for mosque moderation. It defaults to `http://localhost:5000` for a same-host setup.
 - Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
 - Education: PORT, MONGO_URI.
 - Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AUTH_SERVICE_URL, Cloudinary credentials, DOCUMENT_RETENTION_DAYS, and DOCUMENT_EXTENSION_DAYS.
-- Alerts: PORT, MONGO_URI, IDENTITY_SERVICE_URL. See [Alerts API contract](../docs/alerts-safety-plan.md#backend-foundation-api).
+- Alerts: set `PORT`, `MONGO_URI`, `AUTH_SERVICE_URL`, and `IDENTITY_SERVICE_URL`. See the [Alerts routes](services/alerts-service/src/routes/alertsRoutes.js) for the API.
 - Government: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AI_SERVICE_URL, IDENTITY_SERVICE_URL, AI_CONFIDENCE_THRESHOLD, and optional GOVERNMENT_CRAWL_CRON.
 
 The AI service has no database or `.env` requirement in v1. Run `setup.ps1` once on a new machine, then use `run.ps1`. It is only called privately by Government through `AI_SERVICE_URL`; do not expose port 5004 through the gateway.
@@ -79,7 +85,9 @@ The admin panel reads service suggestions through Auth and pending mosque submis
 
 ## Start locally
 
-Open one terminal for each component. From the repository root, use the relevant directory:
+Use the [Compose instructions](../DEPLOYMENT.md#compose) to run all 11 components with private local environment files. For a manual Node setup, install dependencies with `npm ci` inside each component and run `npm start` from `backend` for the services listed in [start-all.js](start-all.js). Start the Python classifier separately for Government search.
+
+To start individual components, open one terminal per component and use the relevant directory:
 
 ```powershell
 cd backend/api-gateway
@@ -185,7 +193,7 @@ Work on a feature branch from origin/alaina and open a pull request into alaina.
 
 The Government service owns the `pakistanone_government` database and never shares models or collections with other services. Its public routes are forwarded only through `/government` at the gateway. Catalog browsing and assistant query are public; application submission and tracking require the Auth-issued JWT and enforce ownership.
 
-Use `PakistanOne_Government.postman_collection.json` through the gateway for the acceptance cases. See [Government Postman guide](../docs/government-postman.md) for the required test setup. All crawlers persist validated data to MongoDB before it is served; the app request path never fetches a government website.
+Exercise Government application requests through the gateway. The [Government route tests](services/government-service/tests/applications.test.js) cover protected application routes. All crawlers persist validated data to MongoDB before it is served; the app request path never fetches a government website.
 
 `GovernmentService` remains the verified seed baseline. `GovernmentServiceSnapshot` stores field-level official-source values with independent 30-day expiry metadata, and `CrawlerRun` stores source health without exposing crawler errors to Flutter. The catalog overlays only fresh validated fields and otherwise returns the corresponding seed field.
 
