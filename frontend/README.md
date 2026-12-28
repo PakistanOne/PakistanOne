@@ -94,20 +94,16 @@ If yes, you're good to go! Happy coding! 🚀
 
 ## 6. Local setup and running
 
-From the frontend directory:
+Start the configured backend from the [backend guide](../backend/README.md). From `frontend`, run `flutter pub get`. For an Android phone connected over USB, assuming the gateway is on the computer's port `3000`:
 
-```powershell
-flutter pub get
-flutter devices
-flutter analyze
-flutter run
+```sh
+adb reverse tcp:3000 tcp:3000
+flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
 ```
 
-Select a connected device when prompted, or use `flutter run -d <device-id>`. Start the backend services described in [the backend guide](../backend/README.md). There is no root script that launches every component.
+Set `API_GATEWAY_URL` explicitly when targeting a different gateway. Run `flutter analyze` and `flutter test` from `frontend`.
 
-Configure `gatewayUrlDev` in `lib/core/network/api_config.dart` for your development machine. Its current LAN IP is machine-specific. A physical phone must reach that computer on the network; the phone's localhost refers to the phone itself. Keep network configuration centralized and coordinate shared configuration edits with teammates.
-
-The existing Education API service classes still have their own URL constants. Check those when running Education on another machine; full URL centralization has not yet been implemented.
+The English and Urdu assessment UI is available on [fyp100%](https://github.com/alainaimran/PakistanOne/tree/fyp100%25).
 
 ## 7. Current integrations
 
@@ -125,8 +121,6 @@ The logo and dashboard artwork are stored in `assets/images/` and `assets/images
 
 Keep pubspec.yaml and pubspec.lock in Git. Do not commit generated caches, build output, local SDK paths, or secrets. Some generated files are still tracked from earlier commits; inspect the staged changes rather than assuming ignore rules exclude everything.
 
-Run Flutter analysis and the affected user journey before submitting a pull request into alaina. Use `flutter build apk --debug` when Android build verification is needed. Windows scaffolding is incomplete in this checkout; do not assume Windows is a working build target.
+Run Flutter analysis, the available tests, and the affected user journey before making a change. Use `flutter build apk --debug` to verify an Android debug build.
 
-The latest development session passed analysis, built and launched Android, and confirmed Google sign-in on a phone. There is no comprehensive automated frontend test suite yet.
-
-Government images are bundled under `assets/images/government/` and must remain declared in `pubspec.yaml`. When testing a physical phone, set `gatewayUrlDev` to the current LAN IP of the computer running port 3000; do not use another developer's saved IP address.
+Government images are bundled under `assets/images/government/` and must remain declared in `pubspec.yaml`.

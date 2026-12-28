@@ -22,3 +22,9 @@ docs/diagrams/
 node_modules/
 **/.*/
 
+
+# Coursework artifacts are retained on the academic branch and private backup.
+/docs/
+/thesis_work/
+/Chapter 1 Introduction PakistanOne.docx
+/*.postman_collection.json
