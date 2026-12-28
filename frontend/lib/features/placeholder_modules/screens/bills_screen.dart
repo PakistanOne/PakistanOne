@@ -8,6 +8,8 @@ import 'package:pakistanone/features/bills/finance_hub_screen.dart';
 import 'package:pakistanone/features/bills/bills_view_switch.dart';
 import 'package:pakistanone/features/bills/payment_help_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 const _billBlue = Color(0xFF087A57);
 const _billInk = Color(0xFF17231E);
 
@@ -126,7 +128,7 @@ class _BillsScreenState extends State<BillsScreen>
             const SliverPadding(
               padding: EdgeInsets.fromLTRB(18, 20, 18, 8),
               sliver: SliverToBoxAdapter(
-                child: Text(
+                child: AppText(
                   'Choose a bill type',
                   style: TextStyle(
                     fontSize: 20,
@@ -139,7 +141,7 @@ class _BillsScreenState extends State<BillsScreen>
             const SliverPadding(
               padding: EdgeInsets.fromLTRB(18, 0, 18, 10),
               sliver: SliverToBoxAdapter(
-                child: Text(
+                child: AppText(
                   'Selecting a type opens the same bill manager with the form ready.',
                 ),
               ),
@@ -154,8 +156,8 @@ class _BillsScreenState extends State<BillsScreen>
                       Icons.account_balance_wallet_outlined,
                       color: _billBlue,
                     ),
-                    title: const Text('Bills and money manager'),
-                    subtitle: const Text(
+                    title: const AppText('Bills and money manager'),
+                    subtitle: const AppText(
                       'All bills, money, budgets and savings',
                     ),
                     trailing: const Icon(Icons.chevron_right),
@@ -216,7 +218,7 @@ class _BillsScreenState extends State<BillsScreen>
           ),
         ),
         Expanded(
-          child: Text(
+          child: AppText(
             'Bills & Payments',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -265,7 +267,7 @@ class _BillsScreenState extends State<BillsScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 'BILLS & MONEY',
                 style: TextStyle(
                   color: Color(0xFFC7F0DC),
@@ -275,7 +277,7 @@ class _BillsScreenState extends State<BillsScreen>
                 ),
               ),
               SizedBox(height: 5),
-              Text(
+              AppText(
                 'Stay ahead of every bill',
                 style: TextStyle(
                   color: Colors.white,
@@ -284,7 +286,7 @@ class _BillsScreenState extends State<BillsScreen>
                 ),
               ),
               SizedBox(height: 4),
-              Text(
+              AppText(
                 'Track due dates and spending in one place',
                 style: TextStyle(color: Colors.white70, fontSize: 11.5),
               ),
@@ -305,7 +307,7 @@ class _BillsScreenState extends State<BillsScreen>
               children: [
                 Icon(Icons.lock_outline_rounded, color: Colors.white, size: 15),
                 SizedBox(width: 5),
-                Text(
+                AppText(
                   'Secure',
                   style: TextStyle(
                     color: Colors.white,
@@ -370,7 +372,7 @@ class _ProviderCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
+                  AppText(
                     provider.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -380,7 +382,7 @@ class _ProviderCard extends StatelessWidget {
                       color: _billInk,
                     ),
                   ),
-                  Text(
+                  AppText(
                     'Add bill',
                     style: TextStyle(fontSize: 10, color: provider.color),
                   ),

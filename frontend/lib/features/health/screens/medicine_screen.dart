@@ -8,6 +8,10 @@ import 'package:pakistanone/features/auth/providers/auth_provider.dart';
 import '../services/health_service.dart';
 import 'medicine_barcode_scanner_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 const healthGreen = AppColors.primaryGreen;
 
 class MedicineScreen extends StatefulWidget {
@@ -42,7 +46,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
     if (query.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a medicine name.')),
+        const SnackBar(content: AppText('Please enter a medicine name.')),
       );
       return;
     }
@@ -115,7 +119,9 @@ class _MedicineScreenState extends State<MedicineScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Medicine found for barcode $scannedBarcode')),
+        SnackBar(
+          content: AppText('Medicine found for barcode $scannedBarcode'),
+        ),
       );
 
       _showMedicineDetails(medicine);
@@ -131,7 +137,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: AppText(
             'Unable to find medicine for barcode '
             '$scannedBarcode',
           ),
@@ -156,7 +162,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   medicine.productName,
                   style: Theme.of(
                     sheetContext,
@@ -195,14 +201,14 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                 const Divider(height: 32),
 
-                const Text(
+                const AppText(
                   'Community Feedback',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 6),
 
-                const Text(
+                const AppText(
                   'Read ratings and experiences shared by users.',
                   style: TextStyle(fontSize: 13, color: Colors.grey),
                 ),
@@ -223,7 +229,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                           });
                         },
                         icon: const Icon(Icons.reviews_outlined),
-                        label: const Text('Read Reviews'),
+                        label: const AppText('Read Reviews'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: healthGreen,
                           padding: const EdgeInsets.symmetric(vertical: 13),
@@ -243,7 +249,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                           });
                         },
                         icon: const Icon(Icons.star_outline_rounded),
-                        label: const Text('Write Feedback'),
+                        label: const AppText('Write Feedback'),
                         style: FilledButton.styleFrom(
                           backgroundColor: healthGreen,
                           padding: const EdgeInsets.symmetric(vertical: 13),
@@ -286,7 +292,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       'User Reviews',
                       style: Theme.of(sheetContext).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.bold),
@@ -294,7 +300,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                     const SizedBox(height: 5),
 
-                    Text(
+                    AppText(
                       medicine.productName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -316,7 +322,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                             size: 30,
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          AppText(
                             summary.averageRating.toStringAsFixed(1),
                             style: const TextStyle(
                               fontSize: 22,
@@ -324,7 +330,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
+                          AppText(
                             '${summary.reviewCount} '
                             '${summary.reviewCount == 1 ? 'review' : 'reviews'}',
                           ),
@@ -338,7 +344,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 25),
                         child: Center(
-                          child: Text(
+                          child: AppText(
                             'No reviews yet.\nBe the first to review this medicine.',
                             textAlign: TextAlign.center,
                           ),
@@ -372,7 +378,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                     ),
                                     const SizedBox(width: 10),
                                     const Expanded(
-                                      child: Text(
+                                      child: AppText(
                                         'User',
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
@@ -394,7 +400,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                   ],
                                 ),
                                 const SizedBox(height: 10),
-                                Text(
+                                AppText(
                                   review.feedback,
                                   style: const TextStyle(height: 1.4),
                                 ),
@@ -415,7 +421,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          content: AppText(error.toString().replaceFirst('Exception: ', '')),
         ),
       );
     }
@@ -431,7 +437,9 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
     if (user == null || user.id.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please log in before writing a review.')),
+        const SnackBar(
+          content: AppText('Please log in before writing a review.'),
+        ),
       );
       return;
     }
@@ -461,7 +469,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         'Write Feedback',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
@@ -470,7 +478,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                       const SizedBox(height: 6),
 
-                      Text(
+                      AppText(
                         medicine.productName,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -478,7 +486,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                       const SizedBox(height: 22),
 
-                      const Text(
+                      const AppText(
                         'Your Rating',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
@@ -515,9 +523,8 @@ class _MedicineScreenState extends State<MedicineScreen> {
                         maxLines: 4,
                         maxLength: 500,
                         decoration: InputDecoration(
-                          labelText: 'Your feedback',
-                          hintText:
-                              'Share your experience with this medicine...',
+                          labelText: 'Your feedback'.tr(context),
+                          hintText: 'Share your experience with this medicine...'.tr(context),
                           alignLabelWithHint: true,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(14),
@@ -540,7 +547,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                   if (feedback.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
-                                        content: Text(
+                                        content: AppText(
                                           'Please write your feedback.',
                                         ),
                                       ),
@@ -574,7 +581,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                       this.context,
                                     ).showSnackBar(
                                       const SnackBar(
-                                        content: Text(
+                                        content: AppText(
                                           'Your feedback has been saved.',
                                         ),
                                       ),
@@ -599,7 +606,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text(
+                                        content: AppText(
                                           error.toString().replaceFirst(
                                             'Exception: ',
                                             '',
@@ -621,7 +628,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
+                              : const AppText(
                                   'Submit Feedback',
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 ),
@@ -666,7 +673,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       'Best Rated by Users',
                       style: Theme.of(sheetContext).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.bold),
@@ -674,7 +681,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                     const SizedBox(height: 6),
 
-                    const Text(
+                    const AppText(
                       'Medicines ranked from feedback shared by users.',
                     ),
 
@@ -684,7 +691,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                       const Padding(
                         padding: EdgeInsets.all(25),
                         child: Center(
-                          child: Text('No medicines have been rated yet.'),
+                          child: AppText('No medicines have been rated yet.'),
                         ),
                       )
                     else
@@ -707,7 +714,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                   color: healthGreen,
                                 ),
                               ),
-                              title: Text(
+                              title: AppText(
                                 item.medicine.productName,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -722,14 +729,14 @@ class _MedicineScreenState extends State<MedicineScreen> {
                                       color: Colors.amber,
                                     ),
                                     const SizedBox(width: 4),
-                                    Text(
+                                    AppText(
                                       item.averageRating.toStringAsFixed(1),
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
+                                    AppText(
                                       '(${item.reviewCount} ${item.reviewCount == 1 ? 'review' : 'reviews'})',
                                     ),
                                   ],
@@ -761,7 +768,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error.toString().replaceFirst('Exception: ', '')),
+          content: AppText(error.toString().replaceFirst('Exception: ', '')),
         ),
       );
     }
@@ -779,7 +786,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             label,
             style: const TextStyle(
               color: healthGreen,
@@ -788,7 +795,10 @@ class _MedicineScreenState extends State<MedicineScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(displayValue, style: const TextStyle(fontSize: 14, height: 1.4)),
+          AppText(
+            displayValue,
+            style: const TextStyle(fontSize: 14, height: 1.4),
+          ),
         ],
       ),
     );
@@ -809,7 +819,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
           ? AppColors.backgroundDark
           : AppColors.backgroundLight,
       appBar: AppBar(
-        title: const Text(
+        title: const AppText(
           'Find My Best Medicine',
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
@@ -827,7 +837,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                 const SizedBox(height: 24),
 
-                Text(
+                AppText(
                   'Search Medicine',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -836,7 +846,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
 
                 const SizedBox(height: 8),
 
-                Text(
+                AppText(
                   'Enter a medicine name or formula. '
                   'Product information will be loaded '
                   'from our medicine database.',
@@ -865,7 +875,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                   child: FilledButton.icon(
                     onPressed: _loading ? null : _showBestRatedMedicines,
                     icon: const Icon(Icons.star_rounded),
-                    label: const Text(
+                    label: const AppText(
                       'Best Rated by Users',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
@@ -945,7 +955,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   'SMART MEDICINE FINDER',
                   style: TextStyle(
                     color: Color(0xFFB9FFD4),
@@ -955,7 +965,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                   ),
                 ),
                 SizedBox(height: 6),
-                Text(
+                AppText(
                   'Find My Best Medicine',
                   style: TextStyle(
                     color: Colors.white,
@@ -964,7 +974,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                   ),
                 ),
                 SizedBox(height: 5),
-                Text(
+                AppText(
                   'Search or scan medicines, compare '
                   'details and see community feedback.',
                   style: TextStyle(
@@ -998,7 +1008,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
         textCapitalization: TextCapitalization.words,
         onSubmitted: (_) => _searchMedicines(),
         decoration: InputDecoration(
-          hintText: 'e.g. Paracetamol, Omeprazole...',
+          hintText: 'e.g. Paracetamol, Omeprazole...'.tr(context),
           prefixIcon: const Icon(Icons.search_rounded, color: healthGreen),
           suffixIcon: IconButton(
             onPressed: _searchMedicines,
@@ -1019,7 +1029,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Text(
+          child: AppText(
             'OR',
             style: TextStyle(
               color: isDark ? Colors.white60 : AppColors.textSecondary,
@@ -1045,7 +1055,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
       child: OutlinedButton.icon(
         onPressed: _loading ? null : _scanBarcode,
         icon: const Icon(Icons.qr_code_scanner_rounded),
-        label: const Text(
+        label: const AppText(
           'Scan Medicine Barcode',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -1068,14 +1078,14 @@ class _MedicineScreenState extends State<MedicineScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           _lastSearch,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 4),
-        Text(
+        AppText(
           '${_medicines.length} '
           'product${_medicines.length == 1 ? '' : 's'} found',
           style: TextStyle(
@@ -1127,7 +1137,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       medicine.productName,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -1140,7 +1150,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
               const SizedBox(height: 13),
 
               if (medicine.manufacturer.isNotEmpty)
-                Text(
+                AppText(
                   medicine.manufacturer,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: isDark ? Colors.white70 : AppColors.textSecondary,
@@ -1165,7 +1175,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       medicine.priceText.isNotEmpty
                           ? medicine.priceText
                           : medicine.price != null
@@ -1178,7 +1188,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
                       ),
                     ),
                   ),
-                  const Text(
+                  const AppText(
                     'View Details',
                     style: TextStyle(
                       color: healthGreen,
@@ -1213,7 +1223,7 @@ class _MedicineScreenState extends State<MedicineScreen> {
         children: [
           Icon(icon, size: 14, color: healthGreen),
           const SizedBox(width: 5),
-          Text(
+          AppText(
             text,
             style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
           ),
@@ -1240,13 +1250,13 @@ class _MedicineScreenState extends State<MedicineScreen> {
         children: [
           Icon(icon, color: healthGreen, size: 42),
           const SizedBox(height: 12),
-          Text(
+          AppText(
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
           ),
           const SizedBox(height: 7),
-          Text(
+          AppText(
             message,
             textAlign: TextAlign.center,
             style: TextStyle(

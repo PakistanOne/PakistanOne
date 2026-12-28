@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class AppSettingsProvider extends ChangeNotifier {
   static const _storage = FlutterSecureStorage();
   static const _themeKey = 'app_theme_mode';
+  static const _languageKey = 'app_language_code';
 
   ThemeMode _themeMode = ThemeMode.system;
+  Locale _locale = const Locale('en');
   bool _pushNotifications = true;
   bool _serviceUpdates = true;
   bool _billReminders = true;
@@ -13,6 +16,8 @@ class AppSettingsProvider extends ChangeNotifier {
   bool _profileDiscoverable = false;
 
   ThemeMode get themeMode => _themeMode;
+  Locale get locale => _locale;
+  bool get isUrdu => _locale.languageCode == 'ur';
   bool get pushNotifications => _pushNotifications;
   bool get serviceUpdates => _serviceUpdates;
   bool get billReminders => _billReminders;
@@ -20,22 +25,35 @@ class AppSettingsProvider extends ChangeNotifier {
   bool get profileDiscoverable => _profileDiscoverable;
 
   AppSettingsProvider() {
-    _loadTheme();
+    _loadSettings();
   }
 
-  Future<void> _loadTheme() async {
-    final saved = await _storage.read(key: _themeKey);
-    _themeMode = switch (saved) {
+  Future<void> _loadSettings() async {
+    final values = await Future.wait([
+      _storage.read(key: _themeKey),
+      _storage.read(key: _languageKey),
+    ]);
+    _themeMode = switch (values[0]) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+    _locale = Locale(values[1] == 'ur' ? 'ur' : 'en');
+    AppLocaleState.setLocale(_locale);
     notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     await _storage.write(key: _themeKey, value: mode.name);
+    notifyListeners();
+  }
+
+  Future<void> setLocale(Locale locale) async {
+    final languageCode = locale.languageCode == 'ur' ? 'ur' : 'en';
+    _locale = Locale(languageCode);
+    AppLocaleState.setLocale(_locale);
+    await _storage.write(key: _languageKey, value: languageCode);
     notifyListeners();
   }
 

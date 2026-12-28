@@ -6,6 +6,7 @@ import 'package:pakistanone/core/network/api_config.dart';
 import 'package:pakistanone/core/utils/secure_storage_util.dart';
 import 'package:pakistanone/shared/widgets/assistant_chat_view.dart';
 import 'package:pakistanone/shared/widgets/floating_assistant_button.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class ModuleAssistantButton extends StatelessWidget {
   const ModuleAssistantButton({
@@ -32,8 +33,12 @@ class ModuleAssistantButton extends StatelessWidget {
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
+            'Accept-Language': AppLocaleState.languageCode,
           },
-          body: jsonEncode({'question': question}),
+          body: jsonEncode({
+            'question': question,
+            'language': AppLocaleState.languageCode,
+          }),
         )
         .timeout(const Duration(seconds: 45));
     final data = jsonDecode(response.body);

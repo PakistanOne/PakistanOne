@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class MedicineBarcodeScannerScreen extends StatefulWidget {
   const MedicineBarcodeScannerScreen({super.key});
 
@@ -11,8 +13,7 @@ class MedicineBarcodeScannerScreen extends StatefulWidget {
 
 class _MedicineBarcodeScannerScreenState
     extends State<MedicineBarcodeScannerScreen> {
-  final MobileScannerController _controller =
-      MobileScannerController();
+  final MobileScannerController _controller = MobileScannerController();
 
   bool _barcodeDetected = false;
 
@@ -46,11 +47,9 @@ class _MedicineBarcodeScannerScreenState
       appBar: AppBar(
         backgroundColor: const Color(0xFF006B45),
         foregroundColor: Colors.white,
-        title: const Text(
+        title: const AppText(
           'Scan Medicine Barcode',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: Stack(
@@ -79,10 +78,7 @@ class _MedicineBarcodeScannerScreenState
               decoration: BoxDecoration(
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: Colors.white,
-                  width: 3,
-                ),
+                border: Border.all(color: Colors.white, width: 3),
               ),
               child: const Center(
                 child: Icon(
@@ -99,15 +95,12 @@ class _MedicineBarcodeScannerScreenState
             right: 24,
             bottom: 45,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Text(
+              child: const AppText(
                 'Place the medicine barcode inside the box. '
                 'The barcode will be detected automatically.',
                 textAlign: TextAlign.center,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 /// A utility class for displaying standardized Snackbars across the app.
 class AppSnackbar {
   static void showSuccess(BuildContext context, String message) {
@@ -15,7 +17,12 @@ class AppSnackbar {
     _showSnackbar(context, message, AppColors.info, Icons.info);
   }
 
-  static void _showSnackbar(BuildContext context, String message, Color backgroundColor, IconData icon) {
+  static void _showSnackbar(
+    BuildContext context,
+    String message,
+    Color backgroundColor,
+    IconData icon,
+  ) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -25,7 +32,7 @@ class AppSnackbar {
               Icon(icon, color: Colors.white),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: AppText(
                   message,
                   style: const TextStyle(color: Colors.white),
                 ),

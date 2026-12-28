@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:pakistanone/core/network/api_config.dart';
 import 'package:pakistanone/core/utils/secure_storage_util.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class GovernmentApiService {
   Future<Map<String, dynamic>> officeFeedback(
@@ -38,7 +39,10 @@ class GovernmentApiService {
   ).replace(queryParameters: query);
 
   Future<Map<String, String>> _headers({bool authenticated = false}) async {
-    final headers = {'Content-Type': 'application/json'};
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept-Language': AppLocaleState.languageCode,
+    };
     if (authenticated) {
       final token = await SecureStorageUtil.getToken();
       if (token == null || token.isEmpty) {
@@ -118,7 +122,10 @@ class GovernmentApiService {
         .post(
           _uri('/assistant/query'),
           headers: await _headers(),
-          body: jsonEncode({'message': message}),
+          body: jsonEncode({
+            'message': message,
+            'language': AppLocaleState.languageCode,
+          }),
         )
         .timeout(const Duration(milliseconds: ApiConfig.receiveTimeout));
     final data = await _data(response) as Map<String, dynamic>;

@@ -9,6 +9,7 @@ Citizen-services app built with Flutter and independent Node.js/Express services
 - `backend/services/`: Auth, Education, Identity, Government, AI, Finance, News, Health, Islamic, and Alerts services.
 - [Backend guide](backend/README.md): ports, environment setup, database ownership, and gateway integration.
 - [Frontend guide](frontend/README.md): structure, shared components, networking, and device setup.
+- [Deployment diagram](docs/deployment-diagram.md): Android app, hosted gateway, backend services, and data storage.
 
 ## Current development workflow
 

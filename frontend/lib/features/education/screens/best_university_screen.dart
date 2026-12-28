@@ -4,12 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:pakistanone/features/education/services/best_university_service.dart';
 import 'package:pakistanone/features/education/screens/best_university_results_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class BestUniversityScreen extends StatefulWidget {
   const BestUniversityScreen({super.key});
 
   @override
-  State<BestUniversityScreen> createState() =>
-      _BestUniversityScreenState();
+  State<BestUniversityScreen> createState() => _BestUniversityScreenState();
 }
 
 class _BestUniversityScreenState extends State<BestUniversityScreen> {
@@ -50,11 +53,9 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  bool get _isManualProgram =>
-      _selectedProgram == 'Other / Enter manually';
+  bool get _isManualProgram => _selectedProgram == 'Other / Enter manually';
 
-  bool get _isManualCity =>
-      _selectedCity == 'Other / Enter manually';
+  bool get _isManualCity => _selectedCity == 'Other / Enter manually';
 
   @override
   void dispose() {
@@ -80,10 +81,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
     }
 
     normalized = normalized
-        .replaceAll(
-          RegExp(r'pkr|rs\.?|rupees?|₨', caseSensitive: false),
-          '',
-        )
+        .replaceAll(RegExp(r'pkr|rs\.?|rupees?|₨', caseSensitive: false), '')
         .replaceAll(',', '')
         .replaceAll(RegExp(r'\s+'), '')
         .replaceAll(RegExp(r'[^0-9.\-]'), '');
@@ -146,14 +144,16 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
   List<Map<String, dynamic>> _extractRecommendations(
     Map<String, dynamic> response,
   ) {
-    dynamic list = response['recommendations'] ??
+    dynamic list =
+        response['recommendations'] ??
         response['matches'] ??
         response['results'] ??
         response['bestOptions'] ??
         response['data'];
 
     if (list is Map) {
-      list = list['recommendations'] ??
+      list =
+          list['recommendations'] ??
           list['matches'] ??
           list['results'] ??
           list['bestOptions'];
@@ -200,11 +200,9 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
     });
 
     try {
-      final response =
-          await BestUniversityService.findBestUniversities(
+      final response = await BestUniversityService.findBestUniversities(
         matricPercentage: _parseNumber(_matricController.text)!,
-        intermediatePercentage:
-            _parseNumber(_intermediateController.text)!,
+        intermediatePercentage: _parseNumber(_intermediateController.text)!,
         entryTestPercentage: _parseNumber(_entryTestController.text)!,
         desiredProgram: program,
         semesterBudget: budget,
@@ -276,17 +274,14 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
         titleSpacing: 0,
-        title: const Text(
+        title: const AppText(
           'Find My Best University',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
             onPressed: _isLoading ? null : _resetForm,
-            tooltip: 'Reset form',
+            tooltip: 'Reset form'.tr(context),
             icon: const Icon(Icons.restart_alt_rounded),
           ),
         ],
@@ -320,7 +315,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                         ),
                       )
                     : const Icon(Icons.auto_awesome_rounded),
-                label: Text(
+                label: AppText(
                   _isLoading
                       ? 'Finding Your Matches...'
                       : 'Show My University Matches',
@@ -397,7 +392,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                     text: 'SMART MATCHING',
                   ),
                   SizedBox(height: 10),
-                  Text(
+                  AppText(
                     'Tell us what you need',
                     style: TextStyle(
                       color: Colors.white,
@@ -407,7 +402,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                     ),
                   ),
                   SizedBox(height: 5),
-                  Text(
+                  AppText(
                     'Use actual marks or your honest expected marks. We will show the results on a separate page.',
                     style: TextStyle(
                       color: Color(0xFFE9F7EF),
@@ -479,9 +474,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFFEAF7F0),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: const Color(0xFFCFE7D9),
-              ),
+              border: Border.all(color: const Color(0xFFCFE7D9)),
             ),
             child: Row(
               children: [
@@ -503,7 +496,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         'Intermediate result awaiting',
                         style: TextStyle(
                           fontSize: 12.8,
@@ -512,7 +505,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                         ),
                       ),
                       SizedBox(height: 2),
-                      Text(
+                      AppText(
                         'Use expected marks for matching',
                         style: TextStyle(
                           fontSize: 10.8,
@@ -549,10 +542,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
           DropdownButtonFormField<String>(
             initialValue: _selectedProgram,
             isExpanded: true,
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: Color(0xFF1D2C24),
-            ),
+            style: const TextStyle(fontSize: 13.5, color: Color(0xFF1D2C24)),
             decoration: _compactDecoration(
               label: 'Desired program',
               hint: 'Select your program',
@@ -562,10 +552,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                 .map(
                   (program) => DropdownMenuItem<String>(
                     value: program,
-                    child: Text(
-                      program,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    child: AppText(program, overflow: TextOverflow.ellipsis),
                   ),
                 )
                 .toList(),
@@ -607,10 +594,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
           DropdownButtonFormField<String>(
             initialValue: _selectedCity,
             isExpanded: true,
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: Color(0xFF1D2C24),
-            ),
+            style: const TextStyle(fontSize: 13.5, color: Color(0xFF1D2C24)),
             decoration: _compactDecoration(
               label: 'Preferred city',
               hint: 'Select preferred city',
@@ -620,7 +604,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                 .map(
                   (city) => DropdownMenuItem<String>(
                     value: city,
-                    child: Text(city),
+                    child: AppText(city),
                   ),
                 )
                 .toList(),
@@ -676,48 +660,29 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
     required IconData icon,
   }) {
     return InputDecoration(
-      labelText: label,
-      hintText: hint,
+      labelText: label.tr(context),
+      hintText: hint.tr(context),
       labelStyle: const TextStyle(fontSize: 12.5),
-      hintStyle: const TextStyle(
-        fontSize: 12.5,
-        color: Color(0xFF8A9690),
-      ),
-      prefixIcon: Icon(
-        icon,
-        size: 20,
-        color: const Color(0xFF006B3C),
-      ),
+      hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF8A9690)),
+      prefixIcon: Icon(icon, size: 20, color: const Color(0xFF006B3C)),
       filled: true,
       fillColor: const Color(0xFFF7FAF8),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 13,
-        vertical: 14,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(
-          color: Color(0xFFDCE7E0),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFDCE7E0)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(
-          color: Color(0xFFDCE7E0),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFDCE7E0)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(
-          color: Color(0xFF006B3C),
-          width: 1.4,
-        ),
+        borderSide: const BorderSide(color: Color(0xFF006B3C), width: 1.4),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(
-          color: Color(0xFFC8392B),
-        ),
+        borderSide: const BorderSide(color: Color(0xFFC8392B)),
       ),
     );
   }
@@ -728,9 +693,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF1F0),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFFFC8C3),
-        ),
+        border: Border.all(color: const Color(0xFFFFC8C3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -742,7 +705,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               _errorMessage!,
               style: const TextStyle(
                 fontSize: 12.5,
@@ -761,35 +724,23 @@ class _TinyLabel extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _TinyLabel({
-    required this.icon,
-    required this.text,
-  });
+  const _TinyLabel({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 5,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 13,
-            color: const Color(0xFFC6FFDB),
-          ),
+          Icon(icon, size: 13, color: const Color(0xFFC6FFDB)),
           const SizedBox(width: 6),
-          Text(
+          AppText(
             text,
             style: const TextStyle(
               color: Colors.white,
@@ -824,9 +775,7 @@ class _FormSectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFDCE7E0),
-        ),
+        border: Border.all(color: const Color(0xFFDCE7E0)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -847,18 +796,14 @@ class _FormSectionCard extends StatelessWidget {
                   color: const Color(0xFFE5F4EB),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(
-                  icon,
-                  size: 22,
-                  color: const Color(0xFF006B3C),
-                ),
+                child: Icon(icon, size: 22, color: const Color(0xFF006B3C)),
               ),
               const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       title,
                       style: const TextStyle(
                         fontSize: 15.5,
@@ -867,7 +812,7 @@ class _FormSectionCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       subtitle,
                       style: const TextStyle(
                         fontSize: 10.8,
@@ -912,39 +857,25 @@ class _CompactNumberField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
-      keyboardType: const TextInputType.numberWithOptions(
-        decimal: true,
-      ),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [
-        FilteringTextInputFormatter.allow(
-          RegExp(r'[0-9۰-۹٠-٩.,\s]'),
-        ),
+        FilteringTextInputFormatter.allow(RegExp(r'[0-9۰-۹٠-٩.,\s]')),
       ],
-      style: const TextStyle(
-        fontSize: 13.5,
-        color: Color(0xFF1D2C24),
-      ),
+      style: const TextStyle(fontSize: 13.5, color: Color(0xFF1D2C24)),
       validator: validator,
       decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        helperText: helper,
+        labelText: label.tr(context),
+        hintText: hint.tr(context),
+        helperText: helper.tr(context),
         helperMaxLines: 2,
         labelStyle: const TextStyle(fontSize: 12.5),
-        hintStyle: const TextStyle(
-          fontSize: 12.5,
-          color: Color(0xFF8A9690),
-        ),
+        hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF8A9690)),
         helperStyle: const TextStyle(
           fontSize: 10.3,
           height: 1.25,
           color: Color(0xFF7B8781),
         ),
-        prefixIcon: Icon(
-          icon,
-          size: 20,
-          color: const Color(0xFF006B3C),
-        ),
+        prefixIcon: Icon(icon, size: 20, color: const Color(0xFF006B3C)),
         prefixText: prefix,
         suffixText: suffix,
         filled: true,
@@ -955,28 +886,19 @@ class _CompactNumberField extends StatelessWidget {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(
-            color: Color(0xFFDCE7E0),
-          ),
+          borderSide: const BorderSide(color: Color(0xFFDCE7E0)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(
-            color: Color(0xFFDCE7E0),
-          ),
+          borderSide: const BorderSide(color: Color(0xFFDCE7E0)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(
-            color: Color(0xFF006B3C),
-            width: 1.4,
-          ),
+          borderSide: const BorderSide(color: Color(0xFF006B3C), width: 1.4),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(
-            color: Color(0xFFC8392B),
-          ),
+          borderSide: const BorderSide(color: Color(0xFFC8392B)),
         ),
       ),
     );

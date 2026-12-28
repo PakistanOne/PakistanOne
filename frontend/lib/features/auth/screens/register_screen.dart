@@ -11,6 +11,9 @@ import 'package:pakistanone/shared/widgets/google_button.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/utils/snackbar_util.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -38,38 +41,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _validateFullName(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Full Name is required';
+      return 'Full Name is required'.trCurrent;
     }
     return null;
   }
 
   String? _validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required';
+      return 'Email is required'.trCurrent;
     }
     final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'Enter a valid email address';
+      return 'Enter a valid email address'.trCurrent;
     }
     return null;
   }
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required';
+      return 'Password is required'.trCurrent;
     }
     if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return 'Password must be at least 6 characters'.trCurrent;
     }
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return 'Please confirm your password'.trCurrent;
     }
     if (value != _passwordController.text) {
-      return 'Passwords do not match';
+      return 'Passwords do not match'.trCurrent;
     }
     return null;
   }
@@ -129,7 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     CustomTextField(
                       label: 'Full Name',
-                      hintText: 'Full Name',
+                      hintText: 'Full Name'.tr(context),
                       controller: _fullNameController,
                       prefixIcon: Icons.person_outline,
                       keyboardType: TextInputType.name,
@@ -138,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 10),
                     CustomTextField(
                       label: 'Email Address',
-                      hintText: 'Email Address',
+                      hintText: 'Email Address'.tr(context),
                       controller: _emailController,
                       prefixIcon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
@@ -147,14 +150,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 10),
                     PasswordTextField(
                       label: 'Password',
-                      hintText: 'Password',
+                      hintText: 'Password'.tr(context),
                       controller: _passwordController,
                       validator: _validatePassword,
                     ),
                     const SizedBox(height: 10),
                     PasswordTextField(
                       label: 'Confirm Password',
-                      hintText: 'Confirm Password',
+                      hintText: 'Confirm Password'.tr(context),
                       controller: _confirmPasswordController,
                       validator: _validateConfirmPassword,
                     ),
@@ -188,9 +191,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ).colorScheme.onSurface.withValues(alpha: .62),
                               ),
                               children: [
-                                const TextSpan(text: 'I agree to the '),
+                                TextSpan(text: 'I agree to the '.tr(context)),
                                 TextSpan(
-                                  text: 'Terms & Conditions',
+                                  text: 'Terms & Conditions'.tr(context),
                                   style: const TextStyle(
                                     color: AppColors.primaryGreen,
                                     fontWeight: FontWeight.bold,
@@ -198,15 +201,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = () {},
                                 ),
-                                const TextSpan(text: ' and '),
+                                TextSpan(text: ' and '.tr(context)),
                                 TextSpan(
-                                  text: 'Privacy Policy',
+                                  text: 'Privacy Policy'.tr(context),
                                   style: const TextStyle(
                                     color: AppColors.primaryGreen,
                                     fontWeight: FontWeight.bold,
                                   ),
                                   recognizer: TapGestureRecognizer()
                                     ..onTap = () {},
+                                ),
+                                TextSpan(
+                                  text: AppLocalizations.of(context).isUrdu
+                                      ? ' سے متفق ہوں'
+                                      : '',
                                 ),
                               ],
                             ),
@@ -230,7 +238,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        AppText(
                           "Already have an account?",
                           style: TextStyle(
                             color: Theme.of(
@@ -240,7 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: Text(
+                          child: AppText(
                             'Login',
                             style: const TextStyle(
                               color: AppColors.primaryGreen,

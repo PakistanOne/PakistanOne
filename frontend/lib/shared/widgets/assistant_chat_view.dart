@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter/services.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class AssistantChatException implements Exception {
   const AssistantChatException(this.message);
 
@@ -73,21 +77,30 @@ class _AssistantChatViewState extends State<AssistantChatView> {
         return;
       }
 
+      // Keep the failed question available so the user can retry without
+      // typing it again.
+      _messageController.text = question;
+      _messageController.selection = TextSelection.collapsed(
+        offset: question.length,
+      );
+
       setState(() {
-        _messages.add(
-          _ChatMessage(
-            text: error is AssistantChatException
-                ? error.message
-                : 'The assistant is temporarily unavailable. Please try again.',
-            isUser: false,
-          ),
-        );
+        _messages.add(_ChatMessage(text: _errorMessage(error), isUser: false));
 
         _isLoading = false;
       });
     }
 
     _scrollToBottom();
+  }
+
+  String _errorMessage(Object error) {
+    if (error is AssistantChatException) return error.message;
+    if (error is Exception) {
+      final message = error.toString().replaceFirst('Exception: ', '').trim();
+      if (message.isNotEmpty) return message;
+    }
+    return 'The assistant is temporarily unavailable. Please try again.';
   }
 
   void _scrollToBottom() {
@@ -125,7 +138,7 @@ class _AssistantChatViewState extends State<AssistantChatView> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(widget.title, overflow: TextOverflow.ellipsis),
+              child: AppText(widget.title, overflow: TextOverflow.ellipsis),
             ),
           ],
         ),
@@ -169,7 +182,7 @@ class _AssistantChatViewState extends State<AssistantChatView> {
                       ],
                       textInputAction: TextInputAction.newline,
                       decoration: InputDecoration(
-                        hintText: widget.hint,
+                        hintText: widget.hint.tr(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
@@ -186,7 +199,7 @@ class _AssistantChatViewState extends State<AssistantChatView> {
                   IconButton.filled(
                     onPressed: _isLoading ? null : _sendMessage,
                     icon: const Icon(Icons.send_rounded),
-                    tooltip: 'Send',
+                    tooltip: 'Send'.tr(context),
                   ),
                 ],
               ),
@@ -234,7 +247,7 @@ class _MessageBubble extends StatelessWidget {
           color: bubbleColor,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: Text(
+        child: AppText(
           message.text,
           style: TextStyle(color: textColor, fontSize: 15, height: 1.4),
         ),
@@ -268,7 +281,7 @@ class _TypingBubble extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(width: 10),
-            Text('Thinking...'),
+            AppText('Thinking...'),
           ],
         ),
       ),

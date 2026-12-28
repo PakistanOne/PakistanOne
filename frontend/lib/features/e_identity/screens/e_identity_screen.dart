@@ -8,6 +8,10 @@ import 'package:pakistanone/features/e_identity/screens/document_vault_screen.da
 import 'package:pakistanone/shared/widgets/custom_text_field.dart';
 import 'package:pakistanone/shared/widgets/primary_button.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class EIdentityScreen extends StatefulWidget {
   const EIdentityScreen({super.key});
 
@@ -58,10 +62,10 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('E-Identity'),
+      title: const AppText('E-Identity'),
       actions: [
         IconButton(
-          tooltip: 'Blood donor settings',
+          tooltip: 'Blood donor settings'.tr(context),
           icon: const Icon(Icons.bloodtype_outlined),
           onPressed: () => Navigator.push(
             context,
@@ -89,7 +93,7 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
                     color: AppColors.primaryGreen,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  const AppText(
                     'Create your identity profile or add documents to your secure vault.',
                     textAlign: TextAlign.center,
                   ),
@@ -99,7 +103,7 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
                   OutlinedButton.icon(
                     onPressed: _openVault,
                     icon: const Icon(Icons.folder_copy_outlined),
-                    label: const Text('Open document vault'),
+                    label: const AppText('Open document vault'),
                   ),
                 ],
               ),
@@ -172,7 +176,7 @@ class _EIdentityScreenState extends State<EIdentityScreen> {
                 OutlinedButton.icon(
                   onPressed: _openVault,
                   icon: const Icon(Icons.folder_copy_outlined),
-                  label: const Text('Document Vault'),
+                  label: const AppText('Document Vault'),
                 ),
                 const SizedBox(height: 10),
                 PrimaryButton(text: 'Edit identity', onPressed: _openForm),
@@ -278,7 +282,7 @@ class _EIdentityFormScreenState extends State<EIdentityFormScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(
+      title: AppText(
         widget.initial == null ? 'Create E-Identity' : 'Edit E-Identity',
       ),
     ),
@@ -290,7 +294,7 @@ class _EIdentityFormScreenState extends State<EIdentityFormScreen> {
           for (final section in _sections.entries) ...[
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 10),
-              child: Text(
+              child: AppText(
                 section.key,
                 style: Theme.of(
                   context,
@@ -352,7 +356,7 @@ class _IdentityHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 profile.value(profile.personalInfo, 'fullName'),
                 style: const TextStyle(
                   color: Colors.white,
@@ -361,7 +365,7 @@ class _IdentityHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+              AppText(
                 profile.value(profile.nationalIdentity, 'cnic'),
                 style: const TextStyle(color: Colors.white70),
               ),
@@ -386,7 +390,7 @@ class _SectionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          AppText(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           const Divider(height: 22),
           for (final value in values.entries)
             if (value.value.isNotEmpty)
@@ -397,12 +401,12 @@ class _SectionCard extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 105,
-                      child: Text(
+                      child: AppText(
                         value.key,
                         style: const TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
-                    Expanded(child: Text(value.value)),
+                    Expanded(child: AppText(value.value)),
                   ],
                 ),
               ),
@@ -430,9 +434,9 @@ class _MessageState extends StatelessWidget {
             color: AppColors.primaryGreen,
           ),
           const SizedBox(height: 16),
-          Text(message, textAlign: TextAlign.center),
+          AppText(message, textAlign: TextAlign.center),
           const SizedBox(height: 18),
-          FilledButton(onPressed: onPressed, child: const Text('Try again')),
+          FilledButton(onPressed: onPressed, child: const AppText('Try again')),
         ],
       ),
     ),

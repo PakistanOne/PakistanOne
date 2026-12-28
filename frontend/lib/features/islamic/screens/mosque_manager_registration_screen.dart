@@ -9,6 +9,10 @@ import 'package:provider/provider.dart';
 
 import 'manage_jamaat_timings_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 const _green = Color(0xFF006B3C);
 const _pale = Color(0xFFEAF7F0);
 
@@ -57,18 +61,18 @@ Future<bool> confirmManagerUnregistration(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Unregister as a Manager?'),
-        content: const Text(
+        title: const AppText('Unregister as a Manager?'),
+        content: const AppText(
           'This removes your manager access for this mosque. Your saved schedule records will be kept.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Unregister'),
+            child: const AppText('Unregister'),
           ),
         ],
       ),
@@ -140,7 +144,9 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
       if (text.length > 500) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Shorten your reason before adding more dictation.'),
+            content: AppText(
+              'Shorten your reason before adding more dictation.',
+            ),
           ),
         );
         return;
@@ -160,14 +166,14 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
 
   void _speechUnavailable() => ScaffoldMessenger.of(context).showSnackBar(
     const SnackBar(
-      content: Text(
+      content: AppText(
         'Speech recognition is unavailable. You can type your reason.',
       ),
     ),
   );
 
   InputDecoration _decoration(String label, IconData icon) => InputDecoration(
-    labelText: label,
+    labelText: label.tr(context),
     prefixIcon: Icon(icon, color: _green),
     filled: true,
     fillColor: Theme.of(context).colorScheme.surface,
@@ -283,11 +289,11 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                   vertical: 8,
                 ),
                 leading: const Icon(Icons.mosque_outlined, color: _green),
-                title: Text(
+                title: AppText(
                   widget.mosqueName,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text(
+                subtitle: AppText(
                   data == null ? 'Manager registration' : _status(data),
                 ),
               ),
@@ -298,14 +304,14 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    AppText(
                       'Manager profile',
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    const AppText(
                       'Worshippers can see your name, mosque role, and reason for managing timings.',
                     ),
                     const SizedBox(height: 18),
@@ -319,7 +325,7 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                       ),
                       items: [
                         for (final role in _roles)
-                          DropdownMenuItem(value: role, child: Text(role)),
+                          DropdownMenuItem(value: role, child: AppText(role)),
                       ],
                       onChanged: _busy
                           ? null
@@ -345,7 +351,7 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                         OutlinedButton.icon(
                           onPressed: _busy || _dictating ? null : _dictate,
                           icon: const Icon(Icons.mic_none_rounded),
-                          label: Text(
+                          label: AppText(
                             _dictating ? 'Listening…' : 'Dictate reason',
                           ),
                         ),
@@ -354,11 +360,11 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                           items: const [
                             DropdownMenuItem(
                               value: 'ur-PK',
-                              child: Text('Urdu (اردو)'),
+                              child: AppText('Urdu (اردو)'),
                             ),
                             DropdownMenuItem(
                               value: 'en-PK',
-                              child: Text('English'),
+                              child: AppText('English'),
                             ),
                           ],
                           onChanged: _busy || _dictating
@@ -375,8 +381,8 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                         Icons.place_outlined,
                       ),
                       items: const [
-                        DropdownMenuItem(value: true, child: Text('Yes')),
-                        DropdownMenuItem(value: false, child: Text('No')),
+                        DropdownMenuItem(value: true, child: AppText('Yes')),
+                        DropdownMenuItem(value: false, child: AppText('No')),
                       ],
                       onChanged: _busy ? null : (value) => _nearby = value,
                       validator: (value) =>
@@ -389,7 +395,7 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                         minimumSize: const Size.fromHeight(52),
                         backgroundColor: _green,
                       ),
-                      child: Text(
+                      child: AppText(
                         _editing ? 'Save profile' : 'Register as a Manager',
                       ),
                     ),
@@ -401,7 +407,7 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
                                 _editing = false;
                                 _failure = null;
                               }),
-                        child: const Text('Cancel'),
+                        child: const AppText('Cancel'),
                       ),
                   ],
                 ),
@@ -411,7 +417,7 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
             if (!_editing && registered && data != null)
               FilledButton.icon(
                 icon: const Icon(Icons.schedule),
-                label: const Text('Manage Jamaat timings'),
+                label: const AppText('Manage Jamaat timings'),
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -428,11 +434,11 @@ class _RegistrationState extends State<MosqueManagerRegistrationScreen> {
               OutlinedButton.icon(
                 onPressed: () => _editProfile(data),
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit manager profile'),
+                label: const AppText('Edit manager profile'),
               ),
             if (_busy) const LinearProgressIndicator(),
             if (_failure != null)
-              Text(
+              AppText(
                 _failure!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -503,7 +509,7 @@ class _DirectoryState extends State<MosqueManagerDirectory> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(_error(error))));
+        ).showSnackBar(SnackBar(content: AppText(_error(error))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -514,12 +520,12 @@ class _DirectoryState extends State<MosqueManagerDirectory> {
     final rating = await showDialog<int>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: Text('Rate ${data['name']}'),
+        title: AppText('Rate ${data['name']}'),
         children: [
           for (var rating = 1; rating <= 5; rating++)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, rating),
-              child: Text('$rating out of 5'),
+              child: AppText('$rating out of 5'),
             ),
         ],
       ),
@@ -561,16 +567,16 @@ class _DirectoryState extends State<MosqueManagerDirectory> {
             padding: const EdgeInsets.all(16),
             children: [
               if (_public) ...[
-                Text(
+                AppText(
                   widget.mosqueName ?? '',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const Text(
+                const AppText(
                   'For each date, the public schedule comes from the highest-rated manager who submitted timings.',
                 ),
               ],
               if (list.isEmpty)
-                Text(
+                AppText(
                   _public
                       ? 'No managers registered yet.'
                       : 'No mosque registrations. Register from a mosque’s details page.',
@@ -601,12 +607,12 @@ class _DirectoryState extends State<MosqueManagerDirectory> {
                                           );
                                         }
                                       },
-                                child: const Text('Unregister as a Manager'),
+                                child: const AppText('Unregister as a Manager'),
                               )
                             : OutlinedButton.icon(
                                 onPressed: _busy ? null : () => _rate(item),
                                 icon: const Icon(Icons.star_outline),
-                                label: const Text('Rate manager'),
+                                label: const AppText('Rate manager'),
                               )
                       : item['mosque'] is Map
                       ? OutlinedButton(
@@ -624,7 +630,7 @@ class _DirectoryState extends State<MosqueManagerDirectory> {
                             );
                             if (mounted) _refresh();
                           },
-                          child: const Text('View my registration'),
+                          child: const AppText('View my registration'),
                         )
                       : null,
                 ),
@@ -659,7 +665,7 @@ class _ManagerCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               '${data['name'] ?? fallbackName ?? 'Mosque manager'}${isMe ? ' (Me)' : ''}',
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -684,24 +690,25 @@ class _ManagerCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text(
+                AppText(
                   '${rating.toStringAsFixed(1)} / 5 · ${data['ratingCount'] ?? 0} ratings',
                 ),
               ],
             ),
-            if (data['mosque'] is Map) Text(data['mosque']['name'].toString()),
-            if (subtitle != null) Text(subtitle!),
+            if (data['mosque'] is Map)
+              AppText(data['mosque']['name'].toString()),
+            if (subtitle != null) AppText(subtitle!),
             if (data['affiliation'] != null)
-              Text('Mosque role: ${data['affiliation']}'),
+              AppText('Mosque role: ${data['affiliation']}'),
             if (data['livesNearby'] is bool)
-              Text(
+              AppText(
                 data['livesNearby'] == true
                     ? 'Lives nearby'
                     : 'Lives outside the area',
               ),
             if (data['reason'] != null) ...[
               const SizedBox(height: 6),
-              Text(data['reason'].toString()),
+              AppText(data['reason'].toString()),
             ],
             if (action != null) ...[const SizedBox(height: 8), action!],
           ],
@@ -719,7 +726,7 @@ class _ManagerPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7FAF8),
     appBar: AppBar(
-      title: Text(title),
+      title: AppText(title),
       backgroundColor: _green,
       foregroundColor: Colors.white,
     ),
@@ -738,8 +745,8 @@ class _Retry extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(message, textAlign: TextAlign.center),
-          TextButton(onPressed: retry, child: const Text('Retry')),
+          AppText(message, textAlign: TextAlign.center),
+          TextButton(onPressed: retry, child: const AppText('Retry')),
         ],
       ),
     ),

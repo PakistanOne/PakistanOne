@@ -8,6 +8,9 @@ import 'package:pakistanone/shared/widgets/auth_header.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/utils/snackbar_util.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -30,20 +33,20 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required';
+      return 'Password is required'.trCurrent;
     }
     if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+      return 'Password must be at least 6 characters'.trCurrent;
     }
     return null;
   }
 
   String? _validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return 'Please confirm your password'.trCurrent;
     }
     if (value != _passwordController.text) {
-      return 'Passwords do not match';
+      return 'Passwords do not match'.trCurrent;
     }
     return null;
   }
@@ -97,14 +100,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   children: [
                     PasswordTextField(
                       label: 'New Password',
-                      hintText: 'New Password',
+                      hintText: 'New Password'.tr(context),
                       controller: _passwordController,
                       validator: _validatePassword,
                     ),
                     const SizedBox(height: 16),
                     PasswordTextField(
                       label: 'Confirm New Password',
-                      hintText: 'Confirm New Password',
+                      hintText: 'Confirm New Password'.tr(context),
                       controller: _confirmPasswordController,
                       validator: _validateConfirmPassword,
                     ),
@@ -130,14 +133,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           size: 16,
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        AppText(
                           'Secure and private.',
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 12,
                           ),
                         ),
-                        const Text(
+                        const AppText(
                           ' Your data is protected.',
                           style: TextStyle(
                             color: AppColors.primaryGreen,

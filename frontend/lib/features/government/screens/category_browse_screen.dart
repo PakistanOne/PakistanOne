@@ -9,6 +9,10 @@ import 'package:pakistanone/shared/widgets/loading_indicator.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class CategoryBrowseScreen extends StatefulWidget {
   final String? category;
   final String? title;
@@ -104,7 +108,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
       foregroundColor: Colors.white,
       surfaceTintColor: AppColors.primary,
       elevation: 0,
-      title: Text(
+      title: AppText(
         _title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -113,7 +117,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
       actions: [
         IconButton(
           onPressed: _refresh,
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr(context),
           icon: const Icon(Icons.refresh_rounded),
         ),
       ],
@@ -147,7 +151,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-                  child: Text(
+                  child: AppText(
                     '${visible.length} ${visible.length == 1 ? 'service' : 'services'} found',
                     style: TextStyle(
                       fontSize: 16,
@@ -230,7 +234,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              const AppText(
                 'GOVERNMENT SERVICES',
                 style: TextStyle(
                   color: Color(0xFFCDEEDC),
@@ -240,7 +244,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              AppText(
                 'Explore $_title',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -252,7 +256,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
                 ),
               ),
               const SizedBox(height: 5),
-              const Text(
+              const AppText(
                 'Compare requirements, processing details and official channels.',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -269,7 +273,7 @@ class _CategoryBrowseScreenState extends State<CategoryBrowseScreen> {
     controller: _searchController,
     onChanged: (_) => setState(() {}),
     decoration: InputDecoration(
-      hintText: 'Search by service or department',
+      hintText: 'Search by service or department'.tr(context),
       hintStyle: const TextStyle(fontSize: 12.5),
       prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
       suffixIcon: _searchController.text.isEmpty
@@ -364,7 +368,7 @@ class _ServiceResultCard extends StatelessWidget {
                     child: CircleAvatar(
                       radius: 12,
                       backgroundColor: AppColors.primary,
-                      child: Text(
+                      child: AppText(
                         '$position',
                         style: const TextStyle(
                           color: Colors.white,
@@ -382,7 +386,7 @@ class _ServiceResultCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     service.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -393,7 +397,7 @@ class _ServiceResultCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
+                  AppText(
                     service.shortDescription,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -404,7 +408,7 @@ class _ServiceResultCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 7),
-                  Text(
+                  AppText(
                     service.department,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

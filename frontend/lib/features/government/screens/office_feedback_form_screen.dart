@@ -3,6 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
 import 'package:pakistanone/features/government/services/government_api_service.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class OfficeFeedbackFormScreen extends StatefulWidget {
   final GovernmentOfficeItem office;
   final GovernmentServiceItem service;
@@ -181,7 +185,9 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
       if (!mounted) return;
       setState(() => _summary = summary);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thank you. Your update was submitted.')),
+        const SnackBar(
+          content: AppText('Thank you. Your update was submitted.'),
+        ),
       );
     } catch (error) {
       if (mounted) {
@@ -195,8 +201,8 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
   }
 
   InputDecoration _decoration(String label, String hint) => InputDecoration(
-    labelText: label,
-    hintText: hint,
+    labelText: label.tr(context),
+    hintText: hint.tr(context),
     alignLabelWithHint: true,
     border: const OutlineInputBorder(),
   );
@@ -227,13 +233,13 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
         child: DropdownButtonFormField<String>(
           initialValue: value,
           decoration: InputDecoration(
-            labelText: label,
+            labelText: label.tr(context),
             border: const OutlineInputBorder(),
           ),
           items: const [
-            DropdownMenuItem(value: 'yes', child: Text('Yes')),
-            DropdownMenuItem(value: 'no', child: Text('No')),
-            DropdownMenuItem(value: 'unsure', child: Text('Not sure')),
+            DropdownMenuItem(value: 'yes', child: AppText('Yes')),
+            DropdownMenuItem(value: 'no', child: AppText('No')),
+            DropdownMenuItem(value: 'unsure', child: AppText('Not sure')),
           ],
           onChanged: _saving
               ? null
@@ -247,8 +253,8 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
     clipBehavior: Clip.antiAlias,
     child: ExpansionTile(
       leading: const Icon(Icons.schedule_rounded),
-      title: const Text('Correct opening hours'),
-      subtitle: const Text('Optional — add only the days you know'),
+      title: const AppText('Correct opening hours'),
+      subtitle: const AppText('Optional — add only the days you know'),
       children: [
         for (final day in _days) _dayEditor(day),
         const SizedBox(height: 8),
@@ -263,12 +269,12 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
         CheckboxListTile(
           dense: true,
           controlAffinity: ListTileControlAffinity.leading,
-          title: Text(day),
+          title: AppText(day),
           subtitle: !value.enabled
-              ? const Text('No suggestion')
+              ? const AppText('No suggestion')
               : value.closed
-              ? const Text('Closed')
-              : Text(
+              ? const AppText('Closed')
+              : AppText(
                   value.open == null || value.close == null
                       ? 'Choose opening and closing time'
                       : '${value.open!.format(context)} – ${value.close!.format(context)}',
@@ -284,7 +290,7 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
             child: Row(
               children: [
                 FilterChip(
-                  label: const Text('Closed'),
+                  label: const AppText('Closed'),
                   selected: value.closed,
                   onSelected: _saving
                       ? null
@@ -295,14 +301,14 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => _pickTime(day, opening: true),
-                      child: Text(value.open?.format(context) ?? 'Opens'),
+                      child: AppText(value.open?.format(context) ?? 'Opens'),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => _pickTime(day, opening: false),
-                      child: Text(value.close?.format(context) ?? 'Closes'),
+                      child: AppText(value.close?.format(context) ?? 'Closes'),
                     ),
                   ),
                 ],
@@ -316,24 +322,24 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Feedback & suggest an edit')),
+    appBar: AppBar(title: const AppText('Feedback & suggest an edit')),
     body: Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Text(
+          AppText(
             widget.office.name,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 4),
-          Text('Service: ${widget.service.title}'),
+          AppText('Service: ${widget.service.title}'),
           if (_summary != null && (_summary!['reports'] as num? ?? 0) > 0) ...[
             const SizedBox(height: 12),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(14),
-                child: Text(
+                child: AppText(
                   '${_summary!['reports']} visitor reports · '
                   '${_summary!['available']} found the service available',
                 ),
@@ -343,8 +349,8 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('I visited this office'),
-            subtitle: const Text('Optional visitor experience'),
+            title: const AppText('I visited this office'),
+            subtitle: const AppText('Optional visitor experience'),
             value: _visited,
             onChanged: _saving
                 ? null
@@ -363,14 +369,14 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
             ),
           ],
           const SizedBox(height: 8),
-          Text(
+          AppText(
             'Suggest edits',
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
-          const Text('Every field is optional. Fill only what you know.'),
+          const AppText('Every field is optional. Fill only what you know.'),
           const SizedBox(height: 16),
           _field(
             controller: _name,
@@ -443,13 +449,13 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
             hint: 'Add any other useful correction',
             maxLines: 3,
           ),
-          const Text(
+          const AppText(
             'Do not include CNIC numbers or private document information.',
           ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(
+              child: AppText(
                 _error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
@@ -458,7 +464,7 @@ class _OfficeFeedbackFormScreenState extends State<OfficeFeedbackFormScreen> {
           FilledButton.icon(
             onPressed: _saving ? null : _save,
             icon: const Icon(Icons.send_rounded),
-            label: Text(_saving ? 'Submitting…' : 'Submit feedback'),
+            label: AppText(_saving ? 'Submitting…' : 'Submit feedback'),
           ),
           const SizedBox(height: 24),
         ],

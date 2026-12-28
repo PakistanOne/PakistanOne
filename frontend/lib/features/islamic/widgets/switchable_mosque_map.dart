@@ -11,6 +11,8 @@ import 'package:google_maps_flutter_platform_interface/google_maps_flutter_platf
     show GoogleMapsFlutterPlatform;
 import 'package:latlong2/latlong.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class MosqueMapPin {
   final String id, name;
   final LatLng point;
@@ -225,7 +227,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
   Widget build(BuildContext context) {
     if (!_googleSupported) {
       return const Center(
-        child: Text('Google Maps is unavailable on this device.'),
+        child: AppText('Google Maps is unavailable on this device.'),
       );
     }
 
@@ -293,7 +295,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
                   onTap: () => setState(() => _satellite = !_satellite),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Text(
+                    child: AppText(
                       _satellite ? 'Street map' : 'Satellite view',
                       style: const TextStyle(fontSize: 11, color: _green),
                     ),
@@ -313,7 +315,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
                     child: Row(
                       children: [
                         const Expanded(
-                          child: Text(
+                          child: AppText(
                             'Map is taking longer than expected. Check your internet connection.',
                             style: TextStyle(fontSize: 11),
                           ),

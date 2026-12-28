@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class AuthDivider extends StatelessWidget {
   final String text;
   const AuthDivider({super.key, this.text = 'or continue with'});
@@ -13,7 +15,7 @@ class AuthDivider extends StatelessWidget {
           Expanded(child: Divider(color: Colors.grey.shade300)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
+            child: AppText(
               text,
               style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
             ),

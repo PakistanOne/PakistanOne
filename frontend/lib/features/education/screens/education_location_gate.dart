@@ -3,16 +3,16 @@ import 'package:geolocator/geolocator.dart';
 
 import 'package:pakistanone/features/education/screens/education_home_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class EducationLocationGate extends StatefulWidget {
   const EducationLocationGate({super.key});
 
   @override
-  State<EducationLocationGate> createState() =>
-      _EducationLocationGateState();
+  State<EducationLocationGate> createState() => _EducationLocationGateState();
 }
 
-class _EducationLocationGateState
-    extends State<EducationLocationGate>
+class _EducationLocationGateState extends State<EducationLocationGate>
     with WidgetsBindingObserver {
   bool _isCheckingLocation = true;
   bool _showEducationScreen = false;
@@ -39,43 +39,32 @@ class _EducationLocationGateState
   }
 
   @override
-  void didChangeAppLifecycleState(
-    AppLifecycleState state,
-  ) {
-    if (state == AppLifecycleState.resumed &&
-        _waitingForLocationSettings) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _waitingForLocationSettings) {
       _waitingForLocationSettings = false;
 
-      Future<void>.delayed(
-        const Duration(milliseconds: 500),
-        () {
-          if (mounted) {
-            _enableLocation();
-          }
-        },
-      );
+      Future<void>.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          _enableLocation();
+        }
+      });
     }
   }
 
-  bool _hasLocationPermission(
-    LocationPermission permission,
-  ) {
+  bool _hasLocationPermission(LocationPermission permission) {
     return permission == LocationPermission.whileInUse ||
         permission == LocationPermission.always;
   }
 
   Future<void> _checkInitialLocationState() async {
     try {
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
-      final permission =
-          await Geolocator.checkPermission();
+      final permission = await Geolocator.checkPermission();
 
       // Location is already enabled and permission is granted.
       // Open the Education Home Screen directly.
-      if (serviceEnabled &&
-          _hasLocationPermission(permission)) {
+      if (serviceEnabled && _hasLocationPermission(permission)) {
         await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
             accuracy: LocationAccuracy.high,
@@ -111,9 +100,7 @@ class _EducationLocationGateState
 
       setState(() {
         _isCheckingLocation = false;
-        _errorMessage = error
-            .toString()
-            .replaceFirst('Exception: ', '');
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
       });
 
       await _showLocationPrompt();
@@ -121,9 +108,7 @@ class _EducationLocationGateState
   }
 
   Future<void> _showLocationPrompt() async {
-    if (!mounted ||
-        _showEducationScreen ||
-        _isPromptOpen) {
+    if (!mounted || _showEducationScreen || _isPromptOpen) {
       return;
     }
 
@@ -139,12 +124,7 @@ class _EducationLocationGateState
             borderRadius: BorderRadius.circular(26),
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              24,
-              28,
-              24,
-              22,
-            ),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -164,7 +144,7 @@ class _EducationLocationGateState
 
                 const SizedBox(height: 20),
 
-                const Text(
+                const AppText(
                   'Find Institutes Near You',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -176,7 +156,7 @@ class _EducationLocationGateState
 
                 const SizedBox(height: 10),
 
-                const Text(
+                const AppText(
                   'Allow location access to discover nearby schools, colleges, universities and coaching centres.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -195,22 +175,14 @@ class _EducationLocationGateState
                       Navigator.pop(dialogContext);
                       _enableLocation();
                     },
-                    icon: const Icon(
-                      Icons.my_location_rounded,
-                    ),
-                    label: const Text(
-                      'Enable Location',
-                    ),
+                    icon: const Icon(Icons.my_location_rounded),
+                    label: const AppText('Enable Location'),
                     style: FilledButton.styleFrom(
-                      backgroundColor:
-                          const Color(0xFF006B3C),
+                      backgroundColor: const Color(0xFF006B3C),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 14,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                   ),
@@ -226,11 +198,9 @@ class _EducationLocationGateState
                       _showEducationScreen = true;
                     });
                   },
-                  child: const Text(
+                  child: const AppText(
                     'Not Now',
-                    style: TextStyle(
-                      color: Color(0xFF69736D),
-                    ),
+                    style: TextStyle(color: Color(0xFF69736D)),
                   ),
                 ),
               ],
@@ -254,8 +224,7 @@ class _EducationLocationGateState
     });
 
     try {
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
         _waitingForLocationSettings = true;
@@ -268,22 +237,17 @@ class _EducationLocationGateState
         return;
       }
 
-      LocationPermission permission =
-          await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
-        permission =
-            await Geolocator.requestPermission();
+        permission = await Geolocator.requestPermission();
       }
 
       if (permission == LocationPermission.denied) {
-        throw Exception(
-          'Location permission was denied.',
-        );
+        throw Exception('Location permission was denied.');
       }
 
-      if (permission ==
-          LocationPermission.deniedForever) {
+      if (permission == LocationPermission.deniedForever) {
         throw Exception(
           'Location permission is permanently denied. Enable it from app settings.',
         );
@@ -310,9 +274,7 @@ class _EducationLocationGateState
 
       setState(() {
         _isCheckingLocation = false;
-        _errorMessage = error
-            .toString()
-            .replaceFirst('Exception: ', '');
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
       });
     }
   }
@@ -333,13 +295,9 @@ class _EducationLocationGateState
                 ? const Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(
-                        color: Color(0xFF006B3C),
-                      ),
+                      CircularProgressIndicator(color: Color(0xFF006B3C)),
                       SizedBox(height: 18),
-                      Text(
-                        'Checking your location...',
-                      ),
+                      AppText('Checking your location...'),
                     ],
                   )
                 : Column(
@@ -353,29 +311,21 @@ class _EducationLocationGateState
 
                       const SizedBox(height: 18),
 
-                      Text(
+                      AppText(
                         _errorMessage ??
                             'Location access is required to show nearby institutes.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          height: 1.5,
-                        ),
+                        style: const TextStyle(fontSize: 15, height: 1.5),
                       ),
 
                       const SizedBox(height: 22),
 
                       FilledButton.icon(
                         onPressed: _enableLocation,
-                        icon: const Icon(
-                          Icons.my_location,
-                        ),
-                        label: const Text(
-                          'Enable Location',
-                        ),
+                        icon: const Icon(Icons.my_location),
+                        label: const AppText('Enable Location'),
                         style: FilledButton.styleFrom(
-                          backgroundColor:
-                              const Color(0xFF006B3C),
+                          backgroundColor: const Color(0xFF006B3C),
                           foregroundColor: Colors.white,
                         ),
                       ),

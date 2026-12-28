@@ -5,6 +5,10 @@ import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class AlertsPreferencesScreen extends StatefulWidget {
   const AlertsPreferencesScreen({super.key, this.placesOnly = false});
   final bool placesOnly;
@@ -57,7 +61,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
-          title: const Text('Save a place'),
+          title: const AppText('Save a place'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -65,7 +69,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                 TextField(
                   maxLength: 80,
                   onChanged: (value) => label = value,
-                  decoration: const InputDecoration(labelText: 'Place name'),
+                  decoration: InputDecoration(labelText: 'Place name'.tr(context)),
                 ),
                 TextFormField(
                   key: ValueKey('lat-$latitude'),
@@ -75,7 +79,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                     decimal: true,
                     signed: true,
                   ),
-                  decoration: const InputDecoration(labelText: 'Latitude'),
+                  decoration: InputDecoration(labelText: 'Latitude'.tr(context)),
                 ),
                 TextFormField(
                   key: ValueKey('lng-$longitude'),
@@ -85,7 +89,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                     decimal: true,
                     signed: true,
                   ),
-                  decoration: const InputDecoration(labelText: 'Longitude'),
+                  decoration: InputDecoration(labelText: 'Longitude'.tr(context)),
                 ),
                 if (locationAllowed)
                   TextButton.icon(
@@ -116,7 +120,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text(
+                              content: AppText(
                                 'Location unavailable. Enter coordinates manually.',
                               ),
                             ),
@@ -125,7 +129,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                       }
                     },
                     icon: const Icon(Icons.my_location),
-                    label: const Text('Use current location'),
+                    label: const AppText('Use current location'),
                   ),
               ],
             ),
@@ -133,7 +137,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: const AppText('Cancel'),
             ),
             FilledButton(
               onPressed: () {
@@ -148,7 +152,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                     lng.abs() > 180) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Enter a name and valid coordinates.'),
+                      content: AppText('Enter a name and valid coordinates.'),
                     ),
                   );
                   return;
@@ -159,7 +163,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                   'longitude': lng,
                 });
               },
-              child: const Text('Save'),
+              child: const AppText('Save'),
             ),
           ],
         ),
@@ -171,7 +175,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.placesOnly ? 'Saved Places' : 'Alerts Settings'),
+      title: AppText(widget.placesOnly ? 'Saved Places' : 'Alerts Settings'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
     ),
@@ -187,7 +191,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
             child: TextButton(
               onPressed: () =>
                   setState(() => _data = _api.data('/preferences')),
-              child: Text(alertsError(snapshot.error)),
+              child: AppText(alertsError(snapshot.error)),
             ),
           );
         }
@@ -196,10 +200,10 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
           padding: const EdgeInsets.all(14),
           children: [
             if (_busy) const LinearProgressIndicator(),
-            if (_message != null) ListTile(title: Text(_message!)),
+            if (_message != null) ListTile(title: AppText(_message!)),
             if (!widget.placesOnly) ...[
               SwitchListTile(
-                title: const Text('Push notifications'),
+                title: const AppText('Push notifications'),
                 value: data['pushEnabled'] == true,
                 onChanged: _busy
                     ? null
@@ -210,12 +214,12 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                   onPressed: _busy
                       ? null
                       : () => _change('', 'PATCH', {'pushEnabled': true}),
-                  child: const Text('Retry device registration'),
+                  child: const AppText('Retry device registration'),
                 ),
               SwitchListTile(
-                title: const Text('Use location for nearby alerts'),
+                title: const AppText('Use location for nearby alerts'),
                 value: data['locationEnabled'] == true,
-                subtitle: const Text(
+                subtitle: const AppText(
                   'Nearby push uses a location from the last 24 hours. '
                   'Open Alerts and tap Use my location to refresh it.',
                 ),
@@ -226,8 +230,8 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
               ),
               const Divider(),
               ListTile(
-                title: const Text('Activity privacy'),
-                subtitle: const Text(
+                title: const AppText('Activity privacy'),
+                subtitle: const AppText(
                   'Hide earlier interactions from My Activity. Announcement history and moderation records are retained.',
                 ),
               ),
@@ -237,7 +241,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                     : () => _change('/history', 'PUT', {
                         'hidden': data['historyHiddenBefore'] == null,
                       }),
-                child: Text(
+                child: AppText(
                   data['historyHiddenBefore'] == null
                       ? 'Hide earlier activity'
                       : 'Restore earlier activity',
@@ -245,18 +249,24 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
               ),
               const Divider(),
             ],
-            Text('Saved Places', style: Theme.of(context).textTheme.titleLarge),
-            if (places.isEmpty) const ListTile(title: Text('No saved places')),
+            AppText(
+              'Saved Places',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            if (places.isEmpty)
+              const ListTile(title: AppText('No saved places')),
             for (final place in places)
               ListTile(
                 leading: const Icon(Icons.place_outlined),
-                title: Text(place['label'] as String),
-                subtitle: Text('${place['latitude']}, ${place['longitude']}'),
+                title: AppText(place['label'] as String),
+                subtitle: AppText(
+                  '${place['latitude']}, ${place['longitude']}',
+                ),
                 trailing: IconButton(
                   onPressed: _busy
                       ? null
                       : () => _change('/places/${place['_id']}', 'DELETE', {}),
-                  tooltip: 'Remove saved place',
+                  tooltip: 'Remove saved place'.tr(context),
                   icon: const Icon(Icons.delete_outline),
                 ),
               ),
@@ -265,7 +275,7 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
                   ? null
                   : () => _addPlace(data['locationEnabled'] == true),
               icon: const Icon(Icons.add_location_alt_outlined),
-              label: const Text('Add place'),
+              label: const AppText('Add place'),
             ),
           ],
         );

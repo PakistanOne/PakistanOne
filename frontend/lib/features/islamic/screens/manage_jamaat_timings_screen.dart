@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:pakistanone/core/utils/secure_storage_util.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class ManageJamaatTimingsScreen extends StatefulWidget {
   const ManageJamaatTimingsScreen({
     super.key,
@@ -340,7 +342,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
+          child: AppText(
             message,
             style: const TextStyle(fontSize: 12, height: 1.4),
           ),
@@ -359,7 +361,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
       elevation: 0,
       toolbarHeight: 58,
       leading: BackButton(onPressed: () => Navigator.pop(context, _changed)),
-      title: const Text(
+      title: const AppText(
         'Manage Jamaat Timings',
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
       ),
@@ -379,7 +381,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
               children: [
                 const Icon(Icons.mosque_rounded, color: green, size: 32),
                 const SizedBox(height: 8),
-                Text(
+                AppText(
                   widget.mosqueName,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
@@ -389,7 +391,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 5),
-                const Text(
+                const AppText(
                   'Save one or more prayer times. Add schedules up to ten days ahead or edit a saved date in your log.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: dark, fontSize: 11.5, height: 1.4),
@@ -413,7 +415,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                     Icons.calendar_month_rounded,
                     color: green,
                   ),
-                  title: const Text(
+                  title: const AppText(
                     'Date',
                     style: TextStyle(
                       color: dark,
@@ -421,7 +423,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  subtitle: Text(
+                  subtitle: AppText(
                     MaterialLocalizations.of(context).formatMediumDate(_date),
                     style: const TextStyle(fontSize: 12),
                   ),
@@ -443,7 +445,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                       color: green,
                       size: 21,
                     ),
-                    title: Text(
+                    title: AppText(
                       entry.value,
                       style: const TextStyle(
                         color: dark,
@@ -454,7 +456,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        AppText(
                           (_times[entry.key] ?? _existingTimes[entry.key])
                                   ?.format(context) ??
                               'Select time',
@@ -503,7 +505,7 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
                       ),
                     )
                   : const Icon(Icons.save_outlined, size: 20),
-              label: Text(
+              label: AppText(
                 _saving ? 'Saving...' : 'Save Jamaat Timings',
                 style: const TextStyle(
                   fontSize: 14,
@@ -513,23 +515,23 @@ class _ManageJamaatTimingsScreenState extends State<ManageJamaatTimingsScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          Text(
+          AppText(
             'My schedule log',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           if (_log.isEmpty && !_loadingTimes)
-            const Text('No schedules saved yet.'),
+            const AppText('No schedules saved yet.'),
           for (final row in _log)
             Card(
               child: ListTile(
-                title: Text(_formatScheduleLogDate(row['date'] as String)),
-                subtitle: Text(
+                title: AppText(_formatScheduleLogDate(row['date'] as String)),
+                subtitle: AppText(
                   [
                     for (final entry in (row['timings'] as Map).entries)
                       '${prayers[entry.key]} ${entry.value}',
                   ].join(' · '),
                 ),
-                trailing: Text(
+                trailing: AppText(
                   row['date'].toString().compareTo(_todayKey) < 0
                       ? 'Past'
                       : row['date'] == _todayKey

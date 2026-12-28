@@ -5,6 +5,10 @@ import 'package:pakistanone/features/government/screens/service_detail_screen.da
 import 'package:pakistanone/features/government/services/government_api_service.dart';
 import 'package:pakistanone/features/government/widgets/government_widgets.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class AssistantChatScreen extends StatefulWidget {
   const AssistantChatScreen({super.key});
   @override
@@ -69,7 +73,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Service Assistant')),
+    appBar: AppBar(title: const AppText('Service Assistant')),
     body: Column(
       children: [
         Expanded(
@@ -96,7 +100,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                     onSubmitted: (_) => _send(),
                     decoration: InputDecoration(
                       counterText: '',
-                      hintText: 'What service do you need?',
+                      hintText: 'What service do you need?'.tr(context),
                       filled: true,
                       fillColor: Theme.of(context).colorScheme.surface,
                       border: OutlineInputBorder(
@@ -164,7 +168,7 @@ class _Bubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             message.text,
             style: TextStyle(
               height: 1.4,
@@ -199,7 +203,7 @@ class _Bubble extends StatelessWidget {
                       ),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           message.service!.title,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,

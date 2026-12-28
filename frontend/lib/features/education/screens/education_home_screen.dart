@@ -11,6 +11,10 @@ import 'package:pakistanone/features/education/widgets/education_view_switch.dar
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class EducationHomeScreen extends StatelessWidget {
   const EducationHomeScreen({super.key});
 
@@ -68,7 +72,7 @@ class EducationHomeScreen extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         'Education Services',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -139,7 +143,7 @@ class EducationHomeScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               'EDUCATION PORTAL',
                               style: TextStyle(
                                 color: Color(0xFFBDE8D1),
@@ -149,7 +153,7 @@ class EducationHomeScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: 5),
-                            Text(
+                            AppText(
                               'Learn, compare and choose your future',
                               style: TextStyle(
                                 color: Colors.white,
@@ -158,7 +162,7 @@ class EducationHomeScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: 4),
-                            Text(
+                            AppText(
                               'Institutes, recommendations and nearby options',
                               style: TextStyle(
                                 color: Colors.white70,
@@ -184,7 +188,7 @@ class EducationHomeScreen extends StatelessWidget {
 
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 18),
-                child: Text(
+                child: AppText(
                   'Education services',
                   style: TextStyle(
                     fontSize: 20,
@@ -328,7 +332,7 @@ class _EducationSearchFieldState extends State<_EducationSearchField> {
 
     if (query.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please type something to search.')),
+        const SnackBar(content: AppText('Please type something to search.')),
       );
       return;
     }
@@ -409,7 +413,7 @@ class _EducationSearchFieldState extends State<_EducationSearchField> {
       textCapitalization: TextCapitalization.words,
       onSubmitted: (_) => _runSearch(),
       decoration: InputDecoration(
-        hintText: 'Search institutes, programs, scholarships...',
+        hintText: 'Search institutes, programs, scholarships...'.tr(context),
         hintStyle: const TextStyle(color: Color(0xFF7B8580), fontSize: 14),
         prefixIcon: const Icon(Icons.search, color: Color(0xFF006B3C)),
         suffixIcon: IconButton(
@@ -501,7 +505,7 @@ class _CategoryCard extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Text(
+                      child: AppText(
                         title,
                         maxLines: 1,
                         style: const TextStyle(
@@ -514,7 +518,7 @@ class _CategoryCard extends StatelessWidget {
 
                     const SizedBox(height: 5),
 
-                    Text(
+                    AppText(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -688,7 +692,7 @@ class _BestUniversityCardState extends State<_BestUniversityCard>
                                         color: Color(0xFFB9FFD4),
                                       ),
                                       SizedBox(width: 6),
-                                      Text(
+                                      AppText(
                                         'SMART MATCHING',
                                         style: TextStyle(
                                           color: Colors.white,
@@ -703,7 +707,7 @@ class _BestUniversityCardState extends State<_BestUniversityCard>
 
                                 const SizedBox(height: 12),
 
-                                const Text(
+                                const AppText(
                                   'Find My Best University',
                                   style: TextStyle(
                                     color: Colors.white,
@@ -715,7 +719,7 @@ class _BestUniversityCardState extends State<_BestUniversityCard>
 
                                 const SizedBox(height: 7),
 
-                                const Text(
+                                const AppText(
                                   'Get university matches based on your marks, program and semester budget.',
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,

@@ -3,6 +3,8 @@ import 'package:geolocator/geolocator.dart';
 
 import 'package:pakistanone/features/education/services/nearby_institutes_service.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class NearbyInstitutesTestScreen extends StatefulWidget {
   const NearbyInstitutesTestScreen({super.key});
 
@@ -15,46 +17,33 @@ class _NearbyInstitutesTestScreenState
     extends State<NearbyInstitutesTestScreen> {
   bool _isLoading = false;
 
-  String _message =
-      'Press the button to load nearby institutes.';
+  String _message = 'Press the button to load nearby institutes.';
 
   List<Map<String, dynamic>> _institutes = [];
 
   Future<Position> _getCurrentPosition() async {
-    final serviceEnabled =
-        await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
-      throw Exception(
-        'Location is turned off. Please enable GPS.',
-      );
+      throw Exception('Location is turned off. Please enable GPS.');
     }
 
-    LocationPermission permission =
-        await Geolocator.checkPermission();
+    LocationPermission permission = await Geolocator.checkPermission();
 
     if (permission == LocationPermission.denied) {
-      permission =
-          await Geolocator.requestPermission();
+      permission = await Geolocator.requestPermission();
     }
 
     if (permission == LocationPermission.denied) {
-      throw Exception(
-        'Location permission was denied.',
-      );
+      throw Exception('Location permission was denied.');
     }
 
-    if (permission ==
-        LocationPermission.deniedForever) {
-      throw Exception(
-        'Location permission is permanently denied.',
-      );
+    if (permission == LocationPermission.deniedForever) {
+      throw Exception('Location permission is permanently denied.');
     }
 
     return Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-      ),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
   }
 
@@ -66,21 +55,17 @@ class _NearbyInstitutesTestScreenState
     });
 
     try {
-      final position =
-          await _getCurrentPosition();
+      final position = await _getCurrentPosition();
 
       if (!mounted) {
         return;
       }
 
       setState(() {
-        _message =
-            'Loading nearby institutes...';
+        _message = 'Loading nearby institutes...';
       });
 
-      final institutes =
-          await NearbyInstitutesService
-              .getNearbyInstitutes(
+      final institutes = await NearbyInstitutesService.getNearbyInstitutes(
         latitude: position.latitude,
         longitude: position.longitude,
       );
@@ -112,48 +97,33 @@ class _NearbyInstitutesTestScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Nearby Institutes Test',
-        ),
-        backgroundColor:
-            const Color(0xFF006B3C),
+        title: const AppText('Nearby Institutes Test'),
+        backgroundColor: const Color(0xFF006B3C),
         foregroundColor: Colors.white,
       ),
       body: Column(
         children: [
           Padding(
-            padding:
-                const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Text(
+                AppText(
                   _message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
-                  onPressed: _isLoading
-                      ? null
-                      : _loadNearbyInstitutes,
+                  onPressed: _isLoading ? null : _loadNearbyInstitutes,
                   icon: _isLoading
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child:
-                              CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(
-                          Icons.location_searching,
-                        ),
-                  label: Text(
-                    _isLoading
-                        ? 'Please wait...'
-                        : 'Load Nearby Institutes',
+                      : const Icon(Icons.location_searching),
+                  label: AppText(
+                    _isLoading ? 'Please wait...' : 'Load Nearby Institutes',
                   ),
                 ),
               ],
@@ -161,57 +131,35 @@ class _NearbyInstitutesTestScreenState
           ),
           Expanded(
             child: ListView.builder(
-              padding:
-                  const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _institutes.length,
               itemBuilder: (context, index) {
-                final institute =
-                    _institutes[index];
+                final institute = _institutes[index];
 
                 final name =
-                    institute['name']?.toString() ??
-                    'Unknown institute';
+                    institute['name']?.toString() ?? 'Unknown institute';
 
                 final category =
-                    institute['category']
-                            ?.toString() ??
-                        'Unknown category';
+                    institute['category']?.toString() ?? 'Unknown category';
 
-                final distance =
-                    institute['distanceKm'];
+                final distance = institute['distanceKm'];
 
-                final distanceText =
-                    distance is num
-                        ? '${distance.toStringAsFixed(2)} km away'
-                        : 'Distance unavailable';
+                final distanceText = distance is num
+                    ? '${distance.toStringAsFixed(2)} km away'
+                    : 'Distance unavailable';
 
                 return Card(
-                  margin:
-                      const EdgeInsets.only(
-                    bottom: 12,
-                  ),
+                  margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
                     leading: const CircleAvatar(
-                      backgroundColor:
-                          Color(0xFFE2F3E9),
-                      child: Icon(
-                        Icons.school,
-                        color:
-                            Color(0xFF006B3C),
-                      ),
+                      backgroundColor: Color(0xFFE2F3E9),
+                      child: Icon(Icons.school, color: Color(0xFF006B3C)),
                     ),
-                    title: Text(
+                    title: AppText(
                       name,
-                      style: const TextStyle(
-                        fontWeight:
-                            FontWeight.w600,
-                      ),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    subtitle: Text(
-                      '$category\n$distanceText',
-                    ),
+                    subtitle: AppText('$category\n$distanceText'),
                     isThreeLine: true,
                   ),
                 );

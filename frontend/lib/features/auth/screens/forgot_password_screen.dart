@@ -8,6 +8,9 @@ import 'package:pakistanone/shared/widgets/auth_header.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/utils/snackbar_util.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
 
@@ -27,11 +30,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   String? _validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required';
+      return 'Email is required'.trCurrent;
     }
     final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
     if (!emailRegex.hasMatch(value.trim())) {
-      return 'Enter a valid email address';
+      return 'Enter a valid email address'.trCurrent;
     }
     return null;
   }
@@ -85,14 +88,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   children: [
                     CustomTextField(
                       label: 'Email Address',
-                      hintText: 'Enter your email address',
+                      hintText: 'Enter your email address'.tr(context),
                       controller: _emailController,
                       prefixIcon: Icons.email_outlined,
                       keyboardType: TextInputType.emailAddress,
                       validator: _validateEmail,
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    AppText(
                       'We\'ll send a verification code to this email address.',
                       style: TextStyle(
                         color: Colors.grey.shade600,
@@ -115,7 +118,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        AppText(
                           "Remember your password?",
                           style: TextStyle(
                             color: Theme.of(
@@ -125,7 +128,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text(
+                          child: const AppText(
                             'Login',
                             style: TextStyle(
                               color: AppColors.primaryGreen,

@@ -10,6 +10,10 @@ import '../services/institutes_service.dart';
 import '../widgets/education_view_switch.dart';
 import 'institute_detail_screen.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class InstituteDirectoryMapScreen extends StatefulWidget {
   const InstituteDirectoryMapScreen({
     super.key,
@@ -167,7 +171,9 @@ class _InstituteDirectoryMapScreenState
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open Google Maps directions.')),
+        const SnackBar(
+          content: AppText('Could not open Google Maps directions.'),
+        ),
       );
     }
   }
@@ -216,7 +222,7 @@ class _InstituteDirectoryMapScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         institute.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -226,7 +232,7 @@ class _InstituteDirectoryMapScreenState
                         ),
                       ),
                       if (institute.city.isNotEmpty)
-                        Text(
+                        AppText(
                           institute.city,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -236,7 +242,7 @@ class _InstituteDirectoryMapScreenState
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close preview',
+                  tooltip: 'Close preview'.tr(context),
                   onPressed: () => setState(() => _selected = null),
                   icon: const Icon(Icons.close, size: 18),
                 ),
@@ -249,12 +255,12 @@ class _InstituteDirectoryMapScreenState
                 TextButton.icon(
                   onPressed: () => _openDirections(institute),
                   icon: const Icon(Icons.directions_outlined, size: 17),
-                  label: const Text('Directions'),
+                  label: const AppText('Directions'),
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: _green),
                   onPressed: () => _openDetails(institute),
-                  child: const Text('Details'),
+                  child: const AppText('Details'),
                 ),
               ],
             ),
@@ -274,7 +280,7 @@ class _InstituteDirectoryMapScreenState
     final location = _userPoint;
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.title} Map'),
+        title: AppText('${widget.title} Map'),
         backgroundColor: _green,
         foregroundColor: Colors.white,
       ),
@@ -292,7 +298,7 @@ class _InstituteDirectoryMapScreenState
             Expanded(
               child: _institutes.isEmpty
                   ? const Center(
-                      child: Text('No institute locations are available.'),
+                      child: AppText('No institute locations are available.'),
                     )
                   : Column(
                       children: [
@@ -353,7 +359,7 @@ class _InstituteDirectoryMapScreenState
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         IconButton(
-                                          tooltip: 'Show all institutes',
+                                          tooltip: 'Show all institutes'.tr(context),
                                           icon: const Icon(
                                             Icons.zoom_out_map,
                                             color: _green,
@@ -368,7 +374,7 @@ class _InstituteDirectoryMapScreenState
                                         ),
                                         if (location != null)
                                           IconButton(
-                                            tooltip: 'My location',
+                                            tooltip: 'My location'.tr(context),
                                             icon: const Icon(
                                               Icons.my_location,
                                               color: _green,
@@ -398,7 +404,7 @@ class _InstituteDirectoryMapScreenState
                         if (!supported)
                           const Padding(
                             padding: EdgeInsets.all(12),
-                            child: Text(
+                            child: AppText(
                               'Google Maps is unavailable on this device.',
                             ),
                           ),
@@ -435,7 +441,7 @@ class _InstituteDirectoryMapScreenState
                                   contentPadding: const EdgeInsets.symmetric(
                                     horizontal: 12,
                                   ),
-                                  title: Text(
+                                  title: AppText(
                                     institute.name,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -445,7 +451,7 @@ class _InstituteDirectoryMapScreenState
                                   ),
                                   subtitle: institute.city.isEmpty
                                       ? null
-                                      : Text(institute.city),
+                                      : AppText(institute.city),
                                   trailing: CircleAvatar(
                                     radius: 16,
                                     backgroundColor: isSelected

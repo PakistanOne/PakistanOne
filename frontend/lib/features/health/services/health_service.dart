@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:pakistanone/core/localization/app_localizations.dart';
 import 'package:pakistanone/core/network/api_config.dart';
 
 // ============================================================
@@ -462,7 +463,7 @@ class HealthService {
   static Future<Map<String, dynamic>> askAssistant(String question) async {
     final body = await _post(
       Uri.parse('${ApiConfig.baseUrl}/health/assistant'),
-      {'question': question},
+      {'question': question, 'language': AppLocaleState.languageCode},
     );
     if (body is! Map || body['data'] is! Map) {
       throw const FormatException('Assistant response is missing.');

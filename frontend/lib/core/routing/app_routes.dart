@@ -37,6 +37,8 @@ import 'package:pakistanone/features/e_identity/screens/e_identity_screen.dart';
 import 'package:pakistanone/features/splash/screens/splash_screen.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class AppRoutes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -243,8 +245,10 @@ class AppRoutes {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => Scaffold(
-            appBar: AppBar(title: const Text('Error')),
-            body: Center(child: Text('No route defined for ${settings.name}')),
+            appBar: AppBar(title: const AppText('Error')),
+            body: Center(
+              child: AppText('No route defined for ${settings.name}'),
+            ),
           ),
         );
     }

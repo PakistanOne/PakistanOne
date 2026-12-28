@@ -5,6 +5,10 @@ import 'package:pakistanone/core/theme/app_colors.dart';
 import '../services/alerts_api.dart';
 import '../services/alerts_push.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 const _api = AlertsApi();
 const _groups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const _components = [
@@ -30,14 +34,14 @@ String _date(BuildContext context, Object? value) {
 void _message(BuildContext context, Object error) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(error is AlertsApiException ? error.message : '$error'),
+      content: AppText(error is AlertsApiException ? error.message : '$error'),
     ),
   );
 }
 
 Widget _page(String title, Widget body) => Scaffold(
   appBar: AppBar(
-    title: Text(title),
+    title: AppText(title),
     backgroundColor: AppColors.primary,
     foregroundColor: Colors.white,
   ),
@@ -105,8 +109,8 @@ class _BloodRequestsScreenState extends State<BloodRequestsScreen> {
             children: [
               SegmentedButton<bool>(
                 segments: const [
-                  ButtonSegment(value: false, label: Text('Active')),
-                  ButtonSegment(value: true, label: Text('History')),
+                  ButtonSegment(value: false, label: AppText('Active')),
+                  ButtonSegment(value: true, label: AppText('History')),
                 ],
                 style: ButtonStyle(
                   backgroundColor: WidgetStateProperty.resolveWith(
@@ -134,7 +138,7 @@ class _BloodRequestsScreenState extends State<BloodRequestsScreen> {
               FilledButton.icon(
                 onPressed: () => _open(const _BloodForm()),
                 icon: const Icon(Icons.bloodtype_outlined),
-                label: const Text('Request Blood'),
+                label: const AppText('Request Blood'),
               ),
             ],
           ),
@@ -157,19 +161,19 @@ class _BloodRequestsScreenState extends State<BloodRequestsScreen> {
                   TextButton.icon(
                     onPressed: () => _open(const _MyBloodRequests()),
                     icon: const Icon(Icons.person_outline),
-                    label: const Text('My Requests'),
+                    label: const AppText('My Requests'),
                   ),
                   TextButton.icon(
                     onPressed: () => _open(const BloodDonorSettingsScreen()),
                     icon: const Icon(Icons.settings_outlined),
-                    label: const Text('Donor Settings'),
+                    label: const AppText('Donor Settings'),
                   ),
                 ],
               ),
               TextButton.icon(
                 onPressed: _openShared,
                 icon: const Icon(Icons.link, size: 18),
-                label: const Text('Received a request reference?'),
+                label: const AppText('Received a request reference?'),
               ),
             ],
           ),
@@ -283,7 +287,7 @@ class _BloodListState extends State<_BloodList> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 widget.scope == 'history'
                     ? 'Find a closed request'
                     : 'Find blood requests',
@@ -291,7 +295,7 @@ class _BloodListState extends State<_BloodList> {
                   context,
                 ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
               ),
-              const Text(
+              const AppText(
                 'Filter by blood group or the city where blood is needed.',
               ),
               const SizedBox(height: 8),
@@ -299,8 +303,8 @@ class _BloodListState extends State<_BloodList> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
-                      decoration: const InputDecoration(
-                        labelText: 'Blood group',
+                      decoration: InputDecoration(
+                        labelText: 'Blood group'.tr(context),
                       ),
                       initialValue: _group,
                       isExpanded: true,
@@ -308,7 +312,9 @@ class _BloodListState extends State<_BloodList> {
                           .map(
                             (value) => DropdownMenuItem(
                               value: value,
-                              child: Text(value.isEmpty ? 'All groups' : value),
+                              child: AppText(
+                                value.isEmpty ? 'All groups' : value,
+                              ),
                             ),
                           )
                           .toList(),
@@ -325,8 +331,8 @@ class _BloodListState extends State<_BloodList> {
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => reload(),
                       decoration: InputDecoration(
-                        labelText: 'Hospital city',
-                        hintText: 'e.g. Abbottabad',
+                        labelText: 'Hospital city'.tr(context),
+                        hintText: 'e.g. Abbottabad'.tr(context),
                         suffixIcon: IconButton(
                           onPressed: reload,
                           icon: const Icon(Icons.search),
@@ -350,7 +356,7 @@ class _BloodListState extends State<_BloodList> {
               if (_error != null)
                 TextButton(
                   onPressed: reload,
-                  child: Text(
+                  child: AppText(
                     _error is AlertsApiException
                         ? '${(_error as AlertsApiException).message} · Retry'
                         : 'Could not load requests. Retry',
@@ -360,7 +366,7 @@ class _BloodListState extends State<_BloodList> {
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: Text('No requests here yet.'),
+                    child: AppText('No requests here yet.'),
                   ),
                 ),
               for (final row in _rows)
@@ -383,7 +389,7 @@ class _BloodListState extends State<_BloodList> {
                           );
                           if (mounted) reload();
                         },
-                        label: const Text('View request'),
+                        label: const AppText('View request'),
                       ),
                     ],
                   ),
@@ -391,7 +397,7 @@ class _BloodListState extends State<_BloodList> {
               if (_next != null && !_busy)
                 TextButton(
                   onPressed: () => reload(more: true),
-                  child: const Text('Load more'),
+                  child: const AppText('Load more'),
                 ),
             ],
           ),
@@ -419,7 +425,7 @@ class _RequestSummary extends StatelessWidget {
           children: [
             Chip(
               avatar: const Icon(Icons.bloodtype_outlined, color: _red),
-              label: Text(
+              label: AppText(
                 '${row['group']}',
                 style: const TextStyle(
                   color: _red,
@@ -428,7 +434,7 @@ class _RequestSummary extends StatelessWidget {
               ),
               backgroundColor: const Color(0xFFFFE9EA),
             ),
-            Chip(label: Text(status[0].toUpperCase() + status.substring(1))),
+            Chip(label: AppText(status[0].toUpperCase() + status.substring(1))),
           ],
         ),
         const SizedBox(height: 8),
@@ -464,7 +470,7 @@ class _RequestSummary extends StatelessWidget {
           _date(context, row['deadline']),
         ),
         if (row['closedAt'] != null)
-          Text('Closed ${_date(context, row['closedAt'])}'),
+          AppText('Closed ${_date(context, row['closedAt'])}'),
       ],
     );
   }
@@ -479,8 +485,8 @@ Widget _summaryLine(IconData icon, String? label, String value) => Row(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (label != null) Text(label),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+          if (label != null) AppText(label),
+          AppText(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ],
       ),
     ),
@@ -704,7 +710,7 @@ class _BloodFormState extends State<_BloodForm> {
         children: [
           _panel(
             context,
-            const Text(
+            const AppText(
               'Enter the details provided by the hospital or blood bank. You can review everything before publishing.',
             ),
           ),
@@ -762,7 +768,7 @@ class _BloodFormState extends State<_BloodForm> {
             name: (city) => city,
             onSelected: (_) => _cityFocus.unfocus(),
           ),
-          const Text(
+          const AppText(
             'Needed by',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
@@ -781,7 +787,7 @@ class _BloodFormState extends State<_BloodForm> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Text(
+                  child: AppText(
                     _deadline == null
                         ? 'Choose date and time'
                         : _date(context, _deadline!.toIso8601String()),
@@ -797,7 +803,7 @@ class _BloodFormState extends State<_BloodForm> {
           ),
           const Padding(
             padding: EdgeInsets.only(top: 6, bottom: 16),
-            child: Text('The request closes automatically at this time.'),
+            child: AppText('The request closes automatically at this time.'),
           ),
           _field(
             'Your contact method (optional)',
@@ -822,7 +828,7 @@ class _BloodFormState extends State<_BloodForm> {
           ),
           FilledButton(
             onPressed: _preview,
-            child: const Text('Preview request'),
+            child: const AppText('Preview request'),
           ),
         ],
       ),
@@ -857,9 +863,9 @@ Widget _typeAhead<T extends Object>({
         maxLength: limit,
         onFieldSubmitted: (_) => submit(),
         decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          helperText: helper,
+          labelText: label.tr(context),
+          hintText: hint.tr(context),
+          helperText: helper.tr(context),
           helperMaxLines: 2,
           border: const OutlineInputBorder(),
           suffixIcon: const Icon(Icons.search),
@@ -891,10 +897,10 @@ Widget _typeAhead<T extends Object>({
                       dense: true,
                       selected:
                           AutocompleteHighlightedOption.of(context) == index,
-                      title: Text(name(entry)),
+                      title: AppText(name(entry)),
                       subtitle: detail == null || detail.isEmpty
                           ? null
-                          : Text(detail),
+                          : AppText(detail),
                       onTap: () => select(entry),
                     );
                   },
@@ -924,10 +930,10 @@ Widget _field(
     maxLength: limit,
     keyboardType: keyboard,
     decoration: InputDecoration(
-      labelText: label,
+      labelText: label.trCurrent,
       counterText: '',
       suffixIcon: suffixIcon,
-      helperText: helper,
+      helperText: helper?.trCurrent,
       helperMaxLines: 2,
       border: const OutlineInputBorder(),
     ),
@@ -949,14 +955,14 @@ Widget _choice(
     initialValue: selected,
     isExpanded: true,
     decoration: InputDecoration(
-      labelText: label,
+      labelText: label.trCurrent,
       border: const OutlineInputBorder(),
     ),
     items: values
         .map(
           (value) => DropdownMenuItem(
             value: value,
-            child: Text(value.isEmpty ? 'I don’t know' : value),
+            child: AppText(value.isEmpty ? 'I don’t know' : value),
           ),
         )
         .toList(),
@@ -1006,20 +1012,20 @@ class _PreviewRequestState extends State<_PreviewRequest> {
       children: [
         _panel(context, _RequestSummary(row: widget.data, detailed: true)),
         if (widget.data['note'] != '')
-          _panel(context, Text('${widget.data['note']}')),
+          _panel(context, AppText('${widget.data['note']}')),
         const Padding(
           padding: EdgeInsets.only(bottom: 12),
-          child: Text(
+          child: AppText(
             'People can see your request after you publish it. Users with app notifications enabled may receive an alert. The blood bank confirms donor suitability.',
           ),
         ),
         FilledButton(
           onPressed: _busy ? null : _publish,
-          child: Text(_busy ? 'Publishing…' : 'Publish request'),
+          child: AppText(_busy ? 'Publishing…' : 'Publish request'),
         ),
         OutlinedButton(
           onPressed: _busy ? null : () => Navigator.pop(context),
-          child: const Text('Edit details'),
+          child: const AppText('Edit details'),
         ),
       ],
     ),
@@ -1060,8 +1066,8 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
       final confirm = await showDialog<bool>(
         context: context,
         builder: (dialog) => AlertDialog(
-          title: Text(label),
-          content: Text(
+          title: AppText(label),
+          content: AppText(
             operation == 'escalate'
                 ? 'Notify opted-in users in the hospital’s city once.'
                 : 'This closes the request and prevents new offers.',
@@ -1069,11 +1075,11 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialog, false),
-              child: const Text('Back'),
+              child: const AppText('Back'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialog, true),
-              child: Text(label),
+              child: AppText(label),
             ),
           ],
         ),
@@ -1151,7 +1157,7 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
           return Center(
             child: TextButton(
               onPressed: _refresh,
-              child: Text(
+              child: AppText(
                 error is AlertsApiException
                     ? '${error.message} · Retry'
                     : 'Could not load request. Retry',
@@ -1174,11 +1180,11 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
             children: [
               _panel(context, _RequestSummary(row: row, detailed: true)),
               if ((row['note'] as String? ?? '').isNotEmpty)
-                _panel(context, Text(row['note'] as String)),
+                _panel(context, AppText(row['note'] as String)),
               if (!open)
                 _panel(
                   context,
-                  const Text(
+                  const AppText(
                     'This request is closed. New offers and sharing are disabled.',
                   ),
                 ),
@@ -1190,13 +1196,13 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
                   ),
                 ),
               if (open && !own) ...[
-                const Text(
+                const AppText(
                   'The blood bank confirms donor eligibility and compatibility.',
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: _busy || row['responded'] == true ? null : _offer,
-                  child: Text(
+                  child: AppText(
                     row['responded'] == true
                         ? 'Offer sent'
                         : 'I may be able to donate',
@@ -1207,13 +1213,13 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _share,
                   icon: const Icon(Icons.share_outlined),
-                  label: const Text('Share request'),
+                  label: const AppText('Share request'),
                 ),
               if (own) ...[
                 if ((row['contact'] as String? ?? '').isNotEmpty)
-                  Text('Your contact method: ${row['contact']}'),
+                  AppText('Your contact method: ${row['contact']}'),
                 const SizedBox(height: 12),
-                Text(
+                AppText(
                   '${offers.length} offers to help',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -1225,9 +1231,9 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.person_outline),
                       title: SelectableText('${offer['contact']}'),
-                      subtitle: Text(_date(context, offer['offeredAt'])),
+                      subtitle: AppText(_date(context, offer['offeredAt'])),
                       trailing: offer['contacted'] == true
-                          ? const Chip(label: Text('Contacted'))
+                          ? const Chip(label: AppText('Contacted'))
                           : open
                           ? TextButton(
                               onPressed: _busy
@@ -1236,7 +1242,7 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
                                       'contacted',
                                       responder: offer['id'] as String,
                                     ),
-                              child: const Text('Mark contacted'),
+                              child: const AppText('Mark contacted'),
                             )
                           : null,
                     ),
@@ -1244,17 +1250,17 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
                 if (open) ...[
                   FilledButton(
                     onPressed: _busy ? null : () => _change('fulfilled'),
-                    child: const Text('Mark fulfilled'),
+                    child: const AppText('Mark fulfilled'),
                   ),
                   OutlinedButton(
                     onPressed: _busy ? null : () => _change('cancelled'),
-                    child: const Text('Cancel request'),
+                    child: const AppText('Cancel request'),
                   ),
                   if (row['canEscalate'] == true)
                     OutlinedButton.icon(
                       onPressed: _busy ? null : () => _change('escalate'),
                       icon: const Icon(Icons.campaign_outlined),
-                      label: const Text('Send community share alert'),
+                      label: const AppText('Send community share alert'),
                     ),
                 ],
               ],
@@ -1284,14 +1290,14 @@ class _OfferDialogState extends State<_OfferDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Offer to donate'),
+    title: const AppText('Offer to donate'),
     content: Form(
       key: _form,
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            const AppText(
               'Your contact method is shared with the requester. The blood bank decides whether you can donate.',
             ),
             const SizedBox(height: 12),
@@ -1303,7 +1309,7 @@ class _OfferDialogState extends State<_OfferDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: const AppText('Cancel'),
       ),
       FilledButton(
         onPressed: () {
@@ -1311,7 +1317,7 @@ class _OfferDialogState extends State<_OfferDialog> {
             Navigator.pop(context, _contact.text.trim());
           }
         },
-        child: const Text('Send offer'),
+        child: const AppText('Send offer'),
       ),
     ],
   );
@@ -1392,18 +1398,18 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
           return Center(
             child: TextButton(
               onPressed: () => setState(() => _load = _read()),
-              child: const Text('Could not load settings. Retry'),
+              child: const AppText('Could not load settings. Retry'),
             ),
           );
         }
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(
+            AppText(
               'Choose what you share',
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const Text(
+            const AppText(
               'Set your blood group, city, and the alerts you want to receive.',
             ),
             const SizedBox(height: 12),
@@ -1419,7 +1425,7 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
                     (v) => setState(() => _group = v ?? ''),
                   ),
                   if (_group.isNotEmpty)
-                    const Text('Self-entered · Unverified'),
+                    const AppText('Self-entered · Unverified'),
                   const SizedBox(height: 12),
                   _field('Preferred city', _city, limit: 80, optional: true),
                 ],
@@ -1429,8 +1435,8 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
               context,
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Available to donate'),
-                subtitle: const Text(
+                title: const AppText('Available to donate'),
+                subtitle: const AppText(
                   'Turn off when you want to pause donor matching.',
                 ),
                 value: _available,
@@ -1441,8 +1447,8 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
               context,
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Potential donor alerts'),
-                subtitle: const Text(
+                title: const AppText('Potential donor alerts'),
+                subtitle: const AppText(
                   'Receive requests for your selected blood group.',
                 ),
                 value: _donor,
@@ -1453,8 +1459,8 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
               context,
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Community share alerts'),
-                subtitle: const Text(
+                title: const AppText('Community share alerts'),
+                subtitle: const AppText(
                   'Help spread requests in your preferred city.',
                 ),
                 value: _share,
@@ -1464,7 +1470,7 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'Saving…' : 'Save settings'),
+              child: AppText(_busy ? 'Saving…' : 'Save settings'),
             ),
           ],
         );
@@ -1492,19 +1498,19 @@ class _ReferenceDialogState extends State<_ReferenceDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Open a shared request'),
+    title: const AppText('Open a shared request'),
     content: Form(
       key: _form,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          const AppText(
             'If someone sent you a blood request, paste the reference from their message to view it.',
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _reference,
-            decoration: const InputDecoration(labelText: 'Request reference'),
+            decoration: InputDecoration(labelText: 'Request reference'.tr(context)),
             validator: (value) =>
                 RegExp(r'^[a-fA-F0-9]{24}$').hasMatch(value?.trim() ?? '')
                 ? null
@@ -1516,7 +1522,7 @@ class _ReferenceDialogState extends State<_ReferenceDialog> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Cancel'),
+        child: const AppText('Cancel'),
       ),
       FilledButton(
         onPressed: () {
@@ -1524,7 +1530,7 @@ class _ReferenceDialogState extends State<_ReferenceDialog> {
             Navigator.pop(context, _reference.text.trim());
           }
         },
-        child: const Text('Open'),
+        child: const AppText('Open'),
       ),
     ],
   );

@@ -1,7 +1,7 @@
 name: pakistanone
 description: "PakistanOne citizen services app."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.9.2
@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
   connectivity_plus: ^7.1.1
   cupertino_icons: ^1.0.8
   flutter_map: ^8.3.1

@@ -24,11 +24,15 @@ void main() {
     }
     await tester.ensureVisible(find.text('Health Services'));
     await tester.tap(find.text('Health Services'));
-    await tester.pumpAndSettle();
+    // The portal contains continuously animated/loading widgets, so settling
+    // is not expected. Pump enough frames for route navigation instead.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(HealthHomeScreen), findsOneWidget);
     expect(find.text('HEALTH PORTAL'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    // Flush the push-registration timeout started by HomeScreen.
+    await tester.pump(const Duration(seconds: 30));
   });
 
   testWidgets('health route opens the real portal', (tester) async {

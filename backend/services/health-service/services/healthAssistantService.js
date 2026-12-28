@@ -29,6 +29,10 @@ class HealthAssistantService {
     const apiKey = dependencies.apiKey ?? process.env.GEMINI_API_KEY;
     if (!apiKey) { const error = new Error('Health Assistant is not configured yet.'); error.status = 503; throw error; }
     const context = await (dependencies.retrieve || this.retrieve.bind(this))(question.trim());
+    const language = { ur: 'Urdu used in Pakistan', en: 'English' }[dependencies.preferredLanguage];
+    const instruction = language
+      ? `${this.instruction} Use ${language} for the response even if the question uses a different language.`
+      : this.instruction;
     const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
     if (!/^[a-zA-Z0-9.-]+$/.test(model)) throw new Error('Invalid assistant model configuration');
     const request = dependencies.generate || (async payload => {
@@ -37,7 +41,7 @@ class HealthAssistantService {
       });
       return response.data;
     });
-    const response = await request({ systemInstruction: { parts: [{ text: this.instruction }] },
+    const response = await request({ systemInstruction: { parts: [{ text: instruction }] },
       contents: [{ role: 'user', parts: [{ text: 'DATABASE_CONTEXT: ' + JSON.stringify(context) + '\nQUESTION: ' + question.trim() }] }],
       generationConfig: { maxOutputTokens: 700, temperature: 0.2, ...(model === 'gemini-2.5-flash' ? { thinkingConfig: { thinkingBudget: 0 } } : {}) },
     });

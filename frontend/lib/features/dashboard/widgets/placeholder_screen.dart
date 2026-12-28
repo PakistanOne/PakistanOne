@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class PlaceholderScreen extends StatelessWidget {
   final String title;
 
@@ -11,12 +13,12 @@ class PlaceholderScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
-        title: Text(title),
+        title: AppText(title),
         backgroundColor: AppColors.primaryGreen,
         foregroundColor: Colors.white,
       ),
       body: Center(
-        child: Text(
+        child: AppText(
           'This is the $title',
           style: const TextStyle(fontSize: 18, color: AppColors.textDark),
         ),

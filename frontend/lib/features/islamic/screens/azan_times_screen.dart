@@ -4,6 +4,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
+
 class AzanTimesScreen extends StatefulWidget {
   const AzanTimesScreen({super.key});
 
@@ -18,13 +22,13 @@ class _AzanTimesScreenState extends State<AzanTimesScreen> {
   static const Color borderGreen = Color(0xFFCFE5DA);
   static const Color textDark = Color(0xFF17231D);
   static const Color textGrey = Color(0xFF7D8983);
-static const String azanHeroImage =
-    'https://res.cloudinary.com/njljfdyb/image/upload/v1791109811/image3_pevoxc.jpg';
+  static const String azanHeroImage =
+      'https://res.cloudinary.com/njljfdyb/image/upload/v1791109811/image3_pevoxc.jpg';
   // Because you run Flutter with:
   // --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
   static const String apiGatewayUrl = String.fromEnvironment(
     'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
+    defaultValue: 'https://pakistanone.kpitb.online',
   );
 
   bool _isLoading = true;
@@ -329,7 +333,7 @@ static const String azanHeroImage =
               ),
             ),
           ),
-          const Text(
+          const AppText(
             'Azan Times',
             style: TextStyle(
               fontSize: 20,
@@ -341,7 +345,7 @@ static const String azanHeroImage =
           Align(
             alignment: Alignment.centerRight,
             child: IconButton(
-              tooltip: 'Refresh',
+              tooltip: 'Refresh'.tr(context),
               onPressed: _loadPrayerTimes,
               icon: const Icon(
                 Icons.refresh_rounded,
@@ -356,150 +360,145 @@ static const String azanHeroImage =
   }
 
   Widget _buildAzanHeroBanner() {
-  return Container(
-    width: double.infinity,
-    constraints: const BoxConstraints(minHeight: 112),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(23),
-      boxShadow: [
-        BoxShadow(
-          color: primaryGreen.withValues(alpha: 0.10),
-          blurRadius: 16,
-          offset: const Offset(0, 6),
-        ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(23),
-      child: Stack(
-        alignment: Alignment.centerLeft,
-        children: [
-          // =========================================================
-          // BACKGROUND IMAGE
-          // =========================================================
-          Positioned.fill(
-            child: Image.network(
-              azanHeroImage,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        darkGreen,
-                        Color(0xFF16865B),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-
-          // =========================================================
-          // GREEN OVERLAY
-          // Keeps the image subtle like the Education module
-          // =========================================================
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    darkGreen.withValues(alpha: 0.92),
-                    primaryGreen.withValues(alpha: 0.78),
-                    const Color(0xFF16865B).withValues(alpha: 0.58),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // =========================================================
-          // VERY SUBTLE MOSQUE EFFECT
-          // =========================================================
-          Positioned(
-            right: -12,
-            top: -8,
-            child: ExcludeSemantics(
-              child: Icon(
-                Icons.mosque_rounded,
-                size: 112,
-                color: Colors.white.withValues(alpha: 0.05),
-              ),
-            ),
-          ),
-
-          // =========================================================
-          // TEXT
-          // =========================================================
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.22),
-                    ),
-                  ),
-                  child: const Text(
-                    'DAILY PRAYER',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.0,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 9),
-
-                const Text(
-                  'Answer the Call to Prayer',
-                  style: TextStyle(
-                    fontSize: 18,
-                    height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                    color: Colors.white,
-                  ),
-                ),
-
-                const SizedBox(height: 5),
-
-                const Text(
-                  'Stay connected with today’s prayer times.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    height: 1.4,
-                    fontWeight: FontWeight.w400,
-                    color: Color(0xFFD7F1E6),
-                  ),
-                ),
-              ],
-            ),
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 112),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(23),
+        boxShadow: [
+          BoxShadow(
+            color: primaryGreen.withValues(alpha: 0.10),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-    ),
-  );
-}
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(23),
+        child: Stack(
+          alignment: Alignment.centerLeft,
+          children: [
+            // =========================================================
+            // BACKGROUND IMAGE
+            // =========================================================
+            Positioned.fill(
+              child: Image.network(
+                azanHeroImage,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [darkGreen, Color(0xFF16865B)],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            // =========================================================
+            // GREEN OVERLAY
+            // Keeps the image subtle like the Education module
+            // =========================================================
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      darkGreen.withValues(alpha: 0.92),
+                      primaryGreen.withValues(alpha: 0.78),
+                      const Color(0xFF16865B).withValues(alpha: 0.58),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // =========================================================
+            // VERY SUBTLE MOSQUE EFFECT
+            // =========================================================
+            Positioned(
+              right: -12,
+              top: -8,
+              child: ExcludeSemantics(
+                child: Icon(
+                  Icons.mosque_rounded,
+                  size: 112,
+                  color: Colors.white.withValues(alpha: 0.05),
+                ),
+              ),
+            ),
+
+            // =========================================================
+            // TEXT
+            // =========================================================
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: const AppText(
+                      'DAILY PRAYER',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 9),
+
+                  const AppText(
+                    'Answer the Call to Prayer',
+                    style: TextStyle(
+                      fontSize: 18,
+                      height: 1.2,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.3,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  const SizedBox(height: 5),
+
+                  const AppText(
+                    'Stay connected with today’s prayer times.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      height: 1.4,
+                      fontWeight: FontWeight.w400,
+                      color: Color(0xFFD7F1E6),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildLoading() {
     return const SizedBox(
       height: 450,
@@ -532,7 +531,7 @@ static const String azanHeroImage =
             ),
           ),
           const SizedBox(height: 15),
-          Text(
+          AppText(
             _errorMessage ?? 'Something went wrong.',
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -545,7 +544,7 @@ static const String azanHeroImage =
           OutlinedButton.icon(
             onPressed: _loadPrayerTimes,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+            label: const AppText('Try Again'),
             style: OutlinedButton.styleFrom(
               foregroundColor: primaryGreen,
               side: const BorderSide(color: borderGreen),
@@ -568,7 +567,7 @@ static const String azanHeroImage =
             spacing: 10,
             runSpacing: 4,
             children: [
-              Text(
+              AppText(
                 _formattedDate(_now),
                 style: const TextStyle(fontSize: 10, color: textGrey),
               ),
@@ -584,7 +583,7 @@ static const String azanHeroImage =
                     ),
                     SizedBox(width: 3),
                     Flexible(
-                      child: Text(
+                      child: AppText(
                         'Abbottabad, Pakistan',
                         style: TextStyle(fontSize: 10, color: textGrey),
                       ),
@@ -652,7 +651,7 @@ static const String azanHeroImage =
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   title,
                   style: const TextStyle(
                     fontSize: 10,
@@ -664,7 +663,7 @@ static const String azanHeroImage =
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: AppText(
                     time,
                     maxLines: 1,
                     style: const TextStyle(
@@ -693,7 +692,7 @@ static const String azanHeroImage =
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        const AppText(
           'Today\'s Azan Times',
           style: TextStyle(
             fontSize: 17,
@@ -787,7 +786,7 @@ static const String azanHeroImage =
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               name,
               style: TextStyle(
                 fontSize: 13,
@@ -796,7 +795,7 @@ static const String azanHeroImage =
               ),
             ),
           ),
-          Text(
+          AppText(
             _formatTime(time),
             style: TextStyle(
               fontSize: 13,
@@ -937,7 +936,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      const AppText(
                         'NEXT PRAYER',
                         style: TextStyle(
                           fontSize: 9,
@@ -947,7 +946,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      AppText(
                         widget.prayerName,
                         style: const TextStyle(
                           fontSize: 19,
@@ -961,7 +960,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      AppText(
                         widget.countdown,
                         style: const TextStyle(
                           fontSize: 27,
@@ -972,7 +971,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      const AppText(
                         'Time remaining',
                         style: TextStyle(
                           fontSize: 10,

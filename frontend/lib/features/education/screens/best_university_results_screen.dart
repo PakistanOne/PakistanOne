@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
 class BestUniversityResultsScreen extends StatelessWidget {
   final List<Map<String, dynamic>> recommendations;
   final Map<String, dynamic> response;
@@ -16,10 +18,7 @@ class BestUniversityResultsScreen extends StatelessWidget {
     required this.preferredCity,
   });
 
-  num? _readNumber(
-    Map<String, dynamic> item,
-    List<String> keys,
-  ) {
+  num? _readNumber(Map<String, dynamic> item, List<String> keys) {
     for (final key in keys) {
       final value = item[key];
 
@@ -49,10 +48,7 @@ class BestUniversityResultsScreen extends StatelessWidget {
       return !withinBudget;
     }
 
-    final fee = _readNumber(
-      item,
-      const ['semesterFee', 'fee', 'programFee'],
-    );
+    final fee = _readNumber(item, const ['semesterFee', 'fee', 'programFee']);
 
     if (fee == null || enteredBudget <= 0) {
       return false;
@@ -85,9 +81,7 @@ class BestUniversityResultsScreen extends StatelessWidget {
     final withinBudget = recommendations
         .where((item) => !_isAboveBudget(item))
         .toList();
-    final fundingRequired = recommendations
-        .where(_isAboveBudget)
-        .toList();
+    final fundingRequired = recommendations.where(_isAboveBudget).toList();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F8F5),
@@ -97,12 +91,9 @@ class BestUniversityResultsScreen extends StatelessWidget {
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
         titleSpacing: 0,
-        title: const Text(
+        title: const AppText(
           'Your University Matches',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
       ),
       body: ListView(
@@ -131,20 +122,19 @@ class BestUniversityResultsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               ...withinBudget.asMap().entries.map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: _UniversityMatchCard(
-                        rank: entry.key + 1,
-                        recommendation: entry.value,
-                        enteredBudget: enteredBudget,
-                        fundingRequired: false,
-                      ),
-                    ),
+                (entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _UniversityMatchCard(
+                    rank: entry.key + 1,
+                    recommendation: entry.value,
+                    enteredBudget: enteredBudget,
+                    fundingRequired: false,
                   ),
+                ),
+              ),
             ],
             if (fundingRequired.isNotEmpty) ...[
-              if (withinBudget.isNotEmpty)
-                const SizedBox(height: 6),
+              if (withinBudget.isNotEmpty) const SizedBox(height: 6),
               const _SectionTitle(
                 icon: Icons.workspace_premium_rounded,
                 title: 'Academic matches needing funding',
@@ -154,16 +144,16 @@ class BestUniversityResultsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               ...fundingRequired.asMap().entries.map(
-                    (entry) => Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: _UniversityMatchCard(
-                        rank: withinBudget.length + entry.key + 1,
-                        recommendation: entry.value,
-                        enteredBudget: enteredBudget,
-                        fundingRequired: true,
-                      ),
-                    ),
+                (entry) => Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: _UniversityMatchCard(
+                    rank: withinBudget.length + entry.key + 1,
+                    recommendation: entry.value,
+                    enteredBudget: enteredBudget,
+                    fundingRequired: true,
                   ),
+                ),
+              ),
             ],
           ],
         ],
@@ -197,18 +187,14 @@ class _ResultsSummaryCard extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF005F36),
-            Color(0xFF008B50),
-          ],
+          colors: [Color(0xFF005F36), Color(0xFF008B50)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(23),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF006B3C)
-                .withValues(alpha: 0.18),
+            color: const Color(0xFF006B3C).withValues(alpha: 0.18),
             blurRadius: 20,
             offset: const Offset(0, 9),
           ),
@@ -236,7 +222,7 @@ class _ResultsSummaryCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       '$total university matches found',
                       style: const TextStyle(
                         color: Colors.white,
@@ -245,7 +231,7 @@ class _ResultsSummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    AppText(
                       '$withinBudget within budget • $fundingRequired may need funding',
                       style: const TextStyle(
                         color: Color(0xFFE1F4E9),
@@ -262,10 +248,7 @@ class _ResultsSummaryCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _SummaryChip(
-                icon: Icons.school_outlined,
-                text: desiredProgram,
-              ),
+              _SummaryChip(icon: Icons.school_outlined, text: desiredProgram),
               _SummaryChip(
                 icon: Icons.location_on_outlined,
                 text: preferredCity,
@@ -286,24 +269,16 @@ class _SummaryChip extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _SummaryChip({
-    required this.icon,
-    required this.text,
-  });
+  const _SummaryChip({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.16),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -312,7 +287,7 @@ class _SummaryChip extends StatelessWidget {
           const SizedBox(width: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 180),
-            child: Text(
+            child: AppText(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -361,7 +336,7 @@ class _SectionTitle extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 title,
                 style: const TextStyle(
                   fontSize: 16,
@@ -370,7 +345,7 @@ class _SectionTitle extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              AppText(
                 subtitle,
                 style: const TextStyle(
                   fontSize: 11.3,
@@ -399,10 +374,7 @@ class _UniversityMatchCard extends StatelessWidget {
     required this.fundingRequired,
   });
 
-  String _text(
-    List<dynamic> values, {
-    String fallback = 'Not available',
-  }) {
+  String _text(List<dynamic> values, {String fallback = 'Not available'}) {
     for (final value in values) {
       if (value == null) {
         continue;
@@ -458,14 +430,11 @@ class _UniversityMatchCard extends StatelessWidget {
   }
 
   String _campusImage(String universityName) {
-    final customImage = _text(
-      [
-        recommendation['imageUrl'],
-        recommendation['universityImage'],
-        recommendation['image'],
-      ],
-      fallback: '',
-    );
+    final customImage = _text([
+      recommendation['imageUrl'],
+      recommendation['universityImage'],
+      recommendation['image'],
+    ], fallback: '');
 
     if (customImage.isNotEmpty) {
       return customImage;
@@ -488,8 +457,7 @@ class _UniversityMatchCard extends StatelessWidget {
       return const Color(0xFF087443);
     }
 
-    if (normalized.contains('moderate') ||
-        normalized.contains('possible')) {
+    if (normalized.contains('moderate') || normalized.contains('possible')) {
       return const Color(0xFFC77800);
     }
 
@@ -523,33 +491,24 @@ class _UniversityMatchCard extends StatelessWidget {
       recommendation['instituteName'],
       recommendation['name'],
     ]);
-    final city = _text(
-      [
-        recommendation['universityCity'],
-        recommendation['city'],
-      ],
-      fallback: '',
-    );
-    final address = _text(
-      [
-        recommendation['universityAddress'],
-        recommendation['address'],
-      ],
-      fallback: '',
-    );
+    final city = _text([
+      recommendation['universityCity'],
+      recommendation['city'],
+    ], fallback: '');
+    final address = _text([
+      recommendation['universityAddress'],
+      recommendation['address'],
+    ], fallback: '');
     final program = _text([
       recommendation['programName'],
       recommendation['selectedProgram'],
       recommendation['program'],
     ]);
-    final level = _text(
-      [
-        recommendation['recommendationLevel'],
-        recommendation['recommendation'],
-        recommendation['status'],
-      ],
-      fallback: 'Recommended',
-    );
+    final level = _text([
+      recommendation['recommendationLevel'],
+      recommendation['recommendation'],
+      recommendation['status'],
+    ], fallback: 'Recommended');
     final aggregate = _number([
       recommendation['calculatedAggregate'],
       recommendation['aggregate'],
@@ -571,17 +530,12 @@ class _UniversityMatchCard extends StatelessWidget {
       recommendation['minimumIntermediatePercentage'],
       recommendation['minimumMarks'],
     ]);
-    final admissionStatus = _text(
-      [recommendation['admissionStatus']],
-      fallback: 'Not confirmed',
-    );
-    final lastDate = _text(
-      [recommendation['lastDateToApply']],
-      fallback: '',
-    );
+    final admissionStatus = _text([
+      recommendation['admissionStatus'],
+    ], fallback: 'Not confirmed');
+    final lastDate = _text([recommendation['lastDateToApply']], fallback: '');
     final scholarships = _list(
-      recommendation['scholarships'] ??
-          recommendation['matchingScholarships'],
+      recommendation['scholarships'] ?? recommendation['matchingScholarships'],
     );
     final reasons = _list(recommendation['reasons']);
     final levelColor = _levelColor(level);
@@ -634,10 +588,7 @@ class _UniversityMatchCard extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            Color(0x18000000),
-                            Color(0xC9003220),
-                          ],
+                          colors: [Color(0x18000000), Color(0xC9003220)],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                         ),
@@ -655,7 +606,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: Text(
+                      child: AppText(
                         '$rank',
                         style: const TextStyle(
                           color: Color(0xFF006B3C),
@@ -671,7 +622,7 @@ class _UniversityMatchCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           universityName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -693,7 +644,7 @@ class _UniversityMatchCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Expanded(
-                                child: Text(
+                                child: AppText(
                                   city,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -721,10 +672,7 @@ class _UniversityMatchCard extends StatelessWidget {
                     spacing: 7,
                     runSpacing: 7,
                     children: [
-                      _Badge(
-                        label: level,
-                        color: levelColor,
-                      ),
+                      _Badge(label: level, color: levelColor),
                       _Badge(
                         label: fundingRequired
                             ? 'Funding needed'
@@ -735,8 +683,7 @@ class _UniversityMatchCard extends StatelessWidget {
                       ),
                       if (matchScore != null)
                         _Badge(
-                          label:
-                              '${matchScore.toStringAsFixed(0)}% match',
+                          label: '${matchScore.toStringAsFixed(0)}% match',
                           color: const Color(0xFF365EAF),
                         ),
                     ],
@@ -769,7 +716,7 @@ class _UniversityMatchCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              const AppText(
                                 'Matched program',
                                 style: TextStyle(
                                   fontSize: 10.5,
@@ -777,7 +724,7 @@ class _UniversityMatchCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              AppText(
                                 program,
                                 style: const TextStyle(
                                   fontSize: 13.5,
@@ -868,7 +815,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             fundingRequired
                                 ? 'This university matches your academic profile, but its semester fee is above your PKR ${_formatAmount(enteredBudget)} budget. Apply only after checking merit-based, need-based or university financial-aid options.'
                                 : 'This option matches your academic profile and is within your entered semester budget.',
@@ -912,7 +859,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 7),
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             address,
                             style: const TextStyle(
                               fontSize: 11.5,
@@ -934,19 +881,12 @@ class _UniversityMatchCard extends StatelessWidget {
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       onPressed: () => _showSelectionProof(context),
-                      icon: const Icon(
-                        Icons.insights_rounded,
-                        size: 19,
-                      ),
-                      label: const Text('View Selection Proof'),
+                      icon: const Icon(Icons.insights_rounded, size: 19),
+                      label: const AppText('View Selection Proof'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF006B3C),
-                        side: const BorderSide(
-                          color: Color(0xFFC7DDCF),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 13,
-                        ),
+                        side: const BorderSide(color: Color(0xFFC7DDCF)),
+                        padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(15),
                         ),
@@ -960,13 +900,13 @@ class _UniversityMatchCard extends StatelessWidget {
                   if (reasons.isNotEmpty) ...[
                     const SizedBox(height: 9),
                     Theme(
-                      data: Theme.of(context).copyWith(
-                        dividerColor: Colors.transparent,
-                      ),
+                      data: Theme.of(
+                        context,
+                      ).copyWith(dividerColor: Colors.transparent),
                       child: ExpansionTile(
                         tilePadding: EdgeInsets.zero,
                         childrenPadding: const EdgeInsets.only(bottom: 2),
-                        title: const Text(
+                        title: const AppText(
                           'Why this university?',
                           style: TextStyle(
                             fontSize: 13.5,
@@ -980,8 +920,7 @@ class _UniversityMatchCard extends StatelessWidget {
                               (reason) => Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Row(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Icon(
                                       fundingRequired
@@ -994,7 +933,7 @@ class _UniversityMatchCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
-                                      child: Text(
+                                      child: AppText(
                                         reason.toString(),
                                         style: const TextStyle(
                                           fontSize: 11.5,
@@ -1025,26 +964,18 @@ class _Badge extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _Badge({
-    required this.label,
-    required this.color,
-  });
+  const _Badge({required this.label, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: color.withValues(alpha: 0.22),
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.22)),
       ),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(
           color: color,
@@ -1075,28 +1006,19 @@ class _MetricBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF6F9F7),
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: const Color(0xFFE1EAE5),
-        ),
+        border: Border.all(color: const Color(0xFFE1EAE5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 19,
-            color: const Color(0xFF006B3C),
-          ),
+          Icon(icon, size: 19, color: const Color(0xFF006B3C)),
           const SizedBox(height: 7),
-          Text(
+          AppText(
             label,
-            style: const TextStyle(
-              fontSize: 9.8,
-              color: Color(0xFF758079),
-            ),
+            style: const TextStyle(fontSize: 9.8, color: Color(0xFF758079)),
           ),
           const SizedBox(height: 3),
-          Text(
+          AppText(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1116,35 +1038,23 @@ class _InformationPill extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _InformationPill({
-    required this.icon,
-    required this.label,
-  });
+  const _InformationPill({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 9,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
       decoration: BoxDecoration(
         color: const Color(0xFFF4F8F5),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(
-          color: const Color(0xFFDDE7E1),
-        ),
+        border: Border.all(color: const Color(0xFFDDE7E1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 15,
-            color: const Color(0xFF006B3C),
-          ),
+          Icon(icon, size: 15, color: const Color(0xFF006B3C)),
           const SizedBox(width: 6),
-          Text(
+          AppText(
             label,
             style: const TextStyle(
               fontSize: 10.5,
@@ -1200,9 +1110,7 @@ class _ScholarshipSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF8F5ED),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFEADFC5),
-        ),
+        border: Border.all(color: const Color(0xFFEADFC5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1215,7 +1123,7 @@ class _ScholarshipSection extends StatelessWidget {
                 color: Color(0xFF9B640B),
               ),
               SizedBox(width: 8),
-              Text(
+              AppText(
                 'Scholarship and funding options',
                 style: TextStyle(
                   fontSize: 12.8,
@@ -1227,7 +1135,7 @@ class _ScholarshipSection extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           if (scholarships.isEmpty)
-            const Text(
+            const AppText(
               'Scholarship information is not currently listed for this program. Check the institute scholarship section for available merit-based or need-based support.',
               style: TextStyle(
                 fontSize: 11.3,
@@ -1236,54 +1144,52 @@ class _ScholarshipSection extends StatelessWidget {
               ),
             )
           else
-            ...scholarships.take(4).map(
-              (scholarship) {
-                final detail = _scholarshipDetail(scholarship);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 5),
-                        child: Icon(
-                          Icons.circle,
-                          size: 7,
-                          color: Color(0xFF9B640B),
-                        ),
+            ...scholarships.take(4).map((scholarship) {
+              final detail = _scholarshipDetail(scholarship);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 5),
+                      child: Icon(
+                        Icons.circle,
+                        size: 7,
+                        color: Color(0xFF9B640B),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _scholarshipTitle(scholarship),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppText(
+                            _scholarshipTitle(scholarship),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF65430C),
+                            ),
+                          ),
+                          if (detail.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            AppText(
+                              detail,
                               style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF65430C),
+                                fontSize: 10.5,
+                                height: 1.35,
+                                color: Color(0xFF806A45),
                               ),
                             ),
-                            if (detail.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                detail,
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  height: 1.35,
-                                  color: Color(0xFF806A45),
-                                ),
-                              ),
-                            ],
                           ],
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              },
-            ),
+                    ),
+                  ],
+                ),
+              );
+            }),
         ],
       ),
     );
@@ -1311,10 +1217,7 @@ class _SelectionProofSheet extends StatelessWidget {
     return value is List ? value : const [];
   }
 
-  String _text(
-    List<dynamic> values, {
-    String fallback = 'Not available',
-  }) {
+  String _text(List<dynamic> values, {String fallback = 'Not available'}) {
     for (final value in values) {
       if (value == null) {
         continue;
@@ -1508,9 +1411,7 @@ class _SelectionProofSheet extends StatelessWidget {
         return Container(
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(28),
-            ),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
             children: [
@@ -1548,7 +1449,7 @@ class _SelectionProofSheet extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              const AppText(
                                 'Why this university was selected',
                                 style: TextStyle(
                                   color: Color(0xFF17211C),
@@ -1557,7 +1458,7 @@ class _SelectionProofSheet extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              AppText(
                                 universityName,
                                 style: const TextStyle(
                                   color: Color(0xFF708078),
@@ -1580,11 +1481,9 @@ class _SelectionProofSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFFEAF7F0),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: const Color(0xFFCFE7D9),
-                        ),
+                        border: Border.all(color: const Color(0xFFCFE7D9)),
                       ),
-                      child: const Text(
+                      child: const AppText(
                         'This recommendation is calculated from institute data available in PakistanOne: program requirements, merit formula, budget, admission status and scholarship information.',
                         style: TextStyle(
                           color: Color(0xFF315B48),
@@ -1632,8 +1531,8 @@ class _SelectionProofSheet extends StatelessWidget {
                             value: withinBudget == null
                                 ? 'N/A'
                                 : withinBudget
-                                    ? 'Within budget'
-                                    : 'Funding needed',
+                                ? 'Within budget'
+                                : 'Funding needed',
                             icon: Icons.payments_outlined,
                           ),
                         ),
@@ -1644,7 +1543,10 @@ class _SelectionProofSheet extends StatelessWidget {
                       title: 'Program match',
                       icon: Icons.school_outlined,
                       children: [
-                        _ProofRow(label: 'Matched program', value: matchedProgram),
+                        _ProofRow(
+                          label: 'Matched program',
+                          value: matchedProgram,
+                        ),
                         _ProofRow(label: 'Matched field', value: matchedField),
                         _ProofRow(
                           label: 'Preferred city match',
@@ -1706,8 +1608,8 @@ class _SelectionProofSheet extends StatelessWidget {
                           value: meritDifference == null
                               ? 'Not available'
                               : meritDifference >= 0
-                                  ? '${_formatPercent(meritDifference)} above closing merit'
-                                  : '${_formatPercent(meritDifference.abs())} below closing merit',
+                              ? '${_formatPercent(meritDifference)} above closing merit'
+                              : '${_formatPercent(meritDifference.abs())} below closing merit',
                         ),
                       ],
                     ),
@@ -1729,8 +1631,8 @@ class _SelectionProofSheet extends StatelessWidget {
                           value: budgetDifference == null
                               ? 'Not available'
                               : budgetDifference >= 0
-                                  ? '${_formatAmount(budgetDifference)} remaining'
-                                  : '${_formatAmount(budgetDifference.abs())} above budget',
+                              ? '${_formatAmount(budgetDifference)} remaining'
+                              : '${_formatAmount(budgetDifference.abs())} above budget',
                         ),
                       ],
                     ),
@@ -1806,7 +1708,7 @@ class _SelectionProofSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: const Text('Close'),
+                        child: const AppText('Close'),
                       ),
                     ),
                   ],
@@ -1834,35 +1736,24 @@ class _ProofMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 82,
-      ),
+      constraints: const BoxConstraints(minHeight: 82),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFF6FAF8),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE0EAE4),
-        ),
+        border: Border.all(color: const Color(0xFFE0EAE4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: const Color(0xFF006B3C),
-            size: 20,
-          ),
+          Icon(icon, color: const Color(0xFF006B3C), size: 20),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             label,
-            style: const TextStyle(
-              color: Color(0xFF748078),
-              fontSize: 10.3,
-            ),
+            style: const TextStyle(color: Color(0xFF748078), fontSize: 10.3),
           ),
           const SizedBox(height: 3),
-          Text(
+          AppText(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1897,9 +1788,7 @@ class _ProofSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFE0EAE4),
-        ),
+        border: Border.all(color: const Color(0xFFE0EAE4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1913,15 +1802,11 @@ class _ProofSection extends StatelessWidget {
                   color: const Color(0xFFE5F4EB),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: const Color(0xFF006B3C),
-                ),
+                child: Icon(icon, size: 18, color: const Color(0xFF006B3C)),
               ),
               const SizedBox(width: 9),
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: const TextStyle(
                     color: Color(0xFF17211C),
@@ -1944,10 +1829,7 @@ class _ProofRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _ProofRow({
-    required this.label,
-    required this.value,
-  });
+  const _ProofRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -1958,7 +1840,7 @@ class _ProofRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(
+            child: AppText(
               label,
               style: const TextStyle(
                 color: Color(0xFF748078),
@@ -1969,7 +1851,7 @@ class _ProofRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: AppText(
               value,
               style: const TextStyle(
                 color: Color(0xFF25372E),
@@ -2000,9 +1882,7 @@ class _EmptyResultsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFDDE7E1),
-        ),
+        border: Border.all(color: const Color(0xFFDDE7E1)),
       ),
       child: Column(
         children: [
@@ -2020,7 +1900,7 @@ class _EmptyResultsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-          const Text(
+          const AppText(
             'No eligible match found',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -2030,7 +1910,7 @@ class _EmptyResultsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          Text(
+          AppText(
             matchingPrograms != null && ineligiblePrograms != null
                 ? '$matchingPrograms matching programs were checked, but $ineligiblePrograms did not meet the current eligibility rules. Go back and adjust your marks, program, city or budget.'
                 : 'Go back and adjust your marks, program, city or budget, then search again.',
@@ -2045,7 +1925,7 @@ class _EmptyResultsCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.edit_rounded),
-            label: const Text('Change information'),
+            label: const AppText('Change information'),
           ),
         ],
       ),
