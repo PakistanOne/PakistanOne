@@ -1,5 +1,7 @@
 # PakistanOne backend guide
 
+This is the `fyp100%` assessment branch. The class-based refactor in commit `284819c` covers Alerts and Safety, Education, E-Identity, Health, and Islamic Services. Use the [backend class diagram](../docs/backend-class-diagram.md) alongside the source.
+
 ## Current services
 
 | Component | Default port | Public gateway prefix |
@@ -65,7 +67,7 @@ Copy the .env.example in each service/gateway to a local .env and fill in real v
 - News: PORT and optional APITUBE_API_KEY.
 - Education: PORT, MONGO_URI.
 - Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AUTH_SERVICE_URL, Cloudinary credentials, DOCUMENT_RETENTION_DAYS, and DOCUMENT_EXTENSION_DAYS.
-- Alerts: PORT, MONGO_URI, IDENTITY_SERVICE_URL. See [Alerts API contract](../docs/alerts-safety-plan.md#backend-foundation-api).
+- Alerts: PORT, MONGO_URI, IDENTITY_SERVICE_URL. See [Alerts routes](services/alerts-service/src/routes/alertsRoutes.js).
 - Government: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AI_SERVICE_URL, IDENTITY_SERVICE_URL, AI_CONFIDENCE_THRESHOLD, and optional GOVERNMENT_CRAWL_CRON.
 
 The AI service has no database or `.env` requirement in v1. Run `setup.ps1` once on a new machine, then use `run.ps1`. It is only called privately by Government through `AI_SERVICE_URL`; do not expose port 5004 through the gateway.
