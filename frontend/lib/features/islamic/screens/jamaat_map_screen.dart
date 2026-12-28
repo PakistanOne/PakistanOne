@@ -1,3 +1,5 @@
+import 'package:pakistanone/core/network/api_config.dart';
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:convert';
 import 'dart:async';
 import '../services/jamaat_time_rules.dart';
@@ -38,19 +40,9 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
   //
   // Android phone + local backend:
   //
-  // If you run Flutter using:
-  //
-  // --dart-define=API_GATEWAY_URL=http://YOUR_PC_IP:3000
-  //
-  // that value will be used here.
-  //
-  // Otherwise localhost is used as fallback.
   // ============================================================
 
-  static const String _apiGatewayUrl = String.fromEnvironment(
-    'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
-  );
+  static const _apiGatewayUrl = ApiConfig.gatewayUrl;
 
   final MosqueMapController _mapController = MosqueMapController();
 
@@ -382,7 +374,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
 
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Google Maps could not be opened.')),
+        const SnackBar(content: AppText('Google Maps could not be opened.')),
       );
     }
   }
@@ -435,7 +427,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
     if (result['verificationStatus'] == 'pending') {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
+          content: AppText(
             'Mosque submitted for admin verification. It will appear on the map after approval.',
           ),
         ),
@@ -600,7 +592,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
             ),
           ),
           const Expanded(
-            child: Text(
+            child: AppText(
               'Jamaat Timings',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -719,7 +711,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                     size: 16,
                   ),
                   const SizedBox(width: 6),
-                  Text(
+                  AppText(
                     _isLoadingMosques
                         ? 'Finding nearby mosques...'
                         : '${_mosques.length} nearby '
@@ -895,7 +887,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         mosque.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -907,7 +899,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                       ),
                       if (mosque.address.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(
+                        AppText(
                           mosque.address,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -989,7 +981,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
           ),
           SizedBox(width: 6),
           Expanded(
-            child: Text(
+            child: AppText(
               'Checking next Jamaat...',
               style: TextStyle(color: textMuted, fontSize: 11),
             ),
@@ -1006,7 +998,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
           Icon(Icons.schedule_rounded, color: primaryGreen, size: 17),
           SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: AppText(
               'Jamaat timing not available for the next prayer.',
               style: TextStyle(
                 color: textMuted,
@@ -1025,7 +1017,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
         const Icon(Icons.schedule_rounded, color: primaryGreen, size: 17),
         const SizedBox(width: 6),
         Expanded(
-          child: Text.rich(
+          child: AppText.rich(
             TextSpan(
               children: [
                 const TextSpan(
@@ -1073,7 +1065,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               Icon(icon, size: 16, color: filled ? Colors.white : primaryGreen),
               const SizedBox(width: 4),
               Flexible(
-                child: Text(
+                child: AppText(
                   label,
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1101,7 +1093,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
         Row(
           children: [
             const Expanded(
-              child: Text(
+              child: AppText(
                 'Nearby Mosques',
                 style: TextStyle(
                   color: textDark,
@@ -1124,7 +1116,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                 for (final radius in [5, 10, 25, 50])
                   PopupMenuItem(
                     value: radius,
-                    child: Text(
+                    child: AppText(
                       'Within $radius km',
                       style: const TextStyle(fontSize: 12),
                     ),
@@ -1134,7 +1126,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    Text(
+                    AppText(
                       '$_searchRadiusKm km',
                       style: const TextStyle(
                         color: primaryGreen,
@@ -1154,7 +1146,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
           ],
         ),
         const SizedBox(height: 4),
-        Text(
+        AppText(
           _isLoadingMosques
               ? 'Searching around your location...'
               : '${_mosques.length} registered '
@@ -1163,7 +1155,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
         ),
         const SizedBox(height: 12),
         if (_errorMessage != null) ...[
-          Text(
+          AppText(
             _errorMessage!,
             style: const TextStyle(color: textMuted, fontSize: 11, height: 1.4),
           ),
@@ -1171,7 +1163,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: _refreshMosques,
-              child: const Text(
+              child: const AppText(
                 'Try Again',
                 style: TextStyle(color: primaryGreen, fontSize: 12),
               ),
@@ -1190,7 +1182,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               color: lightGreen,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(
+            child: AppText(
               'No registered mosque found within $_searchRadiusKm km. Try a larger search distance.',
               style: const TextStyle(color: textMuted, fontSize: 12),
             ),
@@ -1211,7 +1203,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               ),
             ),
             icon: const Icon(Icons.add_location_alt_rounded, size: 19),
-            label: const Text(
+            label: const AppText(
               'Register Mosque',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
@@ -1250,7 +1242,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         mosque.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -1261,12 +1253,12 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      AppText(
                         _distanceFromUser(mosque),
                         style: const TextStyle(color: textMuted, fontSize: 11),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      AppText(
                         selected && _isLoadingTiming
                             ? 'Checking next Jamaat...'
                             : next != null
@@ -1321,7 +1313,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               ),
             ),
             const SizedBox(height: 15),
-            Text(
+            AppText(
               message,
               textAlign: TextAlign.center,
               style: const TextStyle(
@@ -1364,7 +1356,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                 ),
               ),
               const SizedBox(height: 13),
-              const Text(
+              const AppText(
                 'Find Your Location',
                 style: TextStyle(
                   color: textDark,
@@ -1373,7 +1365,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
+              AppText(
                 _errorMessage ??
                     'Location is required to find mosques near you.',
                 textAlign: TextAlign.center,
@@ -1386,7 +1378,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               TextButton.icon(
                 onPressed: _openRegisterMosque,
                 icon: const Icon(Icons.add_location_alt),
-                label: const Text('Register Mosque · choose location manually'),
+                label: const AppText('Register Mosque · choose location manually'),
               ),
               const SizedBox(height: 15),
               SizedBox(
@@ -1403,7 +1395,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                     ),
                   ),
                   icon: const Icon(Icons.my_location_rounded, size: 17),
-                  label: const Text(
+                  label: const AppText(
                     'Try Again',
                     style: TextStyle(
                       fontSize: 10.5,
@@ -1417,11 +1409,11 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
                 children: [
                   TextButton(
                     onPressed: Geolocator.openLocationSettings,
-                    child: const Text('Location Settings'),
+                    child: const AppText('Location Settings'),
                   ),
                   TextButton(
                     onPressed: Geolocator.openAppSettings,
-                    child: const Text('App Permissions'),
+                    child: const AppText('App Permissions'),
                   ),
                 ],
               ),

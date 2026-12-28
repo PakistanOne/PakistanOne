@@ -35,6 +35,7 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.example.pakistanone"
+        manifestPlaceholders["allowCleartextTraffic"] = "false"
         manifestPlaceholders["GOOGLE_MAPS_API_KEY"] =
             mapSecrets.getProperty("GOOGLE_MAPS_API_KEY", "")
         if (firebaseEnabled) {
@@ -52,10 +53,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["allowCleartextTraffic"] = "true"
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            proguardFiles("proguard-rules.pro")
         }
     }
 }

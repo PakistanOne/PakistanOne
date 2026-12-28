@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -92,7 +93,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       validator: _validateEmail,
                     ),
                     const SizedBox(height: 8),
-                    Text(
+                    AppText(
                       'We\'ll send a verification code to this email or mobile number.',
                       style: TextStyle(
                         color: Colors.grey.shade600,
@@ -115,7 +116,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        AppText(
                           "Remember your password?",
                           style: TextStyle(
                             color: Theme.of(
@@ -125,7 +126,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: const Text(
+                          child: const AppText(
                             'Login',
                             style: TextStyle(
                               color: AppColors.primaryGreen,

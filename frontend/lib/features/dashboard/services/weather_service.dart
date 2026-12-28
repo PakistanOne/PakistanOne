@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 
 class WeatherService {
-  static const String apiKey = 'ab88c657a06081f4842855a06816a29d';
+  static const String apiKey = String.fromEnvironment('WEATHER_API_KEY');
 
   // Get current GPS location
   static Future<Position> getCurrentLocation() async {
@@ -29,6 +29,9 @@ class WeatherService {
 
   // Fetch weather data using lat/lng
   static Future<Map<String, dynamic>> getWeather(double lat, double lon) async {
+    if (apiKey.isEmpty) {
+      throw StateError('Weather service is not configured.');
+    }
     final url = Uri.parse(
       'https://api.openweathermap.org/data/2.5/weather?lat=$lat&lon=$lon&units=metric&appid=$apiKey',
     );

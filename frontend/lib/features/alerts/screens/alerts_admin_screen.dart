@@ -1,4 +1,7 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:pakistanone/features/auth/providers/auth_provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
@@ -13,7 +16,7 @@ enum _Section {
   blood('Blood requests', '/api/alerts/admin/blood-requests', true),
   managers('Mosque managers', '/api/islamic/admin/mosque-managers', true),
   mosques('Mosque verification', '/api/islamic/admin/mosques'),
-  suggestions('Service suggestions', '/api/auth/admin/service-requests'),
+  suggestions('More Services', '/api/auth/admin/service-requests'),
   reports('Reports', '/api/alerts/admin/reports'),
   activity('System Activity', '/api/alerts/admin/activity');
 
@@ -34,6 +37,11 @@ class AlertsAdminScreen extends StatefulWidget {
 class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
   AlertsApi get _api => widget.api;
   _Section _section = _Section.posts;
+  String _bloodScope = 'active';
+  static const _visibleSections = [
+    _Section.posts, _Section.alerts, _Section.reports, _Section.blood,
+    _Section.managers, _Section.mosques, _Section.suggestions,
+  ];
   String _source = 'interactions';
   String _reportStatus = 'pending';
   late Future<bool> _allowed = _checkRole();
@@ -47,6 +55,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
   Future<SafetyData> _load([String? cursor]) =>
       _api.gatewayRequest(_section.path, {
         if (cursor != null) 'cursor': cursor,
+        if (_section == _Section.blood) 'scope': _bloodScope,
         if (_section == _Section.activity) 'source': _source,
         if (_section == _Section.reports) 'status': _reportStatus,
       });
@@ -77,23 +86,23 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Announcement evidence'),
+          title: const AppText('Announcement evidence'),
           content: evidence.isEmpty
-              ? const Text('No attachments')
+              ? const AppText('No attachments')
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     for (final (index, file) in evidence.indexed)
                       TextButton(
                         onPressed: () => _openEvidence(file['url'] as String),
-                        child: Text('Open ${file['type']} ${index + 1}'),
+                        child: AppText('Open ${file['type']} ${index + 1}'),
                       ),
                   ],
                 ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close'),
+              child: const AppText('Close'),
             ),
           ],
         ),
@@ -102,7 +111,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+        ).showSnackBar(SnackBar(content: AppText(alertsError(error))));
       }
     }
   }
@@ -117,7 +126,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Confirm decision: $status'),
+        title: AppText('Confirm decision: $status'),
         content: requiresNote
             ? TextField(
                 maxLength: 500,
@@ -128,7 +137,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -136,7 +145,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                 Navigator.pop(context, true);
               }
             },
-            child: const Text('Confirm'),
+            child: const AppText('Confirm'),
           ),
         ],
       ),
@@ -165,7 +174,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+        ).showSnackBar(SnackBar(content: AppText(alertsError(error))));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -186,16 +195,16 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Remove $title?'),
-        content: Text(explanation),
+        title: AppText('Remove $title?'),
+        content: AppText(explanation),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: const AppText('Remove'),
           ),
         ],
       ),
@@ -212,12 +221,12 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       setState(() => _page = _load());
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Record removed.')));
+      ).showSnackBar(const SnackBar(content: AppText('Record removed.')));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+      ).showSnackBar(SnackBar(content: AppText(alertsError(error))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -227,8 +236,8 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(verify ? 'Verify $name?' : 'Reject $name?'),
-        content: Text(
+        title: AppText(verify ? 'Verify $name?' : 'Reject $name?'),
+        content: AppText(
           verify
               ? 'The mosque will appear on the public map.'
               : 'The mosque will stay off the public map.',
@@ -236,11 +245,11 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Confirm'),
+            child: const AppText('Confirm'),
           ),
         ],
       ),
@@ -258,15 +267,50 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
         setState(() => _page = _load());
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(verify ? 'Mosque verified.' : 'Mosque rejected.'),
+            content: AppText(verify ? 'Mosque verified.' : 'Mosque rejected.'),
           ),
         );
       }
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+        ).showSnackBar(SnackBar(content: AppText(alertsError(error))));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _deleteBloodHistory() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const AppText('Delete all blood request history?'),
+        content: const AppText('This hides every closed or expired request and its details across the app. Active requests are kept.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const AppText('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const AppText('Delete history')),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || _busy) return;
+    setState(() => _busy = true);
+    try {
+      final results = await _api.gatewayRequest(
+        '/api/alerts/admin/blood-requests/history', {}, method: 'DELETE',
+      );
+      if (!mounted) return;
+      setState(() => _page = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: AppText('${results['data']?['removed'] ?? 0} requests removed.')),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: AppText(alertsError(error))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -296,7 +340,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(title),
+        title: AppText(title),
         scrollable: true,
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,7 +351,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                   row[field.key].toString() != '[]')
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
+                  child: AppText(
                     '${field.value}\n${row[field.key] is List ? (row[field.key] as List).join(', ') : row[field.key]}',
                   ),
                 ),
@@ -316,7 +360,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog),
-            child: const Text('Close'),
+            child: const AppText('Close'),
           ),
         ],
       ),
@@ -374,12 +418,12 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ListTile(title: Text(title), subtitle: Text(subtitle.trim())),
+          ListTile(title: AppText(title), subtitle: AppText(subtitle.trim())),
           if (row['riskSignals'] case final List<dynamic> values
               when values.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(values.join(' · ')),
+              child: AppText(values.join(' · ')),
             ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -391,38 +435,38 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                           .indexed)
                     TextButton(
                       onPressed: () => _openEvidence(url as String),
-                      child: Text('Open evidence ${index + 1}'),
+                      child: AppText('Open evidence ${index + 1}'),
                     ),
                 if (_section == _Section.posts &&
                     (row['attachmentCount'] as int? ?? 0) > 0)
                   TextButton(
                     onPressed: () => _announcementEvidence(id),
-                    child: const Text('View evidence'),
+                    child: const AppText('View evidence'),
                   ),
                 for (final option in options)
                   TextButton(
                     onPressed: _busy ? null : () => _decision(row, option),
-                    child: Text(option),
+                    child: AppText(option),
                   ),
                 if (_section == _Section.alerts ||
                     _section == _Section.suggestions)
                   TextButton.icon(
                     onPressed: () => _showDetails(row, title),
                     icon: const Icon(Icons.visibility_outlined),
-                    label: const Text('View details'),
+                    label: const AppText('View details'),
                   ),
                 if (_section == _Section.mosques) ...[
                   FilledButton.tonal(
                     onPressed: _busy || id.isEmpty
                         ? null
                         : () => _reviewMosque(id, title, true),
-                    child: const Text('Verify'),
+                    child: const AppText('Verify'),
                   ),
                   TextButton(
                     onPressed: _busy || id.isEmpty
                         ? null
                         : () => _reviewMosque(id, title, false),
-                    child: const Text('Reject'),
+                    child: const AppText('Reject'),
                   ),
                 ],
                 if (_section.canRemove)
@@ -431,7 +475,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                         ? null
                         : () => _remove(id, title),
                     icon: const Icon(Icons.delete_outline),
-                    label: const Text('Remove'),
+                    label: AppText(_section == _Section.managers ? 'Remove mosque manager' : 'Delete'),
                   ),
               ],
             ),
@@ -444,19 +488,18 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Alerts Admin'),
+      automaticallyImplyLeading: false,
+      title: const AppText('Administration'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
       actions: [
         IconButton(
-          tooltip: 'Open citizen dashboard',
-          icon: const Icon(Icons.home_outlined),
-          onPressed: () {
-            final navigator = Navigator.of(context);
-            if (navigator.canPop()) {
-              navigator.pop();
-            } else {
-              navigator.pushReplacementNamed(RouteNames.dashboard);
+          tooltip: 'Sign out',
+          icon: const Icon(Icons.logout),
+          onPressed: () async {
+            await context.read<AuthProvider>().logout();
+            if (context.mounted) {
+              Navigator.of(context).pushNamedAndRemoveUntil(RouteNames.login, (_) => false);
             }
           },
         ),
@@ -472,12 +515,12 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
           return Center(
             child: TextButton(
               onPressed: () => setState(() => _allowed = _checkRole()),
-              child: Text(alertsError(access.error)),
+              child: AppText(alertsError(access.error)),
             ),
           );
         }
         if (access.data != true) {
-          return const Center(child: Text('Administrator access is required.'));
+          return const Center(child: AppText('Administrator access is required.'));
         }
         return Column(
           children: [
@@ -487,10 +530,10 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                 initialValue: _section,
                 decoration: const InputDecoration(labelText: 'Review area'),
                 items: [
-                  for (final section in _Section.values)
+                  for (final section in _visibleSections)
                     DropdownMenuItem(
                       value: section,
-                      child: Text(section.label),
+                      child: AppText(section.label),
                     ),
                 ],
                 onChanged: _busy
@@ -501,6 +544,33 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                       }),
               ),
             ),
+            if (_section == _Section.blood)
+              Wrap(
+                spacing: 12,
+                children: [
+                  ChoiceChip(
+                    label: const AppText('Active'),
+                    selected: _bloodScope == 'active',
+                    onSelected: _busy ? null : (_) => setState(() {
+                      _bloodScope = 'active';
+                      _page = _load();
+                    }),
+                  ),
+                  ChoiceChip(
+                    label: const AppText('History'),
+                    selected: _bloodScope == 'history',
+                    onSelected: _busy ? null : (_) => setState(() {
+                      _bloodScope = 'history';
+                      _page = _load();
+                    }),
+                  ),
+                  if (_bloodScope == 'history')
+                    TextButton(
+                      onPressed: _busy ? null : _deleteBloodHistory,
+                      child: const AppText('Delete complete history'),
+                    ),
+                ],
+              ),
             if (_section == _Section.activity || _section == _Section.reports)
               DropdownButton<String>(
                 value: _section == _Section.activity ? _source : _reportStatus,
@@ -509,7 +579,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                       in _section == _Section.activity
                           ? ['interactions', 'announcements']
                           : ['pending', 'upheld', 'dismissed'])
-                    DropdownMenuItem(value: value, child: Text(value)),
+                    DropdownMenuItem(value: value, child: AppText(value)),
                 ],
                 onChanged: _busy
                     ? null
@@ -537,14 +607,14 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                     return Center(
                       child: TextButton(
                         onPressed: () => setState(() => _page = _load()),
-                        child: Text(alertsError(snapshot.error)),
+                        child: AppText(alertsError(snapshot.error)),
                       ),
                     );
                   }
                   final rows = safetyRows(data['data']);
                   if (rows.isEmpty) {
                     return const Center(
-                      child: Text('No records in this view.'),
+                      child: AppText('No records in this view.'),
                     );
                   }
                   return ListView(
@@ -554,7 +624,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                       if (data['nextCursor'] != null)
                         TextButton(
                           onPressed: () => setState(() => _page = _more(data)),
-                          child: const Text('Load more'),
+                          child: const AppText('Load more'),
                         ),
                     ],
                   );

@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/shared/widgets/floating_assistant_button.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
@@ -95,7 +96,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
     final query = _search.text.trim();
     if (query.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please type something to search.')),
+        const SnackBar(content: AppText('Please type something to search.')),
       );
       return;
     }
@@ -129,7 +130,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                       ),
                     ),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         'Health Services',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -182,7 +183,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               'HEALTH PORTAL',
                               style: TextStyle(
                                 color: Color(0xFFBDE8D1),
@@ -192,7 +193,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                               ),
                             ),
                             SizedBox(height: 5),
-                            Text(
+                            AppText(
                               'Find care, closer to you',
                               style: TextStyle(
                                 color: Colors.white,
@@ -201,7 +202,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                               ),
                             ),
                             SizedBox(height: 4),
-                            Text(
+                            AppText(
                               'Hospitals, clinics and healthcare in Abbottabad',
                               style: TextStyle(
                                 color: Colors.white70,
@@ -257,7 +258,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
               const SizedBox(height: 22),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Text(
+                child: AppText(
                   'Hospital Care',
                   style: TextStyle(
                     fontSize: 20,
@@ -358,7 +359,7 @@ class _CareCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       title,
                       maxLines: 1,
                       style: TextStyle(
@@ -368,7 +369,7 @@ class _CareCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    AppText(
                       subtitle,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -464,7 +465,7 @@ class _MedicineFinder extends StatelessWidget {
                                   size: 13,
                                 ),
                                 SizedBox(width: 6),
-                                Text(
+                                AppText(
                                   'MEDICINE FINDER',
                                   style: TextStyle(
                                     color: Colors.white,
@@ -477,7 +478,7 @@ class _MedicineFinder extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          const Text(
+                          const AppText(
                             'Find the best medicine',
                             style: TextStyle(
                               color: Colors.white,
@@ -487,7 +488,7 @@ class _MedicineFinder extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 7),
-                          const Text(
+                          const AppText(
                             'Search medicines, scan a barcode and explore community feedback.',
                             style: TextStyle(
                               color: Color(0xFFE6F5EC),

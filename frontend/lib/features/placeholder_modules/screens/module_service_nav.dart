@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -76,7 +77,7 @@ class ModuleServiceNav extends StatelessWidget {
                       color: active ? Colors.white : const Color(0xFF6B7770),
                     ),
                     const SizedBox(width: 7),
-                    Text(
+                    AppText(
                       item.$1,
                       style: TextStyle(
                         color: active ? Colors.white : const Color(0xFF66716B),

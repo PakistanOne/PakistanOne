@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart' as maps;
@@ -205,7 +206,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: AppText(error.toString().replaceFirst('Exception: ', '')),
           ),
         );
       }
@@ -219,7 +220,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
         ) &&
         mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open the official page.')),
+        const SnackBar(content: AppText('Could not open the official page.')),
       );
     }
   }
@@ -247,20 +248,20 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 place['name'].toString(),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 (place['address'] as String).isEmpty
                     ? 'Address not listed'
                     : place['address'].toString(),
               ),
               const SizedBox(height: 8),
-              Text(_kinds[place['kind']]?.$1 ?? 'Payment location'),
+              AppText(_kinds[place['kind']]?.$1 ?? 'Payment location'),
               const SizedBox(height: 8),
-              const Text(
+              const AppText(
                 'Confirm the location accepts your bill before visiting.',
               ),
             ],
@@ -298,16 +299,16 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
     context: context,
     builder: (dialogContext) => AlertDialog(
       scrollable: true,
-      title: const Text('Payment map pins'),
+      title: const AppText('Payment map pins'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final entry in _kinds.entries)
             ListTile(
               leading: Icon(Icons.location_on, color: entry.value.$2),
-              title: Text(entry.value.$1),
+              title: AppText(entry.value.$1),
             ),
-          const Text(
+          const AppText(
             'These are possible payment locations. Confirm that a place accepts your bill before visiting.',
           ),
         ],
@@ -315,7 +316,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Close'),
+          child: const AppText('Close'),
         ),
       ],
     ),
@@ -328,13 +329,13 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          AppText(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 6),
-          Text(steps),
+          AppText(steps),
           TextButton.icon(
             onPressed: () => _openGuide(url),
             icon: const Icon(Icons.open_in_new),
-            label: const Text('Open official page'),
+            label: const AppText('Open official page'),
           ),
         ],
       ),
@@ -344,7 +345,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
   Widget _guides() => ListView(
     padding: const EdgeInsets.all(16),
     children: [
-      const Text(
+      const AppText(
         'Use your bill reference with a supported bank or wallet. Confirm the biller and amount there before paying.',
       ),
       const SizedBox(height: 12),
@@ -388,7 +389,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: Text(category),
+              label: AppText(category),
               selected: _billCategory == category,
               backgroundColor: AppColors.lightGreenBackground,
               selectedColor: AppColors.primary,
@@ -440,7 +441,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     'Payment locations',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
@@ -452,26 +453,26 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                 ),
               ],
             ),
-            Text(
+            AppText(
               _billCategory == 'All'
                   ? 'Possible payment places. Confirm bill acceptance before visiting.'
                   : 'Checking $_billCategory? These places may accept it; confirm before visiting.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (_usingListedPlaces)
-              Text(
+              AppText(
                 'Listed Abbottabad locations',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             if (_placesFetchedAt != null)
-              Text(
+              AppText(
                 '${_savedPlaces ? 'Saved results' : 'Last checked'}: ${MaterialLocalizations.of(context).formatShortDate(_placesFetchedAt!)} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(_placesFetchedAt!))}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             TextButton(
               onPressed: () =>
                   _openGuide('https://www.openstreetmap.org/copyright'),
-              child: const Text(
+              child: const AppText(
                 'Place data © OpenStreetMap contributors · ODbL',
               ),
             ),
@@ -482,7 +483,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
               children: [
                 for (final kind in ['all', ..._kinds.keys])
                   FilterChip(
-                    label: Text(kind == 'all' ? 'All' : _kinds[kind]!.$1),
+                    label: AppText(kind == 'all' ? 'All' : _kinds[kind]!.$1),
                     selected: _placeKind == kind,
                     onSelected: (_) => setState(() {
                       _placeKind = kind;
@@ -495,14 +496,14 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
             if (_loading) const LinearProgressIndicator(),
             if (_error != null) ...[
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 _places.isEmpty
                     ? _error!
                     : 'Live lookup is unavailable. The pins shown are still available to browse.',
               ),
               TextButton(
                 onPressed: _refreshPlaces,
-                child: const Text('Try again'),
+                child: const AppText('Try again'),
               ),
             ],
             if (!_loading &&
@@ -510,7 +511,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                 (_error == null || _places.isNotEmpty))
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(
+                child: AppText(
                   _placeKind == 'center'
                       ? 'No bill centers are listed in this area. Try Banks, Post offices, or search another area.'
                       : 'No locations are listed for this selection. Try another area or type.',
@@ -524,16 +525,16 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         _selected!['name'].toString(),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      Text(
+                      AppText(
                         (_selected!['address'] as String).isEmpty
                             ? 'Address not listed'
                             : _selected!['address'].toString(),
                       ),
-                      Text(
+                      AppText(
                         _kinds[_selected!['kind']]?.$1 ?? 'Payment location',
                       ),
                     ],
@@ -549,8 +550,8 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                     Icons.location_on,
                     color: _color(place['kind'].toString()),
                   ),
-                  title: Text(place['name'].toString()),
-                  subtitle: Text(
+                  title: AppText(place['name'].toString()),
+                  subtitle: AppText(
                     place['address'].toString(),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -590,8 +591,8 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                 right: 72,
                 child: Card(
                   child: ListTile(
-                    title: const Text('Live payment lookup unavailable'),
-                    subtitle: Text(
+                    title: const AppText('Live payment lookup unavailable'),
+                    subtitle: AppText(
                       _usingListedPlaces
                           ? 'Showing listed Abbottabad pins.'
                           : _places.isNotEmpty
@@ -631,7 +632,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                         Row(
                           children: [
                             const Expanded(
-                              child: Text(
+                              child: AppText(
                                 'Search this map area for possible payment locations. Confirm the place accepts your bill before visiting.',
                               ),
                             ),
@@ -649,7 +650,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
                             setState(() => _showSearch = false);
                           },
                           icon: const Icon(Icons.search),
-                          label: const Text('Search this area'),
+                          label: const AppText('Search this area'),
                         ),
                       ],
                     ),
@@ -681,7 +682,7 @@ class _PaymentHelpScreenState extends State<PaymentHelpScreen>
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.showDashboardSwitch ? 'Payment map' : 'Where to pay'),
+      title: AppText(widget.showDashboardSwitch ? 'Payment map' : 'Where to pay'),
     ),
     body: Column(
       children: [

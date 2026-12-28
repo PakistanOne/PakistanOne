@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -110,7 +111,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     final p = await showDialog<TasbeehPreset>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add Tasbeeh', style: TextStyle(fontSize: 17)),
+        title: const AppText('Add Tasbeeh', style: TextStyle(fontSize: 17)),
         content: Form(
           key: form,
           child: Column(
@@ -139,7 +140,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () {
@@ -155,7 +156,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 );
               }
             },
-            child: const Text('Add'),
+            child: const AppText('Add'),
           ),
         ],
       ),
@@ -178,22 +179,22 @@ class _TasbeehScreenState extends State<TasbeehScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(
+        title: AppText(
           id == null ? 'Delete all records?' : 'Delete this record?',
           style: const TextStyle(fontSize: 17),
         ),
-        content: Text(
+        content: AppText(
           'This cannot be undone.${resetsCounter ? ' Your current counter will also reset.' : ''}',
           style: const TextStyle(fontSize: 12),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const AppText('Delete'),
           ),
         ],
       ),
@@ -229,7 +230,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             children: [
-              const Text(
+              const AppText(
                 "This week's Azkar",
                 style: TextStyle(
                   fontSize: 17,
@@ -238,13 +239,13 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 '${start.day}/${start.month}/${start.year} – ${today.day}/${today.month}/${today.year} · Last 7 days',
                 style: const TextStyle(fontSize: 11),
               ),
               const SizedBox(height: 16),
               if (records.isEmpty)
-                const Text(
+                const AppText(
                   'No Azkar recorded in the last 7 days.',
                   style: TextStyle(fontSize: 12),
                 ),
@@ -256,14 +257,14 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                     color: _green,
                     size: 20,
                   ),
-                  title: Text(
+                  title: AppText(
                     entry.key,
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  trailing: Text(
+                  trailing: AppText(
                     '${entry.value}',
                     style: const TextStyle(
                       fontSize: 15,
@@ -274,7 +275,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 ),
               if (records.isNotEmpty) ...[
                 const Divider(),
-                Text(
+                AppText(
                   '${records.length} sessions · ${records.where((r) => r['complete'] == true).length} completed',
                   style: const TextStyle(
                     fontSize: 12,
@@ -285,15 +286,15 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 for (final record in records)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text(
+                    title: AppText(
                       record['name'].toString(),
                       style: const TextStyle(fontSize: 12),
                     ),
-                    subtitle: Text(
+                    subtitle: AppText(
                       _recordDate(record),
                       style: const TextStyle(fontSize: 10),
                     ),
-                    trailing: Text(
+                    trailing: AppText(
                       '${record['count']}${record['complete'] == true ? ' ✓' : ''}',
                       style: const TextStyle(fontSize: 13, color: _green),
                     ),
@@ -316,7 +317,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
         foregroundColor: Colors.white,
         centerTitle: true,
         toolbarHeight: 64,
-        title: const Text(
+        title: const AppText(
           'Tasbeeh',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
         ),
@@ -330,7 +331,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    AppText(
                       _error ?? 'Unable to load saved counter.',
                       style: const TextStyle(fontSize: 12),
                       textAlign: TextAlign.center,
@@ -343,7 +344,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                         });
                         _load();
                       },
-                      child: const Text('Retry'),
+                      child: const AppText('Retry'),
                     ),
                   ],
                 ),
@@ -354,7 +355,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
               child: ListView(
                 padding: const EdgeInsets.all(18),
                 children: [
-                  const Text(
+                  const AppText(
                     'A moment of remembrance',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: Color(0xFF718078)),
@@ -370,7 +371,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                         ..._state.custom,
                       ])
                         ChoiceChip(
-                          label: Text(
+                          label: AppText(
                             '${preset.name}${preset.target == null ? '' : ' · ${preset.target}'}',
                             style: const TextStyle(fontSize: 11),
                           ),
@@ -384,7 +385,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                           },
                         ),
                       ActionChip(
-                        label: const Text(
+                        label: const AppText(
                           'Add Tasbeeh',
                           style: TextStyle(fontSize: 11),
                         ),
@@ -394,7 +395,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                     ],
                   ),
                   const SizedBox(height: 25),
-                  Text(
+                  AppText(
                     p.arabic.isEmpty ? p.name : p.arabic,
                     textAlign: TextAlign.center,
                     textDirection: p.arabic.isEmpty
@@ -406,7 +407,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                       color: _green,
                     ),
                   ),
-                  Text(
+                  AppText(
                     p.name,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
@@ -469,7 +470,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                                         duration: const Duration(
                                           milliseconds: 180,
                                         ),
-                                        child: Text(
+                                        child: AppText(
                                           '${_state.count}',
                                           key: ValueKey(_state.count),
                                           style: const TextStyle(
@@ -479,7 +480,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                                           ),
                                         ),
                                       ),
-                                      Text(
+                                      AppText(
                                         _state.complete
                                             ? 'Complete ✓'
                                             : p.target == null
@@ -504,7 +505,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                   if (_state.complete)
                     const Padding(
                       padding: EdgeInsets.only(bottom: 12),
-                      child: Text(
+                      child: AppText(
                         'Complete — reset to begin again.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -527,7 +528,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                                 _save();
                               },
                         icon: const Icon(Icons.remove, size: 18),
-                        label: const Text(
+                        label: const AppText(
                           'Minus',
                           style: TextStyle(fontSize: 12),
                         ),
@@ -543,7 +544,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                                 _save();
                               },
                         icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text(
+                        label: const AppText(
                           'Reset',
                           style: TextStyle(fontSize: 12),
                         ),
@@ -555,7 +556,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                       padding: const EdgeInsets.only(top: 14),
                       child: Column(
                         children: [
-                          Text(
+                          AppText(
                             _error!,
                             style: const TextStyle(
                               fontSize: 12,
@@ -574,7 +575,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                                 _save();
                               }
                             },
-                            child: const Text('Retry'),
+                            child: const AppText('Retry'),
                           ),
                         ],
                       ),
@@ -583,7 +584,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                   OutlinedButton.icon(
                     onPressed: _showWeeklyAzkar,
                     icon: const Icon(Icons.date_range, size: 18),
-                    label: const Text(
+                    label: const AppText(
                       "This week's Azkar",
                       style: TextStyle(fontSize: 12),
                     ),
@@ -594,13 +595,13 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                       child: TextButton.icon(
                         onPressed: () => _deleteRecords(),
                         icon: const Icon(Icons.delete_outline, size: 17),
-                        label: const Text(
+                        label: const AppText(
                           'Delete all records',
                           style: TextStyle(fontSize: 11),
                         ),
                       ),
                     ),
-                  const Text(
+                  const AppText(
                     'Your records',
                     style: TextStyle(
                       fontSize: 14,
@@ -609,7 +610,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
+                  const AppText(
                     'Saved on this phone. Reset starts a new session and keeps your previous record.',
                     style: TextStyle(
                       fontSize: 11,
@@ -619,7 +620,7 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                   ),
                   const SizedBox(height: 12),
                   if (_state.records.isEmpty)
-                    const Text(
+                    const AppText(
                       'Your first count will appear here.',
                       style: TextStyle(fontSize: 12, color: Color(0xFF718078)),
                     ),
@@ -632,21 +633,21 @@ class _TasbeehScreenState extends State<TasbeehScreen>
                         side: const BorderSide(color: Color(0xFFDCE8E1)),
                       ),
                       child: ListTile(
-                        title: Text(
+                        title: AppText(
                           record['name'].toString(),
                           style: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        subtitle: Text(
+                        subtitle: AppText(
                           _recordDate(record),
                           style: const TextStyle(fontSize: 10),
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
+                            AppText(
                               '${record['count']}${record['target'] == null ? '' : '/${record['target']}'}${record['complete'] == true ? ' ✓' : ''}',
                               style: const TextStyle(
                                 fontSize: 13,

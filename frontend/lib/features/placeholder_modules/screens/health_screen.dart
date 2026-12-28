@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 class HealthScreen extends StatelessWidget {
@@ -6,8 +7,8 @@ class HealthScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Health Screen')),
-      body: const Center(child: Text('Health Screen Placeholder')),
+      appBar: AppBar(title: const AppText('Health Screen')),
+      body: const Center(child: AppText('Health Screen Placeholder')),
     );
   }
 }

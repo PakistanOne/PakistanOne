@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -46,7 +47,7 @@ class _MedicineBarcodeScannerScreenState
       appBar: AppBar(
         backgroundColor: const Color(0xFF006B45),
         foregroundColor: Colors.white,
-        title: const Text(
+        title: const AppText(
           'Scan Medicine Barcode',
           style: TextStyle(
             fontWeight: FontWeight.w700,
@@ -107,7 +108,7 @@ class _MedicineBarcodeScannerScreenState
                 color: Colors.black.withValues(alpha: 0.65),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Text(
+              child: const AppText(
                 'Place the medicine barcode inside the box. '
                 'The barcode will be detected automatically.',
                 textAlign: TextAlign.center,

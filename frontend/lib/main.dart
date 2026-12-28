@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/core/theme/app_theme.dart';
 import 'package:pakistanone/core/routing/app_routes.dart';
@@ -24,6 +26,14 @@ class PakistanOneApp extends StatelessWidget {
         builder: (context, settings, _) => MaterialApp(
           title: 'PakistanOne',
           debugShowCheckedModeBanner: false,
+          locale: settings.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           themeMode: settings.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,

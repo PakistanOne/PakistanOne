@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -290,7 +291,7 @@ class _DashboardSearchScreenState extends State<DashboardSearchScreen> {
       backgroundColor: scheme.surface,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('Search PakistanOne'),
+        title: const AppText('Search PakistanOne'),
         centerTitle: true,
       ),
       body: Column(
@@ -408,7 +409,7 @@ class _ResultCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       item.title,
                       style: TextStyle(
                         fontSize: 14.5,
@@ -417,7 +418,7 @@ class _ResultCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    AppText(
                       item.subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -464,12 +465,12 @@ class _NoResults extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
+          const AppText(
             'No service found',
             style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             'There is no service matching “${query.trim()}”. Try a category such as CNIC, bills, university, hospital or transport.',
             textAlign: TextAlign.center,
             style: TextStyle(

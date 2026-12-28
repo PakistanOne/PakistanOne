@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/features/auth/providers/auth_provider.dart';
@@ -55,7 +56,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     if (!mounted) return;
 
     if (authProvider.isAuthenticated) {
-      Navigator.pushReplacementNamed(context, RouteNames.dashboard);
+      Navigator.pushReplacementNamed(
+        context,
+        authProvider.user?.role == 'admin' ? RouteNames.alertsAdmin : RouteNames.dashboard,
+      );
     } else {
       Navigator.pushReplacementNamed(context, RouteNames.login);
     }
@@ -81,7 +85,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       width: 200,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
-                        return const Text(
+                        return const AppText(
                           'PakistanOne',
                           style: TextStyle(
                             color: AppColors.primaryGreen,

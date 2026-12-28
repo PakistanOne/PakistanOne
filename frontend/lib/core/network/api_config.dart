@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class ApiConfig {
   // =========================
   // Base URLs
@@ -6,15 +8,12 @@ class ApiConfig {
   // Android devices connected over USB reach the local gateway through
   // `adb reverse tcp:3000 tcp:3000`, avoiding Wi-Fi IP changes. Override
   // API_GATEWAY_URL at build time when using a device on the local network.
-  static const String gatewayUrlDev = String.fromEnvironment(
+  static const String gatewayUrlProd = 'https://pakistanone.kpitb.online';
+  static const String gatewayUrl = String.fromEnvironment(
     'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
+    defaultValue: kReleaseMode ? gatewayUrlProd : 'http://127.0.0.1:3000',
   );
-  static const String gatewayUrlProd = 'https://api.pakistanone.com';
-  static const String gatewayUrl = gatewayUrlDev;
-  static const String baseUrlDev = '$gatewayUrlDev/api';
-  static const String baseUrlProd = '$gatewayUrlProd/api';
-  static const String baseUrl = baseUrlDev;
+  static const String baseUrl = '$gatewayUrl/api';
 
   // =========================
   // Authentication Endpoints

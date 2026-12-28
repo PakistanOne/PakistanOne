@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -104,7 +105,7 @@ class _JamaatHistoryScreenState extends State<JamaatHistoryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               parsed == null ? date : localizations.formatFullDate(parsed),
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
             ),
@@ -120,8 +121,8 @@ class _JamaatHistoryScreenState extends State<JamaatHistoryScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   children: [
-                    Expanded(child: Text(prayer.value)),
-                    Text(_time(timings[prayer.key])),
+                    Expanded(child: AppText(prayer.value)),
+                    AppText(_time(timings[prayer.key])),
                   ],
                 ),
               ),
@@ -134,7 +135,7 @@ class _JamaatHistoryScreenState extends State<JamaatHistoryScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Jamaat Timing History'),
+      title: const AppText('Jamaat Timing History'),
       backgroundColor: _green,
       foregroundColor: Colors.white,
     ),
@@ -144,29 +145,29 @@ class _JamaatHistoryScreenState extends State<JamaatHistoryScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
+          AppText(
             widget.mosqueName,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const Text('Past, current and upcoming schedules · Pakistan time'),
+          const AppText('Past, current and upcoming schedules · Pakistan time'),
           const SizedBox(height: 14),
           if (_loading) const LinearProgressIndicator(),
           if (_error != null)
             ListTile(
-              title: Text(_error!),
+              title: AppText(_error!),
               trailing: TextButton(
                 onPressed: () =>
                     _load(more: _rows.isNotEmpty && _nextBefore != null),
-                child: const Text('Retry'),
+                child: const AppText('Retry'),
               ),
             ),
           if (!_loading && _error == null && _rows.isEmpty)
-            const Text('No Jamaat schedules are available for this mosque.'),
+            const AppText('No Jamaat schedules are available for this mosque.'),
           for (final row in _rows) _day(row),
           if (_nextBefore != null && _error == null)
             TextButton(
               onPressed: _loading ? null : () => _load(more: true),
-              child: const Text('Load older timings'),
+              child: const AppText('Load older timings'),
             ),
         ],
       ),

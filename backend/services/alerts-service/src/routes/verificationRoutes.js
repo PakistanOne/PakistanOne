@@ -9,6 +9,9 @@ router.get('/verification-network', action(async (_req, account) => ({
 router.post('/verification-network/members', action(async (req, account) => ({
   data: await network.add(account.id, req.body ?? {}),
 })));
+router.patch('/verification-network/members/:accountId', action(async (req, account) => ({
+  data: await network.rename(account.id, req.params.accountId, req.body?.name),
+})));
 router.delete('/verification-network/members/:accountId', action(async (req, account) => ({
   data: await network.remove(account.id, req.params.accountId),
 })));

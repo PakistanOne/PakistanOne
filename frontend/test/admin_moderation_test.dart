@@ -52,12 +52,13 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text(entry.key).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Remove'));
+      final removeLabel = entry.key == 'Mosque managers' ? 'Remove mosque manager' : 'Delete';
+      await tester.tap(find.text(removeLabel));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
         expect(api.mutations, isEmpty);
-        await tester.tap(find.text('Remove'));
+      await tester.tap(find.text(removeLabel));
         await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(

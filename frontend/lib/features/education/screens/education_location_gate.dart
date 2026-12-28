@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -164,7 +165,7 @@ class _EducationLocationGateState
 
                 const SizedBox(height: 20),
 
-                const Text(
+                const AppText(
                   'Find Institutes Near You',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -176,7 +177,7 @@ class _EducationLocationGateState
 
                 const SizedBox(height: 10),
 
-                const Text(
+                const AppText(
                   'Allow location access to discover nearby schools, colleges, universities and coaching centres.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -198,7 +199,7 @@ class _EducationLocationGateState
                     icon: const Icon(
                       Icons.my_location_rounded,
                     ),
-                    label: const Text(
+                    label: const AppText(
                       'Enable Location',
                     ),
                     style: FilledButton.styleFrom(
@@ -226,7 +227,7 @@ class _EducationLocationGateState
                       _showEducationScreen = true;
                     });
                   },
-                  child: const Text(
+                  child: const AppText(
                     'Not Now',
                     style: TextStyle(
                       color: Color(0xFF69736D),
@@ -337,7 +338,7 @@ class _EducationLocationGateState
                         color: Color(0xFF006B3C),
                       ),
                       SizedBox(height: 18),
-                      Text(
+                      AppText(
                         'Checking your location...',
                       ),
                     ],
@@ -353,7 +354,7 @@ class _EducationLocationGateState
 
                       const SizedBox(height: 18),
 
-                      Text(
+                      AppText(
                         _errorMessage ??
                             'Location access is required to show nearby institutes.',
                         textAlign: TextAlign.center,
@@ -370,7 +371,7 @@ class _EducationLocationGateState
                         icon: const Icon(
                           Icons.my_location,
                         ),
-                        label: const Text(
+                        label: const AppText(
                           'Enable Location',
                         ),
                         style: FilledButton.styleFrom(

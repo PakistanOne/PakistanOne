@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class AppSettingsProvider extends ChangeNotifier {
   static const _storage = FlutterSecureStorage();
   static const _themeKey = 'app_theme_mode';
+  static const _languageKey = 'app_language_code';
+  Locale _locale = const Locale('en');
+  Locale get locale => _locale;
+  bool get isUrdu => _locale.languageCode == 'ur';
 
   ThemeMode _themeMode = ThemeMode.system;
   bool _pushNotifications = true;
@@ -21,6 +26,21 @@ class AppSettingsProvider extends ChangeNotifier {
 
   AppSettingsProvider() {
     _loadTheme();
+    _loadLanguage();
+  }
+
+  Future<void> _loadLanguage() async {
+    final language = await _storage.read(key: _languageKey);
+    _locale = Locale(language == 'ur' ? 'ur' : 'en');
+    AppLocaleState.setLocale(_locale);
+    notifyListeners();
+  }
+
+  Future<void> setLocale(Locale locale) async {
+    _locale = Locale(locale.languageCode == 'ur' ? 'ur' : 'en');
+    AppLocaleState.setLocale(_locale);
+    notifyListeners();
+    await _storage.write(key: _languageKey, value: _locale.languageCode);
   }
 
   Future<void> _loadTheme() async {

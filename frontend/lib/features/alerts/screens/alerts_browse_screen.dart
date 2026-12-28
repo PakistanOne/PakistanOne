@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -248,7 +249,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
           : 'Could not get your location. The list is still available.';
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      ).showSnackBar(SnackBar(content: AppText(message)));
     } finally {
       if (mounted) setState(() => _locating = false);
     }
@@ -290,18 +291,18 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
         backgroundColor: color.withValues(alpha: .10),
         child: Icon(alertCategoryIcon(alert.category), color: color),
       ),
-      title: Text(
+      title: AppText(
         alert.title,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
-      subtitle: Text(
+      subtitle: AppText(
         alert.locationLabel?.isNotEmpty == true
             ? alert.locationLabel!
             : alertCategoryLabel(alert.category),
       ),
       trailing: alert.distanceKm == null
           ? const Icon(Icons.chevron_right)
-          : Text(
+          : AppText(
               '${alert.distanceKm!.toStringAsFixed(1)} km',
               style: const TextStyle(color: AppColors.primary),
             ),
@@ -319,12 +320,12 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
             children: [
               Semantics(
                 liveRegion: true,
-                child: Text(_error!, textAlign: TextAlign.center),
+                child: AppText(_error!, textAlign: TextAlign.center),
               ),
               TextButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry loading alerts'),
+                label: const AppText('Retry loading alerts'),
               ),
             ],
           ),
@@ -337,7 +338,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
       );
     }
     if (_alerts.isEmpty) {
-      return const Center(child: Text('No alerts match these filters.'));
+      return const Center(child: AppText('No alerts match these filters.'));
     }
     final rows = preview ? _alerts.take(5) : _alerts;
     return ListView(
@@ -352,7 +353,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                    child: Text(
+                    child: AppText(
                       alertCategoryLabel(alert.category),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
@@ -363,7 +364,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                   _row(alert),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    child: Text(
+                    child: AppText(
                       alert.description,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -378,7 +379,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
           Center(
             child: TextButton(
               onPressed: _loading ? null : () => _load(more: true),
-              child: Text(
+              child: AppText(
                 _loading
                     ? 'Loading…'
                     : _error == null
@@ -449,7 +450,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ChoiceChip(
-                  label: Text(category.value),
+                  label: AppText(category.value),
                   selected: _category == category.key,
                   backgroundColor: AppColors.lightGreenBackground,
                   selectedColor: AppColors.primary,
@@ -545,7 +546,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           alertCategoryLabel(alert.category),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -568,19 +569,19 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AppText(
                                 alert.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               if (location != null && location.isNotEmpty)
-                                Text(
+                                AppText(
                                   location,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                              Text(
+                              AppText(
                                 alert.description,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -597,7 +598,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Text(
+                        AppText(
                           '${_selectedPinIndex + 1} of ${_selectedPins.length} at this location',
                         ),
                         IconButton(
@@ -727,7 +728,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                       children: [
                         Icon(entry.$3, color: AppColors.primary, size: 19),
                         const SizedBox(width: 7),
-                        Text(
+                        AppText(
                           entry.$2,
                           style: const TextStyle(
                             color: AppColors.primaryDark,
@@ -790,7 +791,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: const [
                             SizedBox(height: 4),
-                            Text(
+                            AppText(
                               'Safety Network',
                               style: TextStyle(
                                 color: Colors.white,
@@ -799,7 +800,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                               ),
                             ),
                             SizedBox(height: 4),
-                            Text(
+                            AppText(
                               'Choose trusted contacts and review alerts together.',
                               maxLines: 2,
                               style: TextStyle(
@@ -829,7 +830,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                     children: const [
                       _SafetyBadge(label: 'A SAFER PAKISTAN'),
                       SizedBox(height: 12),
-                      Text(
+                      AppText(
                         'Alert, Report\nand Stay Safe',
                         style: TextStyle(
                           color: Colors.white,
@@ -839,7 +840,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                         ),
                       ),
                       SizedBox(height: 7),
-                      Text(
+                      AppText(
                         'Report incidents, get real-time alerts\nand help your community.',
                         style: TextStyle(
                           color: Colors.white70,
@@ -966,7 +967,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -978,7 +979,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                     ),
                   ),
                   const SizedBox(height: 5),
-                  Text(
+                  AppText(
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -1099,7 +1100,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                               color: color.withValues(alpha: .12),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: Text(
+                            child: AppText(
                               alertCategoryLabel(alert.category),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -1112,7 +1113,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                           ),
                         ),
                         const Spacer(),
-                        Text(
+                        AppText(
                           _alertAge(alert.publishedAt),
                           style: const TextStyle(
                             color: Color(0xFF89928D),
@@ -1122,7 +1123,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                       ],
                     ),
                     const SizedBox(height: 5),
-                    Text(
+                    AppText(
                       alert.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1142,7 +1143,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                         ),
                         const SizedBox(width: 3),
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             alert.locationLabel?.isNotEmpty == true
                                 ? alert.locationLabel!
                                 : 'Location not provided',
@@ -1162,7 +1163,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                             size: 12,
                           ),
                           const SizedBox(width: 3),
-                          Text(
+                          AppText(
                             '${alert.distanceKm!.toStringAsFixed(1)} km',
                             style: const TextStyle(
                               color: AppColors.primary,
@@ -1197,15 +1198,15 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
         shrinkWrap: true,
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
         children: [
-          const Text(
+          const AppText(
             'Quick Actions',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.sos_rounded, color: Color(0xFFC33D51)),
-            title: const Text('Emergency SOS'),
-            subtitle: const Text('Get immediate help'),
+            title: const AppText('Emergency SOS'),
+            subtitle: const AppText('Get immediate help'),
             onTap: () {
               Navigator.pop(sheetContext);
               Navigator.pushNamed(context, RouteNames.emergencySos);
@@ -1216,8 +1217,8 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
               Icons.campaign_rounded,
               color: AppColors.primary,
             ),
-            title: const Text('Create Announcement'),
-            subtitle: const Text('Report or inform others'),
+            title: const AppText('Create Announcement'),
+            subtitle: const AppText('Report or inform others'),
             onTap: () {
               Navigator.pop(sheetContext);
               _create(announcement: true);
@@ -1225,7 +1226,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
           ),
           ListTile(
             leading: const Icon(Icons.flag_outlined, color: AppColors.primary),
-            title: const Text('Reports and alert shortcuts'),
+            title: const AppText('Reports and alert shortcuts'),
             onTap: () {
               Navigator.pop(sheetContext);
               _create();
@@ -1236,8 +1237,8 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
               Icons.location_on_rounded,
               color: AppColors.primary,
             ),
-            title: const Text('Nearby Alerts'),
-            subtitle: const Text('See alerts around you'),
+            title: const AppText('Nearby Alerts'),
+            subtitle: const AppText('See alerts around you'),
             onTap: () {
               Navigator.pop(sheetContext);
               _switch(_View.list);
@@ -1248,8 +1249,8 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
               Icons.article_outlined,
               color: AppColors.primary,
             ),
-            title: const Text('My Activity'),
-            subtitle: const Text('View reports and responses'),
+            title: const AppText('My Activity'),
+            subtitle: const AppText('View reports and responses'),
             onTap: () {
               Navigator.pop(sheetContext);
               _switch(_View.activity);
@@ -1257,8 +1258,8 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
           ),
           ListTile(
             leading: const Icon(Icons.phone_rounded, color: AppColors.primary),
-            title: const Text('Emergency Contacts'),
-            subtitle: const Text('Police, 1122 and more'),
+            title: const AppText('Emergency Contacts'),
+            subtitle: const AppText('Police, 1122 and more'),
             onTap: () {
               Navigator.pop(sheetContext);
               Navigator.pushNamed(context, RouteNames.emergencyContacts);
@@ -1292,8 +1293,8 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                       Icons.fact_check_outlined,
                       color: AppColors.primary,
                     ),
-                    title: const Text('Alerts to review'),
-                    subtitle: const Text(
+                    title: const AppText('Alerts to review'),
+                    subtitle: const AppText(
                       'Someone in your Safety Network published an alert.',
                     ),
                     trailing: const Icon(Icons.chevron_right),
@@ -1306,7 +1307,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
         Row(
           children: [
             const Expanded(
-              child: Text(
+              child: AppText(
                 'Quick Actions',
                 style: TextStyle(
                   color: Color(0xFF18211D),
@@ -1328,7 +1329,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               icon: const Icon(Icons.grid_view_rounded, size: 14),
-              label: const Text('View All'),
+              label: const AppText('View All'),
             ),
           ],
         ),
@@ -1396,7 +1397,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
         Row(
           children: [
             const Expanded(
-              child: Text(
+              child: AppText(
                 'Recent Announcements',
                 style: TextStyle(
                   color: Color(0xFF18211D),
@@ -1423,7 +1424,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                     : Icons.keyboard_arrow_down_rounded,
                 size: 17,
               ),
-              label: Text(_showAllRecentAlerts ? 'Shrink All' : 'View All'),
+              label: AppText(_showAllRecentAlerts ? 'Shrink All' : 'View All'),
             ),
           ],
         ),
@@ -1446,7 +1447,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
             ),
             child: Column(
               children: [
-                Text(
+                AppText(
                   _error!,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: AppColors.primaryDark),
@@ -1454,7 +1455,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                 TextButton.icon(
                   onPressed: _load,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
+                  label: const AppText('Try again'),
                 ),
               ],
             ),
@@ -1469,7 +1470,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
               color: const Color(0xFFEAF6F0),
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Text(
+            child: const AppText(
               'No recent announcements yet.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Color(0xFF65736B)),
@@ -1483,7 +1484,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
             child: TextButton.icon(
               onPressed: _cursor == null ? null : () => _load(more: true),
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Could not load the remaining alerts. Retry'),
+              label: const AppText('Could not load the remaining alerts. Retry'),
             ),
           ),
         const SizedBox(height: 7),
@@ -1511,7 +1512,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Flexible(
-              child: Text(
+              child: AppText(
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -1628,7 +1629,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  Text(
+                                  AppText(
                                     'Nearby Alerts',
                                     style: Theme.of(context)
                                         .textTheme
@@ -1639,13 +1640,13 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                                   if (_error != null)
                                     TextButton(
                                       onPressed: _load,
-                                      child: Text(_error!),
+                                      child: AppText(_error!),
                                     ),
                                   if (!_loading &&
                                       _error == null &&
                                       _alerts.isEmpty)
                                     const ListTile(
-                                      title: Text(
+                                      title: AppText(
                                         'No alerts in this area yet.',
                                       ),
                                     ),
@@ -1660,7 +1661,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                                       onPressed: _loading
                                           ? null
                                           : () => _load(more: true),
-                                      child: const Text('Load more'),
+                                      child: const AppText('Load more'),
                                     ),
                                 ],
                               ),
@@ -1680,7 +1681,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                     if (_viewer == null)
                       const ListTile(
                         dense: true,
-                        title: Text(
+                        title: AppText(
                           'Public alerts. Use your location to include nearby-only posts.',
                         ),
                       ),
@@ -1781,7 +1782,7 @@ class _SafetyBadge extends StatelessWidget {
       children: [
         const Icon(Icons.shield_outlined, color: Colors.white, size: 13),
         const SizedBox(width: 6),
-        Text(
+        AppText(
           label,
           style: const TextStyle(
             color: Colors.white,

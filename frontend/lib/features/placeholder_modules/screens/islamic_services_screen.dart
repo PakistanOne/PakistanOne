@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 class IslamicServicesScreen extends StatelessWidget {
@@ -6,8 +7,8 @@ class IslamicServicesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Islamic Services Screen')),
-      body: const Center(child: Text('Islamic Services Screen Placeholder')),
+      appBar: AppBar(title: const AppText('Islamic Services Screen')),
+      body: const Center(child: AppText('Islamic Services Screen Placeholder')),
     );
   }
 }

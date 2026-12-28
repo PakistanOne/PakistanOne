@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -276,7 +277,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
         titleSpacing: 0,
-        title: const Text(
+        title: const AppText(
           'Find My Best University',
           style: TextStyle(
             fontSize: 17,
@@ -320,7 +321,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                         ),
                       )
                     : const Icon(Icons.auto_awesome_rounded),
-                label: Text(
+                label: AppText(
                   _isLoading
                       ? 'Finding Your Matches...'
                       : 'Show My University Matches',
@@ -397,7 +398,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                     text: 'SMART MATCHING',
                   ),
                   SizedBox(height: 10),
-                  Text(
+                  AppText(
                     'Tell us what you need',
                     style: TextStyle(
                       color: Colors.white,
@@ -407,7 +408,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                     ),
                   ),
                   SizedBox(height: 5),
-                  Text(
+                  AppText(
                     'Use actual marks or your honest expected marks. We will show the results on a separate page.',
                     style: TextStyle(
                       color: Color(0xFFE9F7EF),
@@ -503,7 +504,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         'Intermediate result awaiting',
                         style: TextStyle(
                           fontSize: 12.8,
@@ -512,7 +513,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                         ),
                       ),
                       SizedBox(height: 2),
-                      Text(
+                      AppText(
                         'Use expected marks for matching',
                         style: TextStyle(
                           fontSize: 10.8,
@@ -562,7 +563,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                 .map(
                   (program) => DropdownMenuItem<String>(
                     value: program,
-                    child: Text(
+                    child: AppText(
                       program,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -620,7 +621,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
                 .map(
                   (city) => DropdownMenuItem<String>(
                     value: city,
-                    child: Text(city),
+                    child: AppText(city),
                   ),
                 )
                 .toList(),
@@ -742,7 +743,7 @@ class _BestUniversityScreenState extends State<BestUniversityScreen> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               _errorMessage!,
               style: const TextStyle(
                 fontSize: 12.5,
@@ -789,7 +790,7 @@ class _TinyLabel extends StatelessWidget {
             color: const Color(0xFFC6FFDB),
           ),
           const SizedBox(width: 6),
-          Text(
+          AppText(
             text,
             style: const TextStyle(
               color: Colors.white,
@@ -858,7 +859,7 @@ class _FormSectionCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       title,
                       style: const TextStyle(
                         fontSize: 15.5,
@@ -867,7 +868,7 @@ class _FormSectionCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(
+                    AppText(
                       subtitle,
                       style: const TextStyle(
                         fontSize: 10.8,

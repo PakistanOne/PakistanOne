@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -301,7 +302,7 @@ class _InstitutesListScreenState
         foregroundColor: Colors.white,
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
-        title: Text(
+        title: AppText(
           widget.title,
           style: const TextStyle(
             fontSize: 18,
@@ -554,7 +555,7 @@ class _InstitutesListScreenState
                         color: Colors.white,
                       ),
                       SizedBox(width: 4),
-                      Text(
+                      AppText(
                         'LIVE NEARBY RESULTS',
                         style: TextStyle(
                           color: Colors.white,
@@ -611,7 +612,7 @@ class _InstitutesListScreenState
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         'Explore ${widget.title}',
                         maxLines: 1,
                         overflow:
@@ -627,7 +628,7 @@ class _InstitutesListScreenState
 
                       const SizedBox(height: 4),
 
-                      Text(
+                      AppText(
                         _categoryDescription,
                         maxLines: 1,
                         overflow:
@@ -669,7 +670,7 @@ class _InstitutesListScreenState
                               color: Colors.white,
                             ),
                             SizedBox(width: 4),
-                            Text(
+                            AppText(
                               'Sorted by distance',
                               style: TextStyle(
                                 color: Colors.white,
@@ -807,7 +808,7 @@ class _InstitutesListScreenState
     return Row(
       children: [
         Expanded(
-          child: Text(
+          child: AppText(
             _resultHeading(),
             style: const TextStyle(
               fontSize: 15.5,
@@ -825,7 +826,7 @@ class _InstitutesListScreenState
               visualDensity: VisualDensity.compact,
             ),
             icon: const Icon(Icons.map_outlined, size: 16),
-            label: const Text('Map View'),
+            label: const AppText('Map View'),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => InstituteDirectoryMapScreen(
                 title: widget.title,
@@ -985,7 +986,7 @@ class _InstitutesListScreenState
 
           const SizedBox(height: 18),
 
-          const Text(
+          const AppText(
             'Unable to load institutes',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -996,7 +997,7 @@ class _InstitutesListScreenState
 
           const SizedBox(height: 8),
 
-          Text(
+          AppText(
             _errorMessage!,
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -1012,7 +1013,7 @@ class _InstitutesListScreenState
             icon: const Icon(
               Icons.refresh_rounded,
             ),
-            label: const Text(
+            label: const AppText(
               'Try Again',
             ),
             style: FilledButton.styleFrom(
@@ -1049,7 +1050,7 @@ class _InstitutesListScreenState
 
           const SizedBox(height: 18),
 
-          Text(
+          AppText(
             _searchController.text.isEmpty
                 ? 'No ${widget.title.toLowerCase()} found'
                 : 'No matching institute found',
@@ -1062,7 +1063,7 @@ class _InstitutesListScreenState
 
           const SizedBox(height: 8),
 
-          Text(
+          AppText(
             _searchController.text.isEmpty
                 ? 'There are currently no records available for this category.'
                 : 'Try searching with a different name, city or address.',
@@ -1162,7 +1163,7 @@ class _InstituteListCard
                         width: 1.5,
                       ),
                     ),
-                    child: Text(
+                    child: AppText(
                       '$position',
                       style: const TextStyle(
                         color: Colors.white,
@@ -1184,7 +1185,7 @@ class _InstituteListCard
               crossAxisAlignment:
                   CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   institute.name,
                   maxLines: 2,
                   overflow:
@@ -1209,7 +1210,7 @@ class _InstituteListCard
                     ),
                     const SizedBox(width: 4),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         institute.address.isNotEmpty
                             ? institute.address
                             : institute.city,
@@ -1258,7 +1259,7 @@ class _InstituteListCard
                             ),
                           ),
                           const SizedBox(width: 4),
-                          Text(
+                          AppText(
                             institute
                                 .formattedDistance,
                             style: const TextStyle(
@@ -1278,7 +1279,7 @@ class _InstituteListCard
                     const Spacer(),
 
                     Flexible(
-                      child: Text(
+                      child: AppText(
                         institute.city,
                         maxLines: 1,
                         overflow:

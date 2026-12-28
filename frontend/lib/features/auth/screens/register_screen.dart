@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -230,7 +231,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
+                        AppText(
                           "Already have an account?",
                           style: TextStyle(
                             color: Theme.of(
@@ -240,7 +241,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         TextButton(
                           onPressed: () => Navigator.pop(context),
-                          child: Text(
+                          child: AppText(
                             'Login',
                             style: const TextStyle(
                               color: AppColors.primaryGreen,

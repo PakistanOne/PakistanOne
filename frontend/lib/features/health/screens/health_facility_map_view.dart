@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -101,7 +102,7 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open Google Maps directions.')),
+        const SnackBar(content: AppText('Could not open Google Maps directions.')),
       );
     }
   }
@@ -137,7 +138,7 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
         defaultTargetPlatform != TargetPlatform.android &&
         defaultTargetPlatform != TargetPlatform.iOS) {
       return const Center(
-        child: Text('Google Maps is unavailable on this device.'),
+        child: AppText('Google Maps is unavailable on this device.'),
       );
     }
 
@@ -159,7 +160,7 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
               ('clinic', 'Clinics'),
             ])
               ChoiceChip(
-                label: Text(label),
+                label: AppText(label),
                 selected: _category == value,
                 onSelected: (_) {
                   setState(() {
@@ -274,7 +275,7 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               selected.name,
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
@@ -283,9 +284,9 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
                                 ownership: selected.ownership,
                               )
                             else
-                              const Text('Clinic'),
+                              const AppText('Clinic'),
                             if (selected.address.isNotEmpty)
-                              Text(
+                              AppText(
                                 selected.address,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -298,11 +299,11 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
                                 OutlinedButton.icon(
                                   onPressed: () => _directions(selected),
                                   icon: const Icon(Icons.directions),
-                                  label: const Text('Directions'),
+                                  label: const AppText('Directions'),
                                 ),
                                 FilledButton(
                                   onPressed: () => widget.onDetails(selected),
-                                  child: const Text('Show Details'),
+                                  child: const AppText('Show Details'),
                                 ),
                               ],
                             ),
@@ -316,11 +317,11 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
           ),
         ),
         const SizedBox(height: 12),
-        Text(
+        AppText(
           'Facilities on the map',
           style: Theme.of(context).textTheme.titleMedium,
         ),
-        if (pinned.isEmpty) const Text('No pins for this selection.'),
+        if (pinned.isEmpty) const AppText('No pins for this selection.'),
         for (final facility in pinned)
           Card(
             child: ListTile(
@@ -333,8 +334,8 @@ class _HealthFacilityMapViewState extends State<HealthFacilityMapView> {
                     ? Colors.deepPurple
                     : Colors.red.shade700,
               ),
-              title: Text(facility.name),
-              subtitle: Text(
+              title: AppText(facility.name),
+              subtitle: AppText(
                 facility.category == 'clinic' ? 'Clinic' : 'Hospital',
               ),
               trailing: const Icon(Icons.location_on_outlined),

@@ -1,0 +1,91 @@
+# PakistanOne deployment
+
+The Flutter client calls the Node API gateway. Compose runs the gateway and ten internal services. MongoDB Atlas stores service data, Cloudinary stores authorized uploads, Firebase delivers Android pushes, and the Python AI service loads its model artifacts from the image.
+
+```mermaid
+flowchart LR
+  Android[Android APK] -->|HTTPS| Proxy[KPITB reverse proxy]
+  subgraph Docker[Docker Compose]
+    Gateway[API gateway]
+    Core[Auth, Identity, and Alerts]
+    Modules[Islamic, Education, Health, Government, Finance, and News]
+    AI[AI service]
+    Gateway --> Core
+    Gateway --> Modules
+    Gateway --> AI
+  end
+  Proxy --> Gateway
+  Core --> Mongo[(MongoDB Atlas)]
+  Modules --> Mongo
+  Core --> Media[Cloudinary]
+  Core --> Push[Firebase Cloud Messaging]
+  Push --> Android
+```
+
+## Prerequisites and configuration
+
+- Use Docker Engine with the Compose plugin and a production HTTPS reverse proxy for `pakistanone.kpitb.online`.
+- From `backend`, create each service’s private `.env` from its example or the existing deployment configuration. Give each service its intended database and keep the Auth JWT secret consistent wherever the app verifies Auth tokens.
+- Keep MongoDB Atlas access limited to the appropriate server addresses and databases. Confirm that Finance points to the database holding the existing finance records before enabling its standalone route. Set a distinct database and credentials for local integration testing.
+- Configure Google sign-in, SMTP, and Cloudinary on the services that use them. Auth uses `GOOGLE_CLIENT_ID` and `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, and `EMAIL_PASS`. Password recovery is unavailable without SMTP credentials. Leave secrets outside Git and Docker build contexts.
+- Put the Firebase service account JSON in `backend/secrets/firebase-service-account.json` or set `FIREBASE_SERVICE_ACCOUNT_FILE` to a private path. Compose mounts it read-only. Use a separate Firebase project for notification testing. Android uses the matching local Firebase app configuration. Keep `google-services.json` and `android/firebase-alerts.properties` private. The current Gradle build reads `android/firebase-alerts.properties` for Android Firebase resources.
+- Compose supplies internal URLs, including Islamic and Alerts to Auth, and Government to Identity and AI. Without standalone Finance and News URLs, the gateway keeps its existing Auth finance and inline news routes.
+
+## Compose
+
+Run from the repository root after provisioning the local configuration files:
+
+```sh
+docker compose -f backend/docker-compose.yml config --quiet
+docker compose -f backend/docker-compose.yml build
+docker compose -f backend/docker-compose.yml up -d
+docker compose -f backend/docker-compose.yml ps
+docker compose -f backend/docker-compose.yml logs --tail=80
+curl --fail http://127.0.0.1:3000/api/gateway/status
+```
+
+Only the gateway publishes a host port. The default bind address is loopback. If the HTTPS proxy runs in a separate container, connect it to the gateway’s Docker network or explicitly configure the correct private bind address. Do not publish individual services publicly.
+
+## Updating or rolling back
+
+Record the running commit and images and take a MongoDB backup before an update. Review the target commit, rebuild the services that changed, and bring them up using the existing private configuration. Confirm gateway health, then verify admin sign-in, alert visibility, a synthetic blood request, and mosque review using test accounts. Avoid sending notification tests to real users.
+
+For an existing Compose project, use its current project name and run from a clean checkout of the approved revision. Keep the existing Atlas database configuration and HTTPS proxy. On Linux, replace `pakistanone` below if the existing deployment uses a different project name.
+
+```sh
+git rev-parse HEAD
+docker compose -p pakistanone -f backend/docker-compose.yml config --quiet
+docker compose -p pakistanone -f backend/docker-compose.yml up -d --build
+docker compose -p pakistanone -f backend/docker-compose.yml ps
+curl --fail https://pakistanone.kpitb.online/api/gateway/status
+```
+
+If the deployment builds images in CI, tag each image with the source commit. Record the deployed commit and image digests so they can be compared to the APK’s API version and used for rollback.
+
+To roll back, redeploy the previous images or rebuild the recorded previous commit with the same private configuration. Preserve databases and volumes. Restoring a database backup is a separate operation that requires approval.
+
+## Flutter and Android
+
+From `frontend`, run `flutter pub get`. For Android USB testing:
+
+```sh
+adb reverse tcp:3000 tcp:3000
+flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
+```
+
+For a hosted APK, use the project's approved release signing configuration:
+
+```sh
+flutter build apk --release --dart-define=API_GATEWAY_URL=https://pakistanone.kpitb.online
+```
+
+The checked-in Gradle configuration signs release-mode builds with the debug keystore. Use those builds for testing. Configure the existing distribution key before publishing an update. Confirm the package ID and signing fingerprints in the Google Sign-In and Firebase configuration against the APK you intend to distribute.
+
+If weather is enabled, pass `--dart-define=WEATHER_API_KEY=<restricted client key>` or use a private Dart define file. A compiled client key can be extracted, so use a key restricted for client use. For push testing, verify that the Android build has Firebase resources, Android has granted notification permission, and foreground and cold-start taps open the correct alert or blood request.
+
+## Troubleshooting
+
+- If admin sign-in works but a new list returns 404, confirm the running Alerts, Islamic, and Auth images were rebuilt from the intended commit.
+- If a gate returns 401 or 403, verify the account role in the Auth database, sign in again, and check the internal Auth URL and shared JWT configuration.
+- If a service cannot start, check its private configuration, Atlas allowlist, and Docker logs. Do not paste connection strings or tokens into reports.
+- If Android calls loopback unexpectedly, rebuild with the intended `API_GATEWAY_URL`. If Firebase is unavailable, check that the correct app resources are in the APK and the service account is mounted on Alerts.

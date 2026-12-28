@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
@@ -25,7 +26,7 @@ class AppSnackbar {
               Icon(icon, color: Colors.white),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
+                child: AppText(
                   message,
                   style: const TextStyle(color: Colors.white),
                 ),

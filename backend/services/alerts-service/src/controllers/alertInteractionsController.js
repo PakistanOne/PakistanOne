@@ -6,7 +6,7 @@ const create = kind => action((req, account) =>
   service.create(account.id, kind, req.body ?? {}, req.params.id, req.query));
 const history = action(async (req, account) => {
   const prefs = await Preferences.findById(account.id).select('historyHiddenBefore');
-  return service.list({
+  return service.citizenHistory({
     actorId: account.id,
     ...(prefs?.historyHiddenBefore && { createdAt: { $gt: prefs.historyHiddenBefore } }),
   }, req.query);

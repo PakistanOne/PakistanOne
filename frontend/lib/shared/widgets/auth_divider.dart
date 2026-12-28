@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 class AuthDivider extends StatelessWidget {
@@ -13,7 +14,7 @@ class AuthDivider extends StatelessWidget {
           Expanded(child: Divider(color: Colors.grey.shade300)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
+            child: AppText(
               text,
               style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
             ),

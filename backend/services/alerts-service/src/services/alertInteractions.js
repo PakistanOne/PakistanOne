@@ -56,6 +56,27 @@ async function list(filter, query) {
   return { data: data.map(serialize), nextCursor };
 }
 
+async function citizenHistory(filter, query) {
+  const limit = Number(query.limit ?? 20);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw invalid('Limit must be between 1 and 50.');
+  if (query.cursor !== undefined) filter = { ...filter, _id: { $lt: objectId(query.cursor) } };
+  const rows = await Interaction.aggregate([
+    { $match: filter },
+    { $sort: { _id: -1 } },
+    { $lookup: {
+      from: Announcement.collection.name,
+      localField: 'announcementId',
+      foreignField: '_id',
+      pipeline: [{ $match: { adminRemovedAt: { $exists: true } } }, { $project: { _id: 1 } }],
+      as: 'removedTarget',
+    } },
+    { $match: { 'removedTarget.0': { $exists: false } } },
+    { $limit: limit + 1 },
+  ]);
+  const data = rows.slice(0, limit).map(row => serialize({ ...row, id: String(row._id) }));
+  return { data, nextCursor: rows.length > limit ? data.at(-1).id : null };
+}
+
 async function comments(id, query, actorId) {
   const { _id } = await visibleRecord(id, query, query.scope === 'mine' ? actorId : undefined);
   const [{ data, nextCursor }, helpfulCount, commentCount, helpfulByMe, acknowledgedByMe] = await Promise.all([
@@ -144,4 +165,4 @@ async function systemActivity(query) {
   })) };
 }
 
-module.exports = { create, list, comments, responses, reportQueue, decide, systemActivity };
+module.exports = { create, list, citizenHistory, comments, responses, reportQueue, decide, systemActivity };

@@ -35,8 +35,10 @@ async function adminPage({ model, filter = {}, fields, populate }, cursor) {
     return { data, nextCursor: rows.length > pageSize ? data.at(-1).id : null };
 }
 
-function registerModeration(router, path, { model, filter, fields, update, populate }) {
-  router.get(path, adminOnly(req => adminPage({ model, filter, fields, populate }, req.query.cursor)));
+function registerModeration(router, path, { model, filter, listFilter, fields, update, populate }) {
+  router.get(path, adminOnly(req => adminPage({
+    model, filter: listFilter ? { ...filter, ...listFilter(req.query) } : filter, fields, populate,
+  }, req.query.cursor)));
   router.delete(path + '/:recordId', adminOnly(async (req, account) => {
     const id = recordId(req.params.recordId);
     const removed = await model.findOneAndUpdate(

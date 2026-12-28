@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
@@ -266,7 +267,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
                     onPressed: isGoogle && !_googleSupported
                         ? null
                         : () => _switch(isGoogle),
-                    child: Text(isGoogle ? 'Google Maps' : 'OpenStreetMap'),
+                    child: AppText(isGoogle ? 'Google Maps' : 'OpenStreetMap'),
                   ),
                 ),
               ],
@@ -419,7 +420,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
                         }),
                         child: Padding(
                           padding: const EdgeInsets.all(8),
-                          child: Text(
+                          child: AppText(
                             _satellite ? 'Street map' : 'Satellite view',
                             style: const TextStyle(fontSize: 11, color: _green),
                           ),
@@ -439,7 +440,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
                         child: Row(
                           children: [
                             const Expanded(
-                              child: Text(
+                              child: AppText(
                                 'Map blank? Check internet, or use OpenStreetMap.',
                                 style: TextStyle(fontSize: 11),
                               ),

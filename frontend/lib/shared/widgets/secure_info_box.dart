@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 class SecureInfoBox extends StatelessWidget {
@@ -20,7 +21,7 @@ class SecureInfoBox extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   'Secure & Trusted',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
@@ -29,7 +30,7 @@ class SecureInfoBox extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                AppText(
                   'Encrypted and protected sign-in',
                   style: TextStyle(
                     color: Theme.of(

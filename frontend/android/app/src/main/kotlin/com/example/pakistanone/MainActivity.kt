@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.speech.RecognizerIntent
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
@@ -20,6 +21,7 @@ class MainActivity : FlutterActivity() {
     private lateinit var foregroundLocation: ForegroundLocation
     private var permissionResult: MethodChannel.Result? = null
     private var speechResult: MethodChannel.Result? = null
+    private var contactResult: MethodChannel.Result? = null
     private var alertsPermission: MethodChannel.Result? = null
     private var billsPermission: MethodChannel.Result? = null
     private var pendingBills: List<Map<String, Any>>? = null
@@ -31,6 +33,21 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/phone_contacts").setMethodCallHandler { call, result ->
+            if (call.method != "pick") {
+                result.notImplemented()
+            } else if (contactResult != null) {
+                result.error("busy", "The contact picker is already open.", null)
+            } else {
+                contactResult = result
+                try {
+                    startActivityForResult(Intent(Intent.ACTION_PICK, Phone.CONTENT_URI), 7421)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    contactResult = null
+                    result.error("unavailable", "No phone contact picker is available.", null)
+                }
+            }
+        }
         MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/bill_reminders").setMethodCallHandler { call, result ->
             when (call.method) {
                 "sync" -> {
@@ -227,6 +244,23 @@ class MainActivity : FlutterActivity() {
     }
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 7421) {
+            val result = contactResult
+            contactResult = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null) {
+                result?.success(null)
+                return
+            }
+            try {
+                val contact = contentResolver.query(uri, arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER), null, null, null)
+                    ?.use { if (it.moveToFirst()) mapOf("name" to it.getString(0), "phone" to it.getString(1)) else null }
+                result?.success(contact)
+            } catch (_: RuntimeException) {
+                result?.error("unavailable", "The selected contact could not be read.", null)
+            }
+            return
+        }
         if (requestCode == 7404) returnedFromSettings()
         if (requestCode == 7410) {
             val pending = speechResult

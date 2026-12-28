@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 import 'package:pakistanone/features/auth/screens/login_screen.dart';
@@ -243,8 +244,8 @@ class AppRoutes {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => Scaffold(
-            appBar: AppBar(title: const Text('Error')),
-            body: Center(child: Text('No route defined for ${settings.name}')),
+            appBar: AppBar(title: const AppText('Error')),
+            body: Center(child: AppText('No route defined for ${settings.name}')),
           ),
         );
     }

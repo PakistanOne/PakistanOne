@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -274,7 +275,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      SnackBar(content: AppText(message), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -376,7 +377,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
         foregroundColor: Colors.white,
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
-        title: Text(
+        title: AppText(
           _categoryLabel(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -432,7 +433,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                     _DetailSection(
                       title: 'Admission Information',
                       icon: Icons.fact_check_outlined,
-                      child: Text(
+                      child: AppText(
                         _institute.admissionInfo,
                         style: const TextStyle(
                           color: Color(0xFF526159),
@@ -461,7 +462,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
 
                   const SizedBox(height: 18),
 
-                  const Text(
+                  const AppText(
                     'Location',
                     style: TextStyle(
                       color: Color(0xFF17211C),
@@ -472,7 +473,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
 
                   const SizedBox(height: 6),
 
-                  const Text(
+                  const AppText(
                     'Your location and the selected institute are shown together.',
                     style: TextStyle(
                       color: Color(0xFF718078),
@@ -574,7 +575,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           _institute.name,
           style: const TextStyle(
             color: Color(0xFF17211C),
@@ -600,7 +601,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: AppText(
                   [
                     _institute.address.trim(),
                     _institute.city.trim(),
@@ -636,7 +637,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                   color: Color(0xFF006B3C),
                 ),
                 const SizedBox(width: 6),
-                Text(
+                AppText(
                   _institute.formattedDistance,
                   style: const TextStyle(
                     color: Color(0xFF006B3C),
@@ -805,7 +806,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: const Color(0xFFD7EADF)),
                 ),
-                child: Text(
+                child: AppText(
                   name,
                   style: const TextStyle(
                     color: Color(0xFF315A46),
@@ -842,7 +843,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         name,
                         style: const TextStyle(
                           color: Color(0xFF526159),
@@ -867,7 +868,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
           child: OutlinedButton.icon(
             onPressed: _loadUserLocation,
             icon: const Icon(Icons.my_location_rounded),
-            label: const Text('Recenter'),
+            label: const AppText('Recenter'),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF006B3C),
               side: const BorderSide(color: Color(0xFFC6DBCF)),
@@ -884,7 +885,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
           child: FilledButton.icon(
             onPressed: _openDirections,
             icon: const Icon(Icons.directions_rounded),
-            label: const Text('Directions'),
+            label: const AppText('Directions'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF006B3C),
               foregroundColor: Colors.white,
@@ -917,7 +918,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
               color: Color(0xFF7B8780),
             ),
             SizedBox(height: 10),
-            Text(
+            AppText(
               'Map coordinates are not available for this institute.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Color(0xFF68766F), height: 1.4),
@@ -1088,7 +1089,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  AppText(
                                     _institute.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -1099,7 +1100,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 1.5),
-                                  Text(
+                                  AppText(
                                     _institute.address.trim().isEmpty
                                         ? _institute.city
                                         : _institute.address,
@@ -1155,7 +1156,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                             ),
                           ),
                           const SizedBox(width: 5),
-                          const Text(
+                          const AppText(
                             'You',
                             style: TextStyle(
                               fontSize: 10,
@@ -1172,7 +1173,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                             ),
                           ),
                           const SizedBox(width: 5),
-                          const Text(
+                          const AppText(
                             'Institute',
                             style: TextStyle(
                               fontSize: 10,
@@ -1218,7 +1219,7 @@ class _InstituteDetailScreenState extends State<InstituteDetailScreen> {
                     ),
                     const SizedBox(width: 7),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         _locationError!,
                         style: const TextStyle(
                           color: Color(0xFF7B642E),
@@ -1256,7 +1257,7 @@ class _ActionButton extends StatelessWidget {
         ? FilledButton.icon(
             onPressed: onTap,
             icon: Icon(icon, size: 18),
-            label: Text(label),
+            label: AppText(label),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF006B3C),
               foregroundColor: Colors.white,
@@ -1269,7 +1270,7 @@ class _ActionButton extends StatelessWidget {
         : OutlinedButton.icon(
             onPressed: onTap,
             icon: Icon(icon, size: 18),
-            label: Text(label),
+            label: AppText(label),
             style: OutlinedButton.styleFrom(
               foregroundColor: const Color(0xFF006B3C),
               side: const BorderSide(color: Color(0xFFBFD8C9)),
@@ -1326,7 +1327,7 @@ class _DetailSection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: const TextStyle(
                     color: Color(0xFF17211C),
@@ -1370,12 +1371,12 @@ class _InformationRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 label,
                 style: const TextStyle(color: Color(0xFF7D8983), fontSize: 10),
               ),
               const SizedBox(height: 1.5),
-              Text(
+              AppText(
                 value,
                 style: const TextStyle(
                   color: Color(0xFF27372F),

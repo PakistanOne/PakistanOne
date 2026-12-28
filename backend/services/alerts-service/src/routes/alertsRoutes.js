@@ -36,7 +36,7 @@ registerModeration(router, '/admin/announcements', {
   filter: { status: { $in: ['pending', 'published', 'resolved', 'rejected'] } },
   fields: 'title description kind category status createdAt publishedAt',
   update: (actorId, at) => ({
-    $set: { status: 'archived' },
+    $set: { status: 'archived', adminRemovedAt: at },
     $unset: { pushAfter: 1 },
     $push: { audit: { status: 'archived', actorId, at } },
   }),

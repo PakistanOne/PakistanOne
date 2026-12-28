@@ -1,3 +1,5 @@
+import 'package:pakistanone/core/network/api_config.dart';
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -20,12 +22,7 @@ class _AzanTimesScreenState extends State<AzanTimesScreen> {
   static const Color textGrey = Color(0xFF7D8983);
 static const String azanHeroImage =
     'https://res.cloudinary.com/njljfdyb/image/upload/v1791109811/image3_pevoxc.jpg';
-  // Because you run Flutter with:
-  // --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
-  static const String apiGatewayUrl = String.fromEnvironment(
-    'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
-  );
+  static const apiGatewayUrl = ApiConfig.gatewayUrl;
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -329,7 +326,7 @@ static const String azanHeroImage =
               ),
             ),
           ),
-          const Text(
+          const AppText(
             'Azan Times',
             style: TextStyle(
               fontSize: 20,
@@ -457,7 +454,7 @@ static const String azanHeroImage =
                       color: Colors.white.withValues(alpha: 0.22),
                     ),
                   ),
-                  child: const Text(
+                  child: const AppText(
                     'DAILY PRAYER',
                     style: TextStyle(
                       fontSize: 10,
@@ -470,7 +467,7 @@ static const String azanHeroImage =
 
                 const SizedBox(height: 9),
 
-                const Text(
+                const AppText(
                   'Answer the Call to Prayer',
                   style: TextStyle(
                     fontSize: 18,
@@ -483,7 +480,7 @@ static const String azanHeroImage =
 
                 const SizedBox(height: 5),
 
-                const Text(
+                const AppText(
                   'Stay connected with today’s prayer times.',
                   style: TextStyle(
                     fontSize: 11,
@@ -532,7 +529,7 @@ static const String azanHeroImage =
             ),
           ),
           const SizedBox(height: 15),
-          Text(
+          AppText(
             _errorMessage ?? 'Something went wrong.',
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -545,7 +542,7 @@ static const String azanHeroImage =
           OutlinedButton.icon(
             onPressed: _loadPrayerTimes,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try Again'),
+            label: const AppText('Try Again'),
             style: OutlinedButton.styleFrom(
               foregroundColor: primaryGreen,
               side: const BorderSide(color: borderGreen),
@@ -568,7 +565,7 @@ static const String azanHeroImage =
             spacing: 10,
             runSpacing: 4,
             children: [
-              Text(
+              AppText(
                 _formattedDate(_now),
                 style: const TextStyle(fontSize: 10, color: textGrey),
               ),
@@ -584,7 +581,7 @@ static const String azanHeroImage =
                     ),
                     SizedBox(width: 3),
                     Flexible(
-                      child: Text(
+                      child: AppText(
                         'Abbottabad, Pakistan',
                         style: TextStyle(fontSize: 10, color: textGrey),
                       ),
@@ -652,7 +649,7 @@ static const String azanHeroImage =
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   title,
                   style: const TextStyle(
                     fontSize: 10,
@@ -664,7 +661,7 @@ static const String azanHeroImage =
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: AppText(
                     time,
                     maxLines: 1,
                     style: const TextStyle(
@@ -693,7 +690,7 @@ static const String azanHeroImage =
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        const AppText(
           'Today\'s Azan Times',
           style: TextStyle(
             fontSize: 17,
@@ -787,7 +784,7 @@ static const String azanHeroImage =
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               name,
               style: TextStyle(
                 fontSize: 13,
@@ -796,7 +793,7 @@ static const String azanHeroImage =
               ),
             ),
           ),
-          Text(
+          AppText(
             _formatTime(time),
             style: TextStyle(
               fontSize: 13,
@@ -937,7 +934,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
+                      const AppText(
                         'NEXT PRAYER',
                         style: TextStyle(
                           fontSize: 9,
@@ -947,7 +944,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      AppText(
                         widget.prayerName,
                         style: const TextStyle(
                           fontSize: 19,
@@ -961,7 +958,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
+                      AppText(
                         widget.countdown,
                         style: const TextStyle(
                           fontSize: 27,
@@ -972,7 +969,7 @@ class _NextPrayerCardState extends State<_NextPrayerCard>
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      const AppText(
                         'Time remaining',
                         style: TextStyle(
                           fontSize: 10,

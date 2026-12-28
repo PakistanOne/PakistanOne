@@ -91,3 +91,22 @@ test('a removed blood request cannot be opened by its old reference', async t =>
   const detail = handler(blood, '/blood/requests/:id', 'get');
   assert.equal((await invoke(detail, 'citizen', { id })).statusCode, 404);
 });
+
+test('only an admin can hide the complete history and the active scope is excluded', async t => {
+  t.mock.method(global, 'fetch', async (_url, request) => Response.json({
+    id: actor,
+    role: request.headers.Authorization === 'Bearer admin' ? 'admin' : 'student',
+  }));
+  const update = t.mock.method(BloodRequest, 'updateMany', async (filter, patch) => {
+    assert.deepEqual(filter.adminRemovedAt, { $exists: false });
+    assert.deepEqual(filter.$or[0], { status: { $ne: 'open' } });
+    assert.ok(filter.$or[1].deadline.$lte instanceof Date);
+    assert.equal(patch.$set.adminRemovedBy, actor);
+    assert.deepEqual(patch.$unset, { donorAfter: 1, widerAfter: 1, shareAfter: 1 });
+    return { modifiedCount: 2 };
+  });
+  const deleteHistory = handler(blood, '/admin/blood-requests/history', 'delete');
+  assert.equal((await invoke(deleteHistory, 'citizen')).statusCode, 403);
+  assert.equal(update.mock.callCount(), 0);
+  assert.deepEqual((await invoke(deleteHistory, 'admin')).body.data, { removed: 2 });
+});

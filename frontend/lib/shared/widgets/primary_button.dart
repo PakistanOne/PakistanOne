@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
@@ -58,7 +59,7 @@ class PrimaryButton extends StatelessWidget {
                       color: Colors.white,
                     ),
                   )
-                : Text(
+                : AppText(
                     text,
                     style: const TextStyle(
                       fontSize: 15,

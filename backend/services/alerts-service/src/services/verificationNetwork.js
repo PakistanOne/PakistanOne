@@ -60,6 +60,17 @@ async function remove(ownerId, accountId) {
   return get(ownerId);
 }
 
+async function rename(ownerId, accountId, input) {
+  const name = typeof input === 'string' ? input.trim() : '';
+  if (!validId(accountId) || !name || name.length > 80) throw invalid('Enter a valid contact name.');
+  const result = await Network.updateOne(
+    { _id: ownerId, 'members.accountId': accountId },
+    { $set: { 'members.$.name': name } },
+  );
+  if (!result.matchedCount) throw unavailable();
+  return get(ownerId);
+}
+
 async function reviewable(id, accountId) {
   if (!validId(id)) throw invalid('Enter a valid announcement ID.');
   const record = await Announcement.findOne({ _id: id, ...published }).lean();
@@ -103,4 +114,4 @@ async function vote(id, accountId, value) {
   return { myVote: myVote(updated, accountId), verification: publicVotes(updated.verificationVotes) };
 }
 
-module.exports = { get, add, remove, reviewable, canReview, inbox, vote, publicVotes, myVote };
+module.exports = { get, add, remove, rename, reviewable, canReview, inbox, vote, publicVotes, myVote };

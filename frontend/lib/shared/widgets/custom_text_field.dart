@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 
 /// A reusable text field widget with customizable icons, keyboard types, and validation.
@@ -35,7 +36,7 @@ class CustomTextField extends StatelessWidget {
         color: Theme.of(context).colorScheme.onSurface,
       ),
       decoration: InputDecoration(
-        labelText: label,
+        labelText: label.tr(context),
         hintText: null,
         prefixIcon: prefixIcon != null
             ? Icon(prefixIcon, color: AppColors.primaryGreen)

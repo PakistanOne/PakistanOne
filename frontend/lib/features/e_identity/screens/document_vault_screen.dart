@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
@@ -75,18 +76,18 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text('Delete ${document.displayName}?'),
-        content: const Text(
+        title: AppText('Delete ${document.displayName}?'),
+        content: const AppText(
           'The stored files and extracted information will be permanently removed.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: const AppText('Cancel'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
+            child: const AppText('Delete'),
           ),
         ],
       ),
@@ -102,17 +103,17 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Document Vault')),
+    appBar: AppBar(title: const AppText('Document Vault')),
     floatingActionButton: FloatingActionButton.extended(
       onPressed: () => _add(),
       icon: const Icon(Icons.add),
-      label: const Text('Add document'),
+      label: const AppText('Add document'),
     ),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : _error != null
         ? Center(
-            child: TextButton(onPressed: _load, child: Text(_error!)),
+            child: TextButton(onPressed: _load, child: AppText(_error!)),
           )
         : _documents.isEmpty && !_notifications.any((item) => item.isUnread)
         ? _EmptyVault(onAdd: () => _add())
@@ -167,11 +168,11 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
                           color: AppColors.primary,
                         ),
                       ),
-                      title: Text(
+                      title: AppText(
                         document.displayName,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      subtitle: Text(_retentionText(document)),
+                      subtitle: AppText(_retentionText(document)),
                       trailing: PopupMenuButton<String>(
                         onSelected: (value) async {
                           if (value == 'extend') {
@@ -184,11 +185,11 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
                           if (!document.isPermanent)
                             const PopupMenuItem(
                               value: 'extend',
-                              child: Text('Keep 90 more days'),
+                              child: AppText('Keep 90 more days'),
                             ),
                           const PopupMenuItem(
                             value: 'delete',
-                            child: Text('Delete'),
+                            child: AppText('Delete'),
                           ),
                         ],
                       ),
@@ -214,7 +215,7 @@ class _DocumentVaultScreenState extends State<DocumentVaultScreen> {
 
   void _snack(String message) => ScaffoldMessenger.of(
     context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ).showSnackBar(SnackBar(content: AppText(message)));
 }
 
 class _NotificationCard extends StatelessWidget {
@@ -245,7 +246,7 @@ class _NotificationCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: AppText(
                   notification.title,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
@@ -253,16 +254,16 @@ class _NotificationCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          Text(notification.message),
+          AppText(notification.message),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(onPressed: onDismiss, child: const Text('Dismiss')),
+              TextButton(onPressed: onDismiss, child: const AppText('Dismiss')),
               if (onKeep != null)
                 FilledButton(
                   onPressed: onKeep,
-                  child: const Text('Keep 90 days'),
+                  child: const AppText('Keep 90 days'),
                 ),
             ],
           ),
@@ -360,12 +361,12 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose an image'),
+              title: const AppText('Choose an image'),
               onTap: () => Navigator.pop(context, 'image'),
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
-              title: const Text('Choose a PDF'),
+              title: const AppText('Choose a PDF'),
               onTap: () => Navigator.pop(context, 'pdf'),
             ),
           ],
@@ -538,7 +539,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
     };
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: AppText(
           widget.initialLabel == null
               ? 'Add document'
               : 'Add ${widget.initialLabel}',
@@ -564,7 +565,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
                       .map(
                         (entry) => DropdownMenuItem(
                           value: entry.key,
-                          child: Text(entry.value),
+                          child: AppText(entry.value),
                         ),
                       )
                       .toList(),
@@ -593,7 +594,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _paths.length >= 2 ? null : _camera,
                     icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Camera'),
+                    label: const AppText('Camera'),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -601,7 +602,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _paths.length >= 2 ? null : _files,
                     icon: const Icon(Icons.upload_file_outlined),
-                    label: const Text('Gallery / PDF'),
+                    label: const AppText('Gallery / PDF'),
                   ),
                 ),
               ],
@@ -609,7 +610,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
             if (_paths.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text(
+                child: AppText(
                   '${_paths.length} file${_paths.length == 1 ? '' : 's'} selected${_reading ? ' • reading text…' : ''}',
                 ),
               ),
@@ -626,7 +627,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
                               : Icons.image_outlined,
                           size: 17,
                         ),
-                        label: Text(
+                        label: AppText(
                           path.split(RegExp(r'[\\/]')).last,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -639,12 +640,12 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
               ),
             ],
             const SizedBox(height: 18),
-            const Text(
+            const AppText(
               'Review extracted information',
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
             const SizedBox(height: 6),
-            const Text(
+            const AppText(
               'OCR creates a draft only. Names may need correction if the card image is unclear.',
               style: TextStyle(color: AppColors.textSecondary),
             ),
@@ -667,7 +668,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.lock_outline),
-              label: const Text('Save securely to E-Identity'),
+              label: const AppText('Save securely to E-Identity'),
             ),
           ],
         ),
@@ -677,7 +678,7 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
 
   void _snack(String message) => ScaffoldMessenger.of(
     context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ).showSnackBar(SnackBar(content: AppText(message)));
 }
 
 class _EmptyVault extends StatelessWidget {
@@ -696,12 +697,12 @@ class _EmptyVault extends StatelessWidget {
             color: AppColors.primary,
           ),
           const SizedBox(height: 14),
-          const Text(
+          const AppText(
             'Your document vault is empty',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          const Text(
+          const AppText(
             'Add a CNIC or another document once, then reuse it with permission.',
             textAlign: TextAlign.center,
           ),
@@ -709,7 +710,7 @@ class _EmptyVault extends StatelessWidget {
           FilledButton.icon(
             onPressed: onAdd,
             icon: const Icon(Icons.add),
-            label: const Text('Add document'),
+            label: const AppText('Add document'),
           ),
         ],
       ),

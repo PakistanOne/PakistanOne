@@ -150,7 +150,7 @@ async function visibleRecord(id, query, ownerId) {
   const viewer = point(query, 'viewerLat', 'viewerLng');
   const filters = ownerId ? [{ $match: { ownerId } }] : visibility(viewer);
   const [record] = await Announcement.aggregate([{ $match: { _id: objectId(id) } }, ...filters, { $limit: 1 }]);
-  if (!record) throw notFound();
+  if (!record || record.adminRemovedAt) throw notFound();
   return record;
 }
 

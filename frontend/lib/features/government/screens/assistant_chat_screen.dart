@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/government/models/government_models.dart';
@@ -69,7 +70,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Service Assistant')),
+    appBar: AppBar(title: const AppText('Service Assistant')),
     body: Column(
       children: [
         Expanded(
@@ -164,7 +165,7 @@ class _Bubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             message.text,
             style: TextStyle(
               height: 1.4,
@@ -199,7 +200,7 @@ class _Bubble extends StatelessWidget {
                       ),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           message.service!.title,
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,

@@ -1,3 +1,5 @@
+import 'package:pakistanone/core/network/api_config.dart';
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -14,10 +16,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
   static const _green = Color(0xFF006B3C);
   static const _ink = Color(0xFF17352A);
   static const _gold = Color(0xFFB49658);
-  static const _base = String.fromEnvironment(
-    'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
-  );
+  static const _base = ApiConfig.gatewayUrl;
   late final http.Client _client;
   final _search = TextEditingController();
   List<Map<String, dynamic>> _names = [];
@@ -121,7 +120,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
           onPressed: () => Navigator.maybePop(context),
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
-        title: Text(
+        title: AppText(
           _title,
           style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
         ),
@@ -272,7 +271,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
                   ],
                 ),
                 const SizedBox(height: 9),
-                Text(
+                AppText(
                   widget.prophet ? 'مُحَمَّدٌ ﷺ' : 'الأَسْمَاءُ الْحُسْنَىٰ',
                   textDirection: TextDirection.rtl,
                   textAlign: TextAlign.center,
@@ -284,7 +283,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
                   ),
                 ),
                 const SizedBox(height: 5),
-                Text(
+                AppText(
                   widget.prophet
                       ? 'The blessed names of Prophet Muhammad ﷺ'
                       : 'The beautiful names of Allah',
@@ -296,7 +295,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
                   ),
                 ),
                 const SizedBox(height: 7),
-                Text(
+                AppText(
                   _loading
                       ? 'Names & meanings'
                       : '${_names.length} names · Arabic, English & Urdu',
@@ -320,7 +319,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
         children: [
           const Icon(Icons.menu_book_rounded, color: _green, size: 32),
           const SizedBox(height: 14),
-          Text(
+          AppText(
             text,
             textAlign: TextAlign.center,
             style: const TextStyle(
@@ -332,7 +331,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
           if (retry)
             TextButton(
               onPressed: _load,
-              child: const Text(
+              child: const AppText(
                 'Try again',
                 style: TextStyle(fontSize: 12, color: _green),
               ),
@@ -370,7 +369,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
                   color: const Color(0xFFEAF7F0),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Text(
+                child: AppText(
                   '$number',
                   style: const TextStyle(
                     color: _green,
@@ -383,7 +382,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text(
+                  child: AppText(
                     name,
                     style: const TextStyle(
                       fontSize: 13,
@@ -396,14 +395,14 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             row['arabic']?.toString() ?? '',
             textAlign: TextAlign.center,
             textDirection: TextDirection.rtl,
             style: const TextStyle(color: _green, fontSize: 25, height: 1.8),
           ),
           const SizedBox(height: 7),
-          Text(
+          AppText(
             meaning,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 12, color: _ink, height: 1.5),
@@ -411,7 +410,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
           if (urdu.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(
+              child: AppText(
                 urdu,
                 textAlign: TextAlign.center,
                 textDirection: TextDirection.rtl,
@@ -429,7 +428,7 @@ class _IslamicNamesScreenState extends State<IslamicNamesScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(top: 9),
-              child: Text(
+              child: AppText(
                 reference,
                 textAlign: TextAlign.center,
                 style: const TextStyle(

@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import '../models/government_models.dart';
 import '../services/government_api_service.dart';
@@ -67,7 +68,7 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
       setState(() => _summary = summary);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
+          content: AppText(
             'Feedback saved. Suggested corrections will be reviewed.',
           ),
         ),
@@ -90,9 +91,9 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
           initialValue: value,
           decoration: InputDecoration(labelText: label),
           items: const [
-            DropdownMenuItem(value: 'yes', child: Text('Yes')),
-            DropdownMenuItem(value: 'no', child: Text('No')),
-            DropdownMenuItem(value: 'unsure', child: Text('Not sure')),
+            DropdownMenuItem(value: 'yes', child: AppText('Yes')),
+            DropdownMenuItem(value: 'no', child: AppText('No')),
+            DropdownMenuItem(value: 'unsure', child: AppText('Not sure')),
           ],
           onChanged: _saving
               ? null
@@ -103,19 +104,19 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
       );
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Office feedback')),
+    appBar: AppBar(title: const AppText('Office feedback')),
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(widget.office.name, style: Theme.of(context).textTheme.titleLarge),
+        AppText(widget.office.name, style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 8),
-        Text('Service: ${widget.service.title}'),
+        AppText('Service: ${widget.service.title}'),
         const SizedBox(height: 16),
         if (_summary != null)
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(
+              child: AppText(
                 '${_summary!['reports']} visitor reports: ${_summary!['available']} available, '
                 '${_summary!['unavailable']} unavailable, ${_summary!['unsure']} unsure.\n'
                 'Availability: ${_summary!['availabilityPercent'] == null ? 'Not enough responses' : '${_summary!['availabilityPercent']}% of yes/no responses'}.\n'
@@ -125,7 +126,7 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
           ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('I visited this office'),
+          title: const AppText('I visited this office'),
           value: _visited,
           onChanged: _saving
               ? null
@@ -137,7 +138,7 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
             _available,
             (value) => _available = value,
           ),
-          const Text(
+          const AppText(
             'Answer about service availability, even if your application was not completed.',
           ),
           const SizedBox(height: 16),
@@ -153,15 +154,15 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
             labelText: 'Suggest a correction (optional)',
           ),
           items: const [
-            DropdownMenuItem(value: '', child: Text('No correction')),
+            DropdownMenuItem(value: '', child: AppText('No correction')),
             DropdownMenuItem(
               value: 'address',
-              child: Text('Address or map location'),
+              child: AppText('Address or map location'),
             ),
-            DropdownMenuItem(value: 'hours', child: Text('Opening hours')),
-            DropdownMenuItem(value: 'contact', child: Text('Contact details')),
-            DropdownMenuItem(value: 'service', child: Text('Services offered')),
-            DropdownMenuItem(value: 'other', child: Text('Other')),
+            DropdownMenuItem(value: 'hours', child: AppText('Opening hours')),
+            DropdownMenuItem(value: 'contact', child: AppText('Contact details')),
+            DropdownMenuItem(value: 'service', child: AppText('Services offered')),
+            DropdownMenuItem(value: 'other', child: AppText('Other')),
           ],
           onChanged: _saving
               ? null
@@ -178,13 +179,13 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
                 'Describe the correction. Do not include CNIC or private document details.',
           ),
         ),
-        const Text(
+        const AppText(
           'Signing in is required. A new submission updates your previous report for this office and service.',
         ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(
+            child: AppText(
               _error!,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
@@ -192,7 +193,7 @@ class _OfficeFeedbackScreenState extends State<OfficeFeedbackScreen> {
         const SizedBox(height: 16),
         FilledButton(
           onPressed: _saving ? null : _save,
-          child: Text(_saving ? 'Saving…' : 'Save feedback'),
+          child: AppText(_saving ? 'Saving…' : 'Save feedback'),
         ),
       ],
     ),

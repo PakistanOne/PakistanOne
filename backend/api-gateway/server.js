@@ -7,7 +7,22 @@ const { createProxyMiddleware } = require('http-proxy-middleware');
 const app = express();
 
 app.use(cors());
-app.use('/api/news/nearby', express.json({ limit: '2kb' }), require('./nearbyNews').createNewsRouter());
+const proxyOptions = target => ({
+  target,
+  changeOrigin: true,
+  pathRewrite: (_path, req) => req.originalUrl,
+});
+const newsServiceUrl = process.env.NEWS_SERVICE_URL;
+const financeServiceUrl = process.env.FINANCE_SERVICE_URL;
+if (newsServiceUrl) {
+  app.use('/api/news/nearby', createProxyMiddleware(proxyOptions(newsServiceUrl)));
+} else {
+  app.use('/api/news/nearby', express.json({ limit: '2kb' }), require('./nearbyNews').createNewsRouter());
+}
+if (financeServiceUrl) {
+  app.use('/api/finance', createProxyMiddleware(proxyOptions(financeServiceUrl)));
+  app.use('/api/auth/finance', createProxyMiddleware(proxyOptions(financeServiceUrl)));
+}
 
 // Proxied routes leave request bodies intact for the downstream services.
 

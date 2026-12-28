@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pakistanone/features/dashboard/services/nearby_news.dart';
@@ -10,7 +11,7 @@ AppBar _newsAppBar(
 }) {
   final theme = Theme.of(context);
   return AppBar(
-    title: Text(title),
+    title: AppText(title),
     centerTitle: true,
     actions: actions,
     backgroundColor: theme.colorScheme.surface,
@@ -44,14 +45,14 @@ class NewsListScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
+                AppText(
                   'News preferences',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Expanded(child: Text('Categories')),
+                    const Expanded(child: AppText('Categories')),
                     TextButton(
                       onPressed: () => setSheetState(() {
                         if (selected.length == NewsCategory.values.length) {
@@ -60,7 +61,7 @@ class NewsListScreen extends StatelessWidget {
                           selected.addAll(NewsCategory.values);
                         }
                       }),
-                      child: Text(
+                      child: AppText(
                         selected.length == NewsCategory.values.length
                             ? 'Clear all'
                             : 'Select all',
@@ -73,7 +74,7 @@ class NewsListScreen extends StatelessWidget {
                   children: [
                     for (final category in NewsCategory.values)
                       FilterChip(
-                        label: Text(category.label),
+                        label: AppText(category.label),
                         selected: selected.contains(category),
                         onSelected: (enabled) => setSheetState(() {
                           if (enabled) {
@@ -90,7 +91,7 @@ class NewsListScreen extends StatelessWidget {
                   width: double.infinity,
                   child: FilledButton(
                     onPressed: () => Navigator.pop(sheetContext, true),
-                    child: const Text('Apply'),
+                    child: const AppText('Apply'),
                   ),
                 ),
               ],
@@ -114,7 +115,7 @@ class NewsListScreen extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Preferences could not be saved for next time.'),
+            content: AppText('Preferences could not be saved for next time.'),
           ),
         );
       }
@@ -156,11 +157,11 @@ class NewsListScreen extends StatelessWidget {
                     _save(context, () => news.selectArea(area)),
                 itemBuilder: (context) => [
                   for (final area in NewsArea.values)
-                    PopupMenuItem(value: area, child: Text(area.label)),
+                    PopupMenuItem(value: area, child: AppText(area.label)),
                 ],
                 child: Chip(
                   avatar: const Icon(Icons.location_on_outlined, size: 18),
-                  label: Text(news.area.label),
+                  label: AppText(news.area.label),
                 ),
               ),
             ),
@@ -169,10 +170,10 @@ class NewsListScreen extends StatelessWidget {
             if (news.failure case final failure? when !news.loading)
               Row(
                 children: [
-                  Expanded(child: Text(failure)),
+                  Expanded(child: AppText(failure)),
                   TextButton(
                     onPressed: news.refresh,
-                    child: const Text('Retry'),
+                    child: const AppText('Retry'),
                   ),
                 ],
               )
@@ -181,7 +182,7 @@ class NewsListScreen extends StatelessWidget {
                 news.visibleArticles.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
+                child: AppText(
                   news.categories.isEmpty
                       ? 'Select categories to see stories.'
                       : 'No recent local stories match your selected filters.',
@@ -269,13 +270,13 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (item.articleUrl.isNotEmpty) ...[
-          Text(
+          AppText(
             headlineOnly ? 'From the headline' : 'Story preview',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 6),
         ],
-        Text(summary, style: Theme.of(context).textTheme.bodyLarge),
+        AppText(summary, style: Theme.of(context).textTheme.bodyLarge),
       ],
     ),
   );
@@ -301,11 +302,11 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             children: [
               _NewsCategoryMarker(item: item),
               const SizedBox(width: 10),
-              Expanded(child: Text(item.label)),
+              Expanded(child: AppText(item.label)),
             ],
           ),
           const SizedBox(height: 9),
-          Text(
+          AppText(
             item.headline,
             style: TextStyle(
               fontSize: 27,
@@ -315,7 +316,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
+          AppText(
             [
               item.source,
               item.caption,
@@ -323,7 +324,7 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (item.distanceKm != null && item.place.isNotEmpty)
-            Text(item.place, style: Theme.of(context).textTheme.bodySmall),
+            AppText(item.place, style: Theme.of(context).textTheme.bodySmall),
           if (item.articleUrl.isNotEmpty)
             FutureBuilder<String>(
               future: _publisherPreview,
@@ -348,13 +349,13 @@ class _NewsDetailScreenState extends State<NewsDetailScreen> {
                 if (!opened && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Could not open the article.'),
+                      content: AppText('Could not open the article.'),
                     ),
                   );
                 }
               },
               icon: const Icon(Icons.open_in_new),
-              label: const Text('Read at source'),
+              label: const AppText('Read at source'),
             ),
           ],
         ],
@@ -404,14 +405,14 @@ class NewsListCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    AppText(
                       item.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.labelSmall,
                     ),
                     if (_carousel) const SizedBox(height: 4),
-                    Text(
+                    AppText(
                       item.headline,
                       maxLines: _carousel ? 3 : 2,
                       overflow: TextOverflow.ellipsis,
@@ -424,7 +425,7 @@ class NewsListCard extends StatelessWidget {
                     ),
                     if (item.caption.isNotEmpty) ...[
                       if (_carousel) const SizedBox(height: 5),
-                      Text(
+                      AppText(
                         item.caption,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

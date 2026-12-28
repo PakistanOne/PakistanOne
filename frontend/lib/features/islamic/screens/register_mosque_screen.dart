@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../widgets/switchable_mosque_map.dart';
@@ -112,7 +113,7 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
     child: Scaffold(
       backgroundColor: const Color(0xFFF7FAF8),
       appBar: AppBar(
-        title: const Text('Register Mosque'),
+        title: const AppText('Register Mosque'),
         backgroundColor: _green,
         foregroundColor: Colors.white,
       ),
@@ -121,7 +122,7 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            const Text(
+            const AppText(
               'Pin your mosque and send it for verification. Once approved, you can apply to manage its Jamaat timings.',
               style: TextStyle(fontSize: 18),
             ),
@@ -129,14 +130,14 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
             OutlinedButton.icon(
               onPressed: _saving ? null : _chooseLocation,
               icon: const Icon(Icons.location_pin),
-              label: Text(
+              label: AppText(
                 _pin == null
                     ? 'Choose location on map'
                     : 'Location selected · Change pin',
               ),
             ),
             if (_pin != null)
-              Text(
+              AppText(
                 '${_pin!.latitude.toStringAsFixed(6)}, ${_pin!.longitude.toStringAsFixed(6)}',
                 textAlign: TextAlign.center,
               ),
@@ -162,13 +163,13 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
+            const AppText(
               'After approval, open the mosque details to apply as a manager.',
             ),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                child: AppText(_error!, style: const TextStyle(color: Colors.red)),
               ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -176,7 +177,7 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
                 padding: const EdgeInsets.all(18),
               ),
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Registering…' : 'Register Mosque'),
+              child: AppText(_saving ? 'Registering…' : 'Register Mosque'),
             ),
           ],
         ),
@@ -248,7 +249,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Pin Mosque Location'),
+      title: const AppText('Pin Mosque Location'),
       backgroundColor: const Color(0xFF006B3C),
       foregroundColor: Colors.white,
     ),
@@ -256,7 +257,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
       children: [
         const Padding(
           padding: EdgeInsets.all(12),
-          child: Text(
+          child: AppText(
             'Zoom in to see streets. Move the map so your mosque is under the pin, or tap its location.',
           ),
         ),
@@ -332,7 +333,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
           ),
         ),
         if (_error != null)
-          Padding(padding: const EdgeInsets.all(8), child: Text(_error!)),
+          Padding(padding: const EdgeInsets.all(8), child: AppText(_error!)),
         SafeArea(
           top: false,
           child: Padding(
@@ -343,7 +344,7 @@ class _MosquePinScreenState extends State<MosquePinScreen> {
                 onPressed: _chosen
                     ? () => Navigator.pop(context, _center)
                     : null,
-                child: const Text('Use this mosque location'),
+                child: const AppText('Use this mosque location'),
               ),
             ),
           ),

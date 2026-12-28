@@ -1,8 +1,11 @@
+const { createHmac, randomInt } = require('node:crypto');
 const User = require('../models/User');
 const Otp = require('../models/Otp');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
+const { sendEmail } = require('../services/emailService');
+const { getPasswordResetTemplate } = require('../utils/emailTemplates');
 const googleClient = new OAuth2Client();
 
 const googleLogin = async (req, res) => {
@@ -210,217 +213,108 @@ const getUserProfile = async (req, res) => {
   }
 };
 
-/**
- * @desc    Forgot Password (Generate OTP)
- * @route   POST /api/auth/forgot-password
- * @access  Public
- */
+const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+const codeIsValid = code => typeof code === 'string' && /^\d{6}$/.test(code);
+const resetDigest = (userId, code) => createHmac('sha256', process.env.JWT_SECRET)
+  .update(`password-reset:${userId}:${code}`)
+  .digest('hex');
+const validReset = (userId, code) => ({
+  _id: userId,
+  otpCode: resetDigest(userId, code),
+  expiresAt: { $gt: new Date() },
+  attempts: { $lt: 5 },
+});
+
+const invalidReset = res => res.status(400).json({
+  success: false,
+  message: 'Invalid or expired OTP.',
+});
+
+const countIncorrectCode = ({ _id, otpCode, expiresAt, attempts }) => Otp.updateOne(
+  { _id, otpCode: { $ne: otpCode }, expiresAt, attempts },
+  { $inc: { attempts: 1 } },
+);
+
 const forgotPassword = async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  if (!email) return res.status(400).json({ success: false, message: 'Email is required' });
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    return res.status(503).json({ success: false, message: 'Password recovery is temporarily unavailable.' });
+  }
+
   try {
-    const { email } = req.body;
-
-    // 1. Validate that the email is provided
-    if (!email) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email is required',
-      });
+    const user = await User.findOne({ email }).select('_id');
+    if (user) {
+      const now = new Date();
+      const code = String(randomInt(100000, 1000000));
+      const otpCode = resetDigest(user._id, code);
+      try {
+        // Use the account ID as the reset document ID. The active window also
+        // limits how often a reset email can be requested for this account.
+        await Otp.updateOne({ _id: user._id, expiresAt: { $lte: now } }, {
+          $set: { userId: user._id, otpCode, expiresAt: new Date(+now + 5 * 60000), attempts: 0 },
+        }, { upsert: true });
+        void sendEmail(email, 'PakistanOne password reset', `Your code is ${code}.`, getPasswordResetTemplate(code));
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+      }
     }
-
-    // 2. Check whether the user exists
-    const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User with this email does not exist',
-      });
-    }
-
-    // 3. Generate a secure 6-digit numeric OTP
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // 4. Delete any previous OTP records for that user
-    await Otp.deleteMany({ userId: user._id });
-
-    // 5. Save a new OTP document
-    // Expires in 5 minutes
-    const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-
-    await Otp.create({
-      userId: user._id,
-      otpCode,
-      expiresAt,
-    });
-
-    // 6. Return response (including OTP for development)
-    return res.status(200).json({
-      success: true,
-      message: 'OTP generated successfully.',
-      otp: otpCode, // For development purposes ONLY
-    });
+    return res.json({ success: true, message: 'If that account exists, a reset code will be emailed.' });
   } catch (error) {
-    console.error('Error in forgotPassword:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+    console.error('Password recovery request failed:', error.name);
+    return res.status(500).json({ success: false, message: 'Server error' });
   }
 };
 
-/**
- * @desc    Verify OTP
- * @route   POST /api/auth/verify-otp
- * @access  Public
- */
 const verifyOtp = async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  const { otp } = req.body;
+  if (!email || !codeIsValid(otp)) return invalidReset(res);
+
   try {
-    const { email, otp } = req.body;
-
-    // 1. Validate that email and otp are provided
-    if (!email || !otp) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and OTP are required',
-      });
+    const user = await User.findOne({ email }).select('_id');
+    if (!user) return invalidReset(res);
+    const filter = validReset(user._id, otp);
+    if (!(await Otp.exists(filter))) {
+      await countIncorrectCode(filter);
+      return invalidReset(res);
     }
 
-    // 2. Find user by email
-    const user = await User.findOne({ email });
-
-    // 3. Return 404 if user does not exist
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
-    }
-
-    // 4. Find OTP document for that user
-    const otpRecord = await Otp.findOne({ userId: user._id });
-
-    // 5. Return 400 if OTP does not exist
-    if (!otpRecord) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid or expired OTP.',
-      });
-    }
-
-    // 6. Return 400 if OTP has expired
-    if (otpRecord.expiresAt < new Date()) {
-      return res.status(400).json({
-        success: false,
-        message: 'OTP has expired.',
-      });
-    }
-
-    // 7. Compare submitted OTP with stored OTP
-    if (otpRecord.otpCode !== otp) {
-      return res.status(400).json({
-        success: false,
-        message: 'Incorrect OTP.',
-      });
-    }
-
-    // 8. Return success if OTP is valid
-    return res.status(200).json({
-      success: true,
-      message: 'OTP verified successfully.',
-    });
+    return res.json({ success: true, message: 'OTP verified successfully.' });
   } catch (error) {
-    console.error('Error in verifyOtp:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+    console.error('Password recovery verification failed:', error.name);
+    return res.status(500).json({ success: false, message: 'Server error' });
   }
 };
 
-/**
- * @desc    Reset Password
- * @route   POST /api/auth/reset-password
- * @access  Public
- */
 const resetPassword = async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  const { otp, newPassword } = req.body;
+  if (!email || !codeIsValid(otp)) return invalidReset(res);
+  if (typeof newPassword !== 'string' || newPassword.length < 6 || Buffer.byteLength(newPassword) > 72) {
+    return res.status(400).json({ success: false, message: 'Choose a password of at least 6 characters and at most 72 bytes.' });
+  }
+
   try {
-    const { email, otp, newPassword } = req.body;
-
-    // 1. Validate that email, otp, and newPassword are provided
-    if (!email || !otp || !newPassword) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email, OTP, and new password are required',
-      });
-    }
-
-    // 2. Validate password length
-    if (newPassword.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: 'Password must be at least 6 characters long',
-      });
-    }
-
-    // 3. Find user
     const user = await User.findOne({ email });
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User not found',
-      });
+    if (!user) return invalidReset(res);
+    const filter = validReset(user._id, otp);
+    if (!(await Otp.exists(filter))) {
+      await countIncorrectCode(filter);
+      return invalidReset(res);
     }
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const consumed = await Otp.findOneAndDelete(validReset(user._id, otp));
+    if (!consumed) return invalidReset(res);
 
-    // 4. Find OTP
-    const otpRecord = await Otp.findOne({ userId: user._id });
-
-    // 5. Verify OTP exists
-    if (!otpRecord) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid or expired OTP.',
-      });
-    }
-
-    // 6. Verify OTP not expired
-    if (otpRecord.expiresAt < new Date()) {
-      return res.status(400).json({
-        success: false,
-        message: 'OTP has expired.',
-      });
-    }
-
-    // 7. Verify OTP matches
-    if (otpRecord.otpCode !== otp) {
-      return res.status(400).json({
-        success: false,
-        message: 'Incorrect OTP.',
-      });
-    }
-
-    // 8. Hash new password using bcryptjs
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-
-    // 9. Update user's password
     user.password = hashedPassword;
+    user.failedLoginAttempts = 0;
+    user.lockUntil = null;
     await user.save();
-
-    // 10. Delete OTP document after successful reset
-    await Otp.deleteMany({ userId: user._id });
-
-    // 11. Return success
-    return res.status(200).json({
-      success: true,
-      message: 'Password reset successfully.',
-    });
+    return res.json({ success: true, message: 'Password reset successfully.' });
   } catch (error) {
-    console.error('Error in resetPassword:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error',
-    });
+    console.error('Password reset failed:', error.name);
+    return res.status(500).json({ success: false, message: 'Server error' });
   }
 };
 

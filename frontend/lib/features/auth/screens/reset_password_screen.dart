@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -130,14 +131,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           size: 16,
                         ),
                         const SizedBox(width: 8),
-                        Text(
+                        AppText(
                           'Secure and private.',
                           style: TextStyle(
                             color: Colors.grey.shade600,
                             fontSize: 12,
                           ),
                         ),
-                        const Text(
+                        const AppText(
                           ' Your data is protected.',
                           style: TextStyle(
                             color: AppColors.primaryGreen,

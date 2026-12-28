@@ -24,12 +24,15 @@ void main() {
         ),
       );
       await tester.enterText(find.byType(TextField), '  Ayub services  ');
-      await tester.tap(find.text('Ask assistant'));
+      await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pumpAndSettle();
       expect(submitted, 'Ayub services');
-      expect(find.text('Ayub has listed services.'), findsOneWidget);
-      expect(find.text('Ayub Hospital'), findsOneWidget);
-      expect(find.text('Educational information only.'), findsOneWidget);
+      expect(find.textContaining('Ayub has listed services.'), findsOneWidget);
+      expect(find.textContaining('Ayub Hospital'), findsOneWidget);
+      expect(
+        find.textContaining('Educational information only.'),
+        findsOneWidget,
+      );
     },
   );
   testWidgets(
@@ -51,23 +54,23 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Ask assistant'));
+      await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pump();
       expect(calls, 0);
       await tester.enterText(find.byType(TextField), 'What is hydration?');
-      await tester.tap(find.text('Ask assistant'));
+      await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pumpAndSettle();
       expect(
-        find.text('Assistant usage limit reached. Please try later.'),
+        find.textContaining('Assistant usage limit reached. Please try later.'),
         findsOneWidget,
       );
-      await tester.tap(find.text('Ask assistant'));
+      await tester.tap(find.byIcon(Icons.send_rounded));
       await tester.pumpAndSettle();
       expect(calls, 2);
-      expect(find.text('General information.'), findsOneWidget);
+      expect(find.textContaining('General information.'), findsOneWidget);
       expect(
-        find.text('Assistant usage limit reached. Please try later.'),
-        findsNothing,
+        find.textContaining('Assistant usage limit reached. Please try later.'),
+        findsOneWidget,
       );
     },
   );

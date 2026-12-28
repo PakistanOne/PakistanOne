@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import '../widgets/health_image.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -204,7 +205,7 @@ class _HealthScreenState extends State<HealthScreen> {
         backgroundColor: healthGreen,
         foregroundColor: AppColors.buttonText,
         centerTitle: true,
-        title: Text(_title),
+        title: AppText(_title),
         actions: [
           IconButton(
             tooltip: 'Refresh',
@@ -239,12 +240,12 @@ class _HealthScreenState extends State<HealthScreen> {
                         ButtonSegment(
                           value: false,
                           icon: Icon(Icons.list),
-                          label: Text('List'),
+                          label: AppText('List'),
                         ),
                         ButtonSegment(
                           value: true,
                           icon: Icon(Icons.map_outlined),
-                          label: Text('Map'),
+                          label: AppText('Map'),
                         ),
                       ],
                       selected: {_showMap},
@@ -284,7 +285,7 @@ class _HealthScreenState extends State<HealthScreen> {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
+                      AppText(
                         _loading
                             ? 'Loading facilities...'
                             : '${visible.length} results found',
@@ -301,16 +302,16 @@ class _HealthScreenState extends State<HealthScreen> {
                         itemBuilder: (_) => [
                           const PopupMenuItem(
                             value: '',
-                            child: Text('All cities'),
+                            child: AppText('All cities'),
                           ),
                           ...cities.map(
                             (city) =>
-                                PopupMenuItem(value: city, child: Text(city)),
+                                PopupMenuItem(value: city, child: AppText(city)),
                           ),
                         ],
                         child: Chip(
                           avatar: const Icon(Icons.location_city, size: 18),
-                          label: Text(_city ?? 'All cities'),
+                          label: AppText(_city ?? 'All cities'),
                         ),
                       ),
                       ActionChip(
@@ -320,7 +321,7 @@ class _HealthScreenState extends State<HealthScreen> {
                           color: healthGreen,
                           size: 18,
                         ),
-                        label: Text(
+                        label: AppText(
                           _locating
                               ? 'Finding location...'
                               : distanceAvailable && _sortDistance
@@ -344,7 +345,7 @@ class _HealthScreenState extends State<HealthScreen> {
                   if (_locationNote != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
-                      child: Text(_locationNote!),
+                      child: AppText(_locationNote!),
                     ),
                   const SizedBox(height: 16),
                   if (_loading)
@@ -357,11 +358,11 @@ class _HealthScreenState extends State<HealthScreen> {
                       title: 'Unable to load results',
                       icon: Icons.wifi_off,
                       children: [
-                        Text(_error!),
+                        AppText(_error!),
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: _load,
-                          child: const Text('Try again'),
+                          child: const AppText('Try again'),
                         ),
                       ],
                     )
@@ -369,7 +370,7 @@ class _HealthScreenState extends State<HealthScreen> {
                     const HealthPanel(
                       title: 'No facilities found',
                       icon: Icons.search_off,
-                      children: [Text('Try another search or city.')],
+                      children: [AppText('Try another search or city.')],
                     )
                   else
                     ...visible.asMap().entries.map(
@@ -380,7 +381,7 @@ class _HealthScreenState extends State<HealthScreen> {
                 else if (_error != null)
                   TextButton(
                     onPressed: _load,
-                    child: const Text('Could not load facilities. Retry'),
+                    child: const AppText('Could not load facilities. Retry'),
                   )
                 else
                   HealthFacilityMapView(
@@ -448,7 +449,7 @@ class _HealthScreenState extends State<HealthScreen> {
                         child: CircleAvatar(
                           radius: 13,
                           backgroundColor: healthGreen,
-                          child: Text(
+                          child: AppText(
                             '$rank',
                             style: const TextStyle(
                               color: AppColors.buttonText,
@@ -465,7 +466,7 @@ class _HealthScreenState extends State<HealthScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         facility.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -475,7 +476,7 @@ class _HealthScreenState extends State<HealthScreen> {
                       if (facility.category == 'hospital')
                         HospitalOwnershipLabel(ownership: facility.ownership),
                       const SizedBox(height: 6),
-                      Text(
+                      AppText(
                         facility.address.isEmpty
                             ? facility.city
                             : facility.address,
@@ -490,7 +491,7 @@ class _HealthScreenState extends State<HealthScreen> {
                           if (distance != null)
                             Chip(
                               backgroundColor: AppColors.lightGreenBackground,
-                              label: Text(
+                              label: AppText(
                                 '${distance.toStringAsFixed(1)} km away',
                                 style: const TextStyle(
                                   color: healthGreen,
@@ -498,7 +499,7 @@ class _HealthScreenState extends State<HealthScreen> {
                                 ),
                               ),
                             ),
-                          Text(facility.city),
+                          AppText(facility.city),
                         ],
                       ),
                     ],

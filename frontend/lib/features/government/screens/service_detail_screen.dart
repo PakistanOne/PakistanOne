@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -130,7 +131,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Official website is unavailable.')),
+          const SnackBar(content: AppText('Official website is unavailable.')),
         );
       }
     }
@@ -145,7 +146,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         foregroundColor: Colors.white,
         surfaceTintColor: AppColors.primary,
         elevation: 0,
-        title: Text(
+        title: AppText(
           service.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -173,7 +174,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     service.title,
                     style: TextStyle(
                       fontSize: 22,
@@ -193,7 +194,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           service.department,
                           style: TextStyle(
                             color: governmentMutedText(context),
@@ -211,7 +212,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   _DetailSection(
                     title: 'About this service',
                     icon: Icons.info_outline_rounded,
-                    child: Text(
+                    child: AppText(
                       service.description,
                       style: TextStyle(
                         color: governmentMutedText(context),
@@ -251,14 +252,14 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   ],
                   if (service.id == 'degree-attestation') ...[
                     const SizedBox(height: 22),
-                    const Text(
+                    const AppText(
                       'HEC degree attestation is now online and paperless. Use the official website to apply; an office visit is not required.',
                     ),
                   ],
                   if (service.isTransactional &&
                       service.id != 'degree-attestation') ...[
                     const SizedBox(height: 22),
-                    Text(
+                    AppText(
                       'Location',
                       style: TextStyle(
                         fontSize: 20,
@@ -267,7 +268,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    AppText(
                       'Tap a map pin for office details and directions.',
                       style: TextStyle(
                         color: governmentMutedText(context),
@@ -436,7 +437,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               color: governmentMutedText(context),
             ),
             const SizedBox(height: 10),
-            Text(
+            AppText(
               'No mapped office currently supports this service.',
               textAlign: TextAlign.center,
               style: TextStyle(color: governmentMutedText(context)),
@@ -445,7 +446,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
             TextButton.icon(
               onPressed: _openNearbyOffices,
               icon: const Icon(Icons.location_on_outlined),
-              label: const Text('Find nearby offices'),
+              label: const AppText('Find nearby offices'),
             ),
           ],
         ),
@@ -498,18 +499,18 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
+                  AppText(
                     first.name,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
-                  if (first.address.isNotEmpty) Text(first.address),
+                  if (first.address.isNotEmpty) AppText(first.address),
                   if (first.hasApproximateLocation)
-                    const Text('Approximate map pin'),
+                    const AppText('Approximate map pin'),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _openNearbyOffices,
                     icon: const Icon(Icons.location_on_outlined),
-                    label: Text(
+                    label: AppText(
                       'Find nearby offices (${_nearbyOffices.length})',
                     ),
                     style: FilledButton.styleFrom(
@@ -573,7 +574,7 @@ class _ServiceActionButton extends StatelessWidget {
                       Icon(icon, size: 18),
                       const SizedBox(width: 5),
                       Flexible(
-                        child: Text(
+                        child: AppText(
                           label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -599,7 +600,7 @@ class _ServiceActionButton extends StatelessWidget {
                 Icon(icon, size: 18),
                 const SizedBox(width: 5),
                 Flexible(
-                  child: Text(
+                  child: AppText(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -639,7 +640,7 @@ class _DetailSection extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: AppText(
                 title,
                 style: const TextStyle(
                   fontSize: 16,
@@ -676,7 +677,7 @@ class _InformationRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
+            AppText(
               label,
               style: TextStyle(
                 fontSize: 11,
@@ -684,7 +685,7 @@ class _InformationRow extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
+            AppText(
               value,
               style: const TextStyle(
                 fontSize: 13,
@@ -720,7 +721,7 @@ class _WorkflowPreview extends StatelessWidget {
                   color: AppColors.primary,
                   shape: BoxShape.circle,
                 ),
-                child: Text(
+                child: AppText(
                   '${index + 1}',
                   style: const TextStyle(
                     color: Colors.white,
@@ -741,7 +742,7 @@ class _WorkflowPreview extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(steps[index], style: const TextStyle(height: 1.35)),
+              child: AppText(steps[index], style: const TextStyle(height: 1.35)),
             ),
           ),
         ],

@@ -1,3 +1,5 @@
+import 'package:pakistanone/core/network/api_config.dart';
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -20,10 +22,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   static const _green = Color(0xFF006B3C);
   static const _events = EventChannel('pakistanone/qibla_compass');
   static const _method = MethodChannel('pakistanone/qibla');
-  static const _base = String.fromEnvironment(
-    'API_GATEWAY_URL',
-    defaultValue: 'http://127.0.0.1:3000',
-  );
+  static const _base = ApiConfig.gatewayUrl;
   StreamSubscription<dynamic>? _subscription;
   double? _bearing, _heading;
   double _angle = 0;
@@ -184,7 +183,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
         foregroundColor: Colors.white,
         centerTitle: true,
         toolbarHeight: 64,
-        title: const Text(
+        title: const AppText(
           'Qibla Direction',
           style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
         ),
@@ -202,14 +201,14 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     children: [
                       const Icon(Icons.location_off, color: _green, size: 36),
                       const SizedBox(height: 16),
-                      Text(
+                      AppText(
                         _error!,
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 12, height: 1.6),
                       ),
                       TextButton(
                         onPressed: _load,
-                        child: const Text('Try again'),
+                        child: const AppText('Try again'),
                       ),
                     ],
                   ),
@@ -218,7 +217,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
             : ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  const Text(
+                  const AppText(
                     'Turn towards the Kaaba',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -228,7 +227,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 7),
-                  const Text(
+                  const AppText(
                     'Keep the phone flat. Align the Kaaba with the top of your phone.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -293,7 +292,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                             const Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                AppText(
                                   'قِبْلَة',
                                   textDirection: TextDirection.rtl,
                                   style: TextStyle(
@@ -302,7 +301,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                     color: _green,
                                   ),
                                 ),
-                                Text(
+                                AppText(
                                   'QIBLA',
                                   style: TextStyle(
                                     fontSize: 10,
@@ -328,7 +327,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     ),
                     child: Column(
                       children: [
-                        Text(
+                        AppText(
                           aligned
                               ? 'You are facing Qibla ✓'
                               : _heading == null
@@ -343,7 +342,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(
+                        AppText(
                           '${_bearing!.toStringAsFixed(1)}° from true north',
                           style: const TextStyle(
                             fontSize: 12,
@@ -354,7 +353,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text(
+                  AppText(
                     _sensorError ??
                         (_accuracy < 2
                             ? 'Move your phone in a figure-eight to calibrate it, then lay it flat.'
@@ -369,7 +368,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                   TextButton.icon(
                     onPressed: _load,
                     icon: const Icon(Icons.refresh, size: 17),
-                    label: const Text(
+                    label: const AppText(
                       'Refresh location & compass',
                       style: TextStyle(fontSize: 12),
                     ),

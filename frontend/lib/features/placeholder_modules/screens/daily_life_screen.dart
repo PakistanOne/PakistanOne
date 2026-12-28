@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 class DailyLifeScreen extends StatelessWidget {
@@ -6,8 +7,8 @@ class DailyLifeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily Life Screen')),
-      body: const Center(child: Text('Daily Life Screen Placeholder')),
+      appBar: AppBar(title: const AppText('Daily Life Screen')),
+      body: const Center(child: AppText('Daily Life Screen Placeholder')),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 
 class BestUniversityResultsScreen extends StatelessWidget {
@@ -97,7 +98,7 @@ class BestUniversityResultsScreen extends StatelessWidget {
         surfaceTintColor: const Color(0xFF006B3C),
         elevation: 0,
         titleSpacing: 0,
-        title: const Text(
+        title: const AppText(
           'Your University Matches',
           style: TextStyle(
             fontSize: 17,
@@ -236,7 +237,7 @@ class _ResultsSummaryCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       '$total university matches found',
                       style: const TextStyle(
                         color: Colors.white,
@@ -245,7 +246,7 @@ class _ResultsSummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
+                    AppText(
                       '$withinBudget within budget • $fundingRequired may need funding',
                       style: const TextStyle(
                         color: Color(0xFFE1F4E9),
@@ -312,7 +313,7 @@ class _SummaryChip extends StatelessWidget {
           const SizedBox(width: 6),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 180),
-            child: Text(
+            child: AppText(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -361,7 +362,7 @@ class _SectionTitle extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 title,
                 style: const TextStyle(
                   fontSize: 16,
@@ -370,7 +371,7 @@ class _SectionTitle extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              Text(
+              AppText(
                 subtitle,
                 style: const TextStyle(
                   fontSize: 11.3,
@@ -655,7 +656,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
-                      child: Text(
+                      child: AppText(
                         '$rank',
                         style: const TextStyle(
                           color: Color(0xFF006B3C),
@@ -671,7 +672,7 @@ class _UniversityMatchCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           universityName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -693,7 +694,7 @@ class _UniversityMatchCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Expanded(
-                                child: Text(
+                                child: AppText(
                                   city,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -769,7 +770,7 @@ class _UniversityMatchCard extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              const AppText(
                                 'Matched program',
                                 style: TextStyle(
                                   fontSize: 10.5,
@@ -777,7 +778,7 @@ class _UniversityMatchCard extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              Text(
+                              AppText(
                                 program,
                                 style: const TextStyle(
                                   fontSize: 13.5,
@@ -868,7 +869,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             fundingRequired
                                 ? 'This university matches your academic profile, but its semester fee is above your PKR ${_formatAmount(enteredBudget)} budget. Apply only after checking merit-based, need-based or university financial-aid options.'
                                 : 'This option matches your academic profile and is within your entered semester budget.',
@@ -912,7 +913,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 7),
                         Expanded(
-                          child: Text(
+                          child: AppText(
                             address,
                             style: const TextStyle(
                               fontSize: 11.5,
@@ -938,7 +939,7 @@ class _UniversityMatchCard extends StatelessWidget {
                         Icons.insights_rounded,
                         size: 19,
                       ),
-                      label: const Text('View Selection Proof'),
+                      label: const AppText('View Selection Proof'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF006B3C),
                         side: const BorderSide(
@@ -966,7 +967,7 @@ class _UniversityMatchCard extends StatelessWidget {
                       child: ExpansionTile(
                         tilePadding: EdgeInsets.zero,
                         childrenPadding: const EdgeInsets.only(bottom: 2),
-                        title: const Text(
+                        title: const AppText(
                           'Why this university?',
                           style: TextStyle(
                             fontSize: 13.5,
@@ -994,7 +995,7 @@ class _UniversityMatchCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
-                                      child: Text(
+                                      child: AppText(
                                         reason.toString(),
                                         style: const TextStyle(
                                           fontSize: 11.5,
@@ -1044,7 +1045,7 @@ class _Badge extends StatelessWidget {
           color: color.withValues(alpha: 0.22),
         ),
       ),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(
           color: color,
@@ -1088,7 +1089,7 @@ class _MetricBox extends StatelessWidget {
             color: const Color(0xFF006B3C),
           ),
           const SizedBox(height: 7),
-          Text(
+          AppText(
             label,
             style: const TextStyle(
               fontSize: 9.8,
@@ -1096,7 +1097,7 @@ class _MetricBox extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          AppText(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1144,7 +1145,7 @@ class _InformationPill extends StatelessWidget {
             color: const Color(0xFF006B3C),
           ),
           const SizedBox(width: 6),
-          Text(
+          AppText(
             label,
             style: const TextStyle(
               fontSize: 10.5,
@@ -1215,7 +1216,7 @@ class _ScholarshipSection extends StatelessWidget {
                 color: Color(0xFF9B640B),
               ),
               SizedBox(width: 8),
-              Text(
+              AppText(
                 'Scholarship and funding options',
                 style: TextStyle(
                   fontSize: 12.8,
@@ -1227,7 +1228,7 @@ class _ScholarshipSection extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           if (scholarships.isEmpty)
-            const Text(
+            const AppText(
               'Scholarship information is not currently listed for this program. Check the institute scholarship section for available merit-based or need-based support.',
               style: TextStyle(
                 fontSize: 11.3,
@@ -1257,7 +1258,7 @@ class _ScholarshipSection extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               _scholarshipTitle(scholarship),
                               style: const TextStyle(
                                 fontSize: 11.5,
@@ -1267,7 +1268,7 @@ class _ScholarshipSection extends StatelessWidget {
                             ),
                             if (detail.isNotEmpty) ...[
                               const SizedBox(height: 2),
-                              Text(
+                              AppText(
                                 detail,
                                 style: const TextStyle(
                                   fontSize: 10.5,
@@ -1548,7 +1549,7 @@ class _SelectionProofSheet extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              const AppText(
                                 'Why this university was selected',
                                 style: TextStyle(
                                   color: Color(0xFF17211C),
@@ -1557,7 +1558,7 @@ class _SelectionProofSheet extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
+                              AppText(
                                 universityName,
                                 style: const TextStyle(
                                   color: Color(0xFF708078),
@@ -1584,7 +1585,7 @@ class _SelectionProofSheet extends StatelessWidget {
                           color: const Color(0xFFCFE7D9),
                         ),
                       ),
-                      child: const Text(
+                      child: const AppText(
                         'This recommendation is calculated from institute data available in PakistanOne: program requirements, merit formula, budget, admission status and scholarship information.',
                         style: TextStyle(
                           color: Color(0xFF315B48),
@@ -1806,7 +1807,7 @@ class _SelectionProofSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                         ),
-                        child: const Text('Close'),
+                        child: const AppText('Close'),
                       ),
                     ),
                   ],
@@ -1854,7 +1855,7 @@ class _ProofMetricCard extends StatelessWidget {
             size: 20,
           ),
           const SizedBox(height: 8),
-          Text(
+          AppText(
             label,
             style: const TextStyle(
               color: Color(0xFF748078),
@@ -1862,7 +1863,7 @@ class _ProofMetricCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 3),
-          Text(
+          AppText(
             value,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1921,7 +1922,7 @@ class _ProofSection extends StatelessWidget {
               ),
               const SizedBox(width: 9),
               Expanded(
-                child: Text(
+                child: AppText(
                   title,
                   style: const TextStyle(
                     color: Color(0xFF17211C),
@@ -1958,7 +1959,7 @@ class _ProofRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(
+            child: AppText(
               label,
               style: const TextStyle(
                 color: Color(0xFF748078),
@@ -1969,7 +1970,7 @@ class _ProofRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: AppText(
               value,
               style: const TextStyle(
                 color: Color(0xFF25372E),
@@ -2020,7 +2021,7 @@ class _EmptyResultsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 15),
-          const Text(
+          const AppText(
             'No eligible match found',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -2030,7 +2031,7 @@ class _EmptyResultsCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          Text(
+          AppText(
             matchingPrograms != null && ineligiblePrograms != null
                 ? '$matchingPrograms matching programs were checked, but $ineligiblePrograms did not meet the current eligibility rules. Go back and adjust your marks, program, city or budget.'
                 : 'Go back and adjust your marks, program, city or budget, then search again.',
@@ -2045,7 +2046,7 @@ class _EmptyResultsCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.edit_rounded),
-            label: const Text('Change information'),
+            label: const AppText('Change information'),
           ),
         ],
       ),

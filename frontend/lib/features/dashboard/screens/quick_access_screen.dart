@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -222,14 +223,14 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
       await PersonalizationService.instance.save(item);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${item.title} saved to your profile.')),
+          SnackBar(content: AppText('${item.title} saved to your profile.')),
         );
       }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: AppText(error.toString().replaceFirst('Exception: ', '')),
           ),
         );
       }
@@ -252,7 +253,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Quick Access'),
+      title: const AppText('Quick Access'),
       actions: [
         TextButton.icon(
           onPressed: _openAddServices,
@@ -261,7 +262,7 @@ class _QuickAccessScreenState extends State<QuickAccessScreen> {
             textStyle: const TextStyle(fontWeight: FontWeight.w800),
           ),
           icon: const Icon(Icons.add_circle_outline_rounded),
-          label: const Text('Add services'),
+          label: const AppText('Add services'),
         ),
         const SizedBox(width: 4),
       ],
@@ -325,14 +326,14 @@ class _ShortcutList extends StatelessWidget {
               backgroundColor: const Color(0xFFE7F5EE),
               child: Icon(item.icon, color: AppColors.primaryGreen),
             ),
-            title: Text(
+            title: AppText(
               item.title,
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
-            subtitle: Text(
+            subtitle: AppText(
               item.subtitle.isEmpty ? item.module : item.subtitle,
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -351,7 +352,7 @@ class _ShortcutList extends StatelessWidget {
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.bookmark_add_outlined),
-                    title: Text('Save service'),
+                    title: AppText('Save service'),
                   ),
                 ),
                 PopupMenuItem(
@@ -359,7 +360,7 @@ class _ShortcutList extends StatelessWidget {
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.remove_circle_outline_rounded),
-                    title: Text('Remove from Quick Access'),
+                    title: AppText('Remove from Quick Access'),
                   ),
                 ),
               ],
@@ -393,7 +394,7 @@ class _AddServicesScreenState extends State<_AddServicesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(error.toString().replaceFirst('Exception: ', '')),
+            content: AppText(error.toString().replaceFirst('Exception: ', '')),
           ),
         );
       }
@@ -404,7 +405,7 @@ class _AddServicesScreenState extends State<_AddServicesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Add Services')),
+    appBar: AppBar(title: const AppText('Add Services')),
     body: _CatalogList(
       items: widget.catalog,
       addedKeys: _addedKeys,
@@ -445,11 +446,11 @@ class _CatalogList extends StatelessWidget {
         final added = addedKeys.contains(item.key);
         return ListTile(
           leading: CircleAvatar(child: Icon(item.icon)),
-          title: Text(
+          title: AppText(
             item.title,
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text(item.module),
+          subtitle: AppText(item.module),
           trailing: added
               ? const Icon(
                   Icons.check_circle_rounded,
@@ -491,12 +492,12 @@ class _EmptyState extends StatelessWidget {
         children: [
           Icon(icon, size: 55, color: AppColors.primaryGreen),
           const SizedBox(height: 13),
-          Text(
+          AppText(
             title,
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 5),
-          Text(message, textAlign: TextAlign.center),
+          AppText(message, textAlign: TextAlign.center),
         ],
       ),
     ),
@@ -517,9 +518,9 @@ class _ErrorState extends StatelessWidget {
         children: [
           const Icon(Icons.cloud_off_rounded, size: 50),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
+          AppText(message, textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: const Text('Try again')),
+          FilledButton(onPressed: onRetry, child: const AppText('Try again')),
         ],
       ),
     ),

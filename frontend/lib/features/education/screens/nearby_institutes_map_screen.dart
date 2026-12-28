@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -129,7 +130,7 @@ Future<void> _launchExternalUri(Uri uri) async {
   if (!launched && mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
+        content: AppText(
           'Unable to open this option.',
         ),
       ),
@@ -150,7 +151,7 @@ Future<void> _callInstitute(
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
+        content: AppText(
           'Phone number is not available.',
         ),
       ),
@@ -185,7 +186,7 @@ Future<void> _openDirections(
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
+        content: AppText(
           'Institute location is unavailable.',
         ),
       ),
@@ -222,7 +223,7 @@ Future<void> _openWebsite(
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
+        content: AppText(
           'Website is not available.',
         ),
       ),
@@ -301,7 +302,7 @@ Future<void> _openWebsite(
             crossAxisAlignment:
                 CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 name,
                 style: const TextStyle(
                   fontSize: 21,
@@ -321,7 +322,7 @@ Future<void> _openWebsite(
                   borderRadius:
                       BorderRadius.circular(20),
                 ),
-                child: Text(
+                child: AppText(
                   category,
                   style: const TextStyle(
                     color: Color(0xFF006B3C),
@@ -343,7 +344,7 @@ Future<void> _openWebsite(
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       address,
                       style: const TextStyle(
                         fontSize: 15,
@@ -364,7 +365,7 @@ Future<void> _openWebsite(
                     size: 21,
                   ),
                   const SizedBox(width: 10),
-                  Text(
+                  AppText(
                     distanceText,
                     style: const TextStyle(
                       color: Color(0xFF006B3C),
@@ -392,7 +393,7 @@ Future<void> _openWebsite(
                             }
                           : null,
                       icon: const Icon(Icons.call),
-                      label: const Text('Call'),
+                      label: const AppText('Call'),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -413,7 +414,7 @@ Future<void> _openWebsite(
                         Icons.directions,
                       ),
                       label:
-                          const Text('Directions'),
+                          const AppText('Directions'),
                       style: FilledButton.styleFrom(
                         backgroundColor:
                             const Color(0xFF006B3C),
@@ -440,7 +441,7 @@ Future<void> _openWebsite(
                         }
                       : null,
                   icon: const Icon(Icons.language),
-                  label: Text(
+                  label: AppText(
                     hasWebsite
                         ? 'Visit Website'
                         : 'Website Not Available',
@@ -516,7 +517,7 @@ Future<void> _openWebsite(
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: const AppText(
           'Nearby Institutes Map',
         ),
         backgroundColor:
@@ -542,7 +543,7 @@ Future<void> _openWebsite(
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text(
+            AppText(
               'Loading nearby institutes...',
             ),
           ],
@@ -563,14 +564,14 @@ Future<void> _openWebsite(
                 size: 56,
               ),
               const SizedBox(height: 16),
-              Text(
+              AppText(
                 _errorMessage!,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: _loadMapData,
-                child: const Text('Try Again'),
+                child: const AppText('Try Again'),
               ),
             ],
           ),
@@ -610,7 +611,7 @@ Future<void> _openWebsite(
             child: Padding(
               padding:
                   const EdgeInsets.all(14),
-              child: Text(
+              child: AppText(
                 '${_institutes.length} nearby institutes found.\n'
                 'Blue marker: your location · Green markers: institutes',
                 textAlign: TextAlign.center,

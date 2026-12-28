@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/features/auth/providers/auth_provider.dart';
@@ -34,7 +35,7 @@ class _GoogleButtonState extends State<GoogleButton> {
                   if (result == "cancelled") {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Google Sign-In cancelled'),
+                        content: AppText('Google Sign-In cancelled'),
                         behavior: SnackBarBehavior.floating,
                         backgroundColor: Colors.red,
                       ),
@@ -44,7 +45,7 @@ class _GoogleButtonState extends State<GoogleButton> {
                       result.startsWith("GoogleSignInException")) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text(result),
+                        content: AppText(result),
                         behavior: SnackBarBehavior.floating,
                         backgroundColor: Colors.red,
                       ),
@@ -60,7 +61,7 @@ class _GoogleButtonState extends State<GoogleButton> {
                     if (success) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Google Sign-In successful!'),
+                          content: AppText('Google Sign-In successful!'),
                           behavior: SnackBarBehavior.floating,
                           backgroundColor: AppColors.primaryGreen,
                         ),
@@ -72,7 +73,7 @@ class _GoogleButtonState extends State<GoogleButton> {
                     } else {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(
+                          content: AppText(
                             context.read<AuthProvider>().errorMessage ??
                                 'Backend login failed',
                           ),
@@ -104,7 +105,7 @@ class _GoogleButtonState extends State<GoogleButton> {
               height: 24,
               width: 24,
               errorBuilder: (context, error, stackTrace) {
-                return const Text(
+                return const AppText(
                   'G',
                   style: TextStyle(
                     fontSize: 22,
@@ -115,7 +116,7 @@ class _GoogleButtonState extends State<GoogleButton> {
               },
             ),
             const SizedBox(width: 12),
-            Text(
+            AppText(
               _busy ? 'Signing in…' : widget.text,
               style: TextStyle(
                 fontSize: 14,

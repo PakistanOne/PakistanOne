@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
 import '../services/health_contact.dart';
@@ -134,7 +135,7 @@ class _HealthFacilityDetailScreenState
   void _message(String text) {
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: AppText(text)));
   }
 
   Future<bool> _launch(Uri uri) =>
@@ -176,7 +177,7 @@ class _HealthFacilityDetailScreenState
       selected = await showDialog<String>(
         context: context,
         builder: (dialogContext) => SimpleDialog(
-          title: Text(
+          title: AppText(
             scheme == 'tel'
                 ? 'Choose a phone number'
                 : 'Choose an email address',
@@ -186,7 +187,7 @@ class _HealthFacilityDetailScreenState
               onPressed: () {
                 Navigator.pop(dialogContext, value);
               },
-              child: Text(value),
+              child: AppText(value),
             );
           }).toList(),
         ),
@@ -203,7 +204,7 @@ class _HealthFacilityDetailScreenState
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
+        title: AppText(
           scheme == 'tel' ? 'Open your phone app' : 'Open your email app',
         ),
         content: SelectableText(
@@ -212,7 +213,7 @@ class _HealthFacilityDetailScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close'),
+            child: const AppText('Close'),
           ),
           TextButton(
             onPressed: () async {
@@ -220,7 +221,7 @@ class _HealthFacilityDetailScreenState
               if (dialogContext.mounted) Navigator.pop(dialogContext);
               _message('Contact copied.');
             },
-            child: const Text('Copy contact'),
+            child: const AppText('Copy contact'),
           ),
         ],
       ),
@@ -297,7 +298,7 @@ class _HealthFacilityDetailScreenState
         backgroundColor: healthGreen,
         foregroundColor: AppColors.buttonText,
         centerTitle: true,
-        title: Text(title),
+        title: AppText(title),
         actions: [
           IconButton(
             tooltip: 'Refresh details',
@@ -342,7 +343,7 @@ class _HealthFacilityDetailScreenState
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
+              AppText(
                 facility.name,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -357,7 +358,7 @@ class _HealthFacilityDetailScreenState
                   const Icon(Icons.location_on_outlined, color: healthGreen),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       facility.address.isEmpty
                           ? facility.city
                           : facility.address,
@@ -381,19 +382,19 @@ class _HealthFacilityDetailScreenState
                       ),
                       onPressed: () => _contact(facility.phones, 'tel'),
                       icon: const Icon(Icons.call),
-                      label: const Text('Call'),
+                      label: const AppText('Call'),
                     ),
                   if (website != null)
                     OutlinedButton.icon(
                       onPressed: () => _open(website),
                       icon: const Icon(Icons.language),
-                      label: const Text('Website'),
+                      label: const AppText('Website'),
                     ),
                   if (canEmail)
                     OutlinedButton.icon(
                       onPressed: () => _contact(facility.emails, 'mailto'),
                       icon: const Icon(Icons.email_outlined),
-                      label: const Text('Email'),
+                      label: const AppText('Email'),
                     ),
                 ],
               ),
@@ -420,7 +421,7 @@ class _HealthFacilityDetailScreenState
                 HealthPanel(
                   title: 'About this $title',
                   icon: Icons.description_outlined,
-                  children: [Text(facility.description)],
+                  children: [AppText(facility.description)],
                 ),
               if (facility.departments.isNotEmpty)
                 HealthPanel(
@@ -433,7 +434,7 @@ class _HealthFacilityDetailScreenState
                       children: facility.departments.map((name) {
                         return Chip(
                           backgroundColor: AppColors.lightGreenBackground,
-                          label: Text(name),
+                          label: AppText(name),
                         );
                       }).toList(),
                     ),
@@ -455,7 +456,7 @@ class _HealthFacilityDetailScreenState
                             size: 20,
                           ),
                           const SizedBox(width: 10),
-                          Expanded(child: Text(service)),
+                          Expanded(child: AppText(service)),
                         ],
                       ),
                     );
@@ -464,19 +465,19 @@ class _HealthFacilityDetailScreenState
               if (_user != null && facility.hasLocation)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
+                  child: AppText(
                     '${(Geolocator.distanceBetween(_user!.latitude, _user!.longitude, facility.latitude!, facility.longitude!) / 1000).toStringAsFixed(2)} km away (straight-line distance)',
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
-              Text(
+              AppText(
                 'Location',
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
+              AppText(
                 !facility.hasLocation
                     ? 'Search the facility address using the map buttons below.'
                     : _user == null
@@ -486,7 +487,7 @@ class _HealthFacilityDetailScreenState
               if (_locationNote != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(_locationNote!),
+                  child: AppText(_locationNote!),
                 ),
               const SizedBox(height: 16),
               if (facility.hasLocation)
@@ -496,7 +497,7 @@ class _HealthFacilityDetailScreenState
                   title: 'Map unavailable',
                   icon: Icons.map_outlined,
                   children: [
-                    Text(
+                    AppText(
                       'Coordinates are not available. '
                       'Use Directions to search the address.',
                     ),
@@ -507,12 +508,12 @@ class _HealthFacilityDetailScreenState
                 Wrap(
                   spacing: 16,
                   children: [
-                    const Text(
+                    const AppText(
                       '● Facility',
                       style: TextStyle(color: healthGreen),
                     ),
                     if (_user != null)
-                      const Text(
+                      const AppText(
                         '● You',
                         style: TextStyle(color: AppColors.info),
                       ),
@@ -526,17 +527,17 @@ class _HealthFacilityDetailScreenState
                   OutlinedButton.icon(
                     onPressed: facility.hasLocation ? _recenter : null,
                     icon: const Icon(Icons.my_location),
-                    label: const Text('Recenter'),
+                    label: const AppText('Recenter'),
                   ),
                   OutlinedButton.icon(
                     onPressed: _locate,
                     icon: const Icon(Icons.location_searching),
-                    label: const Text('Update my location'),
+                    label: const AppText('Update my location'),
                   ),
                   OutlinedButton.icon(
                     onPressed: _googleMap,
                     icon: const Icon(Icons.map_outlined),
-                    label: const Text('View in Google Maps'),
+                    label: const AppText('View in Google Maps'),
                   ),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(backgroundColor: healthGreen),
@@ -545,7 +546,7 @@ class _HealthFacilityDetailScreenState
                         ? _directions
                         : null,
                     icon: const Icon(Icons.directions),
-                    label: const Text('Google Maps directions'),
+                    label: const AppText('Google Maps directions'),
                   ),
                 ],
               ),
@@ -641,7 +642,7 @@ class _HealthFacilityDetailScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: Theme.of(context).textTheme.bodySmall),
+                AppText(label, style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 3),
                 SelectableText(
                   value.isEmpty ? 'Not available' : value,

@@ -22,6 +22,7 @@ async function submit(ownerId, submissionKey, input, files) {
   const fingerprint = hash.digest('hex');
   const key = { ownerId, submissionKey };
   const replay = async existing => {
+    if (existing.adminRemovedAt) throw notFound();
     if (existing.fingerprint !== fingerprint) throw conflict('This submission key is already used for different content.');
     const record = existing.status === 'pending'
       ? await transition(existing.id, ownerId, 'published') : existing;
@@ -87,7 +88,7 @@ async function page(filter, query, direction, Model = Announcement) {
 }
 
 function ownerHistory(ownerId, query) {
-  const filter = { ownerId };
+  const filter = { ownerId, adminRemovedAt: { $exists: false } };
   if (query.status !== undefined) {
     if (!statuses.includes(query.status)) throw invalid('Unknown announcement status.');
     filter.status = query.status;
@@ -97,7 +98,10 @@ function ownerHistory(ownerId, query) {
 
 async function evidence(id, ownerId) {
   const filter = { _id: objectId(id) };
-  if (ownerId !== undefined) filter.ownerId = ownerId;
+  if (ownerId !== undefined) {
+    filter.ownerId = ownerId;
+    filter.adminRemovedAt = { $exists: false };
+  }
   const record = await Announcement.findOne(filter);
   if (!record) throw notFound();
   return record.attachments.map(file => ({ type: file.resourceType, url: media.evidenceUrl(file) }));
@@ -106,7 +110,7 @@ async function evidence(id, ownerId) {
 async function transition(id, ownerId, target) {
   const allowedFrom = { published: ['pending'], resolved: ['published'], archived: ['pending', 'published', 'resolved', 'rejected'] };
   if (!Object.hasOwn(allowedFrom, target)) throw invalid('Choose published, resolved or archived.');
-  const filter = { _id: objectId(id), ownerId };
+  const filter = { _id: objectId(id), ownerId, adminRemovedAt: { $exists: false } };
   const now = new Date();
   const updated = await Announcement.findOneAndUpdate(
     { ...filter, status: { $in: allowedFrom[target] } },

@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'manage_jamaat_timings_screen.dart';
 import 'dart:convert';
 import 'package:pakistanone/features/islamic/services/jamaat_reminder_service.dart';
@@ -233,8 +234,8 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
         final proceed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Enable Jamaat reminders'),
-            content: Text(
+            title: const AppText('Enable Jamaat reminders'),
+            content: AppText(
               _automatic
                   ? 'Allow notifications, Do Not Disturb access, and Alarms & reminders. Your phone will automatically become silent 5 minutes before Jamaat and return to its previous sound setting 10 minutes later. You can restore sound early from the notification.'
                   : 'Allow notifications, Do Not Disturb access, and Alarms & reminders. You will get a reminder 5 minutes before Jamaat. Tap Turn on silent in the notification; your previous sound setting returns 10 minutes later.',
@@ -242,11 +243,11 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: const AppText('Cancel'),
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Continue'),
+                child: const AppText('Continue'),
               ),
             ],
           ),
@@ -377,7 +378,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
         _text(_managerError!),
         TextButton(
           onPressed: _loadManagerRegistration,
-          child: const Text('Retry'),
+          child: const AppText('Retry'),
         ),
       ]);
     }
@@ -389,7 +390,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
           child: FilledButton.icon(
             onPressed: () => _openManagerSchedule(managerId),
             icon: const Icon(Icons.schedule),
-            label: const Text('Manage Jamaat Timings'),
+            label: const AppText('Manage Jamaat Timings'),
           ),
         ),
       ] else ...[
@@ -398,7 +399,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
         FilledButton.icon(
           onPressed: _openManagerRegistration,
           icon: const Icon(Icons.admin_panel_settings_outlined),
-          label: const Text('Register as a Manager'),
+          label: const AppText('Register as a Manager'),
         ),
       ],
     ]);
@@ -422,7 +423,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
 
   void _showMessage(String message) => ScaffoldMessenger.of(
     context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ).showSnackBar(SnackBar(content: AppText(message)));
 
   String _time(dynamic value) {
     if (value is! String) return 'Unavailable';
@@ -434,7 +435,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
     return '${hour % 12 == 0 ? 12 : hour % 12}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}';
   }
 
-  Widget _text(String text, {bool title = false}) => Text(
+  Widget _text(String text, {bool title = false}) => AppText(
     text,
     style: TextStyle(
       color: dark,
@@ -472,7 +473,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
         onPressed: () => Navigator.pop(context),
         icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 19),
       ),
-      title: const Text(
+      title: const AppText(
         'Mosque Details',
         style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
       ),
@@ -502,7 +503,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
               OutlinedButton.icon(
                 onPressed: _directions,
                 icon: const Icon(Icons.directions_rounded, size: 18),
-                label: const Text('Directions'),
+                label: const AppText('Directions'),
                 style: OutlinedButton.styleFrom(foregroundColor: green),
               ),
             ]),
@@ -520,7 +521,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.history_rounded, size: 18),
-                label: const Text('View timing history'),
+                label: const AppText('View timing history'),
                 style: TextButton.styleFrom(foregroundColor: green),
               ),
               if (_loading)
@@ -535,7 +536,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                 _text(_timingError!),
                 TextButton(
                   onPressed: _loading ? null : _loadTimings,
-                  child: const Text('Try Again'),
+                  child: const AppText('Try Again'),
                 ),
               ],
               for (final prayer in const {
@@ -590,7 +591,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                   }
                 },
                 icon: const Icon(Icons.people_outline),
-                label: const Text('View managers and ratings'),
+                label: const AppText('View managers and ratings'),
               ),
             ], tinted: true),
             _managerControls(),
@@ -603,14 +604,14 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                 spacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('Automatic'),
+                    label: const AppText('Automatic'),
                     selected: _automatic,
                     onSelected: _saving || _subscriptionLoading
                         ? null
                         : (_) => _chooseSilentMode(true),
                   ),
                   ChoiceChip(
-                    label: const Text('Manual'),
+                    label: const AppText('Manual'),
                     selected: !_automatic,
                     onSelected: _saving || _subscriptionLoading
                         ? null
@@ -631,7 +632,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                 _text(_subscriptionError!),
                 TextButton(
                   onPressed: _loadSubscription,
-                  child: const Text('Retry Preferences'),
+                  child: const AppText('Retry Preferences'),
                 ),
               ] else if (!_subscriptionLoading) ...[
                 _text(
@@ -650,7 +651,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                     foregroundColor: Colors.white,
                     elevation: 0,
                   ),
-                  child: Text(
+                  child: AppText(
                     _saving
                         ? 'Savingâ€¦'
                         : _enabled && _remindersReady
@@ -665,7 +666,7 @@ class _MosqueDetailsScreenState extends State<MosqueDetailsScreen> {
                     onPressed: _saving
                         ? null
                         : () => _toggleSubscription(disable: true),
-                    child: const Text('Disable Preference'),
+                    child: const AppText('Disable Preference'),
                   ),
               ],
             ], tinted: true),

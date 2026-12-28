@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -112,7 +113,7 @@ class _NearbyInstitutesTestScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: const AppText(
           'Nearby Institutes Test',
         ),
         backgroundColor:
@@ -126,7 +127,7 @@ class _NearbyInstitutesTestScreenState
                 const EdgeInsets.all(20),
             child: Column(
               children: [
-                Text(
+                AppText(
                   _message,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
@@ -150,7 +151,7 @@ class _NearbyInstitutesTestScreenState
                       : const Icon(
                           Icons.location_searching,
                         ),
-                  label: Text(
+                  label: AppText(
                     _isLoading
                         ? 'Please wait...'
                         : 'Load Nearby Institutes',
@@ -202,14 +203,14 @@ class _NearbyInstitutesTestScreenState
                             Color(0xFF006B3C),
                       ),
                     ),
-                    title: Text(
+                    title: AppText(
                       name,
                       style: const TextStyle(
                         fontWeight:
                             FontWeight.w600,
                       ),
                     ),
-                    subtitle: Text(
+                    subtitle: AppText(
                       '$category\n$distanceText',
                     ),
                     isThreeLine: true,

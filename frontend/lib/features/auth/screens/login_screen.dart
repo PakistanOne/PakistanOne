@@ -1,4 +1,6 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
+import 'package:pakistanone/shared/widgets/language_selector.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/shared/widgets/custom_text_field.dart';
@@ -98,11 +100,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: LanguageMenuButton(),
+                      ),
                       const Center(
-                        child: PakistanOneLogo(size: 62, showText: true),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: PakistanOneLogo(size: 62, showText: true),
+                        ),
                       ),
                       const SizedBox(height: 30),
-                      Text(
+                      AppText(
                         'Welcome back',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -113,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 7),
-                      Text(
+                      AppText(
                         'Sign in to continue to PakistanOne',
                         textAlign: TextAlign.center,
                         style: TextStyle(
@@ -162,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const Text(
+                              const AppText(
                                 'Remember Me',
                                 style: TextStyle(fontSize: 12),
                               ),
@@ -178,7 +187,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               minimumSize: const Size(50, 30),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             ),
-                            child: Text(
+                            child: AppText(
                               'Forgot Password?',
                               style: TextStyle(
                                 color: AppColors.primaryGreen,
@@ -205,7 +214,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
+                          AppText(
                             "Don't have an account?",
                             style: TextStyle(
                               color: Theme.of(
@@ -219,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               context,
                               RouteNames.register,
                             ),
-                            child: Text(
+                            child: AppText(
                               'Register',
                               style: TextStyle(
                                 color: AppColors.primaryGreen,

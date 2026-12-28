@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/education/screens/institutes_list_screen.dart';
@@ -77,7 +78,7 @@ class ServiceShortcutNavigation {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('This service is not available right now.'),
+          content: AppText('This service is not available right now.'),
         ),
       );
     }

@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:pakistanone/core/routing/route_names.dart';
@@ -13,7 +14,7 @@ class AlertsProfileScreen extends StatelessWidget {
     final user = context.watch<AuthProvider>().user;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: const AppText('Profile'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
       ),
@@ -23,14 +24,14 @@ class AlertsProfileScreen extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-              title: Text(user?.fullName ?? 'PakistanOne account'),
-              subtitle: Text(user?.email ?? ''),
+              title: AppText(user?.fullName ?? 'PakistanOne account'),
+              subtitle: AppText(user?.email ?? ''),
               onTap: () => Navigator.pushNamed(context, RouteNames.profile),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.history),
-            title: const Text('My Activity'),
+            title: const AppText('My Activity'),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const _ActivityWithBack()),
@@ -62,7 +63,7 @@ class AlertsProfileScreen extends StatelessWidget {
           ])
             ListTile(
               leading: Icon(icon),
-              title: Text(label),
+              title: AppText(label),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.pushNamed(context, route),
             ),
@@ -77,7 +78,7 @@ class _ActivityWithBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('My Activity')),
+    appBar: AppBar(title: const AppText('My Activity')),
     body: const AlertsActivity(),
   );
 }

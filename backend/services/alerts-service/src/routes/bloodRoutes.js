@@ -2,7 +2,7 @@ const express = require('express');
 const { Types } = require('mongoose');
 const { ServiceError } = require('../../../../shared/authSession');
 const action = require('../middleware/accountAction');
-const { registerModeration } = require('../../../../shared/adminModeration');
+const { registerModeration, adminOnly } = require('../../../../shared/adminModeration');
 const { Profile, BloodRequest, groups, components } = require('../models/BloodRequest');
 
 const router = express.Router();
@@ -16,14 +16,32 @@ const clean = (value, max, label, optional = false) => {
 const cityKey = value => value.toLowerCase().replace(/\s+/g, ' ');
 const open = now => ({ status: 'open', deadline: { $gt: now } });
 const visible = { adminRemovedAt: { $exists: false } };
+const history = now => ({ $or: [{ status: { $ne: 'open' } }, { deadline: { $lte: now } }] });
+const cancelPush = { donorAfter: 1, widerAfter: 1, shareAfter: 1 };
+
+// This must be registered before the individual DELETE route.
+router.delete('/admin/blood-requests/history', adminOnly(async (_req, account) => {
+  const now = new Date();
+  const result = await BloodRequest.updateMany({ ...visible, ...history(now) }, {
+    $set: { adminRemovedAt: now, adminRemovedBy: account.id },
+    $unset: cancelPush,
+  });
+  return { data: { removed: result.modifiedCount } };
+}));
 
 registerModeration(router, '/admin/blood-requests', {
   model: BloodRequest,
   filter: visible,
+  listFilter: ({ scope }) => {
+    if (scope === 'active') return open(new Date());
+    if (scope === 'history') return history(new Date());
+    if (scope === undefined) return {};
+    throw issue(400, 'Choose active requests or history.');
+  },
   fields: 'group hospital city status deadline',
   update: (actorId, at) => ({
     $set: { status: 'cancelled', closedAt: at, adminRemovedAt: at, adminRemovedBy: actorId },
-    $unset: { donorAfter: 1, widerAfter: 1, shareAfter: 1 },
+    $unset: cancelPush,
   }),
 });
 

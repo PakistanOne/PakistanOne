@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/e_identity/models/identity_document.dart';
@@ -118,15 +119,15 @@ class _GovernmentApplicationScreenState
           child: ListView(
             shrinkWrap: true,
             children: [
-              ListTile(title: Text('Choose ${required.label}')),
+              ListTile(title: AppText('Choose ${required.label}')),
               for (final doc in matching)
                 ListTile(
-                  title: Text(doc.displayName),
+                  title: AppText(doc.displayName),
                   onTap: () => Navigator.pop(sheet, doc),
                 ),
               ListTile(
                 leading: const Icon(Icons.upload_file_outlined),
-                title: Text('Upload a new ${required.label}'),
+                title: AppText('Upload a new ${required.label}'),
                 onTap: () => Navigator.pop(sheet, true),
               ),
             ],
@@ -230,12 +231,12 @@ class _GovernmentApplicationScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Prepare application')),
+    appBar: AppBar(title: const AppText('Prepare application')),
     body: _loading
         ? const Center(child: CircularProgressIndicator())
         : _error != null
         ? Center(
-            child: TextButton(onPressed: _load, child: Text(_error!)),
+            child: TextButton(onPressed: _load, child: AppText(_error!)),
           )
         : Stepper(
             currentStep: _step,
@@ -259,7 +260,7 @@ class _GovernmentApplicationScreenState
                                 color: Colors.white,
                               ),
                             )
-                          : Text(
+                          : AppText(
                               _step == 3 ? 'Prepare application' : 'Continue',
                             ),
                     ),
@@ -268,7 +269,7 @@ class _GovernmentApplicationScreenState
                     const SizedBox(width: 10),
                     TextButton(
                       onPressed: () => setState(() => _step--),
-                      child: const Text('Back'),
+                      child: const AppText('Back'),
                     ),
                   ],
                 ],
@@ -276,13 +277,13 @@ class _GovernmentApplicationScreenState
             ),
             steps: [
               Step(
-                title: const Text('Eligibility'),
+                title: const AppText('Eligibility'),
                 isActive: _step >= 0,
                 state: _step > 0 ? StepState.complete : StepState.indexed,
                 content: _eligibilityStep(),
               ),
               Step(
-                title: const Text('Documents'),
+                title: const AppText('Documents'),
                 isActive: _step >= 1,
                 state: _step > 1 && _documentsReady
                     ? StepState.complete
@@ -290,13 +291,13 @@ class _GovernmentApplicationScreenState
                 content: _documentsStep(),
               ),
               Step(
-                title: const Text('Application details'),
+                title: const AppText('Application details'),
                 isActive: _step >= 2,
                 state: _step > 2 ? StepState.complete : StepState.indexed,
                 content: _detailsStep(),
               ),
               Step(
-                title: const Text('Review'),
+                title: const AppText('Review'),
                 isActive: _step >= 3,
                 content: _reviewStep(),
               ),
@@ -307,7 +308,7 @@ class _GovernmentApplicationScreenState
   Widget _eligibilityStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      AppText(
         widget.service.shortDescription,
         style: TextStyle(color: governmentMutedText(context)),
       ),
@@ -324,7 +325,7 @@ class _GovernmentApplicationScreenState
                 color: AppColors.primary,
               ),
               const SizedBox(width: 8),
-              Expanded(child: Text(item)),
+              Expanded(child: AppText(item)),
             ],
           ),
         ),
@@ -332,7 +333,7 @@ class _GovernmentApplicationScreenState
         contentPadding: EdgeInsets.zero,
         value: _eligible,
         onChanged: (value) => setState(() => _eligible = value == true),
-        title: const Text('I meet these eligibility requirements.'),
+        title: const AppText('I meet these eligibility requirements.'),
         controlAffinity: ListTileControlAffinity.leading,
       ),
     ],
@@ -340,7 +341,7 @@ class _GovernmentApplicationScreenState
 
   Widget _documentsStep() => Column(
     children: [
-      const Text(
+      const AppText(
         'Add each document here. It is saved securely in E-Identity, then selected for this application. Government gets temporary access only after you give permission.',
       ),
       const SizedBox(height: 12),
@@ -358,15 +359,15 @@ class _GovernmentApplicationScreenState
                       ? governmentMutedText(context)
                       : AppColors.primary,
                 ),
-                title: Text(required.label),
-                subtitle: Text(
+                title: AppText(required.label),
+                subtitle: AppText(
                   document == null
                       ? 'Choose or upload the requested document'
                       : '${document.displayName} • ${document.type == 'cnic' ? document.maskedValue('cnic') : 'Available'}',
                 ),
                 trailing: TextButton(
                   onPressed: () => _addDocument(required),
-                  child: Text(document == null ? 'Add' : 'Change'),
+                  child: AppText(document == null ? 'Add' : 'Change'),
                 ),
               ),
             );
@@ -376,7 +377,7 @@ class _GovernmentApplicationScreenState
         contentPadding: EdgeInsets.zero,
         value: _consent,
         onChanged: (value) => setState(() => _consent = value == true),
-        title: Text(
+        title: AppText(
           'Allow ${widget.service.title} to use these documents for this application.',
         ),
         controlAffinity: ListTileControlAffinity.leading,
@@ -386,7 +387,7 @@ class _GovernmentApplicationScreenState
 
   Widget _detailsStep() {
     if (_requirements!.fields.isEmpty) {
-      return const Text(
+      return const AppText(
         'No additional application information is required at this stage.',
       );
     }
@@ -403,7 +404,7 @@ class _GovernmentApplicationScreenState
               items: field.options
                   .map(
                     (option) =>
-                        DropdownMenuItem(value: option, child: Text(option)),
+                        DropdownMenuItem(value: option, child: AppText(option)),
                   )
                   .toList(),
               onChanged: (value) => _answers[field.key] = value ?? '',
@@ -426,12 +427,12 @@ class _GovernmentApplicationScreenState
   Widget _reviewStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
+      AppText(
         widget.service.title,
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
       ),
       const SizedBox(height: 10),
-      Text(
+      AppText(
         '${_requirements!.documents.length} required document${_requirements!.documents.length == 1 ? '' : 's'} ready in E-Identity.',
       ),
       if (_answers.isNotEmpty) ...[
@@ -439,7 +440,7 @@ class _GovernmentApplicationScreenState
         for (final answer in _answers.entries)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: Text('${_labelFor(answer.key)}: ${answer.value}'),
+            child: AppText('${_labelFor(answer.key)}: ${answer.value}'),
           ),
       ],
       const SizedBox(height: 12),
@@ -449,7 +450,7 @@ class _GovernmentApplicationScreenState
           color: governmentTint(context),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Text(
+        child: const AppText(
           'This creates an Application Prepared record. It does not claim submission to the government authority.',
         ),
       ),
@@ -457,7 +458,7 @@ class _GovernmentApplicationScreenState
         contentPadding: EdgeInsets.zero,
         value: _declaration,
         onChanged: (value) => setState(() => _declaration = value == true),
-        title: const Text(
+        title: const AppText(
           'I confirm that the information and selected documents are correct.',
         ),
         controlAffinity: ListTileControlAffinity.leading,
@@ -474,7 +475,7 @@ class _GovernmentApplicationScreenState
 
   void _snack(String message) => ScaffoldMessenger.of(
     context,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ).showSnackBar(SnackBar(content: AppText(message)));
 }
 
 String _message(Object error) =>

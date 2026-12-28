@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/shared/widgets/floating_assistant_button.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
@@ -86,7 +87,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
     final query = _searchController.text.trim();
     if (query.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please type a service to search.')),
+        const SnackBar(content: AppText('Please type a service to search.')),
       );
       return;
     }
@@ -145,7 +146,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(18, 22, 18, 13),
                   sliver: SliverToBoxAdapter(
-                    child: Text(
+                    child: AppText(
                       'Government services',
                       style: TextStyle(
                         fontSize: 20,
@@ -196,7 +197,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
         ),
         const Expanded(
-          child: Text(
+          child: AppText(
             'Government Services',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
@@ -241,7 +242,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 'GOVERNMENT PORTAL',
                 style: TextStyle(
                   color: AppColors.secondaryLight,
@@ -251,7 +252,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
                 ),
               ),
               SizedBox(height: 5),
-              Text(
+              AppText(
                 'Access public services with confidence',
                 style: TextStyle(
                   color: Colors.white,
@@ -260,7 +261,7 @@ class _GovernmentHomeScreenState extends State<GovernmentHomeScreen> {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
+              AppText(
                 'Requirements, official links and nearby offices',
                 style: TextStyle(color: Colors.white70, fontSize: 11.5),
               ),
@@ -351,7 +352,7 @@ class _QuickAction extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 style: const TextStyle(
                   fontSize: 12.5,
@@ -410,7 +411,7 @@ class _CategoryCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     category,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -420,7 +421,7 @@ class _CategoryCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  Text(
+                  AppText(
                     '$count ${count == 1 ? 'service' : 'services'}',
                     style: TextStyle(
                       fontSize: 10,
@@ -455,12 +456,12 @@ class _ErrorState extends StatelessWidget {
             color: AppColors.textSecondary,
           ),
           const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
+          AppText(message, textAlign: TextAlign.center),
           const SizedBox(height: 12),
           TextButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Try again'),
+            label: const AppText('Try again'),
           ),
         ],
       ),

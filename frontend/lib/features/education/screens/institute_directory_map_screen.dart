@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -164,7 +165,7 @@ class _InstituteDirectoryMapScreenState
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open Google Maps directions.')),
+        const SnackBar(content: AppText('Could not open Google Maps directions.')),
       );
     }
   }
@@ -213,7 +214,7 @@ class _InstituteDirectoryMapScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      AppText(
                         institute.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -223,7 +224,7 @@ class _InstituteDirectoryMapScreenState
                         ),
                       ),
                       if (institute.city.isNotEmpty)
-                        Text(
+                        AppText(
                           institute.city,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -246,12 +247,12 @@ class _InstituteDirectoryMapScreenState
                 TextButton.icon(
                   onPressed: () => _openDirections(institute),
                   icon: const Icon(Icons.directions_outlined, size: 17),
-                  label: const Text('Directions'),
+                  label: const AppText('Directions'),
                 ),
                 FilledButton(
                   style: FilledButton.styleFrom(backgroundColor: _green),
                   onPressed: () => _openDetails(institute),
-                  child: const Text('Details'),
+                  child: const AppText('Details'),
                 ),
               ],
             ),
@@ -271,13 +272,13 @@ class _InstituteDirectoryMapScreenState
     final location = _userPoint;
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.title} Map'),
+        title: AppText('${widget.title} Map'),
         backgroundColor: _green,
         foregroundColor: Colors.white,
       ),
       body: SafeArea(
         child: _institutes.isEmpty
-            ? const Center(child: Text('No institute locations are available.'))
+            ? const Center(child: AppText('No institute locations are available.'))
             : Column(
                 children: [
                   if (supported)
@@ -378,7 +379,7 @@ class _InstituteDirectoryMapScreenState
                   if (!supported)
                     const Padding(
                       padding: EdgeInsets.all(12),
-                      child: Text('Google Maps is unavailable on this device.'),
+                      child: AppText('Google Maps is unavailable on this device.'),
                     ),
                   Expanded(
                     flex: 4,
@@ -411,7 +412,7 @@ class _InstituteDirectoryMapScreenState
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 12,
                             ),
-                            title: Text(
+                            title: AppText(
                               institute.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -421,7 +422,7 @@ class _InstituteDirectoryMapScreenState
                             ),
                             subtitle: institute.city.isEmpty
                                 ? null
-                                : Text(institute.city),
+                                : AppText(institute.city),
                             trailing: CircleAvatar(
                               radius: 16,
                               backgroundColor: isSelected ? _green : _pale,

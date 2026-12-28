@@ -1,3 +1,4 @@
+import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
@@ -53,7 +54,7 @@ class _AlertsSupportScreenState extends State<AlertsSupportScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(
+      title: AppText(
         widget.alertId == null ? 'Help & Support' : 'Announcement Feedback',
       ),
       backgroundColor: AppColors.primary,
@@ -82,18 +83,18 @@ class _AlertsSupportScreenState extends State<AlertsSupportScreen> {
             ),
           ])
             ExpansionTile(
-              title: Text(question),
-              children: [ListTile(title: Text(answer))],
+              title: AppText(question),
+              children: [ListTile(title: AppText(answer))],
             ),
           const SizedBox(height: 16),
         ],
-        Text('Send feedback', style: Theme.of(context).textTheme.titleLarge),
+        AppText('Send feedback', style: Theme.of(context).textTheme.titleLarge),
         DropdownButtonFormField<int>(
           initialValue: _rating,
           decoration: const InputDecoration(labelText: 'Rating'),
           items: [
             for (var i = 1; i <= 5; i++)
-              DropdownMenuItem(value: i, child: Text('$i / 5')),
+              DropdownMenuItem(value: i, child: AppText('$i / 5')),
           ],
           onChanged: _sending
               ? null
@@ -107,10 +108,10 @@ class _AlertsSupportScreenState extends State<AlertsSupportScreen> {
           maxLines: 4,
           decoration: const InputDecoration(labelText: 'Comments (optional)'),
         ),
-        if (_message != null) Text(_message!),
+        if (_message != null) AppText(_message!),
         FilledButton(
           onPressed: _sending ? null : _send,
-          child: Text(_sending ? 'Sending…' : 'Submit feedback'),
+          child: AppText(_sending ? 'Sending…' : 'Submit feedback'),
         ),
       ],
     ),
