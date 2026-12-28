@@ -1,4 +1,3 @@
-import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,7 +5,10 @@ import 'package:geolocator/geolocator.dart';
 
 import 'package:pakistanone/features/education/services/institutes_service.dart';
 import 'package:pakistanone/features/education/screens/institute_detail_screen.dart';
-import 'institute_directory_map_screen.dart';
+
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class InstitutesListScreen extends StatefulWidget {
   final String category;
@@ -21,19 +23,15 @@ class InstitutesListScreen extends StatefulWidget {
   });
 
   @override
-  State<InstitutesListScreen> createState() =>
-      _InstitutesListScreenState();
+  State<InstitutesListScreen> createState() => _InstitutesListScreenState();
 }
 
-class _InstitutesListScreenState
-    extends State<InstitutesListScreen>
+class _InstitutesListScreenState extends State<InstitutesListScreen>
     with SingleTickerProviderStateMixin {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   late final AnimationController _headerAnimationController;
 
-  Position? _position;
   List<Institute> _allInstitutes = [];
   List<Institute> _visibleInstitutes = [];
 
@@ -53,9 +51,7 @@ class _InstitutesListScreenState
       duration: const Duration(milliseconds: 3000),
     )..repeat();
 
-    _searchController.addListener(
-      _filterInstitutes,
-    );
+    _searchController.addListener(_filterInstitutes);
 
     _loadInstitutes();
   }
@@ -94,8 +90,7 @@ class _InstitutesListScreenState
   }
 
   Future<Position> _getFastPosition() async {
-    final lastKnownPosition =
-        await Geolocator.getLastKnownPosition();
+    final lastKnownPosition = await Geolocator.getLastKnownPosition();
 
     if (lastKnownPosition != null) {
       return lastKnownPosition;
@@ -117,31 +112,23 @@ class _InstitutesListScreenState
     }
 
     try {
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
       if (!serviceEnabled) {
-        throw Exception(
-          'Please turn on your phone location.',
-        );
+        throw Exception('Please turn on your phone location.');
       }
 
-      LocationPermission permission =
-          await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
-        permission =
-            await Geolocator.requestPermission();
+        permission = await Geolocator.requestPermission();
       }
 
       if (permission == LocationPermission.denied) {
-        throw Exception(
-          'Location permission was denied.',
-        );
+        throw Exception('Location permission was denied.');
       }
 
-      if (permission ==
-          LocationPermission.deniedForever) {
+      if (permission == LocationPermission.deniedForever) {
         throw Exception(
           'Location permission is permanently denied. Enable it from app settings.',
         );
@@ -149,9 +136,7 @@ class _InstitutesListScreenState
 
       final position = await _getFastPosition();
 
-      final institutes =
-          await InstitutesService
-              .fetchInstitutesByCategory(
+      final institutes = await InstitutesService.fetchInstitutesByCategory(
         category: widget.category,
         userLatitude: position.latitude,
         userLongitude: position.longitude,
@@ -162,12 +147,8 @@ class _InstitutesListScreenState
       }
 
       setState(() {
-        _position = position;
         _allInstitutes = institutes;
-        _visibleInstitutes = _filterList(
-          institutes,
-          _searchController.text,
-        );
+        _visibleInstitutes = _filterList(institutes, _searchController.text);
         _isLoading = false;
       });
     } catch (error) {
@@ -177,29 +158,18 @@ class _InstitutesListScreenState
 
       setState(() {
         _isLoading = false;
-        _errorMessage = error
-            .toString()
-            .replaceFirst(
-              'Exception: ',
-              '',
-            );
+        _errorMessage = error.toString().replaceFirst('Exception: ', '');
       });
     }
   }
 
   void _filterInstitutes() {
     setState(() {
-      _visibleInstitutes = _filterList(
-        _allInstitutes,
-        _searchController.text,
-      );
+      _visibleInstitutes = _filterList(_allInstitutes, _searchController.text);
     });
   }
 
-  List<Institute> _filterList(
-    List<Institute> source,
-    String searchText,
-  ) {
+  List<Institute> _filterList(List<Institute> source, String searchText) {
     final query = searchText.trim().toLowerCase();
 
     if (query.isEmpty) {
@@ -218,18 +188,12 @@ class _InstitutesListScreenState
     }).toList();
   }
 
-  bool _programsMatch(
-    Institute institute,
-    String query,
-  ) {
+  bool _programsMatch(Institute institute, String query) {
     for (final program in institute.programs) {
       if (program is Map) {
-        final name =
-            program['name']?.toString().toLowerCase() ?? '';
-        final field =
-            program['field']?.toString().toLowerCase() ?? '';
-        final fee =
-            program['fee']?.toString().toLowerCase() ?? '';
+        final name = program['name']?.toString().toLowerCase() ?? '';
+        final field = program['field']?.toString().toLowerCase() ?? '';
+        final fee = program['fee']?.toString().toLowerCase() ?? '';
 
         if (name.contains(query) ||
             field.contains(query) ||
@@ -244,30 +208,20 @@ class _InstitutesListScreenState
     return false;
   }
 
-  bool _scholarshipsMatch(
-    Institute institute,
-    String query,
-  ) {
+  bool _scholarshipsMatch(Institute institute, String query) {
     for (final scholarship in institute.scholarships) {
       if (scholarship is Map) {
-        final name =
-            scholarship['name']?.toString().toLowerCase() ?? '';
-        final type =
-            scholarship['type']?.toString().toLowerCase() ?? '';
-        final description = scholarship['description']
-                ?.toString()
-                .toLowerCase() ??
-            '';
+        final name = scholarship['name']?.toString().toLowerCase() ?? '';
+        final type = scholarship['type']?.toString().toLowerCase() ?? '';
+        final description =
+            scholarship['description']?.toString().toLowerCase() ?? '';
 
         if (name.contains(query) ||
             type.contains(query) ||
             description.contains(query)) {
           return true;
         }
-      } else if (scholarship
-          .toString()
-          .toLowerCase()
-          .contains(query)) {
+      } else if (scholarship.toString().toLowerCase().contains(query)) {
         return true;
       }
     }
@@ -282,10 +236,7 @@ class _InstitutesListScreenState
 
     final count = _visibleInstitutes.length;
     final singularTitle = widget.title.endsWith('s')
-        ? widget.title.substring(
-            0,
-            widget.title.length - 1,
-          )
+        ? widget.title.substring(0, widget.title.length - 1)
         : widget.title;
 
     return count == 1
@@ -312,15 +263,9 @@ class _InstitutesListScreenState
         ),
         actions: [
           IconButton(
-            onPressed:
-                _isLoading
-                    ? null
-                    : _loadInstitutes,
-            tooltip: 'Refresh',
-            icon: const Icon(
-              Icons.refresh_rounded,
-              color: Colors.white,
-            ),
+            onPressed: _isLoading ? null : _loadInstitutes,
+            tooltip: 'Refresh'.tr(context),
+            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
           ),
         ],
       ),
@@ -328,35 +273,20 @@ class _InstitutesListScreenState
         color: const Color(0xFF006B3C),
         onRefresh: _loadInstitutes,
         child: CustomScrollView(
-          physics:
-              const AlwaysScrollableScrollPhysics(),
+          physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(
-              child: _buildHeader(),
-            ),
+            SliverToBoxAdapter(child: _buildHeader()),
 
             SliverToBoxAdapter(
               child: Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(
-                  16,
-                  14,
-                  16,
-                  0,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                 child: _buildSearchField(),
               ),
             ),
 
             SliverToBoxAdapter(
               child: Padding(
-                padding:
-                    const EdgeInsets.fromLTRB(
-                  18,
-                  18,
-                  18,
-                  12,
-                ),
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
                 child: _buildListHeading(),
               ),
             ),
@@ -375,55 +305,33 @@ class _InstitutesListScreenState
               )
             else
               SliverPadding(
-                padding:
-                    const EdgeInsets.fromLTRB(
-                  16,
-                  0,
-                  16,
-                  30,
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
                 sliver: SliverList(
-                  delegate:
-                      SliverChildBuilderDelegate(
-                    (context, index) {
-                      if (index.isOdd) {
-                        return const SizedBox(
-                          height: 11,
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    if (index.isOdd) {
+                      return const SizedBox(height: 11);
+                    }
+
+                    final instituteIndex = index ~/ 2;
+
+                    final institute = _visibleInstitutes[instituteIndex];
+
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                InstituteDetailScreen(institute: institute),
+                          ),
                         );
-                      }
-
-                      final instituteIndex =
-                          index ~/ 2;
-
-                      final institute =
-                          _visibleInstitutes[
-                              instituteIndex];
-
-                      return GestureDetector(
-                        behavior:
-                            HitTestBehavior.opaque,
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  InstituteDetailScreen(
-                                institute: institute,
-                              ),
-                            ),
-                          );
-                        },
-                        child: _InstituteListCard(
-                          institute: institute,
-                          position:
-                              instituteIndex + 1,
-                        ),
-                      );
-                    },
-                    childCount:
-                        (_visibleInstitutes.length *
-                                2) -
-                            1,
-                  ),
+                      },
+                      child: _InstituteListCard(
+                        institute: institute,
+                        position: instituteIndex + 1,
+                      ),
+                    );
+                  }, childCount: (_visibleInstitutes.length * 2) - 1),
                 ),
               ),
           ],
@@ -433,274 +341,207 @@ class _InstitutesListScreenState
   }
 
   Widget _buildHeader() {
-  final headerImageUrl =
-      _allInstitutes.isNotEmpty
-          ? _allInstitutes.first.imageUrl.trim()
-          : '';
+    final headerImageUrl = _allInstitutes.isNotEmpty
+        ? _allInstitutes.first.imageUrl.trim()
+        : '';
 
-  return AnimatedBuilder(
-    animation: _headerAnimationController,
-    builder: (context, child) {
-      final value =
-          _headerAnimationController.value;
+    return AnimatedBuilder(
+      animation: _headerAnimationController,
+      builder: (context, child) {
+        final value = _headerAnimationController.value;
 
-      final breathingScale =
-          0.988 +
-          ((math.sin(value * math.pi * 2) + 1) / 2) *
-              0.012;
+        final breathingScale =
+            0.988 + ((math.sin(value * math.pi * 2) + 1) / 2) * 0.012;
 
-      return Container(
-        margin: const EdgeInsets.fromLTRB(
-          16,
-          13,
-          16,
-          0,
-        ),
-        height: 142,
-        decoration: BoxDecoration(
-          borderRadius:
-              BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(
-                alpha: 0.09,
-              ),
-              blurRadius: 15,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius:
-              BorderRadius.circular(22),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (headerImageUrl.isNotEmpty)
-                Image.network(
-                  _optimizedHeaderImageUrl(
-                    headerImageUrl,
-                  ),
-                  fit: BoxFit.cover,
-                  filterQuality:
-                      FilterQuality.medium,
-                  loadingBuilder: (
-                    context,
-                    child,
-                    loadingProgress,
-                  ) {
-                    if (loadingProgress == null) {
-                      return child;
-                    }
-
-                    return _headerFallback();
-                  },
-                  errorBuilder: (
-                    context,
-                    error,
-                    stackTrace,
-                  ) {
-                    return _headerFallback();
-                  },
-                )
-              else
-                _headerFallback(),
-
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color(0xE6003922),
-                      Color(0xB8006B3C),
-                      Color(0x84117A50),
-                    ],
-                    begin:
-                        Alignment.centerLeft,
-                    end:
-                        Alignment.centerRight,
-                  ),
-                ),
-              ),
-
-              Positioned(
-                top: 11,
-                left: 13,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        Colors.white.withValues(
-                      alpha: 0.18,
-                    ),
-                    borderRadius:
-                        BorderRadius.circular(30),
-                    border: Border.all(
-                      color:
-                          Colors.white.withValues(
-                        alpha: 0.22,
-                      ),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisSize:
-                        MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.my_location_rounded,
-                        size: 10,
-                        color: Colors.white,
-                      ),
-                      SizedBox(width: 4),
-                      AppText(
-                        'LIVE NEARBY RESULTS',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 8.2,
-                          letterSpacing: 0.3,
-                          fontWeight:
-                              FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              Positioned(
-                top: 10,
-                right: 13,
-                child: Container(
-                  width: 37,
-                  height: 37,
-                  decoration: BoxDecoration(
-                    color:
-                        Colors.white.withValues(
-                      alpha: 0.18,
-                    ),
-                    borderRadius:
-                        BorderRadius.circular(12),
-                    border: Border.all(
-                      color:
-                          Colors.white.withValues(
-                        alpha: 0.22,
-                      ),
-                    ),
-                  ),
-                  child: Icon(
-                    _categoryIcon,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ),
-
-              Positioned(
-                left: 14,
-                right: 14,
-                bottom: 12,
-                child: Transform.scale(
-                  scale: breathingScale,
-                  alignment:
-                      Alignment.centerLeft,
-                  child: Column(
-                    mainAxisSize:
-                        MainAxisSize.min,
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
-                    children: [
-                      AppText(
-                        'Explore ${widget.title}',
-                        maxLines: 1,
-                        overflow:
-                            TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18.5,
-                          height: 1.05,
-                          fontWeight:
-                              FontWeight.w800,
-                        ),
-                      ),
-
-                      const SizedBox(height: 4),
-
-                      AppText(
-                        _categoryDescription,
-                        maxLines: 1,
-                        overflow:
-                            TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color:
-                              Color(0xFFF0FFF6),
-                          fontSize: 10.2,
-                          height: 1.3,
-                        ),
-                      ),
-
-                      const SizedBox(height: 7),
-
-                      Container(
-                        padding:
-                            const EdgeInsets
-                                .symmetric(
-                          horizontal: 8,
-                          vertical: 5,
-                        ),
-                        decoration:
-                            BoxDecoration(
-                          color: Colors.white
-                              .withValues(
-                            alpha: 0.18,
-                          ),
-                          borderRadius:
-                              BorderRadius
-                                  .circular(30),
-                        ),
-                        child: const Row(
-                          mainAxisSize:
-                              MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.near_me_rounded,
-                              size: 10,
-                              color: Colors.white,
-                            ),
-                            SizedBox(width: 4),
-                            AppText(
-                              'Sorted by distance',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 8.8,
-                                fontWeight:
-                                    FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 13, 16, 0),
+          height: 142,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.09),
+                blurRadius: 15,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-        ),
-      );
-    },
-  );
-}
-  String _optimizedHeaderImageUrl(
-    String url,
-  ) {
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (headerImageUrl.isNotEmpty)
+                  Image.network(
+                    _optimizedHeaderImageUrl(headerImageUrl),
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.medium,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) {
+                        return child;
+                      }
+
+                      return _headerFallback();
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      return _headerFallback();
+                    },
+                  )
+                else
+                  _headerFallback(),
+
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xE6003922),
+                        Color(0xB8006B3C),
+                        Color(0x84117A50),
+                      ],
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  top: 11,
+                  left: 13,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.my_location_rounded,
+                          size: 10,
+                          color: Colors.white,
+                        ),
+                        SizedBox(width: 4),
+                        AppText(
+                          'LIVE NEARBY RESULTS',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 8.2,
+                            letterSpacing: 0.3,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  top: 10,
+                  right: 13,
+                  child: Container(
+                    width: 37,
+                    height: 37,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                    ),
+                    child: Icon(_categoryIcon, color: Colors.white, size: 20),
+                  ),
+                ),
+
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 12,
+                  child: Transform.scale(
+                    scale: breathingScale,
+                    alignment: Alignment.centerLeft,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          'Explore ${widget.title}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18.5,
+                            height: 1.05,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        AppText(
+                          _categoryDescription,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFF0FFF6),
+                            fontSize: 10.2,
+                            height: 1.3,
+                          ),
+                        ),
+
+                        const SizedBox(height: 7),
+
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.near_me_rounded,
+                                size: 10,
+                                color: Colors.white,
+                              ),
+                              SizedBox(width: 4),
+                              AppText(
+                                'Sorted by distance',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 8.8,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _optimizedHeaderImageUrl(String url) {
     final cleanUrl = url.trim();
 
-    if (cleanUrl.contains(
-          'res.cloudinary.com',
-        ) &&
+    if (cleanUrl.contains('res.cloudinary.com') &&
         cleanUrl.contains('/upload/')) {
       return cleanUrl.replaceFirst(
         '/upload/',
@@ -715,33 +556,23 @@ class _InstitutesListScreenState
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFF006B3C),
-            Color(0xFF219565),
-          ],
+          colors: [Color(0xFF006B3C), Color(0xFF219565)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
       alignment: Alignment.center,
-      child: Icon(
-        _categoryIcon,
-        color: Colors.white24,
-        size: 88,
-      ),
+      child: Icon(_categoryIcon, color: Colors.white24, size: 88),
     );
   }
 
   Widget _buildSearchField() {
     return Container(
       decoration: BoxDecoration(
-        borderRadius:
-            BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(17),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: 0.05,
-            ),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),
@@ -749,55 +580,36 @@ class _InstitutesListScreenState
       ),
       child: TextField(
         controller: _searchController,
-        textCapitalization:
-            TextCapitalization.words,
+        textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
-          hintText:
-              'Search by name, city or address',
-          hintStyle: const TextStyle(
-            fontSize: 12.5,
-            color: Color(0xFF7C8781),
-          ),
+          hintText: 'Search by name, city or address'.tr(context),
+          hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFF7C8781)),
           prefixIcon: const Icon(
             Icons.search_rounded,
             color: Color(0xFF006B3C),
           ),
-          suffixIcon:
-              _searchController.text.isEmpty
-                  ? null
-                  : IconButton(
-                      onPressed: () {
-                        _searchController.clear();
-                      },
-                      icon: const Icon(
-                        Icons.close_rounded,
-                      ),
-                    ),
+          suffixIcon: _searchController.text.isEmpty
+              ? null
+              : IconButton(
+                  onPressed: () {
+                    _searchController.clear();
+                  },
+                  icon: const Icon(Icons.close_rounded),
+                ),
           filled: true,
           fillColor: Colors.white,
-          contentPadding:
-              const EdgeInsets.symmetric(
-            vertical: 15,
-          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
           border: OutlineInputBorder(
-            borderRadius:
-                BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(17),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius:
-                BorderRadius.circular(17),
-            borderSide: const BorderSide(
-              color: Color(0xFFE0E9E3),
-            ),
+            borderRadius: BorderRadius.circular(17),
+            borderSide: const BorderSide(color: Color(0xFFE0E9E3)),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius:
-                BorderRadius.circular(17),
-            borderSide: const BorderSide(
-              color: Color(0xFF006B3C),
-              width: 1.4,
-            ),
+            borderRadius: BorderRadius.circular(17),
+            borderSide: const BorderSide(color: Color(0xFF006B3C), width: 1.4),
           ),
         ),
       ),
@@ -817,148 +629,76 @@ class _InstitutesListScreenState
             ),
           ),
         ),
-
-        if (!_isLoading && _allInstitutes.isNotEmpty)
-          FilledButton.tonalIcon(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFE8F5ED),
-              foregroundColor: const Color(0xFF006B3C),
-              visualDensity: VisualDensity.compact,
-            ),
-            icon: const Icon(Icons.map_outlined, size: 16),
-            label: const AppText('Map View'),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => InstituteDirectoryMapScreen(
-                title: widget.title,
-                studyIcon: _categoryIcon,
-                institutes: _allInstitutes,
-                position: _position,
-              ),
-            )),
-          ),
       ],
     );
   }
 
   SliverPadding _buildSkeletonList() {
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        30,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
       sliver: SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            return Padding(
-              padding:
-                  const EdgeInsets.only(
-                bottom: 11,
+        delegate: SliverChildBuilderDelegate((context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 11),
+            child: Container(
+              height: 106,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFE2EBE5)),
               ),
-              child: Container(
-                height: 106,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius:
-                      BorderRadius.circular(18),
-                  border: Border.all(
-                    color:
-                        const Color(0xFFE2EBE5),
+              child: Row(
+                children: [
+                  Container(
+                    width: 84,
+                    height: 84,
+                    margin: const EdgeInsets.all(11),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8F1EB),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 84,
-                      height: 84,
-                      margin:
-                          const EdgeInsets.all(11),
-                      decoration: BoxDecoration(
-                        color: const Color(
-                          0xFFE8F1EB,
-                        ),
-                        borderRadius:
-                            BorderRadius.circular(
-                          14,
-                        ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 17, 15, 17),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 12,
+                            width: 150,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8F1EB),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            height: 10,
+                            width: 112,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8F1EB),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            height: 22,
+                            width: 92,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8F1EB),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding:
-                            const EdgeInsets
-                                .fromLTRB(
-                          0,
-                          17,
-                          15,
-                          17,
-                        ),
-                        child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment
-                                  .start,
-                          children: [
-                            Container(
-                              height: 12,
-                              width: 150,
-                              decoration:
-                                  BoxDecoration(
-                                color: const Color(
-                                  0xFFE8F1EB,
-                                ),
-                                borderRadius:
-                                    BorderRadius
-                                        .circular(
-                                  10,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(
-                              height: 12,
-                            ),
-                            Container(
-                              height: 10,
-                              width: 112,
-                              decoration:
-                                  BoxDecoration(
-                                color: const Color(
-                                  0xFFE8F1EB,
-                                ),
-                                borderRadius:
-                                    BorderRadius
-                                        .circular(
-                                  10,
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            Container(
-                              height: 22,
-                              width: 92,
-                              decoration:
-                                  BoxDecoration(
-                                color: const Color(
-                                  0xFFE8F1EB,
-                                ),
-                                borderRadius:
-                                    BorderRadius
-                                        .circular(
-                                  20,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            );
-          },
-          childCount: 4,
-        ),
+            ),
+          );
+        }, childCount: 4),
       ),
     );
   }
@@ -967,8 +707,7 @@ class _InstitutesListScreenState
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
-        mainAxisAlignment:
-            MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             width: 72,
@@ -989,10 +728,7 @@ class _InstitutesListScreenState
           const AppText(
             'Unable to load institutes',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
 
           const SizedBox(height: 8),
@@ -1000,25 +736,17 @@ class _InstitutesListScreenState
           AppText(
             _errorMessage!,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF738078),
-              height: 1.5,
-            ),
+            style: const TextStyle(color: Color(0xFF738078), height: 1.5),
           ),
 
           const SizedBox(height: 20),
 
           FilledButton.icon(
             onPressed: _loadInstitutes,
-            icon: const Icon(
-              Icons.refresh_rounded,
-            ),
-            label: const AppText(
-              'Try Again',
-            ),
+            icon: const Icon(Icons.refresh_rounded),
+            label: const AppText('Try Again'),
             style: FilledButton.styleFrom(
-              backgroundColor:
-                  const Color(0xFF006B3C),
+              backgroundColor: const Color(0xFF006B3C),
             ),
           ),
         ],
@@ -1030,8 +758,7 @@ class _InstitutesListScreenState
     return Padding(
       padding: const EdgeInsets.all(28),
       child: Column(
-        mainAxisAlignment:
-            MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             width: 72,
@@ -1042,8 +769,7 @@ class _InstitutesListScreenState
             ),
             child: Icon(
               _categoryIcon,
-              color:
-                  const Color(0xFF006B3C),
+              color: const Color(0xFF006B3C),
               size: 34,
             ),
           ),
@@ -1055,10 +781,7 @@ class _InstitutesListScreenState
                 ? 'No ${widget.title.toLowerCase()} found'
                 : 'No matching institute found',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
 
           const SizedBox(height: 8),
@@ -1068,10 +791,7 @@ class _InstitutesListScreenState
                 ? 'There are currently no records available for this category.'
                 : 'Try searching with a different name, city or address.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF738078),
-              height: 1.5,
-            ),
+            style: const TextStyle(color: Color(0xFF738078), height: 1.5),
           ),
         ],
       ),
@@ -1079,22 +799,16 @@ class _InstitutesListScreenState
   }
 }
 
-class _InstituteListCard
-    extends StatelessWidget {
+class _InstituteListCard extends StatelessWidget {
   final Institute institute;
   final int position;
 
-  const _InstituteListCard({
-    required this.institute,
-    required this.position,
-  });
+  const _InstituteListCard({required this.institute, required this.position});
 
   String _optimizedImageUrl(String url) {
     final cleanUrl = url.trim();
 
-    if (cleanUrl.contains(
-          'res.cloudinary.com',
-        ) &&
+    if (cleanUrl.contains('res.cloudinary.com') &&
         cleanUrl.contains('/upload/')) {
       return cleanUrl.replaceFirst(
         '/upload/',
@@ -1112,16 +826,11 @@ class _InstituteListCard
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius:
-            BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFDDE7E1),
-        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFDDE7E1)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: 0.04,
-            ),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 13,
             offset: const Offset(0, 5),
           ),
@@ -1136,12 +845,8 @@ class _InstituteListCard
               children: [
                 Positioned.fill(
                   child: ClipRRect(
-                    borderRadius:
-                        BorderRadius.circular(
-                      14,
-                    ),
-                    child:
-                        _buildInstituteImage(),
+                    borderRadius: BorderRadius.circular(14),
+                    child: _buildInstituteImage(),
                   ),
                 ),
 
@@ -1153,23 +858,16 @@ class _InstituteListCard
                     height: 24,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color:
-                          const Color(
-                        0xFF006B3C,
-                      ),
+                      color: const Color(0xFF006B3C),
                       shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 1.5,
-                      ),
+                      border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     child: AppText(
                       '$position',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 9.5,
-                        fontWeight:
-                            FontWeight.w800,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
@@ -1182,14 +880,12 @@ class _InstituteListCard
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText(
                   institute.name,
                   maxLines: 2,
-                  overflow:
-                      TextOverflow.ellipsis,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
@@ -1205,8 +901,7 @@ class _InstituteListCard
                     const Icon(
                       Icons.location_on_outlined,
                       size: 14,
-                      color:
-                          Color(0xFF748078),
+                      color: Color(0xFF748078),
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -1215,12 +910,10 @@ class _InstituteListCard
                             ? institute.address
                             : institute.city,
                         maxLines: 1,
-                        overflow:
-                            TextOverflow.ellipsis,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 10.8,
-                          color:
-                              Color(0xFF748078),
+                          color: Color(0xFF748078),
                         ),
                       ),
                     ),
@@ -1232,44 +925,28 @@ class _InstituteListCard
                 Row(
                   children: [
                     Container(
-                      padding:
-                          const EdgeInsets
-                              .symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color:
-                            const Color(
-                          0xFFE8F5ED,
-                        ),
-                        borderRadius:
-                            BorderRadius.circular(
-                          30,
-                        ),
+                        color: const Color(0xFFE8F5ED),
+                        borderRadius: BorderRadius.circular(30),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.near_me_rounded,
                             size: 12,
-                            color:
-                                Color(
-                              0xFF006B3C,
-                            ),
+                            color: Color(0xFF006B3C),
                           ),
                           const SizedBox(width: 4),
                           AppText(
-                            institute
-                                .formattedDistance,
+                            institute.formattedDistance,
                             style: const TextStyle(
-                              color:
-                                  Color(
-                                0xFF006B3C,
-                              ),
+                              color: Color(0xFF006B3C),
                               fontSize: 9.8,
-                              fontWeight:
-                                  FontWeight.w700,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -1282,12 +959,10 @@ class _InstituteListCard
                       child: AppText(
                         institute.city,
                         maxLines: 1,
-                        overflow:
-                            TextOverflow.ellipsis,
+                        overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.right,
                         style: const TextStyle(
-                          color:
-                              Color(0xFF8B958F),
+                          color: Color(0xFF8B958F),
                           fontSize: 9.8,
                         ),
                       ),
@@ -1308,16 +983,10 @@ class _InstituteListCard
     }
 
     return Image.network(
-      _optimizedImageUrl(
-        institute.imageUrl,
-      ),
+      _optimizedImageUrl(institute.imageUrl),
       fit: BoxFit.cover,
       filterQuality: FilterQuality.medium,
-      loadingBuilder: (
-        context,
-        child,
-        loadingProgress,
-      ) {
+      loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) {
           return child;
         }
@@ -1335,11 +1004,7 @@ class _InstituteListCard
           ),
         );
       },
-      errorBuilder: (
-        context,
-        error,
-        stackTrace,
-      ) {
+      errorBuilder: (context, error, stackTrace) {
         return _imageFallback();
       },
     );

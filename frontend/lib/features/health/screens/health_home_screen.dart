@@ -1,12 +1,17 @@
-import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:pakistanone/shared/widgets/floating_assistant_button.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/services/service_activity_tracker.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'health_screen.dart';
+import 'health_map_screen.dart';
 import 'medicine_screen.dart';
 import 'health_assistant_screen.dart';
+import '../widgets/health_view_switch.dart';
+
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 const _green = Color(0xFF006B3C);
 
@@ -149,6 +154,13 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
               ),
               const SizedBox(height: 16),
               const ModuleServiceNav(selected: 'Health', accent: _green),
+              const SizedBox(height: 14),
+              HealthViewSwitch(
+                onSwitch: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const HealthMapScreen()),
+                ),
+              ),
               const SizedBox(height: 20),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -224,7 +236,7 @@ class _HealthHomeScreenState extends State<HealthHomeScreen> {
                   textInputAction: TextInputAction.search,
                   onSubmitted: (_) => _runSearch(),
                   decoration: InputDecoration(
-                    hintText: 'Search hospitals, clinics and services...',
+                    hintText: 'Search hospitals, clinics and services...'.tr(context),
                     hintStyle: const TextStyle(
                       color: Color(0xFF7B8580),
                       fontSize: 14,

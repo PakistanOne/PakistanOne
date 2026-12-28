@@ -3,10 +3,12 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { createProxyMiddleware } = require('http-proxy-middleware');
+const { currentWeather } = require('./currentWeather');
 
 const app = express();
 
 app.use(cors());
+app.post('/api/weather/current', express.json({ limit: '1kb' }), currentWeather());
 const proxyOptions = target => ({
   target,
   changeOrigin: true,
@@ -188,7 +190,7 @@ app.use('/api/alerts', createProxyMiddleware({
 const PORT = process.env.PORT || 3000;
 
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`API Gateway running on port ${PORT}`));
+  app.listen(PORT, process.env.GATEWAY_HOST || '0.0.0.0', () => console.log(`API Gateway running on port ${PORT}`));
 }
 
 module.exports = app;

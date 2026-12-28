@@ -99,7 +99,7 @@ flutter build apk --release --dart-define=API_GATEWAY_URL=https://pakistanone.kp
 
 The checked-in Gradle configuration signs release-mode builds with the debug keystore. Use those builds for testing. Configure the existing distribution key before publishing an update. Confirm the package ID and signing fingerprints in the Google Sign-In and Firebase configuration against the APK you intend to distribute.
 
-If weather is enabled, pass `--dart-define=WEATHER_API_KEY=<restricted client key>` or use a private Dart define file. A compiled client key can be extracted, so use a key restricted for client use. For push testing, verify that the Android build has Firebase resources, Android has granted notification permission, and foreground and cold-start taps open the correct alert or blood request.
+If weather is enabled, set `WEATHER_API_KEY` privately in the gateway's server environment. The app requests weather through the same gateway. For push testing, verify that the Android build has Firebase resources, Android has granted notification permission, and foreground and cold-start taps open the correct alert or blood request.
 
 ## Troubleshooting
 

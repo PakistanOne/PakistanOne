@@ -1,4 +1,3 @@
-import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -8,7 +7,12 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/institutes_service.dart';
+import '../widgets/education_view_switch.dart';
 import 'institute_detail_screen.dart';
+
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class InstituteDirectoryMapScreen extends StatefulWidget {
   const InstituteDirectoryMapScreen({
@@ -17,12 +21,14 @@ class InstituteDirectoryMapScreen extends StatefulWidget {
     required this.studyIcon,
     required this.institutes,
     this.position,
+    this.showDashboardSwitch = false,
   });
 
   final String title;
   final IconData studyIcon;
   final List<Institute> institutes;
   final Position? position;
+  final bool showDashboardSwitch;
 
   @override
   State<InstituteDirectoryMapScreen> createState() =>
@@ -165,7 +171,9 @@ class _InstituteDirectoryMapScreenState
     }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: AppText('Could not open Google Maps directions.')),
+        const SnackBar(
+          content: AppText('Could not open Google Maps directions.'),
+        ),
       );
     }
   }
@@ -234,7 +242,7 @@ class _InstituteDirectoryMapScreenState
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close preview',
+                  tooltip: 'Close preview'.tr(context),
                   onPressed: () => setState(() => _selected = null),
                   icon: const Icon(Icons.close, size: 18),
                 ),
@@ -277,175 +285,201 @@ class _InstituteDirectoryMapScreenState
         foregroundColor: Colors.white,
       ),
       body: SafeArea(
-        child: _institutes.isEmpty
-            ? const Center(child: AppText('No institute locations are available.'))
-            : Column(
-                children: [
-                  if (supported)
-                    Expanded(
-                      flex: 5,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: GoogleMap(
-                              initialCameraPosition: CameraPosition(
-                                target: location ?? _point(_institutes.first),
-                                zoom: 12,
-                              ),
-                              onMapCreated: (controller) {
-                                _map = controller;
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  if (mounted) _fitInstitutes();
-                                });
-                              },
-                              onTap: (_) => setState(() => _selected = null),
-                              padding: EdgeInsets.only(
-                                bottom: selected == null ? 0 : 112,
-                              ),
-                              myLocationEnabled: location != null,
-                              myLocationButtonEnabled: false,
-                              zoomControlsEnabled: false,
-                              mapToolbarEnabled: false,
-                              markers: {
-                                for (final institute in _institutes)
-                                  Marker(
-                                    markerId: MarkerId(institute.id),
-                                    position: _point(institute),
-                                    anchor: const Offset(0.5, 0.5),
-                                    icon:
-                                        _studyMarker ??
-                                        BitmapDescriptor.defaultMarkerWithHue(
-                                          BitmapDescriptor.hueGreen,
-                                        ),
-
-                                    consumeTapEvents: true,
-                                    zIndexInt: institute == selected ? 1 : 0,
-                                    onTap: () => _select(institute),
-                                  ),
-                              },
-                            ),
-                          ),
-                          Positioned(
-                            top: 8,
-                            right: 8,
-                            child: Card(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'Show all institutes',
-                                    icon: const Icon(
-                                      Icons.zoom_out_map,
-                                      color: _green,
+        child: Column(
+          children: [
+            if (widget.showDashboardSwitch) ...[
+              const SizedBox(height: 16),
+              EducationViewSwitch(
+                mapSelected: true,
+                onSwitch: () => Navigator.pop(context),
+              ),
+              const SizedBox(height: 12),
+            ],
+            Expanded(
+              child: _institutes.isEmpty
+                  ? const Center(
+                      child: AppText('No institute locations are available.'),
+                    )
+                  : Column(
+                      children: [
+                        if (supported)
+                          Expanded(
+                            flex: 5,
+                            child: Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: GoogleMap(
+                                    initialCameraPosition: CameraPosition(
+                                      target:
+                                          location ?? _point(_institutes.first),
+                                      zoom: 12,
                                     ),
-                                    onPressed: () {
-                                      setState(() => _selected = null);
+                                    onMapCreated: (controller) {
+                                      _map = controller;
                                       WidgetsBinding.instance
                                           .addPostFrameCallback((_) {
                                             if (mounted) _fitInstitutes();
                                           });
                                     },
-                                  ),
-                                  if (location != null)
-                                    IconButton(
-                                      tooltip: 'My location',
-                                      icon: const Icon(
-                                        Icons.my_location,
-                                        color: _green,
-                                      ),
-                                      onPressed: () => _map?.animateCamera(
-                                        CameraUpdate.newLatLngZoom(
-                                          location,
-                                          15,
-                                        ),
-                                      ),
+                                    onTap: (_) =>
+                                        setState(() => _selected = null),
+                                    padding: EdgeInsets.only(
+                                      bottom: selected == null ? 0 : 112,
                                     ),
-                                ],
-                              ),
+                                    myLocationEnabled: location != null,
+                                    myLocationButtonEnabled: false,
+                                    zoomControlsEnabled: false,
+                                    mapToolbarEnabled: false,
+                                    markers: {
+                                      for (final institute in _institutes)
+                                        Marker(
+                                          markerId: MarkerId(institute.id),
+                                          position: _point(institute),
+                                          anchor: const Offset(0.5, 0.5),
+                                          icon:
+                                              _studyMarker ??
+                                              BitmapDescriptor.defaultMarkerWithHue(
+                                                BitmapDescriptor.hueGreen,
+                                              ),
+
+                                          consumeTapEvents: true,
+                                          zIndexInt: institute == selected
+                                              ? 1
+                                              : 0,
+                                          onTap: () => _select(institute),
+                                        ),
+                                    },
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 8,
+                                  right: 8,
+                                  child: Card(
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Show all institutes'.tr(context),
+                                          icon: const Icon(
+                                            Icons.zoom_out_map,
+                                            color: _green,
+                                          ),
+                                          onPressed: () {
+                                            setState(() => _selected = null);
+                                            WidgetsBinding.instance
+                                                .addPostFrameCallback((_) {
+                                                  if (mounted) _fitInstitutes();
+                                                });
+                                          },
+                                        ),
+                                        if (location != null)
+                                          IconButton(
+                                            tooltip: 'My location'.tr(context),
+                                            icon: const Icon(
+                                              Icons.my_location,
+                                              color: _green,
+                                            ),
+                                            onPressed: () =>
+                                                _map?.animateCamera(
+                                                  CameraUpdate.newLatLngZoom(
+                                                    location,
+                                                    15,
+                                                  ),
+                                                ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                if (selected != null)
+                                  Positioned(
+                                    bottom: 10,
+                                    left: 10,
+                                    right: 10,
+                                    child: _preview(selected),
+                                  ),
+                              ],
                             ),
                           ),
-                          if (selected != null)
-                            Positioned(
-                              bottom: 10,
-                              left: 10,
-                              right: 10,
-                              child: _preview(selected),
-                            ),
-                        ],
-                      ),
-                    ),
-                  if (!supported)
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: AppText('Google Maps is unavailable on this device.'),
-                    ),
-                  Expanded(
-                    flex: 4,
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      itemCount: _institutes.length,
-                      itemBuilder: (context, index) {
-                        final institute = _institutes[index];
-                        final isSelected = institute == selected;
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          elevation: 0,
-                          color: isSelected ? _pale : const Color(0xFFF3F8F5),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                            side: BorderSide(
-                              color: isSelected
-                                  ? _green
-                                  : const Color(0xFFDCE9E1),
+                        if (!supported)
+                          const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: AppText(
+                              'Google Maps is unavailable on this device.',
                             ),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: ListTile(
-                            leading: _thumbnail(institute),
-                            selected: isSelected,
-                            selectedColor: _green,
-                            contentPadding: const EdgeInsets.symmetric(
+                        Expanded(
+                          flex: 4,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 12,
+                              vertical: 6,
                             ),
-                            title: AppText(
-                              institute.name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: institute.city.isEmpty
-                                ? null
-                                : AppText(institute.city),
-                            trailing: CircleAvatar(
-                              radius: 16,
-                              backgroundColor: isSelected ? _green : _pale,
-                              foregroundColor: isSelected
-                                  ? Colors.white
-                                  : _green,
-                              child: Icon(
-                                supported
-                                    ? Icons.location_on_outlined
-                                    : Icons.chevron_right,
-                                size: 18,
-                              ),
-                            ),
-                            onTap: supported
-                                ? () => _select(institute, zoom: true)
-                                : () => _openDetails(institute),
+                            itemCount: _institutes.length,
+                            itemBuilder: (context, index) {
+                              final institute = _institutes[index];
+                              final isSelected = institute == selected;
+                              return Card(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                elevation: 0,
+                                color: isSelected
+                                    ? _pale
+                                    : const Color(0xFFF3F8F5),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  side: BorderSide(
+                                    color: isSelected
+                                        ? _green
+                                        : const Color(0xFFDCE9E1),
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: ListTile(
+                                  leading: _thumbnail(institute),
+                                  selected: isSelected,
+                                  selectedColor: _green,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  title: AppText(
+                                    institute.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  subtitle: institute.city.isEmpty
+                                      ? null
+                                      : AppText(institute.city),
+                                  trailing: CircleAvatar(
+                                    radius: 16,
+                                    backgroundColor: isSelected
+                                        ? _green
+                                        : _pale,
+                                    foregroundColor: isSelected
+                                        ? Colors.white
+                                        : _green,
+                                    child: Icon(
+                                      supported
+                                          ? Icons.location_on_outlined
+                                          : Icons.chevron_right,
+                                      size: 18,
+                                    ),
+                                  ),
+                                  onTap: supported
+                                      ? () => _select(institute, zoom: true)
+                                      : () => _openDetails(institute),
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
+            ),
+          ],
+        ),
       ),
     );
   }

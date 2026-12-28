@@ -1,4 +1,3 @@
-import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,8 +6,14 @@ import 'package:pakistanone/features/education/screens/best_university_screen.da
 import 'package:pakistanone/features/education/screens/institutes_list_screen.dart';
 import 'package:pakistanone/features/placeholder_modules/screens/module_service_nav.dart';
 import 'package:pakistanone/features/education/screens/education_chat_screen.dart';
+import 'package:pakistanone/features/education/screens/education_map_screen.dart';
+import 'package:pakistanone/features/education/widgets/education_view_switch.dart';
 import 'package:pakistanone/features/dashboard/models/service_shortcut.dart';
 import 'package:pakistanone/features/dashboard/services/personalization_service.dart';
+
+import 'package:pakistanone/shared/widgets/app_text.dart';
+
+import 'package:pakistanone/core/localization/app_localizations.dart';
 
 class EducationHomeScreen extends StatelessWidget {
   const EducationHomeScreen({super.key});
@@ -97,7 +102,12 @@ class EducationHomeScreen extends StatelessWidget {
                 selected: 'Education',
                 accent: Color(0xFF006B3C),
               ),
-
+              const SizedBox(height: 14),
+              EducationViewSwitch(
+                onSwitch: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const EducationMapScreen()),
+                ),
+              ),
               const SizedBox(height: 20),
 
               Padding(
@@ -403,7 +413,7 @@ class _EducationSearchFieldState extends State<_EducationSearchField> {
       textCapitalization: TextCapitalization.words,
       onSubmitted: (_) => _runSearch(),
       decoration: InputDecoration(
-        hintText: 'Search institutes, programs, scholarships...',
+        hintText: 'Search institutes, programs, scholarships...'.tr(context),
         hintStyle: const TextStyle(color: Color(0xFF7B8580), fontSize: 14),
         prefixIcon: const Icon(Icons.search, color: Color(0xFF006B3C)),
         suffixIcon: IconButton(

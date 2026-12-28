@@ -87,7 +87,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadWeather() async {
     if (_weatherLoading) return;
-    setState(() => _weatherLoading = true);
+    setState(() {
+      _weatherLoading = true;
+      _locationText = 'Fetching location...';
+      _temperatureText = '--°C';
+      _weatherUpdatedAt = null;
+    });
     try {
       final isLocationOn = await Geolocator.isLocationServiceEnabled();
 
@@ -132,21 +137,12 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       final position = await WeatherService.getCurrentLocation();
-      final weatherData = await WeatherService.getWeather(
-        position.latitude,
-        position.longitude,
-      );
-
       if (!mounted) return;
-      setState(() {
-        _locationText = weatherData['name'] ?? 'Unknown location';
-        _weatherUpdatedAt = DateTime.now();
-        final temperature = weatherData['main']?['temp'];
-        _temperatureText = temperature is num
-            ? '${temperature.round()}°C'
-            : '--°C';
-      });
-    } catch (e) {
+      setState(() => _locationText = 'Location found');
+      await _loadWeatherReading(position);
+    } on LocationPermissionUnavailable {
+      if (mounted) setState(() => _locationText = 'Allow location access');
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _locationText = 'Location unavailable';
@@ -155,6 +151,20 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     } finally {
       if (mounted) setState(() => _weatherLoading = false);
+    }
+  }
+
+  Future<void> _loadWeatherReading(Position position) async {
+    try {
+      final reading = await WeatherService.getWeather(position.latitude, position.longitude);
+      if (!mounted) return;
+      setState(() {
+        _locationText = reading.city ?? 'Location found';
+        _temperatureText = '${reading.temperature.round()}°C';
+        _weatherUpdatedAt = DateTime.now();
+      });
+    } catch (_) {
+      if (mounted) setState(() => _temperatureText = 'Weather unavailable');
     }
   }
 
