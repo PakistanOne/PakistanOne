@@ -66,6 +66,20 @@ If the deployment builds images in CI, tag each image with the source commit. Re
 
 To roll back, redeploy the previous images or rebuild the recorded previous commit with the same private configuration. Preserve databases and volumes. Restoring a database backup is a separate operation that requires approval.
 
+## Administrator account
+
+An administrator account is stored in the Auth MongoDB database and survives image rebuilds while Auth uses the same database. To provision a dedicated production administrator once, the operator can run the following from the repository root in Bash. Use a real email address and a fresh password shared through a private channel.
+
+```bash
+read -rp 'Administrator email: ' admin_email
+read -rsp 'Administrator password: ' admin_password
+printf '\n'
+printf '%s\n' "$admin_password" | docker compose -p pakistanone -f backend/docker-compose.yml exec -T auth-service node scripts/provision-admin.js "$admin_email"
+unset admin_password admin_email
+```
+
+The command reads the password on standard input and stores a bcrypt hash. Running it again with the same credentials verifies the existing admin. It refuses to elevate an existing citizen account or replace an existing password. Use Auth password recovery for an existing account with an accessible mailbox.
+
 ## Flutter and Android
 
 From `frontend`, run `flutter pub get`. For Android USB testing:
@@ -74,6 +88,8 @@ From `frontend`, run `flutter pub get`. For Android USB testing:
 adb reverse tcp:3000 tcp:3000
 flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
 ```
+
+For a separate verification stack published on host port `18030`, use `adb reverse tcp:3000 tcp:18030` and keep the same Flutter command. The administrator must exist in the Auth database used by the selected stack.
 
 For a hosted APK, use the project's approved release signing configuration:
 
