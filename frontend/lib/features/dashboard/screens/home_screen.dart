@@ -30,6 +30,8 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   String _locationText = 'Fetching location...';
   String _temperatureText = '--°C';
+  bool _weatherLoading = false;
+  DateTime? _weatherUpdatedAt;
   bool _quickAccessLoading = true;
   List<ServiceShortcut> _recentServices = const [];
 
@@ -83,6 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadWeather() async {
+    if (_weatherLoading) return;
+    setState(() => _weatherLoading = true);
     try {
       final isLocationOn = await Geolocator.isLocationServiceEnabled();
 
@@ -121,6 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() {
           _locationText = 'Location unavailable';
           _temperatureText = '--°C';
+          _weatherUpdatedAt = null;
         });
         return;
       }
@@ -131,18 +136,24 @@ class _HomeScreenState extends State<HomeScreen> {
         position.longitude,
       );
 
+      if (!mounted) return;
       setState(() {
         _locationText = weatherData['name'] ?? 'Unknown location';
+        _weatherUpdatedAt = DateTime.now();
         final temperature = weatherData['main']?['temp'];
         _temperatureText = temperature is num
             ? '${temperature.round()}°C'
             : '--°C';
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _locationText = 'Location unavailable';
         _temperatureText = '--°C';
+        _weatherUpdatedAt = null;
       });
+    } finally {
+      if (mounted) setState(() => _weatherLoading = false);
     }
   }
 
@@ -388,6 +399,25 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
+                      if (_weatherUpdatedAt case final updatedAt?)
+                        Text(
+                          'Updated ${TimeOfDay.fromDateTime(updatedAt).format(context)}',
+                          style: TextStyle(fontSize: 12, color: secondaryText),
+                        ),
+                      if (_weatherLoading)
+                        const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            semanticsLabel: 'Refreshing location and weather',
+                          ),
+                        )
+                      else
+                        IconButton(
+                          tooltip: 'Refresh location and weather',
+                          icon: const Icon(Icons.refresh, size: 20),
+                          onPressed: _loadWeather,
+                        ),
                     ],
                   ),
 

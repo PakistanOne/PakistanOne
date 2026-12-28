@@ -10,7 +10,14 @@ import 'package:pakistanone/features/government/widgets/government_widgets.dart'
 
 class GovernmentApplicationScreen extends StatefulWidget {
   final GovernmentServiceItem service;
-  const GovernmentApplicationScreen({super.key, required this.service});
+  final GovernmentApiService? governmentApi;
+  final EIdentityService? identityApi;
+  const GovernmentApplicationScreen({
+    super.key,
+    required this.service,
+    this.governmentApi,
+    this.identityApi,
+  });
 
   @override
   State<GovernmentApplicationScreen> createState() =>
@@ -19,12 +26,13 @@ class GovernmentApplicationScreen extends StatefulWidget {
 
 class _GovernmentApplicationScreenState
     extends State<GovernmentApplicationScreen> {
-  final _government = GovernmentApiService();
-  final _identity = EIdentityService();
+  late final _government = widget.governmentApi ?? GovernmentApiService();
+  late final _identity = widget.identityApi ?? EIdentityService();
   final Map<String, TextEditingController> _controllers = {};
   final Map<String, String> _answers = {};
   GovernmentApplicationRequirements? _requirements;
   List<IdentityDocumentItem> _vault = const [];
+  final Map<String, String> _selectedDocuments = {};
   int _step = 0;
   bool _loading = true;
   bool _submitting = false;
@@ -58,6 +66,7 @@ class _GovernmentApplicationScreenState
         _identity.getDocuments(),
       ]);
       final requirements = values[0] as GovernmentApplicationRequirements;
+      if (!mounted) return;
       for (final field in requirements.fields) {
         _controllers.putIfAbsent(field.key, () => TextEditingController());
         if (field.options.isNotEmpty) {
@@ -78,10 +87,18 @@ class _GovernmentApplicationScreenState
   }
 
   IdentityDocumentItem? _documentFor(String type) {
+    final selected = _selectedDocuments[type];
+    IdentityDocumentItem? match;
     for (final document in _vault) {
-      if (document.type == type && !document.isExpired) return document;
+      if (document.type != type || document.isExpired) continue;
+      if (selected != null) {
+        if (document.id == selected) return document;
+      } else {
+        if (match != null) return null;
+        match = document;
+      }
     }
-    return null;
+    return match;
   }
 
   bool get _documentsReady =>
@@ -91,16 +108,65 @@ class _GovernmentApplicationScreenState
       true;
 
   Future<void> _addDocument(GovernmentDocumentRequirement required) async {
+    final matching = _vault
+        .where((doc) => doc.type == required.type && !doc.isExpired)
+        .toList();
+    if (matching.isNotEmpty) {
+      final selected = await showModalBottomSheet<Object>(
+        context: context,
+        builder: (sheet) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(title: Text('Choose ${required.label}')),
+              for (final doc in matching)
+                ListTile(
+                  title: Text(doc.displayName),
+                  onTap: () => Navigator.pop(sheet, doc),
+                ),
+              ListTile(
+                leading: const Icon(Icons.upload_file_outlined),
+                title: Text('Upload a new ${required.label}'),
+                onTap: () => Navigator.pop(sheet, true),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted) return;
+      if (selected is IdentityDocumentItem) {
+        _selectDocument(selected);
+      } else if (selected == true) {
+        await _uploadDocument(required);
+      }
+      return;
+    }
+    await _uploadDocument(required);
+  }
+
+  void _selectDocument(IdentityDocumentItem document) {
+    setState(() {
+      _selectedDocuments[document.type] = document.id;
+      _consent = false;
+    });
+  }
+
+  Future<void> _uploadDocument(GovernmentDocumentRequirement required) async {
     final document = await Navigator.push<IdentityDocumentItem>(
       context,
       MaterialPageRoute(
-        builder: (_) => DocumentVaultScreen(
-          requiredType: required.type,
-          requiredLabel: required.label,
+        builder: (_) => AddVaultDocumentScreen(
+          initialType: required.type,
+          initialLabel: required.label,
         ),
       ),
     );
-    if (document != null) await _load();
+    if (!mounted || document == null || document.type != required.type) return;
+    setState(
+      () =>
+          _vault = [document, ..._vault.where((doc) => doc.id != document.id)],
+    );
+    _selectDocument(document);
   }
 
   void _continue() {
@@ -275,7 +341,7 @@ class _GovernmentApplicationScreenState
   Widget _documentsStep() => Column(
     children: [
       const Text(
-        'Documents are saved in E-Identity. PakistanOne Government receives only a temporary permission and document references.',
+        'Add each document here. It is saved securely in E-Identity, then selected for this application. Government gets temporary access only after you give permission.',
       ),
       const SizedBox(height: 12),
       for (final required in _requirements!.documents)
@@ -295,12 +361,12 @@ class _GovernmentApplicationScreenState
                 title: Text(required.label),
                 subtitle: Text(
                   document == null
-                      ? 'Missing — add to Document Vault'
+                      ? 'Choose or upload the requested document'
                       : '${document.displayName} • ${document.type == 'cnic' ? document.maskedValue('cnic') : 'Available'}',
                 ),
                 trailing: TextButton(
                   onPressed: () => _addDocument(required),
-                  child: Text(document == null ? 'Add' : 'Replace'),
+                  child: Text(document == null ? 'Add' : 'Change'),
                 ),
               ),
             );

@@ -58,7 +58,7 @@ Do not import another service's models, use cross-service populate, or read its 
 Copy the .env.example in each service/gateway to a local .env and fill in real values privately. Never commit those values.
 
 - Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL, ALERTS_SERVICE_URL.
-- Islamic: set `AUTH_SERVICE_URL` to the Auth service's internal address for admin mosque-manager moderation. It defaults to `http://localhost:5000` for a same-host setup.
+- Islamic: set `AUTH_SERVICE_URL` to the Auth service's internal address for mosque moderation. It defaults to `http://localhost:5000` for a same-host setup.
 - Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
 - Education: PORT, MONGO_URI.
 - Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AUTH_SERVICE_URL, Cloudinary credentials, DOCUMENT_RETENTION_DAYS, and DOCUMENT_EXTENSION_DAYS.
@@ -72,6 +72,10 @@ Protected services must use the same development JWT_SECRET as Auth. GOOGLE_CLIE
 The service directories are independent npm projects. Run `npm ci` in each one you use and in api-gateway. Do not rely on previously tracked node_modules or a root npm install.
 
 The current database connection helpers set public DNS servers. If connection fails, check DNS, credentials, network access, and Atlas connectivity; DNS overrides do not fix every connection error.
+
+### Admin queues
+
+The admin panel reads service suggestions through Auth and pending mosque submissions through Islamic. New mosque submissions stay off the public map until an admin verifies them. Existing active mosques remain visible. Islamic checks the admin's current role with Auth before listing or reviewing submissions. Deploy Auth, Islamic, and Alerts together for the updated admin panel.
 
 ## Start locally
 

@@ -52,21 +52,28 @@ class AlertsFirebaseService : FirebaseMessagingService() {
             .setData(Uri.parse(if (blood) "pakistanone://blood/$id" else "pakistanone://alerts/$id"))
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val smallIcon = when (message.data["category"]) {
-            "blood-donor", "blood-share" -> R.drawable.ic_blood_notification
-            "accident", "fire", "medical", "safety", "weather", "harassment", "theft" -> android.R.drawable.ic_dialog_alert
-            "missing-person", "missing-child", "lost-item", "found-item" -> android.R.drawable.ic_menu_search
-            else -> android.R.drawable.ic_dialog_info
+        val smallIcon = if (blood) R.drawable.ic_blood_notification else R.drawable.ic_community_notification
+        val category = message.data["categoryLabel"]?.trim()?.takeIf { it.isNotEmpty() }
+            ?: if (blood) "Blood request" else "Community alert"
+        val headline = message.data["title"]?.trim()?.takeIf { it.isNotEmpty() }
+        val title = if (blood && headline != null) "Blood request • $headline" else headline ?: category
+        val body = message.data["body"]?.trim()?.takeIf { it.isNotEmpty() } ?: "Tap to view details."
+        val location = message.data["location"]?.trim()?.takeIf { it.isNotEmpty() }
+        val expanded = listOfNotNull(body, location).joinToString("\n")
+        val accent = when {
+            donor -> 0xFFAD2532.toInt()
+            blood -> 0xFF9A6500.toInt()
+            else -> 0xFF11704B.toInt()
         }
-        val category = message.data["categoryLabel"]?.takeIf { it.isNotBlank() } ?: "PakistanOne Alerts"
-        val headline = message.data["title"]?.takeIf { it.isNotBlank() }
-        val body = message.data["body"]?.takeIf { it.isNotBlank() } ?: "Open the app to view the alert."
-        val location = message.data["location"]?.takeIf { it.isNotBlank() }
         val notification = NotificationCompat.Builder(this, channel)
             .setSmallIcon(smallIcon)
-            .setContentTitle(if (headline == null) category else "$category · $headline")
+            .setColor(accent)
+            .setContentTitle(title)
             .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(listOfNotNull(body, location).joinToString("\n")))
+            .setSubText(category.takeUnless { it == title })
+            .setStyle(NotificationCompat.BigTextStyle().bigText(expanded))
+            .setWhen(message.sentTime.takeIf { it > 0 } ?: System.currentTimeMillis())
+            .setShowWhen(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPriority(if (urgent) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pending)
@@ -74,7 +81,6 @@ class AlertsFirebaseService : FirebaseMessagingService() {
             .setOnlyAlertOnce(true)
             .apply {
                 if (blood && deadline != null) setTimeoutAfter((deadline - System.currentTimeMillis()).coerceAtLeast(1))
-                if (blood) setColor(if (donor) 0xFFAD2532.toInt() else 0xFF9A6500.toInt())
             }
             .build()
         manager.notify(route, 0, notification)

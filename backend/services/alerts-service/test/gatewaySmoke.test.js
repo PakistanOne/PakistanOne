@@ -17,6 +17,8 @@ const Interaction = require('../src/models/AlertInteraction');
 const VerificationNetwork = require('../src/models/VerificationNetwork');
 const { BloodRequest } = require('../src/models/BloodRequest');
 const MosqueManager = require('../../islamic-service/src/models/MosqueManager');
+const Mosque = require('../../islamic-service/src/models/Mosque');
+const ServiceRequest = require(authRoot + 'models/ServiceRequest');
 
 test('real gateway forwards CNIC review, announcement submission, moderation and sharing over local HTTP', async t => {
   const originalEnv = {};
@@ -111,6 +113,7 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
   pipes.set('33002', await listen(identity, 'identity'));
   pipes.set('33007', await listen(require('../server'), 'alerts'));
   const islamic = express();
+  islamic.use(express.json());
   islamic.use('/api/islamic', require('../../islamic-service/src/routes/mosqueManagerRoutes'));
   pipes.set('33006', await listen(islamic, 'islamic'));
   const gateway = await listen(require('../../../api-gateway/server'), 'gateway');
@@ -285,6 +288,32 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
   assert.equal(removedBlood.adminRemovedBy, admin);
   assert.equal(removedManager.isActive, false);
   assert.equal(removedManager.adminRemovedBy, admin);
+  const suggestions = '/api/auth/admin/service-requests';
+  t.mock.method(ServiceRequest, 'find', () => query(() => [
+    { _id: documentId, title: 'Test suggestion', description: 'A new service' },
+  ]));
+  await check(suggestions, 403, owner);
+  assert.equal((await (await check(suggestions, 200, admin)).json()).data[0].title, 'Test suggestion');
+
+  const mosques = '/api/islamic/admin/mosques';
+  let pending = true;
+  t.mock.method(Mosque, 'find', filter => {
+    assert.deepEqual(filter, { verificationStatus: 'pending', isActive: false });
+    return query(() => pending ? [{ _id: documentId, name: 'Test mosque' }] : []);
+  });
+  t.mock.method(Mosque, 'findOneAndUpdate', async (filter, update) => {
+    assert.deepEqual(filter, { _id: documentId, verificationStatus: 'pending', isActive: false });
+    assert.equal(update.$set.isActive, true);
+    assert.equal(update.$set.reviewedBy, admin);
+    if (!pending) return null;
+    pending = false;
+    return { _id: documentId };
+  });
+  await check(mosques, 403, owner);
+  assert.equal((await (await check(mosques, 200, admin)).json()).data.length, 1);
+  await check(`${mosques}/${documentId}`, 403, owner, 'PATCH', { status: 'verified' });
+  await check(`${mosques}/${documentId}`, 200, admin, 'PATCH', { status: 'verified' });
+  assert.equal((await (await check(mosques, 200, admin)).json()).data.length, 0);
   pipes.set('33007', `${pipes.get('33007')}-unavailable`);
   await check(access, 503, owner);
 });

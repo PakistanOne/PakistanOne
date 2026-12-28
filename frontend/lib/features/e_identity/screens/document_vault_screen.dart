@@ -537,7 +537,13 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
       'expiryDate': 'Expiry date',
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Add document')),
+      appBar: AppBar(
+        title: Text(
+          widget.initialLabel == null
+              ? 'Add document'
+              : 'Add ${widget.initialLabel}',
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -549,14 +555,19 @@ class _AddVaultDocumentScreenState extends State<AddVaultDocumentScreen> {
                 labelText: 'Document type',
                 border: OutlineInputBorder(),
               ),
-              items: _types.entries
-                  .map(
-                    (entry) => DropdownMenuItem(
-                      value: entry.key,
-                      child: Text(entry.value),
-                    ),
-                  )
-                  .toList(),
+              items:
+                  {
+                        ..._types,
+                        if (!_types.containsKey(_type))
+                          _type: widget.initialLabel ?? _type,
+                      }.entries
+                      .map(
+                        (entry) => DropdownMenuItem(
+                          value: entry.key,
+                          child: Text(entry.value),
+                        ),
+                      )
+                      .toList(),
               onChanged: widget.initialType != null
                   ? null
                   : (value) => setState(() {

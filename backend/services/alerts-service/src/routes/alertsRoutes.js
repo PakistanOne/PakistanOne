@@ -34,7 +34,7 @@ router.get('/admin/announcements/:id/evidence', announcements.adminEvidence);
 registerModeration(router, '/admin/announcements', {
   model: Announcement,
   filter: { status: { $in: ['pending', 'published', 'resolved', 'rejected'] } },
-  fields: 'title category status createdAt',
+  fields: 'title description kind category status createdAt publishedAt',
   update: (actorId, at) => ({
     $set: { status: 'archived' },
     $unset: { pushAfter: 1 },

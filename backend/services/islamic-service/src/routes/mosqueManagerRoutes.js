@@ -10,9 +10,32 @@ const {
 
 const { protect } = require('../middleware/authMiddleware');
 const MosqueManager = require('../models/MosqueManager');
-const { registerModeration } = require('../../../../shared/adminModeration');
+const Mosque = require('../models/Mosque');
+const { ServiceError } = require('../../../../shared/authSession');
+const { registerModeration, adminOnly, adminPage, recordId } = require('../../../../shared/adminModeration');
 
 const router = express.Router();
+const pendingMosque = { verificationStatus: 'pending', isActive: false };
+router.get('/admin/mosques', adminOnly(req => adminPage({
+  model: Mosque,
+  filter: pendingMosque,
+  fields: 'name address location verificationStatus createdAt',
+}, req.query.cursor)));
+router.patch('/admin/mosques/:mosqueId', adminOnly(async (req, account) => {
+  const id = recordId(req.params.mosqueId);
+  const status = req.body?.status;
+  if (status !== 'verified' && status !== 'rejected') {
+    throw new ServiceError(400, 'INVALID_DECISION', 'Choose Verify or Reject.');
+  }
+  const mosque = await Mosque.findOneAndUpdate(
+    { _id: id, ...pendingMosque },
+    { $set: { verificationStatus: status, isActive: status === 'verified',
+      reviewedAt: new Date(), reviewedBy: account.id } },
+    { returnDocument: 'after', projection: { _id: 1 } },
+  );
+  if (!mosque) throw new ServiceError(404, 'RECORD_UNAVAILABLE', 'This mosque is no longer awaiting review.');
+  return { data: { id, status } };
+}));
 registerModeration(router, '/admin/mosque-managers', {
   model: MosqueManager,
   filter: { isActive: true },

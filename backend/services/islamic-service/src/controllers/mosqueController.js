@@ -84,7 +84,7 @@ const registerMosque = async (req, res) => {
     // Search within 50 metres.
     // -------------------------------
     const nearbyDuplicate = await Mosque.findOne({
-      isActive: true,
+      $or: [{ isActive: true }, { verificationStatus: 'pending' }],
 
       location: {
         $near: {
@@ -115,12 +115,14 @@ const registerMosque = async (req, res) => {
       name: name.trim(),
       address: typeof address === 'string' ? address.trim() : '',
       location: { type: 'Point', coordinates: [lng, lat] },
-      registeredBy: userId
+      registeredBy: userId,
+      isActive: false,
+      verificationStatus: 'pending'
     });
 
     return res.status(201).json({
       success: true,
-      message: 'Mosque registered successfully.',
+      message: 'Mosque submitted for administrator verification.',
       data: mosque,
       managerRegistration: { isRegistered: false }
     });

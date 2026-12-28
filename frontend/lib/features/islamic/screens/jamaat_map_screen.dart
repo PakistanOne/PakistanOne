@@ -432,6 +432,16 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
       ),
     );
     if (result == null || !mounted) return;
+    if (result['verificationStatus'] == 'pending') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Mosque submitted for admin verification. It will appear on the map after approval.',
+          ),
+        ),
+      );
+      return;
+    }
     final mosque = MosqueMapItem.fromJson(result);
     if (position != null) {
       await _loadNearbyMosques(

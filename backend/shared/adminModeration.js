@@ -22,10 +22,9 @@ function recordId(id) {
   return id;
 }
 
-function registerModeration(router, path, { model, filter, fields, update, populate }) {
-  router.get(path, adminOnly(async req => {
+async function adminPage({ model, filter = {}, fields, populate }, cursor) {
     const query = { ...filter };
-    if (req.query.cursor !== undefined) query._id = { $lt: recordId(req.query.cursor) };
+    if (cursor !== undefined) query._id = { $lt: recordId(cursor) };
     const pageSize = 25;
     const page = model.find(query).select(fields).sort({ _id: -1 }).limit(pageSize + 1);
     if (populate) page.populate(...populate);
@@ -34,8 +33,10 @@ function registerModeration(router, path, { model, filter, fields, update, popul
       id: String(_id), ...item,
     }));
     return { data, nextCursor: rows.length > pageSize ? data.at(-1).id : null };
-  }));
+}
 
+function registerModeration(router, path, { model, filter, fields, update, populate }) {
+  router.get(path, adminOnly(req => adminPage({ model, filter, fields, populate }, req.query.cursor)));
   router.delete(path + '/:recordId', adminOnly(async (req, account) => {
     const id = recordId(req.params.recordId);
     const removed = await model.findOneAndUpdate(
@@ -50,4 +51,4 @@ function registerModeration(router, path, { model, filter, fields, update, popul
   }));
 }
 
-module.exports = { registerModeration };
+module.exports = { registerModeration, adminOnly, adminPage, recordId };

@@ -122,7 +122,7 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             const Text(
-              'Pin your mosque, then add its Jamaat timings.',
+              'Pin your mosque and send it for verification. Once approved, you can apply to manage its Jamaat timings.',
               style: TextStyle(fontSize: 18),
             ),
             const SizedBox(height: 20),
@@ -163,7 +163,7 @@ class _RegisterMosqueScreenState extends State<RegisterMosqueScreen> {
             ),
             const SizedBox(height: 20),
             const Text(
-              'After registering the mosque, apply as a manager from its details page to publish Jamaat timings.',
+              'After approval, open the mosque details to apply as a manager.',
             ),
             if (_error != null)
               Padding(

@@ -68,6 +68,9 @@ const mosqueSchema = new mongoose.Schema(
       ref: 'User',
       required: true
     },
+    verificationStatus: { type: String, enum: ['pending', 'verified', 'rejected'] },
+    reviewedAt: Date,
+    reviewedBy: String,
 
     // Allows us to disable a bad/duplicate mosque without deleting it.
     isActive: {

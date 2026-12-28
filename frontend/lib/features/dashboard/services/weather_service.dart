@@ -20,7 +20,11 @@ class WeatherService {
       }
     }
 
-    return await Geolocator.getCurrentPosition();
+    return await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        timeLimit: Duration(seconds: 15),
+      ),
+    );
   }
 
   // Fetch weather data using lat/lng
@@ -29,7 +33,7 @@ class WeatherService {
       'https://api.openweathermap.org/data/2.5/weather?lat=$lat&lon=$lon&units=metric&appid=$apiKey',
     );
 
-    final response = await http.get(url);
+    final response = await http.get(url).timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       return json.decode(response.body);

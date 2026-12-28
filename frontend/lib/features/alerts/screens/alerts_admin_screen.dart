@@ -12,6 +12,8 @@ enum _Section {
   alerts('Manage alerts', '/api/alerts/admin/announcements', true),
   blood('Blood requests', '/api/alerts/admin/blood-requests', true),
   managers('Mosque managers', '/api/islamic/admin/mosque-managers', true),
+  mosques('Mosque verification', '/api/islamic/admin/mosques'),
+  suggestions('Service suggestions', '/api/auth/admin/service-requests'),
   reports('Reports', '/api/alerts/admin/reports'),
   activity('System Activity', '/api/alerts/admin/activity');
 
@@ -221,6 +223,106 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     }
   }
 
+  Future<void> _reviewMosque(String id, String name, bool verify) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(verify ? 'Verify $name?' : 'Reject $name?'),
+        content: Text(
+          verify
+              ? 'The mosque will appear on the public map.'
+              : 'The mosque will stay off the public map.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await _api.gatewayRequest(
+        '/api/islamic/admin/mosques/${Uri.encodeComponent(id)}',
+        {},
+        method: 'PATCH',
+        body: {'status': verify ? 'verified' : 'rejected'},
+      );
+      if (mounted) {
+        setState(() => _page = _load());
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(verify ? 'Mosque verified.' : 'Mosque rejected.'),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showDetails(SafetyData row, String title) {
+    final fields = _section == _Section.suggestions
+        ? const {
+            'category': 'Category',
+            'priority': 'Priority',
+            'status': 'Status',
+            'description': 'Suggestion',
+            'audience': 'Audience',
+            'features': 'Requested features',
+            'location': 'Location',
+            'notes': 'Notes',
+            'createdAt': 'Submitted',
+          }
+        : const {
+            'category': 'Category',
+            'kind': 'Type',
+            'status': 'Status',
+            'description': 'Details',
+            'createdAt': 'Submitted',
+            'publishedAt': 'Published',
+          };
+    showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(title),
+        scrollable: true,
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final field in fields.entries)
+              if (row[field.key] != null &&
+                  row[field.key].toString().trim().isNotEmpty &&
+                  row[field.key].toString() != '[]')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '${field.value}\n${row[field.key] is List ? (row[field.key] as List).join(', ') : row[field.key]}',
+                  ),
+                ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _row(SafetyData row) {
     final id = row['id'] as String? ?? '';
     final (title, subtitle) = switch (_section) {
@@ -241,6 +343,14 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       _Section.managers => (
         '${row['name'] ?? 'Mosque manager'}',
         '${row['mosque']?['name'] ?? 'Mosque'} · ${row['status']}',
+      ),
+      _Section.mosques => (
+        '${row['name'] ?? 'Mosque'}',
+        '${row['address'] ?? ''}\n${row['location']?['coordinates'] ?? ''}',
+      ),
+      _Section.suggestions => (
+        '${row['title'] ?? 'Service suggestion'}',
+        '${row['category']} · ${row['priority']} · ${row['status']}',
       ),
       _Section.reports => (
         '${row['reason']} · ${row['status']}',
@@ -294,6 +404,27 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                     onPressed: _busy ? null : () => _decision(row, option),
                     child: Text(option),
                   ),
+                if (_section == _Section.alerts ||
+                    _section == _Section.suggestions)
+                  TextButton.icon(
+                    onPressed: () => _showDetails(row, title),
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('View details'),
+                  ),
+                if (_section == _Section.mosques) ...[
+                  FilledButton.tonal(
+                    onPressed: _busy || id.isEmpty
+                        ? null
+                        : () => _reviewMosque(id, title, true),
+                    child: const Text('Verify'),
+                  ),
+                  TextButton(
+                    onPressed: _busy || id.isEmpty
+                        ? null
+                        : () => _reviewMosque(id, title, false),
+                    child: const Text('Reject'),
+                  ),
+                ],
                 if (_section.canRemove)
                   TextButton.icon(
                     onPressed: _busy || id.isEmpty

@@ -1,5 +1,8 @@
 const { Types } = require('mongoose');
 const User = require('../models/User');
+const ServiceRequest = require('../models/ServiceRequest');
+const { adminPage } = require('../../../../shared/adminModeration');
+const { sendAccessError } = require('../../../../shared/authSession');
 
 async function listUsers(req, res) {
   res.set('Cache-Control', 'no-store');
@@ -25,4 +28,20 @@ async function listUsers(req, res) {
   }
 }
 
-module.exports = { listUsers };
+async function listServiceSuggestions(req, res) {
+  res.set('Cache-Control', 'no-store');
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ success: false, message: 'Admin access is required.' });
+  }
+  try {
+    const page = await adminPage({
+      model: ServiceRequest,
+      fields: 'title category description audience features priority location notes status createdAt',
+    }, req.query.cursor);
+    return res.json({ success: true, ...page });
+  } catch (error) {
+    return sendAccessError(res, error);
+  }
+}
+
+module.exports = { listUsers, listServiceSuggestions };

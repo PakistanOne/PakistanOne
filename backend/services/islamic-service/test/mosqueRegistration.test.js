@@ -21,6 +21,8 @@ test('registering a mosque cannot create an unverified manager or publish submit
   assert.equal(result.code, 201);
   assert.equal(result.body.managerRegistration.isRegistered, false);
   assert.equal(result.body.data.initialJamaatTimings, undefined);
+  assert.equal(result.body.data.verificationStatus, 'pending');
+  assert.equal(result.body.data.isActive, false);
   assert.deepEqual(result.body.data.location.coordinates, [73, 34]);
 });
 
