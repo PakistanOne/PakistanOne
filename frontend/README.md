@@ -94,16 +94,16 @@ If yes, you're good to go! Happy coding! 🚀
 
 ## 6. Local setup and running
 
-Start the configured backend from the [backend guide](../backend/README.md). From `frontend`, run `flutter pub get`. For an Android phone connected over USB, assuming the gateway is on the computer's port `3000`:
+Start the configured backend from the [backend guide](../backend/README.md). From `frontend`, run `flutter pub get`. To use the native gateway on port `13000` from an Android phone connected over USB:
 
 ```sh
-adb reverse tcp:3000 tcp:3000
-flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
+adb reverse tcp:13000 tcp:13000
+flutter run
 ```
 
 Set `API_GATEWAY_URL` explicitly when targeting a different gateway. Run `flutter analyze` and `flutter test` from `frontend`.
 
-Choose English or Urdu at sign-in or in the Profile language settings. The app saves the selection and uses a right-to-left layout for Urdu. For the isolated Docker verification gateway on host port `18030`, use `adb reverse tcp:3000 tcp:18030` with the same Flutter command.
+Choose English or Urdu at sign-in or in the Profile language settings. The app saves the selection and uses a right-to-left layout for Urdu. For the isolated Docker verification gateway on port `18030`, use `adb reverse tcp:18030 tcp:18030`, then `flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:18030`.
 
 ## 7. Current integrations
 

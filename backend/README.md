@@ -97,8 +97,8 @@ npm start
 After startup reports all 11 components listening, connect the Android phone and run these commands from `frontend`:
 
 ```powershell
-adb reverse tcp:3000 tcp:13000
-flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
+adb reverse tcp:13000 tcp:13000
+flutter run
 ```
 
 Weather uses the same gateway. Set `WEATHER_API_KEY` privately in `backend/.env.local` or the gateway environment. Device location still works when the key is missing or weather is unavailable.

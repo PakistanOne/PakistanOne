@@ -82,14 +82,14 @@ The command reads the password on standard input and stores a bcrypt hash. Runni
 
 ## Flutter and Android
 
-From `frontend`, run `flutter pub get`. For Android USB testing:
+From `frontend`, run `flutter pub get`. For Android USB testing against the native `npm start` backend:
 
 ```sh
-adb reverse tcp:3000 tcp:3000
-flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
+adb reverse tcp:13000 tcp:13000
+flutter run
 ```
 
-For a separate verification stack published on host port `18030`, use `adb reverse tcp:3000 tcp:18030` and keep the same Flutter command. The administrator must exist in the Auth database used by the selected stack.
+For the Docker verification stack on port `18030`, use `adb reverse tcp:18030 tcp:18030` and run `flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:18030`. Each test stack has its own Auth database. The same test administrator can be provisioned in each isolated database using the Auth helper with `NODE_ENV=test`. Use a private administrator credential for the hosted deployment.
 
 For a hosted APK, use the project's approved release signing configuration:
 
