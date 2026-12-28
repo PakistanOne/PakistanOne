@@ -58,6 +58,7 @@ Do not import another service's models, use cross-service populate, or read its 
 Copy the .env.example in each service/gateway to a local .env and fill in real values privately. Never commit those values.
 
 - Gateway: PORT, AUTH_SERVICE_URL, EDUCATION_SERVICE_URL, IDENTITY_SERVICE_URL, GOVERNMENT_SERVICE_URL, ALERTS_SERVICE_URL.
+- Islamic: set `AUTH_SERVICE_URL` to the Auth service's internal address for admin mosque-manager moderation. It defaults to `http://localhost:5000` for a same-host setup.
 - Auth: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, GOOGLE_CLIENT_ID.
 - Education: PORT, MONGO_URI.
 - Identity: PORT, MONGO_URI, JWT_SECRET, NODE_ENV, AUTH_SERVICE_URL, Cloudinary credentials, DOCUMENT_RETENTION_DAYS, and DOCUMENT_EXTENSION_DAYS.

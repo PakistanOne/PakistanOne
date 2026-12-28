@@ -34,6 +34,25 @@ test('a complete registration grants immediate manager access', async t => {
   assert.equal(create.mock.callCount(), 1);
 });
 
+test('admin removal cannot be reversed by registering again', async t => {
+  t.mock.method(Mosque, 'exists', async () => true);
+  t.mock.method(Manager, 'findOneAndUpdate', async filter => {
+    assert.deepEqual(filter.adminRemovedAt, { $exists: false });
+    return null;
+  });
+  t.mock.method(Manager, 'findOne', () => ({
+    lean: async () => ({ isActive: false, adminRemovedAt: new Date() }),
+  }));
+  const create = t.mock.method(Manager, 'create', async () => {});
+  const res = response();
+  await controller.registerAsManager({
+    params: { mosqueId }, user, body: { name: 'Test Manager',
+      affiliation: 'Worshipper', reason: 'Maintain the schedule', livesNearby: false }
+  }, res);
+  assert.equal(res.code, 403);
+  assert.equal(create.mock.callCount(), 0);
+});
+
 test('a manager cannot rate their own profile', async t => {
   const { rateManager } = require('../src/controllers/managerRatingController');
   t.mock.method(Manager, 'findOne', async () => ({ _id: managerId, user: user.id, mosque: mosqueId }));

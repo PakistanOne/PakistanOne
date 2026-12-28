@@ -11,10 +11,12 @@ const identityRoot = '../../identity-service/';
 const authUsers = require(authRoot + 'models/User');
 const identityDocuments = require(identityRoot + 'models/IdentityDocument');
 const identityCloud = require(identityRoot + 'services/cloudinaryDocumentService');
-const jwt = require('../../auth-service/node_modules/jsonwebtoken');
+const jwt = require('node:module').createRequire(require.resolve(authRoot + 'routes/authRoutes'))('jsonwebtoken');
 const Announcement = require('../src/models/Announcement');
 const Interaction = require('../src/models/AlertInteraction');
 const VerificationNetwork = require('../src/models/VerificationNetwork');
+const { BloodRequest } = require('../src/models/BloodRequest');
+const MosqueManager = require('../../islamic-service/src/models/MosqueManager');
 
 test('real gateway forwards CNIC review, announcement submission, moderation and sharing over local HTTP', async t => {
   const originalEnv = {};
@@ -70,6 +72,7 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
   setEnv('AUTH_SERVICE_URL', 'http://127.0.0.1:33000');
   setEnv('IDENTITY_SERVICE_URL', 'http://127.0.0.1:33002');
   setEnv('ALERTS_SERVICE_URL', 'http://127.0.0.1:33007');
+  setEnv('ISLAMIC_SERVICE_URL', 'http://127.0.0.1:33006');
   t.mock.method(http, 'request', (options, callback) =>
     originalRequest({ ...options, socketPath: pipes.get(String(options.port)) }, callback));
   t.mock.method(global, 'fetch', (url, options) => {
@@ -107,6 +110,9 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
   identity.use('/identity', require(identityRoot + 'routes/eIdentityRoutes').identityRouter);
   pipes.set('33002', await listen(identity, 'identity'));
   pipes.set('33007', await listen(require('../server'), 'alerts'));
+  const islamic = express();
+  islamic.use('/api/islamic', require('../../islamic-service/src/routes/mosqueManagerRoutes'));
+  pipes.set('33006', await listen(islamic, 'islamic'));
   const gateway = await listen(require('../../../api-gateway/server'), 'gateway');
   const bearer = id => `Bearer ${jwt.sign({ id, role: 'admin' }, secret, { expiresIn: '5m' })}`;
   const check = async (route, expected, user, method = 'GET', data, key) => {
@@ -161,7 +167,7 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
     const row = records.get(String(filter._id));
     if (!row) return null;
     if (typeof filter.ownerId === 'string' && row.ownerId !== filter.ownerId) return null;
-    if (row.ownerId === filter.ownerId.$ne || !(filter.status.$in ?? [filter.status]).includes(row.status)) return null;
+    if (row.ownerId === filter.ownerId?.$ne || !(filter.status.$in ?? [filter.status]).includes(row.status)) return null;
     const fields = { ...update.$set };
     for (const key of Object.keys(fields)) {
       if (!key.startsWith('verificationVotes.')) continue;
@@ -249,6 +255,36 @@ test('real gateway forwards CNIC review, announcement submission, moderation and
   assert.equal(map.length, 1);
   assert.deepEqual(map.map(row => row.id), nearby.map(row => row.id));
   await check(`${base}/${map[0].id}`, 200, owner);
+  const alertRemoval = `/api/alerts/admin/announcements/${map[0].id}`;
+  await check(alertRemoval, 403, owner, 'DELETE');
+  await check(alertRemoval, 200, admin, 'DELETE');
+  await check(`${base}/${map[0].id}`, 404, recipient);
+  assert.equal(records.get(map[0].id).status, 'archived');
+
+  let removedBlood;
+  let removedManager;
+  t.mock.method(BloodRequest, 'findOneAndUpdate', async (filter, update) => {
+    assert.equal(filter._id, documentId);
+    removedBlood = update.$set;
+    return { _id: documentId };
+  });
+  t.mock.method(MosqueManager, 'findOneAndUpdate', async (filter, update) => {
+    assert.deepEqual(filter, { _id: documentId, isActive: true });
+    removedManager = update.$set;
+    return { _id: documentId };
+  });
+  for (const path of [
+    `/api/alerts/admin/blood-requests/${documentId}`,
+    `/api/islamic/admin/mosque-managers/${documentId}`,
+  ]) {
+    await check(path, 401, undefined, 'DELETE');
+    await check(path, 403, owner, 'DELETE');
+    await check(path, 200, admin, 'DELETE');
+  }
+  assert.equal(removedBlood.status, 'cancelled');
+  assert.equal(removedBlood.adminRemovedBy, admin);
+  assert.equal(removedManager.isActive, false);
+  assert.equal(removedManager.adminRemovedBy, admin);
   pipes.set('33007', `${pipes.get('33007')}-unavailable`);
   await check(access, 503, owner);
 });

@@ -63,7 +63,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (success) {
         SnackbarUtil.showSuccess(context, 'Login successful');
-        Navigator.pushReplacementNamed(context, RouteNames.dashboard);
+        Navigator.pushReplacementNamed(
+          context,
+          authProvider.user?.role == 'admin'
+              ? RouteNames.alertsAdmin
+              : RouteNames.dashboard,
+        );
       } else {
         SnackbarUtil.showError(
           context,

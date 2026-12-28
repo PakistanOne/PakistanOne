@@ -2,6 +2,7 @@ const express = require('express');
 const { Types } = require('mongoose');
 const { ServiceError } = require('../../../../shared/authSession');
 const action = require('../middleware/accountAction');
+const { registerModeration } = require('../../../../shared/adminModeration');
 const { Profile, BloodRequest, groups, components } = require('../models/BloodRequest');
 
 const router = express.Router();
@@ -14,6 +15,17 @@ const clean = (value, max, label, optional = false) => {
 };
 const cityKey = value => value.toLowerCase().replace(/\s+/g, ' ');
 const open = now => ({ status: 'open', deadline: { $gt: now } });
+const visible = { adminRemovedAt: { $exists: false } };
+
+registerModeration(router, '/admin/blood-requests', {
+  model: BloodRequest,
+  filter: visible,
+  fields: 'group hospital city status deadline',
+  update: (actorId, at) => ({
+    $set: { status: 'cancelled', closedAt: at, adminRemovedAt: at, adminRemovedBy: actorId },
+    $unset: { donorAfter: 1, widerAfter: 1, shareAfter: 1 },
+  }),
+});
 
 function view(row, user, detail = false) {
   const own = row.owner === user;
@@ -56,7 +68,7 @@ router.put('/blood/profile', action(async (req, user) => {
 
 router.get('/blood/requests', action(async (req, user) => {
   const now = new Date();
-  const filter = {};
+  const filter = { ...visible };
   switch (req.query.scope || 'active') {
     case 'active': Object.assign(filter, open(now)); break;
     case 'mine': filter.owner = user.id; break;
@@ -82,6 +94,7 @@ router.post('/blood/requests', action(async (req, user) => {
   const { group, component, units, deadline: due, clientId } = req.body || {};
   if (typeof clientId !== 'string' || !/^\d{10,20}$/.test(clientId)) throw issue(400, 'Invalid request reference.');
   const existing = await BloodRequest.findOne({ owner: user.id, clientId }).lean();
+  if (existing?.adminRemovedAt) throw issue(409, 'This request was removed by an administrator.');
   if (existing) return { data: view(existing, user.id) };
   const deadline = new Date(due);
   const remaining = +deadline - Date.now();
@@ -100,6 +113,7 @@ router.post('/blood/requests', action(async (req, user) => {
     donorAfter: new Date() };
   const row = await BloodRequest.findOneAndUpdate({ owner: user.id, clientId },
     { $setOnInsert: values }, { upsert: true, returnDocument: 'after' });
+  if (row.adminRemovedAt) throw issue(409, 'This request was removed by an administrator.');
   return { created: true, data: view(row, user.id) };
 }));
 
@@ -140,7 +154,7 @@ router.get('/blood/public/:id', async (req, res, next) => {
 
 router.get('/blood/requests/:id', action(async (req, user) => {
   const row = await BloodRequest.findById(req.params.id).lean();
-  if (!row) throw issue(404, 'Request not found.');
+  if (!row || row.adminRemovedAt) throw issue(404, 'Request not found.');
   return { data: view(row, user.id, true) };
 }));
 

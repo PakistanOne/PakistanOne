@@ -15,6 +15,7 @@ const request = new Schema({
   deadline: Date, contact: String, note: String,
   status: { type: String, enum: ['open', 'fulfilled', 'cancelled', 'expired'], default: 'open' },
   closedAt: Date, offers: [offer],
+  adminRemovedAt: Date, adminRemovedBy: String,
   donorAfter: Date, donorAttempts: { type: Number, default: 0 },
   widerAfter: Date, widerAttempts: { type: Number, default: 0 },
   shareAfter: Date, shareAttempts: { type: Number, default: 0 }, shareRequestedAt: Date,

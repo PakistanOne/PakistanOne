@@ -61,20 +61,27 @@ const registerAsManager = route(async (req, res) => {
   const identity = { mosque: mosqueId, user: userId(req) };
   const application = await MosqueManager.findOneAndUpdate({
     ...identity,
+    adminRemovedAt: { $exists: false },
     $or: [{ isActive: false }, { status: { $ne: 'approved' } }, { name: { $exists: false } }]
   }, {
     $set: { ...profile, status: 'approved', isActive: true },
     $unset: { withdrawnAt: 1 }
   }, { new: true });
   if (application) return send(res, application);
-  const existing = await MosqueManager.findOne({ ...identity, ...approved }).lean();
-  if (existing) return send(res, existing);
+  const existing = await MosqueManager.findOne(identity).lean();
+  if (existing?.adminRemovedAt) {
+    return res.status(403).json({ success: false, message: 'An administrator removed this manager registration.' });
+  }
+  if (existing?.isActive && existing.status === 'approved') return send(res, existing);
   try {
     return send(res, await MosqueManager.create({ ...identity, ...profile, status: 'approved' }), 201);
   } catch (error) {
     if (error.code !== 11000) throw error;
-    const registered = await MosqueManager.findOne({ ...identity, ...approved }).lean();
-    if (!registered) throw error;
+    const registered = await MosqueManager.findOne(identity).lean();
+    if (registered?.adminRemovedAt) {
+      return res.status(403).json({ success: false, message: 'An administrator removed this manager registration.' });
+    }
+    if (!registered?.isActive || registered.status !== 'approved') throw error;
     return send(res, registered);
   }
 });

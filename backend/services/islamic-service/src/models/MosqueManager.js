@@ -32,6 +32,8 @@ const mosqueManagerSchema = new mongoose.Schema(
     reason: String,
     livesNearby: Boolean,
     withdrawnAt: Date,
+    adminRemovedAt: Date,
+    adminRemovedBy: String,
 
     // Rating statistics.
     // These will be updated when users rate this manager.

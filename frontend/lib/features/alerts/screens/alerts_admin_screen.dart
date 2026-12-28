@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
 import 'package:pakistanone/features/alerts/services/alerts_api.dart';
 import 'package:pakistanone/features/alerts/services/safety_api.dart';
@@ -7,24 +8,30 @@ import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 enum _Section {
   users('Users', '/api/auth/admin/users'),
   identity('CNIC', '/identity/cnic-review/pending'),
-  posts('Announcements', '/api/alerts/admin/announcements/pending'),
+  posts('Pending announcements', '/api/alerts/admin/announcements/pending'),
+  alerts('Manage alerts', '/api/alerts/admin/announcements', true),
+  blood('Blood requests', '/api/alerts/admin/blood-requests', true),
+  managers('Mosque managers', '/api/islamic/admin/mosque-managers', true),
   reports('Reports', '/api/alerts/admin/reports'),
   activity('System Activity', '/api/alerts/admin/activity');
 
-  const _Section(this.label, this.path);
+  const _Section(this.label, this.path, [this.canRemove = false]);
   final String label, path;
+  final bool canRemove;
 }
 
 class AlertsAdminScreen extends StatefulWidget {
-  const AlertsAdminScreen({super.key});
+  const AlertsAdminScreen({super.key, this.api = const AlertsApi()});
+
+  final AlertsApi api;
 
   @override
   State<AlertsAdminScreen> createState() => _AlertsAdminScreenState();
 }
 
 class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
-  static const _api = AlertsApi();
-  _Section _section = _Section.users;
+  AlertsApi get _api => widget.api;
+  _Section _section = _Section.posts;
   String _source = 'interactions';
   String _reportStatus = 'pending';
   late Future<bool> _allowed = _checkRole();
@@ -163,6 +170,57 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
     }
   }
 
+  Future<void> _remove(String id, String title) async {
+    final section = _section;
+    final explanation = switch (section) {
+      _Section.alerts =>
+        'The alert will be archived and removed from public discovery.',
+      _Section.blood =>
+        'The request will be closed, hidden, and stop accepting offers.',
+      _Section.managers =>
+        'The registration will be deactivated and can no longer publish Jamaat times.',
+      _ => throw StateError('This section does not support removal'),
+    };
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Remove $title?'),
+        content: Text(explanation),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await _api.gatewayRequest(
+        '${section.path}/${Uri.encodeComponent(id)}',
+        {},
+        method: 'DELETE',
+      );
+      if (!mounted) return;
+      setState(() => _page = _load());
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Record removed.')));
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(alertsError(error))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Widget _row(SafetyData row) {
     final id = row['id'] as String? ?? '';
     final (title, subtitle) = switch (_section) {
@@ -172,6 +230,18 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       ),
       _Section.identity => ('CNIC review', 'Account ${row['userId']}'),
       _Section.posts => ('${row['title']}', '${row['description']}'),
+      _Section.alerts => (
+        '${row['title']}',
+        '${row['category']} · ${row['status']}',
+      ),
+      _Section.blood => (
+        '${row['group']} · ${row['hospital']}',
+        '${row['city']} · ${row['status']}',
+      ),
+      _Section.managers => (
+        '${row['name'] ?? 'Mosque manager'}',
+        '${row['mosque']?['name'] ?? 'Mosque'} · ${row['status']}',
+      ),
       _Section.reports => (
         '${row['reason']} · ${row['status']}',
         '${row['announcement']?['title'] ?? row['announcementId']}\n${row['text'] ?? ''}',
@@ -224,6 +294,14 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                     onPressed: _busy ? null : () => _decision(row, option),
                     child: Text(option),
                   ),
+                if (_section.canRemove)
+                  TextButton.icon(
+                    onPressed: _busy || id.isEmpty
+                        ? null
+                        : () => _remove(id, title),
+                    icon: const Icon(Icons.delete_outline),
+                    label: const Text('Remove'),
+                  ),
               ],
             ),
           ),
@@ -238,6 +316,20 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       title: const Text('Alerts Admin'),
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,
+      actions: [
+        IconButton(
+          tooltip: 'Open citizen dashboard',
+          icon: const Icon(Icons.home_outlined),
+          onPressed: () {
+            final navigator = Navigator.of(context);
+            if (navigator.canPop()) {
+              navigator.pop();
+            } else {
+              navigator.pushReplacementNamed(RouteNames.dashboard);
+            }
+          },
+        ),
+      ],
     ),
     body: FutureBuilder<bool>(
       future: _allowed,

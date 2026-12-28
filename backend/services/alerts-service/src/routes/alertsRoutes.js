@@ -5,6 +5,8 @@ const announcements = require('../controllers/announcementController');
 const discovery = require('../controllers/announcementDiscoveryController');
 const interactions = require('../controllers/alertInteractionsController');
 const safetyRoutes = require('./safetyRoutes');
+const Announcement = require('../models/Announcement');
+const { registerModeration } = require('../../../../shared/adminModeration');
 
 const router = express.Router();
 router.post('/assistant', require('../controllers/assistantController'));
@@ -29,6 +31,16 @@ router.get('/announcements/:id/evidence', announcements.evidence);
 router.get('/admin/announcements/pending', announcements.pending);
 router.patch('/admin/announcements/:id/review', announcements.review);
 router.get('/admin/announcements/:id/evidence', announcements.adminEvidence);
+registerModeration(router, '/admin/announcements', {
+  model: Announcement,
+  filter: { status: { $in: ['pending', 'published', 'resolved', 'rejected'] } },
+  fields: 'title category status createdAt',
+  update: (actorId, at) => ({
+    $set: { status: 'archived' },
+    $unset: { pushAfter: 1 },
+    $push: { audit: { status: 'archived', actorId, at } },
+  }),
+});
 
 router.get('/activity/mine', interactions.history);
 router.post('/feedback', interactions.create('feedback'));
