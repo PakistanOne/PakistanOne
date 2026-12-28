@@ -6,8 +6,8 @@ PakistanOne is a Flutter app for citizen services. It calls a Node.js API gatewa
 
 | Branch | Purpose |
 | --- | --- |
-| [fyp100%](https://github.com/alainaimran/PakistanOne/tree/fyp100%25) | University assessment. Contains the OOP backend refactor, the English and Urdu localization work, and the academic architecture material. |
-| [main](https://github.com/alainaimran/PakistanOne/tree/main) | Maintenance and deployment branch. Uses the procedural service implementations and contains admin moderation and Government application review code. |
+| [fyp100%](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25) | University assessment. Contains the OOP backend refactor, the English and Urdu localization work, and the academic architecture material. |
+| [main](https://github.com/PakistanOne/PakistanOne/tree/main) | Maintenance and deployment branch. Uses the procedural service implementations and contains admin moderation and Government application review code. |
 
 Use the `fyp100%` link for the academic code review. Before a deployment, confirm the exact source commit and container images with the hosting team.
 

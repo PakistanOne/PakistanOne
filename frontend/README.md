@@ -103,7 +103,7 @@ flutter run --dart-define=API_GATEWAY_URL=http://127.0.0.1:3000
 
 Set `API_GATEWAY_URL` explicitly when targeting a different gateway. Run `flutter analyze` and `flutter test` from `frontend`.
 
-The English and Urdu assessment UI is available on [fyp100%](https://github.com/alainaimran/PakistanOne/tree/fyp100%25).
+The English and Urdu assessment UI is available on [fyp100%](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25).
 
 ## 7. Current integrations
 

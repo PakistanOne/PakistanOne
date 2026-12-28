@@ -1,6 +1,6 @@
 # PakistanOne backend guide
 
-This guide describes the code checked into `main`. For the class-based university submission, see the [assessment branch](https://github.com/alainaimran/PakistanOne/tree/fyp100%25).
+This guide describes the code checked into `main`. For the class-based university submission, see the [assessment branch](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25).
 
 ## Current services
 
