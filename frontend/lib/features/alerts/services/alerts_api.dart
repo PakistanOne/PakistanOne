@@ -228,7 +228,7 @@ class AlertsApi {
           request.method == 'GET'
               ? 'You don’t have access to this alert or action.'
               : 'This action isn’t available for your account.',
-        404 => 'This alert is unavailable for your current area.',
+        404 => 'This record is no longer available.',
         409 => 'This action is currently unavailable.',
         400 => 'Check the fields and attachment formats.',
         413 => 'An attachment is too large. Choose a file up to 20 MiB.',

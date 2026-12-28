@@ -17,6 +17,8 @@ const responses = admin => action((req, account) =>
 const reports = action(req => service.reportQueue(req.query), true);
 const decide = action(async (req, account) =>
   ({ data: await service.decide(req.params.id, account, req.body ?? {}) }), true);
+const removeReport = action(async (req, account) =>
+  ({ data: await service.removeReport(req.params.id, account.id) }), true);
 const systemActivity = action(req => service.systemActivity(req.query), true);
 
-module.exports = { create, history, comments, responses, reports, decide, systemActivity };
+module.exports = { create, history, comments, responses, reports, decide, removeReport, systemActivity };

@@ -13,11 +13,32 @@ class AlertsActivity extends StatefulWidget {
   State<AlertsActivity> createState() => _AlertsActivityState();
 }
 
-class _AlertsActivityState extends State<AlertsActivity> {
+class _AlertsActivityState extends State<AlertsActivity>
+    with WidgetsBindingObserver {
   final _api = const AlertsApi();
   bool _mine = true;
   String? _status;
   late Future<Map<String, dynamic>> _items = _fetch();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      _select(_mine);
+    }
+  }
 
   Future<Map<String, dynamic>> _fetch([String? cursor]) =>
       _api.request(_mine ? '/announcements/mine' : '/activity/mine', {

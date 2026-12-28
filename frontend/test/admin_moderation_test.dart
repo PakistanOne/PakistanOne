@@ -8,6 +8,7 @@ class _ModerationApi extends AlertsApi {
 
   final String path;
   final mutations = <String>[];
+  final reads = <String>[];
 
   @override
   Future<Map<String, dynamic>> gatewayRequest(
@@ -19,6 +20,7 @@ class _ModerationApi extends AlertsApi {
   }) async {
     if (path.endsWith('/internal/session')) return {'role': 'admin'};
     if (method == 'DELETE') mutations.add(path);
+    if (method == 'GET') reads.add(path);
     return {
       'data': [
         if (path == this.path && mutations.isEmpty)
@@ -29,6 +31,7 @@ class _ModerationApi extends AlertsApi {
             'group': 'A+',
             'hospital': 'Test hospital',
             'name': 'Test manager',
+            'reason': 'spam',
           },
       ],
     };
@@ -38,6 +41,7 @@ class _ModerationApi extends AlertsApi {
 void main() {
   final sections = {
     'Manage alerts': '/api/alerts/admin/announcements',
+    'Manage reports': '/api/alerts/admin/reports',
     'Blood requests': '/api/alerts/admin/blood-requests',
     'Mosque managers': '/api/islamic/admin/mosque-managers',
   };
@@ -48,10 +52,13 @@ void main() {
         final api = _ModerationApi(entry.value);
         await tester.pumpWidget(MaterialApp(home: AlertsAdminScreen(api: api)));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Pending announcements'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(entry.key).last);
-        await tester.pumpAndSettle();
+        expect(api.reads, ['/api/alerts/admin/announcements']);
+        if (entry.key != 'Manage alerts') {
+          await tester.tap(find.text('Manage alerts'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(entry.key).last);
+          await tester.pumpAndSettle();
+        }
       final removeLabel = entry.key == 'Mosque managers' ? 'Remove mosque manager' : 'Delete';
       await tester.tap(find.text(removeLabel));
         await tester.pumpAndSettle();

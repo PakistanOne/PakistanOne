@@ -60,6 +60,7 @@ for (const [path, kind, method] of [
 router.get('/admin/announcements/:id/responses', interactions.responses(true));
 router.get('/admin/reports', interactions.reports);
 router.patch('/admin/reports/:id', interactions.decide);
+router.delete('/admin/reports/:id', interactions.removeReport);
 router.get('/admin/activity', interactions.systemActivity);
 router.use(require('./bloodRoutes'));
 router.use(safetyRoutes);

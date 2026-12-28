@@ -10,6 +10,7 @@ const reasons = ['fake', 'inappropriate', 'spam', 'privacy', 'other'];
 const duplicateKinds = ['acknowledgment', 'helpful', 'report'];
 const privateKinds = ['acknowledgment', 'tip', 'sighting'];
 const denied = () => new ServiceError(403, 'INTERACTION_NOT_ALLOWED', 'This action is unavailable for this announcement.');
+const visibleInteraction = { adminRemovedAt: { $exists: false } };
 
 function text(value, required = true) {
   if (value === undefined && !required) return undefined;
@@ -47,6 +48,7 @@ async function create(actorId, kind, body = {}, announcementId, query) {
     if (!fields.dedupeKey || error.code !== 11000) throw error;
     const existing = await Interaction.findOne({ dedupeKey: fields.dedupeKey }).read('primary');
     if (!existing) throw error;
+    if (existing.adminRemovedAt) throw denied();
     return { data: serialize(existing), created: false };
   }
 }
@@ -61,7 +63,7 @@ async function citizenHistory(filter, query) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw invalid('Limit must be between 1 and 50.');
   if (query.cursor !== undefined) filter = { ...filter, _id: { $lt: objectId(query.cursor) } };
   const rows = await Interaction.aggregate([
-    { $match: filter },
+    { $match: { ...filter, ...visibleInteraction } },
     { $sort: { _id: -1 } },
     { $lookup: {
       from: Announcement.collection.name,
@@ -104,12 +106,14 @@ function objectId(id) {
 
 async function reportQueue(query) {
   const status = query.status ?? 'pending';
-  if (!['pending', 'upheld', 'dismissed'].includes(status)) throw invalid('Unknown report status.');
-  const result = await list({ kind: 'report', status }, query);
+  if (!['all', 'pending', 'upheld', 'dismissed'].includes(status)) throw invalid('Unknown report status.');
+  const result = await list({
+    kind: 'report', ...visibleInteraction, ...(status !== 'all' && { status }),
+  }, query);
   const ids = result.data.map(report => report.announcementId);
   const [counts, posts] = await Promise.all([
     Interaction.aggregate([
-      { $match: { announcementId: { $in: ids }, kind: 'report', status: { $ne: 'dismissed' } } },
+      { $match: { announcementId: { $in: ids }, kind: 'report', status: { $ne: 'dismissed' }, ...visibleInteraction } },
       { $group: { _id: '$announcementId', count: { $sum: 1 } } },
     ]),
     Announcement.find({ _id: { $in: ids } }).select('title kind category status'),
@@ -134,7 +138,7 @@ async function reportQueue(query) {
 
 async function decide(id, account, body = {}) {
   if (!['upheld', 'dismissed'].includes(body.status)) throw invalid('Choose upheld or dismissed.');
-  const filter = { _id: objectId(id), kind: 'report', status: 'pending', actorId: { $ne: account.id } };
+  const filter = { _id: objectId(id), kind: 'report', status: 'pending', actorId: { $ne: account.id }, ...visibleInteraction };
   const unavailable = () => new ServiceError(409, 'REPORT_UNAVAILABLE', 'This report is unavailable for review.');
   const report = await Interaction.findOne(filter).select('announcementId');
   if (!report || await Announcement.exists({ _id: report.announcementId, ownerId: account.id })) throw unavailable();
@@ -143,6 +147,16 @@ async function decide(id, account, body = {}) {
   } }, { returnDocument: 'after' });
   if (!record) throw unavailable();
   return serialize(record);
+}
+
+async function removeReport(id, adminId) {
+  const record = await Interaction.findOneAndUpdate({
+    _id: objectId(id), kind: 'report', ...visibleInteraction,
+  }, { $set: { adminRemovedAt: new Date(), adminRemovedBy: adminId } }, {
+    returnDocument: 'after', projection: { _id: 1 },
+  });
+  if (!record) throw new ServiceError(404, 'REPORT_UNAVAILABLE', 'This report is unavailable.');
+  return { id: record.id };
 }
 
 async function systemActivity(query) {
@@ -159,10 +173,11 @@ async function systemActivity(query) {
   return { nextCursor, data: data.map(record => ({
     id: record.id, announcementId: record.announcementId, kind: record.kind, createdAt: record.createdAt,
     actorId: record.actorId,
+    ...(record.adminRemovedAt && { removal: { by: record.adminRemovedBy, at: record.adminRemovedAt } }),
     ...(record.reviewedAt && { decision: {
       by: record.reviewedBy, at: record.reviewedAt, status: record.status, note: record.decisionNote,
     } }),
   })) };
 }
 
-module.exports = { create, list, citizenHistory, comments, responses, reportQueue, decide, systemActivity };
+module.exports = { create, list, citizenHistory, comments, responses, reportQueue, decide, removeReport, systemActivity };

@@ -14,6 +14,8 @@ const schema = new mongoose.Schema({
   reviewedBy: String,
   reviewedAt: Date,
   decisionNote: String,
+  adminRemovedAt: Date,
+  adminRemovedBy: String,
   dedupeKey: String,
 }, { timestamps: true });
 

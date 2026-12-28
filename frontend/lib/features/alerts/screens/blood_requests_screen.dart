@@ -220,7 +220,7 @@ class _BloodList extends StatefulWidget {
   State<_BloodList> createState() => _BloodListState();
 }
 
-class _BloodListState extends State<_BloodList> {
+class _BloodListState extends State<_BloodList> with WidgetsBindingObserver {
   final _city = TextEditingController();
   final List<_Data> _rows = [];
   String _group = '';
@@ -232,7 +232,16 @@ class _BloodListState extends State<_BloodList> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     reload();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      reload();
+    }
   }
 
   @override
@@ -243,6 +252,7 @@ class _BloodListState extends State<_BloodList> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _city.dispose();
     super.dispose();
   }

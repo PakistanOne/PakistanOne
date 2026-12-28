@@ -50,6 +50,8 @@ Only the gateway publishes a host port. The default bind address is loopback. If
 
 Record the running commit and images and take a MongoDB backup before an update. Review the target commit, rebuild the services that changed, and bring them up using the existing private configuration. Confirm gateway health, then verify admin sign-in, alert visibility, a synthetic blood request, and mosque review using test accounts. Avoid sending notification tests to real users.
 
+For Alerts & Safety verification, use two disposable citizen accounts and one admin against the same isolated database and gateway. Confirm that a citizen’s published alert appears in Manage alerts and that Pending review contains only items already awaiting review. Verify that a second citizen can see the alert where the original visibility rules allow it. After deleting it as admin, reload both sessions and confirm the alert is absent from the lists and search and its previous detail link reports that it is unavailable. Repeat with a user report and a blood request. Test with Firebase delivery disabled or a dedicated test Firebase project.
+
 For an existing Compose project, use its current project name and run from a clean checkout of the approved revision. Keep the existing Atlas database configuration and HTTPS proxy. On Linux, replace `pakistanone` below if the existing deployment uses a different project name.
 
 ```sh

@@ -92,9 +92,14 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed &&
-        _view == _View.home &&
         ModalRoute.of(context)?.isCurrent == true) {
-      setState(() => _pendingReviews = _hasPendingReviews());
+      if (_view == _View.home) {
+        setState(() => _pendingReviews = _hasPendingReviews());
+      }
+      if (_view != _View.activity) {
+        _debounce?.cancel();
+        unawaited(_load());
+      }
     }
   }
 
@@ -104,6 +109,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
       _loading = true;
       _error = null;
       if (!more) {
+        _recentMediaUrls.clear();
         _selectedPins = const [];
         _cursor = null;
         _alerts = [];
@@ -1536,13 +1542,16 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
         backgroundColor: _view == _View.home ? Colors.white : AppColors.primary,
         foregroundColor: _view == _View.home ? AppColors.primary : Colors.white,
         actions: [
-          if (_view == _View.home)
+          if (_view != _View.activity)
             IconButton(
               tooltip: 'Refresh alerts',
               onPressed: _loading
                   ? null
                   : () {
-                      setState(() => _pendingReviews = _hasPendingReviews());
+                      _debounce?.cancel();
+                      if (_view == _View.home) {
+                        setState(() => _pendingReviews = _hasPendingReviews());
+                      }
                       _load();
                     },
               icon: const Icon(Icons.refresh_rounded),

@@ -11,13 +11,13 @@ import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 enum _Section {
   users('Users', '/api/auth/admin/users'),
   identity('CNIC', '/identity/cnic-review/pending'),
-  posts('Pending announcements', '/api/alerts/admin/announcements/pending'),
+  posts('Pending review', '/api/alerts/admin/announcements/pending'),
   alerts('Manage alerts', '/api/alerts/admin/announcements', true),
   blood('Blood requests', '/api/alerts/admin/blood-requests', true),
   managers('Mosque managers', '/api/islamic/admin/mosque-managers', true),
   mosques('Mosque verification', '/api/islamic/admin/mosques'),
   suggestions('More Services', '/api/auth/admin/service-requests'),
-  reports('Reports', '/api/alerts/admin/reports'),
+  reports('Manage reports', '/api/alerts/admin/reports', true),
   activity('System Activity', '/api/alerts/admin/activity');
 
   const _Section(this.label, this.path, [this.canRemove = false]);
@@ -34,19 +34,42 @@ class AlertsAdminScreen extends StatefulWidget {
   State<AlertsAdminScreen> createState() => _AlertsAdminScreenState();
 }
 
-class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
+class _AlertsAdminScreenState extends State<AlertsAdminScreen>
+    with WidgetsBindingObserver {
   AlertsApi get _api => widget.api;
-  _Section _section = _Section.posts;
+  _Section _section = _Section.alerts;
   String _bloodScope = 'active';
   static const _visibleSections = [
-    _Section.posts, _Section.alerts, _Section.reports, _Section.blood,
+    _Section.alerts, _Section.posts, _Section.reports, _Section.blood,
     _Section.managers, _Section.mosques, _Section.suggestions,
   ];
   String _source = 'interactions';
-  String _reportStatus = 'pending';
+  String _reportStatus = 'all';
   late Future<bool> _allowed = _checkRole();
   late Future<SafetyData> _page = _load();
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        ModalRoute.of(context)?.isCurrent == true && !_busy) {
+      _refresh();
+    }
+  }
+
+  void _refresh() => setState(() => _page = _load());
 
   Future<bool> _checkRole() async =>
       (await _api.gatewayRequest('/api/auth/internal/session', {}))['role'] ==
@@ -188,6 +211,8 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
         'The alert will be archived and removed from public discovery.',
       _Section.blood =>
         'The request will be closed, hidden, and stop accepting offers.',
+      _Section.reports =>
+        'The report will be removed from the queue and the reporter’s activity.',
       _Section.managers =>
         'The registration will be deactivated and can no longer publish Jamaat times.',
       _ => throw StateError('This section does not support removal'),
@@ -494,6 +519,11 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
       foregroundColor: Colors.white,
       actions: [
         IconButton(
+          tooltip: 'Refresh records',
+          icon: const Icon(Icons.refresh),
+          onPressed: _busy ? null : _refresh,
+        ),
+        IconButton(
           tooltip: 'Sign out',
           icon: const Icon(Icons.logout),
           onPressed: () async {
@@ -539,7 +569,7 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                 onChanged: _busy
                     ? null
                     : (value) => setState(() {
-                        _section = value ?? _Section.users;
+                        _section = value ?? _Section.alerts;
                         _page = _load();
                       }),
               ),
@@ -578,8 +608,11 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                   for (final value
                       in _section == _Section.activity
                           ? ['interactions', 'announcements']
-                          : ['pending', 'upheld', 'dismissed'])
-                    DropdownMenuItem(value: value, child: AppText(value)),
+                          : ['all', 'pending', 'upheld', 'dismissed'])
+                    DropdownMenuItem(
+                      value: value,
+                      child: AppText(value == 'all' ? 'All reports' : value),
+                    ),
                 ],
                 onChanged: _busy
                     ? null
@@ -613,8 +646,12 @@ class _AlertsAdminScreenState extends State<AlertsAdminScreen> {
                   }
                   final rows = safetyRows(data['data']);
                   if (rows.isEmpty) {
-                    return const Center(
-                      child: AppText('No records in this view.'),
+                    return Center(
+                      child: AppText(
+                        _section == _Section.posts
+                            ? 'No announcements are awaiting review.'
+                            : 'No records in this view.',
+                      ),
                     );
                   }
                   return ListView(
