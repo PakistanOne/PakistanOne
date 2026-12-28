@@ -9,7 +9,9 @@ import 'package:pakistanone/features/alerts/services/safety_api.dart';
 import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 
 class EmergencyContactsScreen extends StatefulWidget {
-  const EmergencyContactsScreen({super.key});
+  const EmergencyContactsScreen({super.key, this.api = const SafetyApi()});
+
+  final SafetyApi api;
 
   @override
   State<EmergencyContactsScreen> createState() =>
@@ -17,7 +19,7 @@ class EmergencyContactsScreen extends StatefulWidget {
 }
 
 class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
-  static const _api = SafetyApi();
+  SafetyApi get _api => widget.api;
   static const _contactRequestTimeout = Duration(seconds: 15);
   static final _phoneFormat = RegExp(r'^\+[1-9]\d{7,14}$');
   static final _localMobileFormat = RegExp(r'^03\d{9}$');
@@ -40,7 +42,11 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
             'contacts': contacts,
           })
           .timeout(_contactRequestTimeout);
-      if (mounted) setState(() => _network = Future.value(updated));
+      if (mounted) {
+        setState(() {
+          _network = Future.value(updated);
+        });
+      }
       return null;
     } catch (error) {
       // A write can reach the server even when its response fails.
@@ -52,7 +58,11 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
       } catch (_) {
         return alertsError(error);
       }
-      if (mounted) setState(() => _network = Future.value(latest));
+      if (mounted) {
+        setState(() {
+          _network = Future.value(latest);
+        });
+      }
       final saved = safetyRows(latest['contacts']);
       if (listEquals(
         saved.map(_contactFields).toList(),
@@ -101,9 +111,13 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
           if (mounted && error != null) _showError(error);
           return;
         }
-      } on PlatformException {
-        // Devices without a contact picker can still use the manual form.
+      } on PlatformException catch (error) {
         if (!mounted) return;
+        if (error.code == 'busy') return;
+        _showError('The phone contact picker is unavailable.');
+      } on MissingPluginException {
+        if (!mounted) return;
+        _showError('The phone contact picker is unavailable.');
       }
     }
 
@@ -273,7 +287,9 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                           ? null
                           : () => _editContact(data),
                       icon: const Icon(Icons.add_circle_outline),
-                      label: const AppText('Add contact'),
+                      label: AppText(PhoneContacts.available
+                          ? 'Choose from phone contacts'
+                          : 'Add contact'),
                     ),
                   ],
                 ),

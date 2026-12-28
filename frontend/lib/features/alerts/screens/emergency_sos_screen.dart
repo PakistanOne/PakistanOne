@@ -12,17 +12,23 @@ import 'package:pakistanone/features/alerts/services/safety_api.dart';
 import 'package:pakistanone/features/alerts/widgets/emergency_directory.dart';
 
 class EmergencySosScreen extends StatefulWidget {
-  const EmergencySosScreen({super.key, this.sessionId, this.recipient = false});
+  const EmergencySosScreen({
+    super.key,
+    this.sessionId,
+    this.recipient = false,
+    this.api = const SafetyApi(),
+  });
 
   final String? sessionId;
   final bool recipient;
+  final SafetyApi api;
 
   @override
   State<EmergencySosScreen> createState() => _EmergencySosScreenState();
 }
 
 class _EmergencySosScreenState extends State<EmergencySosScreen> {
-  static const _api = SafetyApi();
+  SafetyApi get _api => widget.api;
   static const _sms = MethodChannel('pakistanone/sos_sms');
   static const _green = Color(0xFF006B3C);
   static const _mint = Color(0xFFEAF7F0);
@@ -35,6 +41,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
   bool _share = false,
       _busy = false,
       _refreshing = false,
+      _statusChecked = false,
       _readingLocation = false;
   int _sequence = 0;
   bool _sendingSms = false;
@@ -86,6 +93,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     if (_refreshing || _busy) return;
     setState(() {
       _refreshing = true;
+      _statusChecked = false;
       _error = null;
     });
     try {
@@ -103,6 +111,7 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
       setState(() {
         _sessionId = id;
         _session = record;
+        _statusChecked = true;
         _sequence = max(_sequence, record?['locationSequence'] as int? ?? 0);
       });
       if (!widget.recipient && !_sendingSms && record != null) {
@@ -126,7 +135,8 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
   }
 
   void _beginCountdown() {
-    if (_remaining != null || _busy || _refreshing || _sessionId != null) {
+    if (_remaining != null || _busy || !_statusChecked || _refreshing ||
+        _readingLocation || _sessionId != null) {
       return;
     }
     setState(() => _remaining = 3);
@@ -398,7 +408,18 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
 
   Future<void> _contacts() async {
     await Navigator.pushNamed(context, RouteNames.emergencyContacts);
-    if (mounted) setState(() => _network = _api.data('/safety-network'));
+    if (mounted) {
+      setState(() {
+        _network = _api.data('/safety-network');
+      });
+    }
+  }
+
+  void _retrySetup() {
+    setState(() {
+      _network = _api.data('/safety-network');
+    });
+    unawaited(_refresh(checkActive: true));
   }
 
   ColorScheme get _colors => Theme.of(context).colorScheme;
@@ -840,8 +861,12 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
     future: _network,
     builder: (context, snapshot) {
       final contacts = safetyRows(snapshot.data?['contacts']);
+      final loadingContacts = snapshot.connectionState != ConnectionState.done;
       final canStart =
+          !loadingContacts &&
+          !snapshot.hasError &&
           contacts.length >= 2 &&
+          _statusChecked &&
           !_busy &&
           !_refreshing &&
           !_readingLocation &&
@@ -893,7 +918,14 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _heading('Tap and hold to send SOS'),
+                _heading(switch ((loadingContacts, snapshot.hasError, contacts.length)) {
+                  (true, _, _) => 'Loading trusted contacts…',
+                  (_, true, _) => 'Could not load saved contacts.',
+                  (_, _, < 2) => 'Add at least two trusted contacts to start SOS.',
+                  _ when _refreshing => 'Checking SOS status…',
+                  _ when !_statusChecked => 'Could not verify SOS status.',
+                  _ => 'Tap and hold to send SOS',
+                }),
                 const SizedBox(height: 4),
                 AppText(
                   'Your phone sends a help text to each saved contact.',
@@ -926,7 +958,19 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
                     onPressed: _cancelCountdown,
                     child: const AppText('Cancel'),
                   ),
-                ] else
+                ] else if (!_busy && !loadingContacts &&
+                    (snapshot.hasError || contacts.length >= 2 && !_statusChecked && !_refreshing))
+                  TextButton(
+                    onPressed: _retrySetup,
+                    child: const AppText('Retry'),
+                  )
+                else if (!_busy && !loadingContacts && contacts.length < 2)
+                  TextButton.icon(
+                    onPressed: _contacts,
+                    icon: const Icon(Icons.person_add_outlined),
+                    label: const AppText('Add trusted contacts'),
+                  )
+                else
                   TextButton(
                     onPressed: canStart ? _confirmStart : null,
                     child: AppText(
@@ -971,14 +1015,6 @@ class _EmergencySosScreenState extends State<EmergencySosScreen> {
             ],
           ),
           if (snapshot.hasError) AppText(alertsError(snapshot.error)),
-          if (contacts.length < 2)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 8),
-              child: AppText(
-                'Add at least two trusted contacts to start SOS.',
-                style: TextStyle(fontSize: 12),
-              ),
-            ),
           for (final contact in contacts)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
