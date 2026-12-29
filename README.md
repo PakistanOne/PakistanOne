@@ -1,20 +1,18 @@
 # PakistanOne
 
-PakistanOne is a Flutter app for citizen services. It calls a Node.js API gateway, which routes to independent backend services backed by MongoDB. The Government intent classifier runs on Python and FastAPI.
+PakistanOne is a Flutter app for citizen services, including E-Identity, Government, Education, Health, Islamic Services, and Alerts & Safety. The app supports English and Urdu.
 
-## Choose a branch
+## Get the source
 
-| Branch | Purpose |
-| --- | --- |
-| [fyp100%](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25) | University assessment. Contains the OOP backend refactor, the English and Urdu localization work, and the academic architecture material. |
-| [main](https://github.com/PakistanOne/PakistanOne/tree/main) | Maintenance and deployment branch. Contains the deployable app and Docker configuration. It uses a mix of procedural services and standalone modules. |
+[`fyp100%`](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25) is the primary working branch. Pull this branch to set up the project.
 
-Use the `fyp100%` link for the academic code review. Before a deployment, confirm the exact source commit and container images with the hosting team.
+```sh
+git clone --branch 'fyp100%' https://github.com/PakistanOne/PakistanOne.git
+cd PakistanOne
+```
 
-## Work locally
+## Set up the app
 
-- The [deployment guide](DEPLOYMENT.md) covers the Docker stack, persistent administrator accounts, and the deployment diagram.
-- The [backend guide](backend/README.md) covers service ports, credentials, startup, and gateway health.
-- The [Flutter guide](frontend/README.md) covers USB testing, the gateway override, and client verification.
-
-Keep local environment files, credentials, signing files, caches, and compiled APKs out of Git. Use placeholder values in checked-in configuration examples.
+1. Follow the [backend guide](backend/README.md) to configure the services and start the API gateway.
+2. Follow the [Flutter guide](frontend/README.md) to connect an Android device and run the app, or to build an APK for a hosted gateway.
+3. Open PakistanOne, choose a language, and register or sign in to access the services on the dashboard.

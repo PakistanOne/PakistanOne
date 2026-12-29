@@ -1,6 +1,6 @@
 # PakistanOne backend guide
 
-This guide describes the maintenance and deployment application. See the [deployment guide](../DEPLOYMENT.md) for Docker configuration and administrator setup. For the class-based university submission, see the [assessment branch](https://github.com/PakistanOne/PakistanOne/tree/fyp100%25).
+This guide covers backend configuration, service startup, and the public API gateway. See the [deployment guide](../DEPLOYMENT.md) for Docker configuration and administrator setup.
 
 ## Current services
 
@@ -101,7 +101,7 @@ adb reverse tcp:3000 tcp:3000
 flutter run
 ```
 
-Weather uses the same gateway. Set `WEATHER_API_KEY` privately in `backend/.env.local` or the gateway environment to use OpenWeatherMap. Without a key, the non-commercial university app uses [Open-Meteo](https://open-meteo.com/en/docs). For a commercial deployment, configure the OpenWeatherMap key. The phone supplies location through its device location permission.
+Weather uses the same gateway. Set `WEATHER_API_KEY` privately in `backend/.env.local` or the gateway environment to use OpenWeatherMap. Non-commercial deployments can leave the key unset to use [Open-Meteo](https://open-meteo.com/en/docs). The phone supplies location through its device location permission.
 
 To start individual components, open one terminal per component and use the relevant directory:
 
@@ -195,15 +195,9 @@ The Flutter Apply flow checks eligibility, gathers required Vault documents, rec
 
 Cloudinary is required only for actual file upload/deletion. Create one private development Cloudinary account, copy Cloud name, API key, and API secret into Identity's local `.env`, and never commit them. Restart Identity after changing `.env`.
 
-## Verification and collaboration
+## Verify E-Identity
 
-Use PakistanOne_Identity.postman_collection.json in the repository root. Supply baseUrl, internalUrl, jwtToken, and userId locally. Test create, duplicate (409), read, update plus a follow-up read, internal matching/mismatching users, and missing/malformed tokens. The collection creates or modifies profile data; use development test accounts.
-
-verify-internal.js is a development proof-of-concept that signs test JWTs and writes a sample profile; it requires the configured secret. Do not run it against production data.
-
-Before connecting a new frontend feature, verify its backend through the gateway. Test authentication, ownership, persistence, and relevant errors. Report what was actually tested. Do not log tokens, passwords, or OTPs.
-
-Work on a feature branch from origin/alaina and open a pull request into alaina. Coordinate edits to shared gateway/configuration files.
+Use a development account to create and read an E-Identity profile through the gateway, then update it and confirm that the changes persist. Requests without a valid session should be rejected.
 
 ## Government and AI verification
 

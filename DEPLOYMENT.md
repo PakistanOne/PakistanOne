@@ -29,7 +29,7 @@ flowchart LR
 - Keep MongoDB Atlas access limited to the appropriate server addresses and databases. Confirm that Finance points to the database holding the existing finance records before enabling its standalone route. Set a distinct database and credentials for local integration testing.
 - Configure Google sign-in, SMTP, and Cloudinary on the services that use them. Auth uses `GOOGLE_CLIENT_ID` and `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, and `EMAIL_PASS`. Password recovery is unavailable without SMTP credentials. Leave secrets outside Git and Docker build contexts.
 - Put the Firebase service account JSON in `backend/secrets/firebase-service-account.json` or set `FIREBASE_SERVICE_ACCOUNT_FILE` to a private path. Compose mounts it read-only. Use a separate Firebase project for notification testing. Android uses the matching local Firebase app configuration. Keep `google-services.json` and `android/firebase-alerts.properties` private. The current Gradle build reads `android/firebase-alerts.properties` for Android Firebase resources.
-- Set `WEATHER_API_KEY` in the private Compose environment for OpenWeatherMap. The university demo can use the Open-Meteo fallback with this key unset.
+- Set `WEATHER_API_KEY` in the private Compose environment for OpenWeatherMap. Non-commercial deployments can leave the key unset to use the Open-Meteo fallback.
 - Compose supplies internal URLs, including Islamic and Alerts to Auth, and Government to Identity and AI. Without standalone Finance and News URLs, the gateway keeps its existing Auth finance and inline news routes.
 
 ## Compose
