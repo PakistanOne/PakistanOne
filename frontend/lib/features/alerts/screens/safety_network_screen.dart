@@ -45,7 +45,11 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
     setState(() => _saving = true);
     try {
       final updated = await _api.write(path, method, data);
-      if (mounted) setState(() => _network = Future.value(updated));
+      if (mounted) {
+        setState(() {
+          _network = Future.value(updated);
+        });
+      }
     } catch (error) {
       if (mounted) _message(alertsError(error));
     } finally {
@@ -293,7 +297,9 @@ class _SafetyNetworkScreenState extends State<SafetyNetworkScreen> {
         ),
       if (current['nextCursor'] != null)
         TextButton(
-          onPressed: () => setState(() => _inbox = _more(current)),
+          onPressed: () => setState(() {
+            _inbox = _more(current);
+          }),
           child: const AppText('Load more alerts'),
         ),
     ];

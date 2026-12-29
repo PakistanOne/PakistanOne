@@ -54,6 +54,10 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
     }
   });
 
+  void _refreshAlert() => setState(() {
+    _alert = _api.detail(_args);
+  });
+
   final _images = <int, Future<String>>{};
   Future<AlertsPage>? _related;
   bool _saving = false;
@@ -83,7 +87,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
   }) => _action(() async {
     await _api.alertRequest(_args, suffix: suffix, method: method, body: body);
     if (!mounted) return;
-    setState(() => _engagement = _api.alertRequest(_args, suffix: '/comments'));
+    _refreshDiscussion();
     _notify('Submitted');
   });
 
@@ -115,7 +119,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
         method: 'PATCH',
         body: {'status': 'archived'},
       );
-      if (mounted) setState(() => _alert = _api.detail(_args));
+      if (mounted) _refreshAlert();
     });
   }
 
@@ -209,7 +213,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
       body: {'vote': vote},
     );
     if (!mounted) return;
-    setState(() => _alert = _api.detail(_args));
+    _refreshAlert();
     _notify('Your review was saved.');
   });
 
@@ -523,7 +527,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
         if (alert == null) {
           return Center(
             child: TextButton(
-              onPressed: () => setState(() => _alert = _api.detail(_args)),
+              onPressed: _refreshAlert,
               child: AppText(alertsError(snapshot.error)),
             ),
           );
@@ -646,7 +650,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                                 body: {'status': 'published'},
                               );
                               if (mounted) {
-                                setState(() => _alert = _api.detail(_args));
+                                _refreshAlert();
                               }
                             }),
                       icon: const Icon(Icons.publish_outlined),

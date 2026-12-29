@@ -1055,7 +1055,9 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
 
   Future<_Data> _fetch() async => (await _request(_path))['data'] as _Data;
   Future<void> _refresh() async {
-    setState(() => _details = _fetch());
+    setState(() {
+      _details = _fetch();
+    });
     try {
       await _details;
     } catch (_) {
@@ -1451,7 +1453,9 @@ class _DonorSettingsState extends State<BloodDonorSettingsScreen> {
         if (snapshot.hasError) {
           return Center(
             child: TextButton(
-              onPressed: () => setState(() => _load = _read()),
+              onPressed: () => setState(() {
+                _load = _read();
+              }),
               child: const AppText('Could not load settings. Retry'),
             ),
           );

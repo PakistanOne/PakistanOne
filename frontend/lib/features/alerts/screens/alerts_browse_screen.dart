@@ -70,8 +70,12 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
       RouteNames.safetyNetwork,
       arguments: reviews,
     );
-    if (mounted) setState(() => _pendingReviews = _hasPendingReviews());
+    if (mounted) _refreshPendingReviews();
   }
+
+  void _refreshPendingReviews() => setState(() {
+    _pendingReviews = _hasPendingReviews();
+  });
 
   @override
   void initState() {
@@ -95,7 +99,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
     if (state == AppLifecycleState.resumed &&
         ModalRoute.of(context)?.isCurrent == true) {
       if (_view == _View.home) {
-        setState(() => _pendingReviews = _hasPendingReviews());
+        _refreshPendingReviews();
       }
       if (_view != _View.activity) {
         _debounce?.cancel();
@@ -1553,7 +1557,7 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                   : () {
                       _debounce?.cancel();
                       if (_view == _View.home) {
-                        setState(() => _pendingReviews = _hasPendingReviews());
+                        _refreshPendingReviews();
                       }
                       _load();
                     },

@@ -30,7 +30,9 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
     try {
       final updated = await _api.write('/preferences$path', method, body);
       if (!mounted) return;
-      setState(() => _data = Future.value(updated));
+      setState(() {
+        _data = Future.value(updated);
+      });
       if (body['pushEnabled'] == true) {
         final ready = await AlertsPush.register(requestPermission: true);
         if (mounted) {
@@ -186,8 +188,9 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
         if (data == null) {
           return Center(
             child: TextButton(
-              onPressed: () =>
-                  setState(() => _data = _api.data('/preferences')),
+              onPressed: () => setState(() {
+                _data = _api.data('/preferences');
+              }),
               child: AppText(alertsError(snapshot.error)),
             ),
           );
