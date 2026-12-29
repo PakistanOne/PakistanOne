@@ -14,7 +14,7 @@ function localPort(value, fallback) {
   return port;
 }
 
-const gatewayPort = localPort(process.env.LOCAL_GATEWAY_PORT, 13000);
+const gatewayPort = localPort(process.env.LOCAL_GATEWAY_PORT, 3000);
 const mongoPort = localPort(process.env.LOCAL_MONGO_PORT, 27018);
 const services = [
   ['Auth', 'auth', 5000],
@@ -31,6 +31,7 @@ const services = [
 ];
 
 const children = [];
+const failed = new Set();
 let stopping = false;
 
 function stopAll(code = 0) {
@@ -49,13 +50,14 @@ function start(name, command, args, options) {
     readline.createInterface({ input: stream }).on('line', line => target.write(`[${name}] ${line}\n`));
   }
   child.on('error', error => {
+    if (stopping) return;
+    failed.add(name);
     console.error(`[${name}] could not start: ${error.message}`);
-    stopAll(1);
   });
   child.on('exit', (code, signal) => {
     if (stopping) return;
-    console.error(`[${name}] stopped (${code ?? signal}).`);
-    stopAll(1);
+    failed.add(name);
+    console.error(`[${name}] stopped (${code ?? signal}). Other services are still running. Check the messages above.`);
   });
 }
 
@@ -74,11 +76,11 @@ function portIsOpen(port) {
 
 async function waitForPort(port, name) {
   const deadline = Date.now() + 45000;
-  while (!stopping && Date.now() < deadline) {
-    if (await portIsOpen(port)) return;
+  while (!stopping && !failed.has(name) && Date.now() < deadline) {
+    if (await portIsOpen(port)) return true;
     await new Promise(resolve => setTimeout(resolve, 250));
   }
-  if (!stopping) throw new Error(`${name} did not start on port ${port}.`);
+  return false;
 }
 
 async function main() {
@@ -86,7 +88,9 @@ async function main() {
   if (new Set(allPorts).size !== allPorts.length) throw new Error('Local ports must be distinct.');
   const open = await Promise.all(services.map(async ([name, , port]) => (await portIsOpen(port)) ? `${name} (${port})` : null));
   const occupied = open.filter(Boolean);
-  if (occupied.length) throw new Error(`Local service ports are already in use: ${occupied.join(', ')}.`);
+  if (occupied.length) {
+    throw new Error(`Local service ports are already in use: ${occupied.join(', ')}. Use the already-running backend, or stop it before starting another.`);
+  }
 
   const aiDirectory = path.join(__dirname, 'services', 'ai-service');
   const python = process.env.LOCAL_AI_PYTHON || path.join(
@@ -103,7 +107,9 @@ async function main() {
       '--bind_ip', '127.0.0.1', '--port', String(mongoPort), '--dbpath', dataPath,
       '--logpath', path.join(dataPath, 'mongod.log'), '--logappend',
     ], { cwd: __dirname });
-    await waitForPort(mongoPort, 'MongoDB');
+    if (!await waitForPort(mongoPort, 'MongoDB') && !stopping) {
+      throw new Error(`MongoDB did not start on port ${mongoPort}. Check its log under ${dataPath}.`);
+    }
   } else if (!await portIsOpen(mongoPort)) {
     throw new Error(`Start local MongoDB on port ${mongoPort} or set LOCAL_MONGOD in backend/.env.local.`);
   }
@@ -129,7 +135,16 @@ async function main() {
     }
   }
   await Promise.all(services.map(([name, , port]) => waitForPort(port, name)));
-  if (!stopping) console.log(`All ${services.length} components are listening. Gateway: http://127.0.0.1:${gatewayPort}`);
+  if (stopping) return;
+  console.log('\nPakistanOne backend status');
+  let online = 0;
+  for (const [name, , port] of services) {
+    const listening = !failed.has(name) && await portIsOpen(port);
+    if (listening) online++;
+    console.log(`  ${name.padEnd(12)} ${listening ? 'RUNNING' : 'NOT RUNNING'} (${port})`);
+  }
+  if (!online) throw new Error('No backend services started.');
+  console.log(`Gateway: http://127.0.0.1:${gatewayPort}. Press Ctrl+C to stop the services started here.`);
 }
 
 process.on('SIGINT', () => stopAll());

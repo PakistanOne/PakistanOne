@@ -656,6 +656,7 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
       builder: (context, constraints) => Stack(
         children: [
           SwitchableMosqueMap(
+            googleOnly: true,
             controller: _mapController,
             initialCenter: userLocation,
             userLocation: userLocation,
@@ -1378,7 +1379,9 @@ class _JamaatMapScreenState extends State<JamaatMapScreen> {
               TextButton.icon(
                 onPressed: _openRegisterMosque,
                 icon: const Icon(Icons.add_location_alt),
-                label: const AppText('Register Mosque · choose location manually'),
+                label: const AppText(
+                  'Register Mosque · choose location manually',
+                ),
               ),
               const SizedBox(height: 15),
               SizedBox(

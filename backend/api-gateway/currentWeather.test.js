@@ -34,8 +34,25 @@ test('weather checks sign-in and forwards rounded coordinates without returning 
   assert.equal(response.headers['Cache-Control'], 'no-store');
 });
 
-test('missing weather configuration and malformed coordinates return distinct errors', async () => {
-  const handler = currentWeather({ apiKey: '', request: () => assert.fail('No upstream request expected') });
+test('without a key, signed-in users get current Celsius weather from Open-Meteo', async () => {
+  const handler = currentWeather({
+    apiKey: '',
+    async verifySession(token) {
+      if (token !== 'Bearer fixture') throw new ServiceError(401, 'SESSION_REQUIRED', 'Sign in again.');
+    },
+    async request(url) {
+      assert.equal(url.origin, 'https://api.open-meteo.com');
+      assert.equal(url.searchParams.get('latitude'), '34.17');
+      assert.equal(url.searchParams.get('longitude'), '73.22');
+      assert.equal(url.searchParams.get('current'), 'temperature_2m');
+      assert.equal(url.searchParams.get('temperature_unit'), 'celsius');
+      assert.equal(url.searchParams.has('appid'), false);
+      return { ok: true, json: async () => ({ current: { temperature_2m: 16 } }) };
+    },
+  });
   assert.equal((await call(handler, { latitude: 95, longitude: 73 })).status, 400);
-  assert.equal((await call(handler, { latitude: 34, longitude: 73 })).status, 503);
+  const coordinates = { latitude: 34.1688, longitude: 73.2215 };
+  assert.equal((await call(handler, coordinates)).status, 401);
+  const response = await call(handler, coordinates, 'Bearer fixture');
+  assert.deepEqual(response.body, { city: null, temperature: 16, source: 'open-meteo' });
 });

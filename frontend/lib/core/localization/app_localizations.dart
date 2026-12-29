@@ -144,6 +144,12 @@ class AppLocalizations {
     'Emergency SOS': 'ہنگامی ایس او ایس',
     'Safety Network': 'حفاظتی نیٹ ورک',
     'Nearby Alerts': 'قریبی اطلاعات',
+    'Announcement': 'اعلان',
+    'Delete announcement': 'اعلان حذف کریں',
+    'This announcement will be removed from Alerts & Safety.':
+        'یہ اعلان اطلاعات اور حفاظت سے ہٹا دیا جائے گا۔',
+    'Map blank? Check your internet connection.':
+        'اگر نقشہ نظر نہیں آ رہا تو اپنا انٹرنیٹ کنکشن چیک کریں۔',
     'My Activity': 'میری سرگرمی',
     'My posts': 'میری پوسٹس',
     'My responses': 'میرے جوابات',

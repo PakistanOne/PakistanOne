@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -49,7 +48,7 @@ class AlertsFirebaseService : FirebaseMessagingService() {
         }
         val route = if (blood) "blood:$id" else id
         val intent = Intent(this, MainActivity::class.java).putExtra("alertId", route)
-            .setData(Uri.parse(if (blood) "pakistanone://blood/$id" else "pakistanone://alerts/$id"))
+            .setAction("$packageName.OPEN_NOTIFICATION.$route")
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val smallIcon = if (blood) R.drawable.ic_blood_notification else R.drawable.ic_community_notification

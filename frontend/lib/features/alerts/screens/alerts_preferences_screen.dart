@@ -246,28 +246,33 @@ class _AlertsPreferencesScreenState extends State<AlertsPreferencesScreen> {
               ),
               const Divider(),
             ],
-            AppText('Saved Places', style: Theme.of(context).textTheme.titleLarge),
-            if (places.isEmpty) const ListTile(title: AppText('No saved places')),
-            for (final place in places)
-              ListTile(
-                leading: const Icon(Icons.place_outlined),
-                title: AppText(place['label'] as String),
-                subtitle: AppText('${place['latitude']}, ${place['longitude']}'),
-                trailing: IconButton(
-                  onPressed: _busy
-                      ? null
-                      : () => _change('/places/${place['_id']}', 'DELETE', {}),
-                  tooltip: 'Remove saved place',
-                  icon: const Icon(Icons.delete_outline),
+            if (widget.placesOnly) ...[
+              if (places.isEmpty)
+                const ListTile(title: AppText('No saved places')),
+              for (final place in places)
+                ListTile(
+                  leading: const Icon(Icons.place_outlined),
+                  title: AppText(place['label'] as String),
+                  subtitle: AppText(
+                    '${place['latitude']}, ${place['longitude']}',
+                  ),
+                  trailing: IconButton(
+                    onPressed: _busy
+                        ? null
+                        : () =>
+                              _change('/places/${place['_id']}', 'DELETE', {}),
+                    tooltip: 'Remove saved place',
+                    icon: const Icon(Icons.delete_outline),
+                  ),
                 ),
+              FilledButton.icon(
+                onPressed: _busy || places.length >= 20
+                    ? null
+                    : () => _addPlace(data['locationEnabled'] == true),
+                icon: const Icon(Icons.add_location_alt_outlined),
+                label: const AppText('Add place'),
               ),
-            FilledButton.icon(
-              onPressed: _busy || places.length >= 20
-                  ? null
-                  : () => _addPlace(data['locationEnabled'] == true),
-              icon: const Icon(Icons.add_location_alt_outlined),
-              label: const AppText('Add place'),
-            ),
+            ],
           ],
         );
       },

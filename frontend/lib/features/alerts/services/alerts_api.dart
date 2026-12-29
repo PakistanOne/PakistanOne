@@ -9,8 +9,9 @@ import 'package:pakistanone/core/utils/secure_storage_util.dart';
 import 'package:pakistanone/features/alerts/models/community_alert.dart';
 
 class AlertsApiException implements Exception {
-  const AlertsApiException(this.message);
+  const AlertsApiException(this.message, {this.statusCode});
   final String message;
+  final int? statusCode;
 }
 
 class AlertsPage {
@@ -233,7 +234,7 @@ class AlertsApi {
         400 => 'Check the fields and attachment formats.',
         413 => 'An attachment is too large. Choose a file up to 20 MiB.',
         _ => 'Alerts are temporarily unavailable. Try again.',
-      });
+      }, statusCode: response.statusCode);
     }
     return jsonDecode(response.body) as Map<String, dynamic>;
   }

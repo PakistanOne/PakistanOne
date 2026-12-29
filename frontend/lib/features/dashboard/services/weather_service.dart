@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/network/api_config.dart';
@@ -61,5 +62,19 @@ class WeatherService {
       city: city?.trim().isEmpty == true ? null : city,
       temperature: data['temperature'] as num,
     );
+  }
+
+  static Future<String?> getLocality(Position position) async {
+    try {
+      final city = await const MethodChannel('pakistanone/weather_location')
+          .invokeMethod<String>('locality', {
+            'latitude': double.parse(position.latitude.toStringAsFixed(2)),
+            'longitude': double.parse(position.longitude.toStringAsFixed(2)),
+          })
+          .timeout(const Duration(seconds: 5));
+      return city == null || city.trim().isEmpty ? null : city.trim();
+    } on Exception {
+      return null;
+    }
   }
 }

@@ -12,6 +12,7 @@ services:
       - "${GATEWAY_BIND_ADDRESS:-127.0.0.1}:${GATEWAY_PORT:-3000}:3000"
     environment:
       PORT: 3000
+      WEATHER_API_KEY: ${WEATHER_API_KEY:-}
       AUTH_SERVICE_URL: http://auth-service:5000
       EDUCATION_SERVICE_URL: http://education-service:5001
       IDENTITY_SERVICE_URL: http://identity-service:5002

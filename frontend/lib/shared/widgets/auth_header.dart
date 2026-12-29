@@ -24,12 +24,20 @@ class AuthHeader extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
         child: Column(
           children: [
-            SizedBox(
-              height: 38,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 38),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const PakistanOneLogo(size: 38, showText: true),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: showBackButton ? 42 : 0,
+                    ),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: PakistanOneLogo(size: 38, showText: true),
+                    ),
+                  ),
                   if (showBackButton)
                     Align(
                       alignment: Alignment.centerLeft,

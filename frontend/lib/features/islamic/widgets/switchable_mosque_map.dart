@@ -55,6 +55,7 @@ class SwitchableMosqueMap extends StatefulWidget {
   final ValueChanged<LatLng>? onTap;
   final void Function(LatLng center, bool gesture)? onPositionChanged;
   final double reservedBottom;
+  final bool googleOnly;
   const SwitchableMosqueMap({
     super.key,
     required this.controller,
@@ -66,6 +67,7 @@ class SwitchableMosqueMap extends StatefulWidget {
     this.onTap,
     this.onPositionChanged,
     this.reservedBottom = 0,
+    this.googleOnly = false,
   });
   @override
   State<SwitchableMosqueMap> createState() => _SwitchableMosqueMapState();
@@ -89,6 +91,7 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
   @override
   void initState() {
     super.initState();
+    _useGoogle = widget.googleOnly && _googleSupported;
     // Use Android's view surface to avoid texture rendering issues on devices.
     final maps = GoogleMapsFlutterPlatform.instance;
     if (_googleSupported && maps is GoogleMapsFlutterAndroid) {
@@ -239,228 +242,246 @@ class _SwitchableMosqueMapState extends State<SwitchableMosqueMap> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      SizedBox(
-        height: 52,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-          child: Row(
-            children: [
-              for (final isGoogle in [false, true]) ...[
-                if (isGoogle) const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: _useGoogle == isGoogle
-                          ? _green
-                          : Colors.white,
-                      foregroundColor: _useGoogle == isGoogle
-                          ? Colors.white
-                          : _green,
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      textStyle: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    onPressed: isGoogle && !_googleSupported
-                        ? null
-                        : () => _switch(isGoogle),
-                    child: AppText(isGoogle ? 'Google Maps' : 'OpenStreetMap'),
+  Widget build(BuildContext context) => widget.googleOnly && !_googleSupported
+      ? const Center(
+          child: AppText('Google Maps is unavailable on this device.'),
+        )
+      : Column(
+          children: [
+            if (!widget.googleOnly)
+              SizedBox(
+                height: 52,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                  child: Row(
+                    children: [
+                      for (final isGoogle in [false, true]) ...[
+                        if (isGoogle) const SizedBox(width: 8),
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: _useGoogle == isGoogle
+                                  ? _green
+                                  : Colors.white,
+                              foregroundColor: _useGoogle == isGoogle
+                                  ? Colors.white
+                                  : _green,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            onPressed: isGoogle && !_googleSupported
+                                ? null
+                                : () => _switch(isGoogle),
+                            child: AppText(
+                              isGoogle ? 'Google Maps' : 'OpenStreetMap',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ],
-            ],
-          ),
-        ),
-      ),
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            widget.controller.size = constraints.biggest;
-            return Stack(
-              children: [
-                if (_useGoogle)
-                  google.GoogleMap(
-                    initialCameraPosition: google.CameraPosition(
-                      target: google.LatLng(
-                        widget.controller.center.latitude,
-                        widget.controller.center.longitude,
-                      ),
-                      zoom: widget.controller.zoom,
-                    ),
-                    mapType: _satellite
-                        ? google.MapType.hybrid
-                        : google.MapType.normal,
-                    minMaxZoomPreference: const google.MinMaxZoomPreference(
-                      3,
-                      21,
-                    ),
-                    zoomControlsEnabled: false,
-                    myLocationButtonEnabled: false,
-                    myLocationEnabled: widget.userLocation != null,
-                    mapToolbarEnabled: false,
-                    compassEnabled: true,
-                    padding: EdgeInsets.only(
-                      bottom: widget.reservedBottom,
-                      top: 0,
-                    ),
-                    onMapCreated: (controller) {
-                      _google = controller;
-                      _becameReady();
-                    },
-                    onCameraIdle: () {
-                      _programmaticMove = false;
-                    },
-                    onCameraMove: (camera) => _position(
-                      LatLng(camera.target.latitude, camera.target.longitude),
-                      camera.zoom,
-                      !_programmaticMove,
-                    ),
-                    onTap: (point) => widget.onTap?.call(
-                      LatLng(point.latitude, point.longitude),
-                    ),
-                    markers: {
-                      for (final pin in widget.pins)
-                        google.Marker(
-                          markerId: google.MarkerId(pin.id),
-                          position: google.LatLng(
-                            pin.point.latitude,
-                            pin.point.longitude,
-                          ),
-                          anchor: const Offset(0.5, 0.5),
-                          icon:
-                              _mosqueIcon ??
-                              google.BitmapDescriptor.defaultMarkerWithHue(
-                                google.BitmapDescriptor.hueGreen,
-                              ),
-                          onTap: pin.onTap,
-                          infoWindow: google.InfoWindow(title: pin.name),
-                        ),
-                    },
-                  )
-                else
-                  FlutterMap(
-                    mapController: _osm,
-                    options: MapOptions(
-                      initialCenter: widget.controller.center,
-                      initialZoom: widget.controller.zoom.clamp(3, 19),
-                      minZoom: 3,
-                      maxZoom: 19,
-                      onMapReady: _becameReady,
-                      onTap: (_, point) => widget.onTap?.call(point),
-                      onPositionChanged: (camera, gesture) =>
-                          _position(camera.center, camera.zoom, gesture),
-                    ),
+              ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  widget.controller.size = constraints.biggest;
+                  return Stack(
                     children: [
-                      TileLayer(
-                        urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                        userAgentPackageName: 'com.example.pakistanone',
-                        maxNativeZoom: 19,
-                      ),
-                      MarkerLayer(
-                        markers: [
-                          if (widget.userLocation != null)
-                            Marker(
-                              point: widget.userLocation!,
-                              width: 26,
-                              height: 26,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.blue,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 3,
+                      if (_useGoogle)
+                        google.GoogleMap(
+                          initialCameraPosition: google.CameraPosition(
+                            target: google.LatLng(
+                              widget.controller.center.latitude,
+                              widget.controller.center.longitude,
+                            ),
+                            zoom: widget.controller.zoom,
+                          ),
+                          mapType: _satellite
+                              ? google.MapType.hybrid
+                              : google.MapType.normal,
+                          minMaxZoomPreference:
+                              const google.MinMaxZoomPreference(3, 21),
+                          zoomControlsEnabled: false,
+                          myLocationButtonEnabled: false,
+                          myLocationEnabled: widget.userLocation != null,
+                          mapToolbarEnabled: false,
+                          compassEnabled: true,
+                          padding: EdgeInsets.only(
+                            bottom: widget.reservedBottom,
+                            top: 0,
+                          ),
+                          onMapCreated: (controller) {
+                            _google = controller;
+                            _becameReady();
+                          },
+                          onCameraIdle: () {
+                            _programmaticMove = false;
+                          },
+                          onCameraMove: (camera) => _position(
+                            LatLng(
+                              camera.target.latitude,
+                              camera.target.longitude,
+                            ),
+                            camera.zoom,
+                            !_programmaticMove,
+                          ),
+                          onTap: (point) => widget.onTap?.call(
+                            LatLng(point.latitude, point.longitude),
+                          ),
+                          markers: {
+                            for (final pin in widget.pins)
+                              google.Marker(
+                                markerId: google.MarkerId(pin.id),
+                                position: google.LatLng(
+                                  pin.point.latitude,
+                                  pin.point.longitude,
+                                ),
+                                anchor: const Offset(0.5, 0.5),
+                                icon:
+                                    _mosqueIcon ??
+                                    google
+                                        .BitmapDescriptor.defaultMarkerWithHue(
+                                      google.BitmapDescriptor.hueGreen,
+                                    ),
+                                onTap: pin.onTap,
+                                infoWindow: google.InfoWindow(title: pin.name),
+                              ),
+                          },
+                        )
+                      else if (!widget.googleOnly)
+                        FlutterMap(
+                          mapController: _osm,
+                          options: MapOptions(
+                            initialCenter: widget.controller.center,
+                            initialZoom: widget.controller.zoom.clamp(3, 19),
+                            minZoom: 3,
+                            maxZoom: 19,
+                            onMapReady: _becameReady,
+                            onTap: (_, point) => widget.onTap?.call(point),
+                            onPositionChanged: (camera, gesture) =>
+                                _position(camera.center, camera.zoom, gesture),
+                          ),
+                          children: [
+                            TileLayer(
+                              urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              userAgentPackageName: 'com.example.pakistanone',
+                              maxNativeZoom: 19,
+                            ),
+                            MarkerLayer(
+                              markers: [
+                                if (widget.userLocation != null)
+                                  Marker(
+                                    point: widget.userLocation!,
+                                    width: 26,
+                                    height: 26,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.blue,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: Colors.white,
+                                          width: 3,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                for (final pin in widget.pins)
+                                  Marker(
+                                    point: pin.point,
+                                    width: 48,
+                                    height: 48,
+                                    child: GestureDetector(
+                                      onTap: pin.onTap,
+                                      child: pin.child,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                bottom: widget.reservedBottom,
+                              ),
+                              child: RichAttributionWidget(
+                                attributions: [
+                                  TextSourceAttribution(
+                                    'OpenStreetMap contributors',
+                                    onTap: () => launchUrl(
+                                      Uri.parse(
+                                        'https://www.openstreetmap.org/copyright',
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      if (_useGoogle)
+                        Positioned(
+                          left: 8,
+                          bottom: widget.reservedBottom + 32,
+                          child: Material(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            child: InkWell(
+                              onTap: () => setState(() {
+                                _satellite = !_satellite;
+                              }),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: AppText(
+                                  _satellite ? 'Street map' : 'Satellite view',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: _green,
                                   ),
                                 ),
                               ),
                             ),
-                          for (final pin in widget.pins)
-                            Marker(
-                              point: pin.point,
-                              width: 48,
-                              height: 48,
-                              child: GestureDetector(
-                                onTap: pin.onTap,
-                                child: pin.child,
-                              ),
-                            ),
-                        ],
-                      ),
-                      Padding(
-                        padding: EdgeInsets.only(bottom: widget.reservedBottom),
-                        child: RichAttributionWidget(
-                          attributions: [
-                            TextSourceAttribution(
-                              'OpenStreetMap contributors',
-                              onTap: () => launchUrl(
-                                Uri.parse(
-                                  'https://www.openstreetmap.org/copyright',
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                if (_useGoogle)
-                  Positioned(
-                    left: 8,
-                    bottom: widget.reservedBottom + 32,
-                    child: Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        onTap: () => setState(() {
-                          _satellite = !_satellite;
-                        }),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: AppText(
-                            _satellite ? 'Street map' : 'Satellite view',
-                            style: const TextStyle(fontSize: 11, color: _green),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-                if (_useGoogle && _googleSlow)
-                  Positioned(
-                    left: 8,
-                    right: 8,
-                    top: 100,
-                    child: Material(
-                      color: Colors.white,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: Row(
-                          children: [
-                            const Expanded(
-                              child: AppText(
-                                'Map blank? Check internet, or use OpenStreetMap.',
-                                style: TextStyle(fontSize: 11),
+                      if (_useGoogle && _googleSlow)
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          top: 100,
+                          child: Material(
+                            color: Colors.white,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: AppText(
+                                      widget.googleOnly
+                                          ? 'Map blank? Check your internet connection.'
+                                          : 'Map blank? Check internet, or use OpenStreetMap.',
+                                      style: const TextStyle(fontSize: 11),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => setState(() {
+                                      _googleSlow = false;
+                                    }),
+                                    icon: const Icon(Icons.close, size: 16),
+                                  ),
+                                ],
                               ),
                             ),
-                            IconButton(
-                              onPressed: () => setState(() {
-                                _googleSlow = false;
-                              }),
-                              icon: const Icon(Icons.close, size: 16),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-              ],
-            );
-          },
-        ),
-      ),
-    ],
-  );
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        );
 }

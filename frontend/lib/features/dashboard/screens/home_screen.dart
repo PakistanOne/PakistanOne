@@ -2,6 +2,7 @@ import 'package:pakistanone/shared/widgets/app_text.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:pakistanone/features/alerts/services/alerts_push.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:pakistanone/core/theme/app_colors.dart';
@@ -29,10 +30,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-  String _locationText = 'Fetching location...';
+  String _locationText = 'Location';
   String _temperatureText = '--°C';
   bool _weatherLoading = false;
-  DateTime? _weatherUpdatedAt;
+  final _newsKey = GlobalKey<_NewsCarouselState>();
   bool _quickAccessLoading = true;
   List<ServiceShortcut> _recentServices = const [];
 
@@ -87,12 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _loadWeather() async {
     if (_weatherLoading) return;
-    setState(() {
-      _weatherLoading = true;
-      _locationText = 'Fetching location...';
-      _temperatureText = '--°C';
-      _weatherUpdatedAt = null;
-    });
+    _weatherLoading = true;
     try {
       final isLocationOn = await Geolocator.isLocationServiceEnabled();
 
@@ -131,14 +127,12 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() {
           _locationText = 'Location unavailable';
           _temperatureText = '--°C';
-          _weatherUpdatedAt = null;
         });
         return;
       }
 
       final position = await WeatherService.getCurrentLocation();
       if (!mounted) return;
-      setState(() => _locationText = 'Location found');
       await _loadWeatherReading(position);
     } on LocationPermissionUnavailable {
       if (mounted) setState(() => _locationText = 'Allow location access');
@@ -147,25 +141,41 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _locationText = 'Location unavailable';
         _temperatureText = '--°C';
-        _weatherUpdatedAt = null;
       });
     } finally {
-      if (mounted) setState(() => _weatherLoading = false);
+      _weatherLoading = false;
     }
   }
 
   Future<void> _loadWeatherReading(Position position) async {
+    final locality = WeatherService.getLocality(position);
     try {
-      final reading = await WeatherService.getWeather(position.latitude, position.longitude);
+      final reading = await WeatherService.getWeather(
+        position.latitude,
+        position.longitude,
+      );
+      final city = reading.city ?? await locality;
       if (!mounted) return;
       setState(() {
-        _locationText = reading.city ?? 'Location found';
+        _locationText = city ?? 'Location found';
         _temperatureText = '${reading.temperature.round()}°C';
-        _weatherUpdatedAt = DateTime.now();
       });
     } catch (_) {
-      if (mounted) setState(() => _temperatureText = 'Weather unavailable');
+      final city = await locality;
+      if (!mounted) return;
+      setState(() {
+        _locationText = city ?? 'Location found';
+        _temperatureText = 'Weather unavailable';
+      });
     }
+  }
+
+  Future<void> _refreshDashboard() async {
+    await Future.wait([
+      _loadWeather(),
+      _loadPersonalization(),
+      if (_newsKey.currentState case final news?) news.refresh(),
+    ]);
   }
 
   void _onNavTap(int index) {
@@ -301,231 +311,226 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: scheme.surface,
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ---------- Top Row: Clean Logo ----------
-                  Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/images/pakistanone_logo.png',
-                          height: 26,
-                          width: 26,
-                          errorBuilder: (context, error, stackTrace) => Icon(
-                            Icons.circle,
-                            color: AppColors.primaryGreen,
-                            size: 26,
-                          ),
-                        ),
-                        const SizedBox(width: 7),
-                        AppText(
-                          'PakistanOne',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    ),
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+            .copyWith(statusBarColor: Colors.transparent),
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: RefreshIndicator.noSpinner(
+                onRefresh: _refreshDashboard,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-
-                  const SizedBox(height: 12),
-
-                  // ---------- Welcome Text ----------
-                  AppText(
-                    'Assalam-o-Alaikum!',
-                    style: TextStyle(fontSize: 13, color: secondaryText),
-                  ),
-                  const SizedBox(height: 2),
-                  AppText(
-                    'Welcome Back',
-                    style: TextStyle(
-                      fontSize: 24,
-                      height: 1.1,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  AppText(
-                    'How can we help you today?',
-                    style: TextStyle(fontSize: 13, color: secondaryText),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // ---------- Location + Weather ----------
-                  Wrap(
-                    spacing: 14,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.location_on,
-                            color: AppColors.primaryGreen,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 4),
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 170),
-                            child: AppText(
-                              _locationText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                      // ---------- Top Row: Clean Logo ----------
+                      Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              'assets/images/pakistanone_logo.png',
+                              height: 26,
+                              width: 26,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Icon(
+                                    Icons.circle,
+                                    color: AppColors.primaryGreen,
+                                    size: 26,
+                                  ),
+                            ),
+                            const SizedBox(width: 7),
+                            AppText(
+                              'PakistanOne',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 19,
+                                fontWeight: FontWeight.bold,
+                                color: scheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // ---------- Welcome Text ----------
+                      AppText(
+                        'Assalam-o-Alaikum!',
+                        style: TextStyle(fontSize: 13, color: secondaryText),
+                      ),
+                      const SizedBox(height: 2),
+                      AppText(
+                        'Welcome Back',
+                        style: TextStyle(
+                          fontSize: 24,
+                          height: 1.1,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      AppText(
+                        'How can we help you today?',
+                        style: TextStyle(fontSize: 13, color: secondaryText),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // ---------- Location + Weather ----------
+                      Wrap(
+                        spacing: 14,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.location_on,
+                                color: AppColors.primaryGreen,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 4),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 170,
+                                ),
+                                child: AppText(
+                                  _locationText,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: scheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.wb_cloudy_outlined,
+                                size: 18,
+                                color: secondaryText,
+                              ),
+                              const SizedBox(width: 4),
+                              AppText(
+                                _temperatureText,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: scheme.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      _NewsCarousel(key: _newsKey),
+
+                      const SizedBox(height: 16),
+
+                      // ---------- Search Bar ----------
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: isDark
+                                ? const Color(0xFF355047)
+                                : Colors.grey.shade300,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.search, color: secondaryText),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                readOnly: true,
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const DashboardSearchScreen(),
+                                  ),
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: 'Search services, places...',
+                                  border: InputBorder.none,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // ---------- Quick Access ----------
+                      Row(
+                        children: [
+                          Expanded(
+                            child: AppText(
+                              'Quick Access',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
                                 color: scheme.onSurface,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.wb_cloudy_outlined,
-                            size: 18,
-                            color: secondaryText,
-                          ),
-                          const SizedBox(width: 4),
-                          AppText(
-                            _temperatureText,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: scheme.onSurface,
-                            ),
+                          TextButton(
+                            onPressed: _openQuickAccess,
+                            child: const AppText('View all'),
                           ),
                         ],
                       ),
-                      if (_weatherUpdatedAt case final updatedAt?)
-                        AppText(
-                          'Updated ${TimeOfDay.fromDateTime(updatedAt).format(context)}',
-                          style: TextStyle(fontSize: 12, color: secondaryText),
+                      const SizedBox(height: 10),
+                      _QuickAccessSection(
+                        loading: _quickAccessLoading,
+                        items: _recentServices,
+                        onOpen: _openShortcut,
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // ---------- All Services Heading ----------
+                      AppText(
+                        'All Services',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: scheme.onSurface,
                         ),
-                      if (_weatherLoading)
-                        const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            semanticsLabel: 'Refreshing location and weather',
-                          ),
-                        )
-                      else
-                        IconButton(
-                          tooltip: 'Refresh location and weather',
-                          icon: const Icon(Icons.refresh, size: 20),
-                          onPressed: _loadWeather,
-                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // ---------- Grid of Service Cards ----------
+                      _IconServiceGrid(items: allServiceItems),
+
+                      const SizedBox(height: 16),
                     ],
                   ),
-
-                  const SizedBox(height: 16),
-
-                  const _NewsCarousel(),
-
-                  const SizedBox(height: 16),
-
-                  // ---------- Search Bar ----------
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerLow,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF355047)
-                            : Colors.grey.shade300,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.search, color: secondaryText),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextField(
-                            readOnly: true,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const DashboardSearchScreen(),
-                              ),
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'Search services, places...',
-                              border: InputBorder.none,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // ---------- Quick Access ----------
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppText(
-                          'Quick Access',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: _openQuickAccess,
-                        child: const AppText('View all'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  _QuickAccessSection(
-                    loading: _quickAccessLoading,
-                    items: _recentServices,
-                    onOpen: _openShortcut,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // ---------- All Services Heading ----------
-                  AppText(
-                    'All Services',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  // ---------- Grid of Service Cards ----------
-                  _IconServiceGrid(items: allServiceItems),
-
-                  const SizedBox(height: 16),
-                ],
+                ),
               ),
             ),
           ),
         ),
       ),
-
       // ---------- Bottom Navigation Bar ----------
       bottomNavigationBar: BottomNavigationBar(
         backgroundColor: isDark
@@ -559,7 +564,7 @@ class _HomeServiceItem {
 }
 
 class _NewsCarousel extends StatefulWidget {
-  const _NewsCarousel();
+  const _NewsCarousel({super.key});
 
   @override
   State<_NewsCarousel> createState() => _NewsCarouselState();
@@ -571,6 +576,10 @@ class _NewsCarouselState extends State<_NewsCarousel> {
   List<PakistanNewsItem> _items = const [];
   Timer? _timer;
   int _current = 0;
+
+  Future<void> refresh() async {
+    if (_news.ready && !_news.loading) await _news.refresh();
+  }
 
   @override
   void initState() {

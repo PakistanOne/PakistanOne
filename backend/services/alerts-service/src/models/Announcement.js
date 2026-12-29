@@ -17,6 +17,7 @@ const point = new mongoose.Schema({
 const schema = new mongoose.Schema({
   ownerId: { type: String, required: true },
   adminRemovedAt: Date,
+  ownerRemovedAt: Date,
   submissionKey: { type: String, required: true },
   fingerprint: { type: String, required: true },
   kind: { type: String, enum: ['information', 'response', 'incident'], required: true },

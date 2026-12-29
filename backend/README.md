@@ -85,7 +85,7 @@ The admin panel reads service suggestions through Auth and pending mosque submis
 
 ## Start locally
 
-For local development on the laptop, use `npm start` from `backend`. The launcher starts the gateway, all nine Node services, and the Python classifier. Flutter uses one gateway at `http://127.0.0.1:13000` on the laptop. All users use the same sign-in screen. The Auth account's role determines which screen opens after sign-in.
+For local development on the laptop, use `npm start` from `backend`. The launcher starts the gateway, all nine Node services, and the Python classifier. Flutter uses one gateway at `http://127.0.0.1:3000` on the laptop. If another backend already owns that port or a service port, stop it before starting this launcher. All users use the same sign-in screen. The Auth account's role determines which screen opens after sign-in.
 
 Install the locked dependencies with `npm ci` inside `api-gateway` and each Node service. Set up the AI service's Python virtual environment with its locked requirements. Start local MongoDB on port `27018`, or put the path of a portable `mongod.exe` in `LOCAL_MONGOD` in a private `backend/.env.local` file to let the launcher start it. The launcher creates development databases. Optional `LOCAL_AI_PYTHON` points to an existing compatible Python environment. Set a private `LOCAL_JWT_SECRET` if you want test sessions to survive a backend restart.
 
@@ -97,11 +97,11 @@ npm start
 After startup reports all 11 components listening, connect the Android phone and run these commands from `frontend`:
 
 ```powershell
-adb reverse tcp:13000 tcp:13000
+adb reverse tcp:3000 tcp:3000
 flutter run
 ```
 
-Weather uses the same gateway. Set `WEATHER_API_KEY` privately in `backend/.env.local` or the gateway environment. Device location still works when the key is missing or weather is unavailable.
+Weather uses the same gateway. Set `WEATHER_API_KEY` privately in `backend/.env.local` or the gateway environment to use OpenWeatherMap. Without a key, the non-commercial university app uses [Open-Meteo](https://open-meteo.com/en/docs). For a commercial deployment, configure the OpenWeatherMap key. The phone supplies location through its device location permission.
 
 To start individual components, open one terminal per component and use the relevant directory:
 

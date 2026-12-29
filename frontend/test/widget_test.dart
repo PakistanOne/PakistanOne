@@ -6,8 +6,42 @@ import 'package:pakistanone/core/routing/route_names.dart';
 import 'package:pakistanone/features/health/screens/health_home_screen.dart';
 import 'package:pakistanone/features/health/services/health_service.dart';
 import 'package:pakistanone/features/health/widgets/health_image.dart';
+import 'package:pakistanone/features/auth/providers/auth_provider.dart';
+import 'package:pakistanone/features/auth/screens/forgot_password_screen.dart';
+import 'package:pakistanone/features/auth/screens/register_screen.dart';
+import 'package:provider/provider.dart';
 
 void main() {
+  testWidgets('registration and password reset fit a compact phone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 490);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    for (final screen in [const RegisterScreen(), const ForgotPasswordScreen()]) {
+      await tester.pumpWidget(
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(),
+          child: MaterialApp(
+            home: screen,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: const TextScaler.linear(1.35),
+                viewInsets: const EdgeInsets.only(bottom: 220),
+              ),
+              child: child!,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -420));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('home Health Services card opens the complete portal', (
     tester,
   ) async {

@@ -86,9 +86,13 @@ const transition = action(async (req, res, account) => {
   const record = await announcements.transition(req.params.id, account.id, req.body?.status);
   res.json({ success: true, data: summary(record) });
 });
+const remove = action(async (req, res, account) => {
+  await announcements.remove(req.params.id, account.id);
+  res.json({ success: true });
+});
 const review = action(async (req, res, account) => {
   const record = await announcements.review(req.params.id, account.id, req.body?.status, req.body?.reason);
   res.json({ success: true, data: summary(record) });
 }, true);
 
-module.exports = { create, history, pending, evidence, adminEvidence, transition, review };
+module.exports = { create, history, pending, evidence, adminEvidence, transition, remove, review };

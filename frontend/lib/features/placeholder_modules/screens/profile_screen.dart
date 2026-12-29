@@ -3,6 +3,7 @@ import 'package:pakistanone/core/network/api_config.dart';
 import 'package:pakistanone/features/islamic/screens/mosque_manager_registration_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:pakistanone/core/providers/app_settings_provider.dart';
 import 'package:pakistanone/features/auth/providers/auth_provider.dart';
@@ -160,7 +161,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _MenuTile(
                       icon: Icons.language_rounded,
                       title: 'Language',
-                      subtitle: context.watch<AppSettingsProvider>().isUrdu ? 'اردو' : 'English',
+                      subtitle: context.watch<AppSettingsProvider>().isUrdu
+                          ? 'اردو'
+                          : 'English',
                       onTap: _showLanguage,
                     ),
                   ],
@@ -441,11 +444,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           for (final language in const [('en', 'English'), ('ur', 'اردو')])
             ListTile(
               title: AppText(language.$2),
-              trailing: context.watch<AppSettingsProvider>().locale.languageCode == language.$1
+              trailing:
+                  context.watch<AppSettingsProvider>().locale.languageCode ==
+                      language.$1
                   ? const Icon(Icons.check_circle_rounded, color: _green)
                   : null,
               onTap: () {
-                context.read<AppSettingsProvider>().setLocale(Locale(language.$1));
+                context.read<AppSettingsProvider>().setLocale(
+                  Locale(language.$1),
+                );
                 Navigator.pop(context);
               },
             ),
@@ -1066,10 +1073,10 @@ class _ActivityScreen extends StatelessWidget {
 class _AboutScreen extends StatelessWidget {
   const _AboutScreen();
   @override
-  Widget build(BuildContext context) => const _SettingsScaffold(
+  Widget build(BuildContext context) => _SettingsScaffold(
     title: 'About PakistanOne',
     children: [
-      Padding(
+      const Padding(
         padding: EdgeInsets.all(20),
         child: Column(
           children: [
@@ -1098,15 +1105,22 @@ class _AboutScreen extends StatelessWidget {
           ],
         ),
       ),
-      _ActionListTile(
+      const _ActionListTile(
         icon: Icons.description_outlined,
         title: 'Terms of service',
         subtitle: 'Read the terms for using PakistanOne',
       ),
-      _ActionListTile(
+      const _ActionListTile(
         icon: Icons.privacy_tip_outlined,
         title: 'Privacy policy',
         subtitle: 'How account information is handled',
+      ),
+      ListTile(
+        leading: const Icon(Icons.cloud_outlined, color: _green),
+        title: const AppText('Weather data'),
+        subtitle: const AppText('Open-Meteo'),
+        trailing: const Icon(Icons.open_in_new, size: 18),
+        onTap: () => launchUrl(Uri.https('open-meteo.com', '/')),
       ),
     ],
   );

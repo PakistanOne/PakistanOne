@@ -24,6 +24,7 @@ router.get('/map', discovery.list('map'));
 router.get('/nearby', discovery.list('nearby'));
 router.get('/announcements', discovery.list('feed'));
 router.get('/announcements/:id', discovery.detail);
+router.delete('/announcements/:id', announcements.remove);
 router.get('/announcements/:id/media/:index', discovery.media);
 router.get('/announcements/:id/share', discovery.share);
 router.patch('/announcements/:id/status', announcements.transition);

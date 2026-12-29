@@ -1161,6 +1161,28 @@ class _BloodRequestDetailsScreenState extends State<BloodRequestDetailsScreen> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           final error = snapshot.error;
+          if (error is AlertsApiException && error.statusCode == 404) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AppText('This blood request is no longer available.'),
+                    TextButton(
+                      onPressed: () => Navigator.pushReplacement<void, void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const BloodRequestsScreen(),
+                        ),
+                      ),
+                      child: const AppText('View blood requests'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
           return Center(
             child: TextButton(
               onPressed: _refresh,

@@ -69,7 +69,9 @@ async function citizenHistory(filter, query) {
       from: Announcement.collection.name,
       localField: 'announcementId',
       foreignField: '_id',
-      pipeline: [{ $match: { adminRemovedAt: { $exists: true } } }, { $project: { _id: 1 } }],
+      pipeline: [{ $match: { $or: [
+        { adminRemovedAt: { $exists: true } }, { ownerRemovedAt: { $exists: true } },
+      ] } }, { $project: { _id: 1 } }],
       as: 'removedTarget',
     } },
     { $match: { 'removedTarget.0': { $exists: false } } },

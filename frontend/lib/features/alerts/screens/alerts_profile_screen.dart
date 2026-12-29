@@ -29,12 +29,17 @@ class AlertsProfileScreen extends StatelessWidget {
               onTap: () => Navigator.pushNamed(context, RouteNames.profile),
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.history),
-            title: const AppText('My Activity'),
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => const _ActivityWithBack()),
+          Card(
+            elevation: 0,
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: .09),
+            child: ListTile(
+              leading: const Icon(Icons.history_rounded),
+              title: const AppText('My Activity'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => const _ActivityWithBack()),
+              ),
             ),
           ),
           for (final (label, icon, route) in [
@@ -42,11 +47,6 @@ class AlertsProfileScreen extends StatelessWidget {
               'Emergency Contacts',
               Icons.contacts_outlined,
               RouteNames.emergencyContacts,
-            ),
-            (
-              'Saved Places',
-              Icons.place_outlined,
-              RouteNames.alertsSavedPlaces,
             ),
             (
               'Notifications, Location & Privacy',

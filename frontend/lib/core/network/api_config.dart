@@ -5,13 +5,12 @@ class ApiConfig {
   // Base URLs
   // =========================
 
-  // The backend's native launcher uses port 13000. Keep the same port on
-  // Android and the laptop with `adb reverse tcp:13000 tcp:13000`.
+  // Use the local gateway on Android with `adb reverse tcp:3000 tcp:3000`.
   // Override API_GATEWAY_URL at build time for a different backend.
   static const String gatewayUrlProd = 'https://pakistanone.kpitb.online';
   static const String gatewayUrl = String.fromEnvironment(
     'API_GATEWAY_URL',
-    defaultValue: kReleaseMode ? gatewayUrlProd : 'http://127.0.0.1:13000',
+    defaultValue: kReleaseMode ? gatewayUrlProd : 'http://127.0.0.1:3000',
   );
   static const String baseUrl = '$gatewayUrl/api';
 

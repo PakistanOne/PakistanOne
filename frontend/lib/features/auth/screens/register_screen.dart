@@ -228,8 +228,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const AuthDivider(text: 'or continue with'),
                     const GoogleButton(text: 'Sign up with Google'),
                     const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         AppText(
                           "Already have an account?",

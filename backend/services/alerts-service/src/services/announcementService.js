@@ -7,6 +7,7 @@ const media = require('./announcementMedia');
 
 const conflict = message => new ServiceError(409, 'ANNOUNCEMENT_CONFLICT', message);
 const notFound = () => new ServiceError(404, 'ANNOUNCEMENT_NOT_FOUND', 'Announcement not found.');
+const visibleToOwner = { adminRemovedAt: { $exists: false }, ownerRemovedAt: { $exists: false } };
 
 async function submit(ownerId, submissionKey, input, files) {
   if (typeof submissionKey !== 'string' || !/^[A-Za-z0-9_.:-]{8,128}$/.test(submissionKey)) {
@@ -22,7 +23,7 @@ async function submit(ownerId, submissionKey, input, files) {
   const fingerprint = hash.digest('hex');
   const key = { ownerId, submissionKey };
   const replay = async existing => {
-    if (existing.adminRemovedAt) throw notFound();
+    if (existing.adminRemovedAt || existing.ownerRemovedAt) throw notFound();
     if (existing.fingerprint !== fingerprint) throw conflict('This submission key is already used for different content.');
     const record = existing.status === 'pending'
       ? await transition(existing.id, ownerId, 'published') : existing;
@@ -88,7 +89,7 @@ async function page(filter, query, direction, Model = Announcement) {
 }
 
 function ownerHistory(ownerId, query) {
-  const filter = { ownerId, adminRemovedAt: { $exists: false } };
+  const filter = { ownerId, ...visibleToOwner };
   if (query.status !== undefined) {
     if (!statuses.includes(query.status)) throw invalid('Unknown announcement status.');
     filter.status = query.status;
@@ -100,7 +101,7 @@ async function evidence(id, ownerId) {
   const filter = { _id: objectId(id) };
   if (ownerId !== undefined) {
     filter.ownerId = ownerId;
-    filter.adminRemovedAt = { $exists: false };
+    Object.assign(filter, visibleToOwner);
   }
   const record = await Announcement.findOne(filter);
   if (!record) throw notFound();
@@ -110,7 +111,7 @@ async function evidence(id, ownerId) {
 async function transition(id, ownerId, target) {
   const allowedFrom = { published: ['pending'], resolved: ['published'], archived: ['pending', 'published', 'resolved', 'rejected'] };
   if (!Object.hasOwn(allowedFrom, target)) throw invalid('Choose published, resolved or archived.');
-  const filter = { _id: objectId(id), ownerId, adminRemovedAt: { $exists: false } };
+  const filter = { _id: objectId(id), ownerId, ...visibleToOwner };
   const now = new Date();
   const updated = await Announcement.findOneAndUpdate(
     { ...filter, status: { $in: allowedFrom[target] } },
@@ -125,6 +126,22 @@ async function transition(id, ownerId, target) {
   if (!existing) throw notFound();
   if (existing.status === target) return existing;
   throw conflict('This status change is unavailable.');
+}
+
+async function remove(id, ownerId) {
+  const filter = { _id: objectId(id), ownerId, adminRemovedAt: { $exists: false } };
+  const at = new Date();
+  const result = await Announcement.updateOne(
+    { ...filter, ownerRemovedAt: { $exists: false } },
+    {
+      $set: { status: 'archived', ownerRemovedAt: at },
+      $unset: { pushAfter: 1 },
+      $push: { audit: { status: 'archived', actorId: ownerId, at } },
+    },
+  );
+  if (!result.matchedCount && !await Announcement.exists({
+    ...filter, ownerRemovedAt: { $exists: true },
+  })) throw notFound();
 }
 
 async function review(id, reviewerId, target, reason) {
@@ -145,4 +162,4 @@ async function review(id, reviewerId, target, reason) {
   return updated;
 }
 
-module.exports = { submit, ownerHistory, page, evidence, transition, review };
+module.exports = { submit, ownerHistory, page, evidence, transition, remove, review };

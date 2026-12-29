@@ -3,6 +3,7 @@ package com.example.pakistanone
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
+import android.location.Geocoder
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -33,6 +34,26 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/weather_location").setMethodCallHandler { call, result ->
+            if (call.method != "locality") {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+            val latitude = call.argument<Double>("latitude")
+            val longitude = call.argument<Double>("longitude")
+            if (latitude == null || longitude == null ||
+                latitude !in -90.0..90.0 || longitude !in -180.0..180.0 || !Geocoder.isPresent()) {
+                result.success(null)
+                return@setMethodCallHandler
+            }
+            executor.execute {
+                @Suppress("DEPRECATION")
+                val address = runCatching {
+                    Geocoder(this).getFromLocation(latitude, longitude, 1)?.firstOrNull()
+                }.getOrNull()
+                runOnUiThread { result.success(address?.locality ?: address?.subAdminArea) }
+            }
+        }
         MethodChannel(engine.dartExecutor.binaryMessenger, "pakistanone/phone_contacts").setMethodCallHandler { call, result ->
             if (call.method != "pick") {
                 result.notImplemented()
@@ -307,7 +328,9 @@ class MainActivity : FlutterActivity() {
         setIntent(intent)
         intent.getStringExtra("alertId")?.let { id ->
             alertsChannel?.invokeMethod("openAlert", id, object : MethodChannel.Result {
-                override fun success(result: Any?) { intent.removeExtra("alertId") }
+                override fun success(result: Any?) {
+                    if (result == true) intent.removeExtra("alertId")
+                }
                 override fun error(code: String, message: String?, details: Any?) = Unit
                 override fun notImplemented() = Unit
             })

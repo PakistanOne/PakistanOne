@@ -29,6 +29,7 @@ flowchart LR
 - Keep MongoDB Atlas access limited to the appropriate server addresses and databases. Confirm that Finance points to the database holding the existing finance records before enabling its standalone route. Set a distinct database and credentials for local integration testing.
 - Configure Google sign-in, SMTP, and Cloudinary on the services that use them. Auth uses `GOOGLE_CLIENT_ID` and `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, and `EMAIL_PASS`. Password recovery is unavailable without SMTP credentials. Leave secrets outside Git and Docker build contexts.
 - Put the Firebase service account JSON in `backend/secrets/firebase-service-account.json` or set `FIREBASE_SERVICE_ACCOUNT_FILE` to a private path. Compose mounts it read-only. Use a separate Firebase project for notification testing. Android uses the matching local Firebase app configuration. Keep `google-services.json` and `android/firebase-alerts.properties` private. The current Gradle build reads `android/firebase-alerts.properties` for Android Firebase resources.
+- Set `WEATHER_API_KEY` in the private Compose environment for OpenWeatherMap. The university demo can use the Open-Meteo fallback with this key unset.
 - Compose supplies internal URLs, including Islamic and Alerts to Auth, and Government to Identity and AI. Without standalone Finance and News URLs, the gateway keeps its existing Auth finance and inline news routes.
 
 ## Compose
@@ -50,7 +51,7 @@ Only the gateway publishes a host port. The default bind address is loopback. If
 
 Record the running commit and images and take a MongoDB backup before an update. Review the target commit, rebuild the services that changed, and bring them up using the existing private configuration. Confirm gateway health, then verify admin sign-in, alert visibility, a synthetic blood request, and mosque review using test accounts. Avoid sending notification tests to real users.
 
-For Alerts & Safety verification, use two disposable citizen accounts and one admin against the same isolated database and gateway. Confirm that a citizen’s published alert appears in Manage alerts and that Pending review contains only items already awaiting review. Verify that a second citizen can see the alert where the original visibility rules allow it. After deleting it as admin, reload both sessions and confirm the alert is absent from the lists and search and its previous detail link reports that it is unavailable. Repeat with a user report and a blood request. Test with Firebase delivery disabled or a dedicated test Firebase project.
+For Alerts & Safety verification, use two disposable citizen accounts and one admin against the same isolated database and gateway. Confirm that a citizen’s published alert appears in Manage alerts and that Pending review contains only items already awaiting review. Verify that a second citizen can see the alert where the original visibility rules allow it. Check that both notification switch settings persist after reopening Alerts Settings. Verify that an author can delete their own post from My Activity and that a different citizen cannot delete it. After deletion by the author or admin, reload both sessions and check that the alert is absent from lists, search and its former detail URL. For admin moderation, also test with a user report and a blood request. Test with Firebase delivery disabled or a dedicated test Firebase project.
 
 For an existing Compose project, use its current project name and run from a clean checkout of the approved revision. Keep the existing Atlas database configuration and HTTPS proxy. On Linux, replace `pakistanone` below if the existing deployment uses a different project name.
 
@@ -85,7 +86,7 @@ The command reads the password on standard input and stores a bcrypt hash. Runni
 From `frontend`, run `flutter pub get`. For Android USB testing against the native `npm start` backend:
 
 ```sh
-adb reverse tcp:13000 tcp:13000
+adb reverse tcp:3000 tcp:3000
 flutter run
 ```
 

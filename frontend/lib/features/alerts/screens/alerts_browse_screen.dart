@@ -1,4 +1,5 @@
 import 'package:pakistanone/shared/widgets/app_text.dart';
+import 'package:pakistanone/core/localization/app_localizations.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -1490,7 +1491,9 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
             child: TextButton.icon(
               onPressed: _cursor == null ? null : () => _load(more: true),
               icon: const Icon(Icons.refresh_rounded),
-              label: const AppText('Could not load the remaining alerts. Retry'),
+              label: const AppText(
+                'Could not load the remaining alerts. Retry',
+              ),
             ),
           ),
         const SizedBox(height: 7),
@@ -1702,59 +1705,106 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
           ),
         ],
       ),
-      bottomNavigationBar: _view == _View.home
-          ? null
-          : NavigationBar(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              indicatorColor: AppColors.lightGreenBackground,
-              selectedIndex: switch (_view) {
-                _View.home => 0,
-                _View.feed => 3,
-                _View.activity => 0,
-                _ => 1,
-              },
-              onDestinationSelected: (index) {
-                if (index == 2) {
-                  _create(announcement: true);
-                  return;
-                }
-                if (index == 4) {
-                  _openProfile();
-                  return;
-                }
-                _switch(
-                  [
-                    _View.home,
-                    _view == _View.list ? _View.list : _View.map,
-                    _View.home,
-                    _View.feed,
-                    _View.activity,
-                  ][index],
-                );
-              },
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.map_outlined),
-                  label: 'Map',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.add_circle_outline),
-                  label: 'Create',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.campaign_outlined),
-                  label: 'Announcements',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.person_outline),
-                  label: 'Profile',
-                ),
-              ],
+      bottomNavigationBar: _view == _View.home ? null : _bottomNav(context),
+    );
+  }
+
+  Widget _bottomNav(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final translate = AppLocalizations.of(context).translate;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        border: Border(top: BorderSide(color: colors.outlineVariant)),
+      ),
+      child: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (states) => TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              color: states.contains(WidgetState.selected)
+                  ? colors.primary
+                  : colors.onSurfaceVariant,
             ),
+          ),
+          iconTheme: WidgetStateProperty.resolveWith(
+            (states) => IconThemeData(
+              color: states.contains(WidgetState.selected)
+                  ? colors.primary
+                  : colors.onSurfaceVariant,
+              size: 22,
+            ),
+          ),
+        ),
+        child: NavigationBar(
+          height: 66,
+          backgroundColor: Colors.transparent,
+          indicatorColor: colors.primary.withValues(alpha: .13),
+          selectedIndex: switch (_view) {
+            _View.home => 0,
+            _View.feed => 3,
+            _View.activity => 0,
+            _ => 1,
+          },
+          onDestinationSelected: (index) {
+            if (index == 2) {
+              _create(announcement: true);
+              return;
+            }
+            if (index == 4) {
+              _openProfile();
+              return;
+            }
+            _switch(
+              [
+                _View.home,
+                _view == _View.list ? _View.list : _View.map,
+                _View.home,
+                _View.feed,
+                _View.activity,
+              ][index],
+            );
+          },
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home_rounded),
+              label: translate('Home'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.map_outlined),
+              selectedIcon: const Icon(Icons.map_rounded),
+              label: translate('Map'),
+            ),
+            NavigationDestination(
+              icon: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  child: Icon(Icons.add_rounded, color: colors.onPrimary),
+                ),
+              ),
+              label: translate('Create'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.campaign_outlined),
+              selectedIcon: const Icon(Icons.campaign_rounded),
+              label: translate('Announcement'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.person_outline),
+              label: translate('Profile'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

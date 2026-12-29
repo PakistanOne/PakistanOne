@@ -21,7 +21,14 @@ class AlertsPush {
     LatLng? location,
   }) {
     final current = _registering;
-    if (current != null) return current;
+    if (current != null) {
+      if (!requestPermission) return current;
+      return current.then(
+        (registered) => registered
+            ? true
+            : register(requestPermission: true, location: location),
+      );
+    }
     return _registering = _register(
       requestPermission,
       location,
@@ -116,8 +123,11 @@ class AlertsPush {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'tokenChanged') await refresh();
       if (call.method == 'openAlert') {
-        if (context.mounted) await _open(context, call.arguments);
+        if (!context.mounted) return false;
+        unawaited(_open(context, call.arguments));
+        return true;
       }
+      return null;
     });
     unawaited(_consume(context));
     unawaited(refresh());
@@ -140,10 +150,12 @@ class AlertsPush {
 
   static Future<void> _open(BuildContext context, Object? id) async {
     if (id is String && RegExp(r'^blood:[a-fA-F0-9]{24}$').hasMatch(id)) {
-      await Navigator.push<void>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BloodRequestDetailsScreen(id: id.substring(6)),
+      unawaited(
+        Navigator.push<void>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BloodRequestDetailsScreen(id: id.substring(6)),
+          ),
         ),
       );
       return;

@@ -88,7 +88,7 @@ class _GoogleButtonState extends State<GoogleButton> {
                 }
               },
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -116,12 +116,15 @@ class _GoogleButtonState extends State<GoogleButton> {
               },
             ),
             const SizedBox(width: 12),
-            AppText(
-              _busy ? 'Signing in…' : widget.text,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface,
+            Flexible(
+              child: AppText(
+                _busy ? 'Signing in…' : widget.text,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
           ],

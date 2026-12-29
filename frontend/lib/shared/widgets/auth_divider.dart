@@ -12,11 +12,15 @@ class AuthDivider extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: Divider(color: Colors.grey.shade300)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: AppText(
-              text,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+          Flexible(
+            flex: 4,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: AppText(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+              ),
             ),
           ),
           Expanded(child: Divider(color: Colors.grey.shade300)),
