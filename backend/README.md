@@ -1,6 +1,6 @@
 # PakistanOne backend guide
 
-This is the `fyp100%` assessment branch. The class-based refactor in commit `284819c` covers Alerts and Safety, Education, E-Identity, Health, and Islamic Services. Use the [backend class diagram](../docs/backend-class-diagram.md) alongside the source.
+This guide covers backend configuration, service startup, and the public API gateway. See the [backend diagram](../docs/backend-class-diagram.md) and [deployment diagram](../docs/deployment-diagram.md) for an overview.
 
 ## Current services
 
@@ -184,8 +184,6 @@ Use PakistanOne_Identity.postman_collection.json in the repository root. Supply 
 verify-internal.js is a development proof-of-concept that signs test JWTs and writes a sample profile; it requires the configured secret. Do not run it against production data.
 
 Before connecting a new frontend feature, verify its backend through the gateway. Test authentication, ownership, persistence, and relevant errors. Report what was actually tested. Do not log tokens, passwords, or OTPs.
-
-Work on a feature branch from origin/alaina and open a pull request into alaina. Coordinate edits to shared gateway/configuration files.
 
 ## Government and AI verification
 
