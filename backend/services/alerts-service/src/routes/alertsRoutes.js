@@ -46,6 +46,8 @@ registerModeration(router, '/admin/announcements', {
 router.get('/activity/mine', interactions.history);
 router.post('/feedback', interactions.create('feedback'));
 router.get('/announcements/:id/comments', interactions.comments);
+router.patch('/announcements/:id/comments/:commentId/reply', interactions.replyToComment);
+router.delete('/announcements/:id/comments/:commentId', interactions.deleteComment);
 router.get('/announcements/:id/responses', interactions.responses(false));
 for (const [path, kind, method] of [
   ['acknowledgment', 'acknowledgment', 'put'],

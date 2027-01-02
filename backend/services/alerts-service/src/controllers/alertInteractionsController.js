@@ -12,6 +12,10 @@ const history = action(async (req, account) => {
   }, req.query);
 });
 const comments = action((req, account) => service.comments(req.params.id, req.query, account.id));
+const replyToComment = action((req, account) =>
+  service.replyToComment(req.params.id, req.params.commentId, account.id, req.body ?? {}));
+const deleteComment = action((req, account) =>
+  service.deleteComment(req.params.id, req.params.commentId, account.id));
 const responses = admin => action((req, account) =>
   service.responses(req.params.id, req.query, account, admin), admin);
 const reports = action(req => service.reportQueue(req.query), true);
@@ -21,4 +25,4 @@ const removeReport = action(async (req, account) =>
   ({ data: await service.removeReport(req.params.id, account.id) }), true);
 const systemActivity = action(req => service.systemActivity(req.query), true);
 
-module.exports = { create, history, comments, responses, reports, decide, removeReport, systemActivity };
+module.exports = { create, history, comments, replyToComment, deleteComment, responses, reports, decide, removeReport, systemActivity };

@@ -64,7 +64,9 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
 
   void _notify(String text) {
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: AppText(text)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: AppText(text)));
     }
   }
 
@@ -152,6 +154,81 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
       ),
     );
     if (mounted && result != null) await _send(suffix, body: {'text': result});
+  }
+
+  Future<void> _replyToComment(Map<String, dynamic> row) async {
+    var text = '';
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const AppText('Reply to comment'),
+        content: TextField(
+          autofocus: true,
+          minLines: 2,
+          maxLines: 4,
+          maxLength: 1000,
+          onChanged: (value) => text = value,
+          decoration: const InputDecoration(hintText: 'Write a reply'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const AppText('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (text.trim().isNotEmpty) Navigator.pop(context, text.trim());
+            },
+            child: const AppText('Reply'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || result == null) return;
+    await _action(() async {
+      await _api.alertRequest(
+        _args,
+        suffix: '/comments/${Uri.encodeComponent(row['id'] as String)}/reply',
+        method: 'PATCH',
+        body: {'text': result},
+      );
+      if (mounted) {
+        _refreshDiscussion();
+        _notify('Reply posted.');
+      }
+    });
+  }
+
+  Future<void> _deleteComment(Map<String, dynamic> row) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const AppText('Delete this comment?'),
+        content: const AppText('This comment will be removed from the alert.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const AppText('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const AppText('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    await _action(() async {
+      await _api.alertRequest(
+        _args,
+        suffix: '/comments/${Uri.encodeComponent(row['id'] as String)}',
+        method: 'DELETE',
+      );
+      if (mounted) {
+        _refreshDiscussion();
+        _notify('Comment deleted.');
+      }
+    });
   }
 
   Future<void> _report() async {
@@ -421,11 +498,33 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                 ),
               ],
             ),
-            if (rows.isEmpty) const ListTile(title: AppText('No comments yet.')),
+            if (rows.isEmpty)
+              const ListTile(title: AppText('No comments yet.')),
             for (final row in rows)
               ListTile(
                 leading: const Icon(Icons.chat_bubble_outline),
                 title: AppText((row['text'] ?? row['kind']) as String),
+                subtitle: row['ownerReply'] is String
+                    ? AppText('Publisher reply: ${row['ownerReply']}')
+                    : null,
+                trailing: _args.ownSubmission
+                    ? PopupMenuButton<String>(
+                        enabled: !_saving,
+                        onSelected: (action) => action == 'reply'
+                            ? _replyToComment(row)
+                            : _deleteComment(row),
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: 'reply',
+                            child: AppText('Reply'),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: AppText('Delete'),
+                          ),
+                        ],
+                      )
+                    : null,
               ),
             if (_args.ownSubmission && alert.kind == 'response') ...[
               AppText(
@@ -455,7 +554,9 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                       for (final row in responses)
                         ListTile(
                           leading: const Icon(Icons.lock_outline),
-                          title: AppText((row['text'] ?? row['kind']) as String),
+                          title: AppText(
+                            (row['text'] ?? row['kind']) as String,
+                          ),
                         ),
                     ],
                   );
@@ -565,11 +666,15 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                 'rejected' => 'Rejected by an admin',
                 _ => 'Status: ${alert.status}',
               }),
-              if (alert.rejectionReason != null) AppText(alert.rejectionReason!),
+              if (alert.rejectionReason != null)
+                AppText(alert.rejectionReason!),
             ],
             if (alert.media.isNotEmpty) _media(alert),
             const SizedBox(height: 16),
-            AppText('Description', style: Theme.of(context).textTheme.titleMedium),
+            AppText(
+              'Description',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             AppText(alert.description),
             if (point != null)
               Card(
@@ -582,7 +687,9 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                   ),
                   subtitle: alert.distanceKm == null
                       ? null
-                      : AppText('${alert.distanceKm!.toStringAsFixed(1)} km away'),
+                      : AppText(
+                          '${alert.distanceKm!.toStringAsFixed(1)} km away',
+                        ),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _launch(
                     Uri.https('www.openstreetmap.org', '/', {

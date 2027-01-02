@@ -21,8 +21,10 @@ function text(value, required = true) {
 }
 
 function serialize(record) {
-  const { id, announcementId, kind, text, reason, rating, status, createdAt, reviewedAt } = record;
-  return { id, announcementId, kind, text, reason, rating, status, createdAt, reviewedAt };
+  const { id, announcementId, kind, text, reason, rating, status, createdAt, reviewedAt,
+    ownerReply, repliedAt } = record;
+  return { id, announcementId, kind, text, reason, rating, status, createdAt, reviewedAt,
+    ...(ownerReply && { ownerReply, repliedAt }) };
 }
 
 async function create(actorId, kind, body = {}, announcementId, query) {
@@ -83,14 +85,42 @@ async function citizenHistory(filter, query) {
 
 async function comments(id, query, actorId) {
   const { _id } = await visibleRecord(id, query, query.scope === 'mine' ? actorId : undefined);
+  const visibleComments = { adminRemovedAt: { $exists: false }, ownerRemovedAt: { $exists: false } };
   const [{ data, nextCursor }, helpfulCount, commentCount, helpfulByMe, acknowledgedByMe] = await Promise.all([
-    list({ announcementId: _id, kind: 'comment' }, query),
+    list({ announcementId: _id, kind: 'comment', ...visibleComments }, query),
     Interaction.countDocuments({ announcementId: _id, kind: 'helpful' }),
-    Interaction.countDocuments({ announcementId: _id, kind: 'comment' }),
+    Interaction.countDocuments({ announcementId: _id, kind: 'comment', ...visibleComments }),
     Interaction.exists({ announcementId: _id, kind: 'helpful', actorId }),
     Interaction.exists({ announcementId: _id, kind: 'acknowledgment', actorId }),
   ]);
   return { data, nextCursor, helpfulCount, commentCount, helpfulByMe: Boolean(helpfulByMe), acknowledgedByMe: Boolean(acknowledgedByMe) };
+}
+
+async function replyToComment(announcementId, commentId, ownerId, body = {}) {
+  const announcement = await Announcement.findOne({ _id: objectId(announcementId), ownerId }).select('_id');
+  if (!announcement) throw new ServiceError(404, 'ANNOUNCEMENT_NOT_FOUND', 'Announcement not found.');
+  const repliedAt = new Date();
+  const record = await Interaction.findOneAndUpdate(
+    { _id: objectId(commentId), announcementId: announcement._id, kind: 'comment', ...visibleInteraction,
+      ownerRemovedAt: { $exists: false } },
+    { $set: { ownerReply: text(body.text), repliedBy: ownerId, repliedAt } },
+    { returnDocument: 'after' },
+  );
+  if (!record) throw new ServiceError(404, 'COMMENT_NOT_FOUND', 'Comment not found.');
+  return { data: serialize(record) };
+}
+
+async function deleteComment(announcementId, commentId, ownerId) {
+  const announcement = await Announcement.findOne({ _id: objectId(announcementId), ownerId }).select('_id');
+  if (!announcement) throw new ServiceError(404, 'ANNOUNCEMENT_NOT_FOUND', 'Announcement not found.');
+  const record = await Interaction.findOneAndUpdate(
+    { _id: objectId(commentId), announcementId: announcement._id, kind: 'comment', ...visibleInteraction,
+      ownerRemovedAt: { $exists: false } },
+    { $set: { ownerRemovedBy: ownerId, ownerRemovedAt: new Date() } },
+    { returnDocument: 'after' },
+  );
+  if (!record) throw new ServiceError(404, 'COMMENT_NOT_FOUND', 'Comment not found.');
+  return { data: { deleted: true } };
 }
 
 async function responses(id, query, account, admin = false) {
@@ -182,4 +212,4 @@ async function systemActivity(query) {
   })) };
 }
 
-module.exports = { create, list, citizenHistory, comments, responses, reportQueue, decide, removeReport, systemActivity };
+module.exports = { create, list, citizenHistory, comments, replyToComment, deleteComment, responses, reportQueue, decide, removeReport, systemActivity };

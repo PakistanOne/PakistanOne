@@ -1155,9 +1155,11 @@ class _AlertsBrowseScreenState extends State<AlertsBrowseScreen>
                         const SizedBox(width: 3),
                         Expanded(
                           child: AppText(
-                            alert.locationLabel?.isNotEmpty == true
-                                ? alert.locationLabel!
-                                : 'Location not provided',
+                            alert.locationLabel?.trim().isNotEmpty == true
+                                ? alert.locationLabel!.trim()
+                                : alert.point == null
+                                ? 'Location not provided'
+                                : '${alert.point!.latitude.toStringAsFixed(5)}, ${alert.point!.longitude.toStringAsFixed(5)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
